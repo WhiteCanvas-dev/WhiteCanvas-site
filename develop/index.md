@@ -137,11 +137,12 @@ try {
 
 ## ソースを読む {#reading-sources}
 
-実際に動く Extension のソースは、次の 2 か所で読めます。
+実際に動く Extension のソースは、次の場所で読めます。
 
 | 対象 | 読める場所 |
 |------|-----------|
-| 同梱 Extension・Skin | インストールすると `<プロファイル>/ext-cache/<ID>/` に展開されます。`.wce` は ZIP なので、展開しても中身を見られます |
+| 公式の Extension・Skin | 1 つにつき 1 つの GitHub のリポジトリで公開しています。一覧は [WhiteCanvas-extensions](https://github.com/WhiteCanvas-dev/WhiteCanvas-extensions#readme)（コア Extension のソースもここにあります） |
+| インストール済みの Extension・Skin | インストールすると `<プロファイル>/ext-cache/<ID>/` に展開されます。`.wce` は ZIP なので、展開しても中身を見られます |
 | サンプル（`hello-ext`・`native-test`・`skin-hello` など） | サンプル集として別に公開する予定です（準備中） |
 
 ## 次に読むページ
@@ -159,3 +160,4 @@ try {
 | [Skin の作り方](/develop/skins) | 見た目を変える Skin |
 | [Skin はなぜこういう作りなのか](/develop/skin-design) | Skin が iframe の中で動き、`api` だけでコアに触れる理由 |
 | [ビルドと配布](/develop/build-and-distribute) | `.wce` の作り方とインストール方法 |
+| [一覧に載せる](/develop/publish) | 自分のリポジトリから Release を作り、アプリの「探す」に出す |

@@ -41,6 +41,7 @@ Leave out anything you don't want to ship (Native source code, the `target/` bui
 
 | Method | Steps | Best for |
 |--------|-------|----------|
+| Install from the index | Icon rail **Extension** icon → **Browse** in the Extension panel, then press **Install** on the one you want | Extensions and skins in the index (to list yours, see [Listing Your Extension](/en/develop/publish)) |
 | Add from file | Icon rail **Extension** icon → **Add from file** in the extension manager, then pick the `.wce`. Add skins from the manager's **Skins** section | Normal installs |
 | Add from URL | Enter the `.wce` file's URL under **Add from URL** in the extension manager (the URL must end in `.wce`) | Extensions published on the web |
 | Put it in the profile folder | Place the `.wce` in `<profile>/extensions/` (skins: `<profile>/skins/`) and start the app | Installing or swapping several at once |
@@ -79,7 +80,7 @@ Uninstalling deletes the extension's metadata, settings, and secrets (keystore v
 
 Write them in semver form such as `1.2.0`. Any other format is rejected at install time.
 
-## Notes for Native code
+## Notes for Native code {#native}
 
 - List the executable per OS in the manifest's `nativeEntry` (`{ "windows": "bin/windows/plugin.exe" }`). The app uses the path for the OS it's running on (`windows`, `macos`, or `linux`). Ship an executable for each OS you support.
 - Don't put your Native source (such as `native/`) or build output (`target/`) in the `.wce`. They make the package large and aren't used at run time.
@@ -89,6 +90,7 @@ Write them in semver form such as `1.2.0`. Any other format is rejected at insta
 
 ## Related pages
 
+- [Listing Your Extension](/en/develop/publish): create Releases from your own repository and appear in the app's Browse
 - [manifest.json reference](/en/reference/manifest)
 - [Quick Start](/en/develop/quickstart): the whole flow from writing to running
 - [Runtimes (JS / Native / Hybrid)](/en/develop/runtimes)
