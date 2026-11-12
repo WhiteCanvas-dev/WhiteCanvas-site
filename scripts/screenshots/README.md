@@ -1,0 +1,174 @@
+# スクリーンショットの撮り方
+
+公式サイトに載せる WhiteCanvas の画面を、デモ用のライブラリで再現して撮るための道具一式。
+トップページ・機能一覧の画像はこれで撮った。Extension / Skin ごとのページを作るときも同じ環境で撮れる。
+
+実行はすべて **WhiteCanvas 本体のリポジトリ**（`C:\workspace\WhiteCanvas`）のドライバを使う。
+このフォルダにあるのは、そのドライバに投げるレシピと、撮った画像を加工する小さなスクリプト。
+
+## 構成
+
+| ファイル | 役割 |
+|---|---|
+| `drive.mjs` | ドライバ（`run-whitecanvas/driver.mjs`）にレシピを投げる薄いラッパー。起動・`/eval`・撮影・Tauri コマンド呼び出し・終了 |
+| `recipes/*.json` | メインウィンドウで動かす操作。`/eval` にそのまま渡す形（`{"script": "..."}`、Skin や Extension ページの中なら `"frame"` 付き） |
+| `recipes/viewer/*.js` | ビューアー（別ウィンドウ）で動かす操作。`cdp-shot.mjs` に渡す |
+| `cdp-shot.mjs` | ドライバが扱わない別ウィンドウ（ビューアー）に CDP で直接つなぎ、JS を実行してから撮る。撮る前にウィンドウを前面に出す（裏にあると返ってこないため）。15 秒返らなければ終了コード 2 |
+| `towebp.py` / `mkhero.py` | 撮った JPG / PNG を WebP にする（機能一覧は幅 1920・ヒーローは幅 1280） |
+| `insert-shots.mjs` | `guide/features.md` と `en/guide/features.md` に `<Shots>` を差し込む。**各画像の強調範囲（mark / focus）の一覧でもある** |
+| `demo-tagger/` | 撮影用のタガー Extension。推論せず、フォルダ名に応じた写真向けのタグを返す（AI タグ付けの候補ダイアログを撮るため） |
+| `pack-wce.py` | `demo-tagger` を `.wce` に固める（本体の `npm run pack-ext` は本体内の Extension しか見ないため） |
+| `win/*.ps1` | ウィンドウの位置・サイズの取得と変更、前面化、OS 画面からのキャプチャ（WebView2 の撮影で描画が取れないときの保険） |
+
+## 1. デモ環境を作る（初回だけ）
+
+### ライブラリ
+
+素材は `D:\My Document\Download\Browser down\test\_wc-site-media\media`（ストック写真・美術館・NASA の素材。出典は同じ場所の `CREDITS.md`）。
+`make-demo-library.mjs` が `Photos/Animals` のようなフォルダ構成に振り分けて `D:\Pictures` に置く（2.5 GB ほど）。
+
+```bash
+node scripts/make-demo-library.mjs --from "D:/My Document/Download/Browser down/test/_wc-site-media/media" --out "D:/Pictures"
+```
+
+### プロファイル `demo`
+
+ドライバで `demo` プロファイルを起動し、`D:\Pictures` をソースに追加して取り込みとサムネ生成を待つ。
+プロファイルは本体の **debug ビルドの exe と同じ階層** `src-tauri/target/debug/profiles/demo/` にできる（`cargo clean` で消える。消えたらここからやり直す）。
+
+```bash
+# 本体リポジトリで
+node .claude/skills/run-whitecanvas/driver.mjs &
+# サイトリポジトリで
+node scripts/screenshots/drive.mjs launch demo
+```
+
+ソースは設定 → ソース から `D:\Pictures` を追加する（`drive.mjs invoke source_add ...` でもよい。引数は本体 `src-tauri/src/commands.rs` の `source_add` を見る）。
+取り込みが終わったら、本体の `extensions/` にある `.wce` を入れる。トップページ・機能一覧で使ったのは次のとおり。
+
+| 用途 | Extension（本体リポジトリのパス） |
+|---|---|
+| AI タグ付け | `extensions/bundled/ai-tagger.wce` + このフォルダの `demo-tagger`（下記） |
+| AI チャット | `extensions/bundled/ai-chat.wce` + `extensions/dev/mock-ai.provider.wce`（LLM 無しで会話を再現する） |
+| 重複ファイル | `extensions/extras/dup-finder.wce` |
+| Skin | `extensions/skins/skin-coverflow.wce` / `skin-cinema.wce` / `skin-archive.wce` |
+
+```bash
+node scripts/screenshots/drive.mjs invoke extension_install '{"wcePath":"C:/workspace/WhiteCanvas/extensions/extras/dup-finder.wce"}'
+node scripts/screenshots/drive.mjs invoke extension_load_js '{"extensionId":"dup-finder"}'
+```
+
+`demo-tagger` は `.wce` にしてから入れる（`wd.tagger` が入っていれば一時的に無効にしておく）:
+
+```bash
+cd scripts/screenshots/demo-tagger && python ../pack-wce.py ../demo.tagger.wce manifest.json plugins/main.js && cd -
+node scripts/screenshots/drive.mjs invoke extension_install '{"wcePath":"C:/workspace/WhiteCanvas-site/scripts/screenshots/demo.tagger.wce"}'
+node scripts/screenshots/drive.mjs invoke extension_load_js '{"extensionId":"demo.tagger"}'
+```
+
+タグは `recipes/tags-setup.json` が作る（旅行 / 被写体 / 用途 / 季節の 4 本の親と子、写真への付与まで）。
+
+```bash
+node scripts/screenshots/drive.mjs eval scripts/screenshots/recipes/tags-setup.json
+```
+
+## 2. 撮る
+
+ウィンドウは 1600×1000（論理）で起動する。表示倍率 150% の環境では 2400×1500 の画像になり、これが 16:10 の元になる。
+
+典型的な流れ（テーマを変えて、表示モードを変えて、セルを選んで右パネルを開き、途中までスクロールして撮る）:
+
+```bash
+node scripts/screenshots/drive.mjs eval scripts/screenshots/recipes/library-state.json --vars '{"__wcShot":{"theme":"ペーパー","view":1,"panel":true,"scrollTo":2600,"pickWide":true}}'
+node scripts/screenshots/drive.mjs shot light-paper.jpg --to "D:/WhiteCanvas/site-screenshots-src/hero"
+```
+
+撮り終わったら元に戻す（ダーク（標準）・グリッド・先頭・パネル閉）:
+
+```bash
+node scripts/screenshots/drive.mjs eval scripts/screenshots/recipes/library-state.json --vars '{"__wcShot":{"theme":"ダーク（標準）","view":0,"panel":false,"scrollTop":true}}'
+```
+
+### レシピと変数
+
+レシピは `window.__wc*` から条件を読む。`--vars` で先に入れる。
+
+| レシピ | 何をするか | 変数 |
+|---|---|---|
+| `library-state.json` | ライブラリタブの状態をまとめて作る | `__wcShot`: `theme`（テーマカードの表示名。`ダーク（標準）` `グラファイト` `ミッドナイト` `ペーパー` `スノー` `ミスト`）/ `view`（0 グリッド・1 フィット・2 マソンリー）/ `cell`（選ぶセルの番号）/ `panel`（右パネル開閉）/ `pickWide`（見えている中でいちばん横長を選ぶ）/ `scrollTo`（px）/ `scrollTop` |
+| `view-mode.json` | 表示モードだけ切り替える | `__wcViewIdx`、`__wcCloseRight` |
+| `masonry-columns.json` | マソンリーの列数をスライダーで変える | `__wcCols` |
+| `open-viewer.json` / `open-archive.json` | セルをダブルクリックしてビューアーを開く（書庫は `type:archive` で絞ってから） | `__wcCellIdx` |
+| `tags-panel.json` | 検索して 1 枚選び、右パネルのタグ入力欄に候補ツリーを出す | `__wcQuery`、`__wcCellIdx`、`__wcTagQuery` |
+| `tags-dialog.json` → `tags-dialog-check.json` | 右クリック「タグを付与...」のダイアログを開き、京都・秋にチェック | `__wcCellIdx`、`__wcDialogQuery` |
+| `tags-cleanup.json` | 英語の一時タグを消してダイアログを閉じる | — |
+| `search-suggest.json` | 検索バーに文字を入れて候補を出す | `__wcSearchText`（`ext:` など） |
+| `nav-more.json` / `nav-close.json` | アイコンパネルの「…」メニューを開く / 閉じる（ウィンドウを低くしてから） | — |
+| `nav-toolbar.json` / `nav-toolbar-undo.json` | ゴミ箱を右クリックして検索バーの横へ移す / 戻す | `__wcNavShotMenu`（true ならメニューを出した状態で止める） |
+| `notifications.json` / `notifications-clear.json` | 通知センターを開く / 全部消す | `__wcMode`: `notif-open` `notif-close` `masonry` `grid` |
+| `panels.json` | キューモニター（全画像のサムネを再生成して混ませる）・バックアップ設定・通知の失敗項目の削除 | `__wcPanel`: `queue-busy` `queue-close` `backup` `notif-dismiss-error` `notif-close` |
+| `ai-tagger-grid.json` → `ai-tagger-open.json` | `path:Animals` で絞って右クリック「AI でタグを提案...」 | — |
+| `ai-chat-search.json` → `ai-chat-tag.json` → `ai-chat-tidy.json` → `ai-chat-labels.json` | モックに「動物の写真を探して」「最初の 3 枚に「お気に入り」のタグを付けて」と頼み、プロバイダー欄を整えて表示名を Claude に見せる（撮影のための見た目だけの差し替え。`window.__wcRestoreLabels()` で戻る） | — |
+| `mcp-enable.json` | 設定 → MCP サーバー を有効にして稼働中まで待つ | — |
+| `dup-finder-open.json` → `dup-finder-scan.json`（`frame: page`） | 重複ファイルのタブを開いて検索を走らせる。重複は `D:\Pictures` に手でコピーを置いておく | — |
+| `sources-fake-rows.json` | 設定 → ソース の一覧に見本の行（Documents / NAS Archive など）を DOM 上だけ足す。再読み込みで消える | — |
+| `skin-apply-archive.json` | 新しいタブに Archive Shelf を適用する（他の Skin は名前を変える） | — |
+| `ext-panel.json` | 左パネルの Extension 欄を開き直す | — |
+| `switch-tab.json` | タブを名前で切り替える | `__wcTabName` |
+| `screen-guide-list.json` | 「各画面の説明」の一覧画面用。左パネルにフォルダツリーを出し、各部品の位置（画面に対する %）を返す。先に `library-state.json` でセルを選んで右パネルを開いておく（順番が逆だと左パネルが閉じる） | — |
+
+レシピの中の座標（`clientY:1230` など）は 1600×1000 のウィンドウで「ステータスバーのあたり」を外クリックするためのもの。ウィンドウサイズを変えたら合わせる。
+
+### ビューアー（別ウィンドウ）
+
+ビューアーはドライバの `/eval` が届かないので、`cdp-shot.mjs` で CDP ポート（ドライバが 9333 で開く）に直接つなぐ。
+
+```bash
+node scripts/screenshots/drive.mjs eval scripts/screenshots/recipes/open-viewer.json --vars '{"__wcCellIdx":6}'
+node scripts/screenshots/cdp-shot.mjs 9333 viewer "D:/WhiteCanvas/site-screenshots-src/features/viewer-image.jpg" scripts/screenshots/recipes/viewer/wait-image.js
+node scripts/screenshots/cdp-shot.mjs 9333 viewer "D:/WhiteCanvas/site-screenshots-src/features/viewer-detail.jpg" scripts/screenshots/recipes/viewer/detail-panel.js
+```
+
+ビューアーは最大化して撮ってもよい。以前ここに「最大化すると画像が描画されないことがあるので 1280×800 のまま撮る」と書いていたが、原因は最大化ではなかった（本体の T169 / PR #356 で修正済み）:
+
+- 欠けて見えたのは、8MB を超える画像の先頭 8MB しか読み込まれていなかったため。ウィンドウの大きさとは関係が無い
+- 最大化したビューアーがほかのウィンドウの裏にあると、CDP の `Page.captureScreenshot` が返ってこない（実際の画面は正しく描かれている）。`cdp-shot.mjs` は撮る前に `Page.bringToFront` で前面に出し、15 秒返らなければ理由を出して終わる。それでも撮れないときは `win/fg.ps1` で前面に出すか、`win/screencap.ps1` で OS の画面から撮る
+
+サイトの画像は幅 1920 に縮めるので、最大化して撮っても載る大きさは変わらない。ビューアーの既定の大きさ（1280×800）で撮ると、部品が相対的に大きく写って見やすい。
+
+256MB を超える画像は、ビューアーが縮小版（L サイズ）を表示し、上部に注意書きが出る（本体の T171）。撮影用の素材には使わない。
+
+「各画面の説明」のビューアーは `open-archive.json` で書庫を開いてから `recipes/viewer/screen-guide.js`（見開き・右パネル・タイトルバーを出し、各部品の位置を % で返す）で撮る。タイトルバーはルート要素（`#viewer-root`）の `mousemove` で上端 60px 以内のときだけ出る。`open-archive.json` はタブの検索を `type:archive` にするので、撮り終わったら戻す。
+閉じるのは `drive.mjs invoke "plugin:window|close" '{"label":"viewer"}'`。
+
+### Skin
+
+Skin タブの中は `"frame":"skin"` を付けた `/eval` で触る。ステータスバーの件数は Skin が決める（本体の T168 以降。Cinema のホームは件数を出さない）。
+
+## 3. WebP にしてサイトへ
+
+原本は `D:\WhiteCanvas\site-screenshots-src\{home,features,hero}\` に置く（Git には入れない）。
+
+```bash
+# features / home: 幅 1920・q84。変換後の原本は第 2 引数のフォルダへ退避される
+python scripts/screenshots/towebp.py "D:/WhiteCanvas/site-screenshots-src/features" "D:/WhiteCanvas/site-screenshots-src/_originals/features"
+# hero（カバーフロー）: 幅 1280・q80
+python scripts/screenshots/mkhero.py "D:/WhiteCanvas/site-screenshots-src/hero" public/screenshots/hero hero skin-coverflow light-paper
+```
+
+できた `.webp` を `public/screenshots/{home,features,hero,screens}/` に置く。「各画面の説明」（`guide/screens.md`）の番号の位置は、ページの `<ScreenGuide :pins>` に画像に対する % で書く（レシピが返す各部品の位置から決める）。機能一覧への差し込みは `insert-shots.mjs` の `SPECS` に 1 行足して実行する（既存の `<Shots>` 行は消して入れ直すので、何度流してもよい）。
+
+```bash
+node scripts/screenshots/insert-shots.mjs
+```
+
+強調範囲（`mark`）と表示範囲（`focus`）は画像に対する % の `[x, y, w, h]`。枠は常に 16:10 なので、`focus` は `Shots.vue` が枠の比率に広げる。
+
+## 4. 片付け
+
+```bash
+node scripts/screenshots/drive.mjs quit
+```
+
+`taskkill` で止めると Vite が残ってポート 1420 を塞ぐ（本体の `npm run tauri dev` が失敗する）ので、必ず `quit` で止める。
+本体の `default` プロファイルは実データ用。ドライバも `drive.mjs` も `default` では起動しない。

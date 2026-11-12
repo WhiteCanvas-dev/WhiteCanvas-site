@@ -1,0 +1,161 @@
+# Extension 開発の概要
+
+WhiteCanvas は「コアは小さく、機能は Extension で足す」という設計です。右クリックメニューの項目、右パネルの情報欄、AI メタデータの読み取り、Web サイトごとのブックマーク対応、AI チャットの接続先など、多くの機能が Extension として実装されています。このセクションでは、Extension の仕組みと書き方を説明します。
+
+個々の API や Hook の詳細は [JS API 一覧](/reference/api) と [Hook 一覧](/reference/hooks) を参照してください。
+
+## Extension でできること
+
+| やりたいこと | 使う仕組み |
+|------------|-----------|
+| 右クリックメニューに項目を足す | [`app.ui.addContextMenuItem`](/reference/api#app-ui-addcontextmenuitem) |
+| 右パネル・ビューアーの詳細パネルに独自の欄を出す | `app.metadata.set(..., { isHtml: true })`（[データの保存](/develop/data-storage)） |
+| プレビューの四隅にバッジを重ねる | [`app.ui.setPreviewOverlay`](/reference/api#app-ui-setpreviewoverlay) |
+| 左パネルに独自のパネルを置く | `app.ui.registerNavItem` + `app.ui.registerSidePanel`（[画面に機能を足す](/develop/ui#nav-items)） |
+| 広い画面が要る独自のページをタブで開く | manifest の `pages` + `app.tabs.openPage`（[ページタブ](/develop/ui#page-tabs)） |
+| 処理の進み具合や結果を知らせる | `app.notify.post` / `update` / `dismiss`（[通知](/develop/ui#notifications)） |
+| 取り込み時にメタデータを読む・タグを付ける | `media-indexed` / `media-import-tag` などの [Hook](/develop/hooks) |
+| 自分の保存した値で検索できるようにする | manifest の `searchFilters` |
+| 設定画面を用意する | manifest の `settings`（UI はコアが自動生成） |
+| 外部の Web API と通信する | `app.net.fetch` / `app.net.stream`（権限が必要） |
+| 重い処理（画像処理・推論・書庫の読み取り）をする | [Native Runtime](/develop/runtimes) |
+| 他の Extension に機能を提供する | [Extension 間の呼び出し](/develop/extension-calls)（`provides`） |
+| 一覧の見た目を丸ごと変える | [Skin](/develop/skins) |
+
+## Extension・Skin・コア Extension の違い
+
+| 種類 | 役割 | 実行される場所 | 例 |
+|------|------|--------------|-----|
+| **Extension**（Plugin） | 処理を足す。メニュー・パネル・メタデータ・タグ・外部連携など | JS Runtime（QuickJS）または Native Runtime（別プロセス） | `quick-flag`、`youtube.adapter`、`wd.tagger` |
+| **Skin** | 見た目を変える。タブのメイン領域のレイアウトとスタイル | アプリの画面の中の sandbox iframe（隔離された別ドキュメント。[理由](/develop/skin-design)） | `skin-cinema`、`skin-archive` |
+| **コア Extension** | アプリの基本機能を担う Extension。アプリに同梱され、アンインストールできない（無効化は可能） | Extension と同じ | `thumb-image`、`meta-image`、`archive-zip`、`folder-tree` |
+
+コア Extension も仕組みは普通の Extension と同じで、manifest に特別なフラグはありません。どれがコアかはアプリ側の一覧で決まります。アプリに同梱されている Extension の一覧は [同梱 Extension](/bundled-extensions) を参照してください。
+
+Skin と Extension は manifest の `type` で区別します（`"skin"` なら Skin、それ以外は Extension）。Skin は見た目専用で、データを書き換える API を持ちません。
+
+## `.wce` ファイル
+
+Extension の配布形式は `.wce` です。中身はただの ZIP で、拡張子を `.wce` にしたものです。ZIP の直下に `manifest.json` を置きます。
+
+```text
+my-extension.wce   （ZIP）
+├── manifest.json
+├── plugins/
+│   └── main.js
+└── locales/
+    ├── ja.json
+    └── en.json
+```
+
+作り方は [ビルドと配布](/develop/build-and-distribute) を参照してください。
+
+## フォルダ構成
+
+ファイル名・フォルダ名は manifest で指定するので自由ですが、同梱 Extension は次の構成にそろえています。
+
+```text
+my-extension/
+├── manifest.json        # 必須。ID・名前・バージョン・権限など
+├── plugins/
+│   └── main.js          # JS のエントリ（manifest の entry）
+├── locales/             # 翻訳ファイル（manifest の locales）
+│   ├── ja.json
+│   └── en.json
+├── bin/
+│   └── windows/
+│       └── plugin.exe   # Native のエントリ（manifest の nativeEntry）
+└── skin/                # Skin の場合のみ（layout.html など）
+```
+
+`manifest.json` の最小構成は次のとおりです。全フィールドは [manifest.json リファレンス](/reference/manifest) を参照してください。
+
+```json
+{
+  "id": "my-extension",
+  "name": "My Extension",
+  "version": "0.1.0",
+  "minAppVersion": "0.1.0",
+  "entry": "plugins/main.js"
+}
+```
+
+::: warning キー名は camelCase
+manifest のキーはすべて camelCase です（`minAppVersion`・`fileTypes`・`dependsOn`・`nativeEntry` など）。`min_app_version` のように snake_case で書くと無視されます。
+:::
+
+## ライフサイクル
+
+```text
+インストール ─→ 展開・登録 ─→ 有効化 ─→ 翻訳の読み込み ─→ JS の実行（トップレベル）─→ app-started
+                                                                         │
+                                       無効化・アンインストール ←─ Hook・メニュー操作に応答
+```
+
+1. **インストール**: `.wce` をアプリに追加すると、プロファイル内に展開されて登録されます。
+2. **有効化**: インストール直後は有効です。設定画面から無効化・再有効化できます。
+3. **翻訳の読み込み**: manifest の `locales` に書いたファイルが、JS より先に読み込まれます。
+4. **JS の実行**: `entry` のファイルを上から実行します。このとき `app.hooks.register`（Hook の購読）や `app.ext.provide`（公開 API）を登録します。**登録はトップレベルで行ってください**。読み込みが終わった後に登録しても反映されません。
+5. **`app-started`**: アプリ起動時はすべての Extension に、インストール直後・有効化直後はその Extension だけに発火します。メニュー項目の登録など、初期化はここで行うのが定番です。
+6. **動作中**: Hook やメニュー操作に応じてハンドラが呼ばれます。
+7. **無効化**: JS が止まり、Hook・メニュー項目・公開 API の登録が外れ、Native プロセスも終了します。
+8. **アンインストール**: 上記に加えて、その Extension が保存したメタデータ（`app.metadata`）、設定値、`type: "secret"` の設定（OS のキーストア上の値）、展開済みファイルが削除されます。
+
+::: warning 例外を繰り返すと自動で無効化される
+Hook ハンドラで捕まえていない例外が 30 秒以内に 3 回起きると（Native ならプロセスが 3 回異常終了すると）、その Extension は自動で無効化され、通知センターに知らせが出ます。ハンドラ内のエラーは `try` / `catch` で扱ってください。
+:::
+
+## サンドボックス
+
+JS の Extension は、アプリの画面とは切り離された QuickJS（軽量な JavaScript エンジン）の中で動きます。使えるのは言語機能（ES2020 相当）と、コアが注入した `app` オブジェクトと `console` だけです。
+
+| 使えないもの | 代わりに使うもの |
+|------------|----------------|
+| `fetch` / `XMLHttpRequest` | `app.net.fetch` / `app.net.stream`（権限 `net:fetch`）、GET だけなら `app.http.get`（権限 `http:get`） |
+| `setTimeout` / `setInterval` | ありません。Hook を起点に処理を組み立てます |
+| `localStorage` | `app.storage`、`app.metadata`、`app.settings` |
+| `document` / `window` / DOM 操作 | `app.ui.*`（HTML を渡して表示してもらう） |
+| ファイルの直接読み書き | 用途ごとの API（`app.media.getFilePath` など）、または [Native Runtime](/develop/runtimes) |
+| `import` / `require` | ありません。1 ファイルにまとめます |
+
+`app.ui.*` や `isHtml: true` で渡した HTML / SVG は、アプリの画面に入る前に無害化されます。`<script>` / `<iframe>` / `<form>` などの要素、`onclick` のようなイベント属性、`javascript:` の URL は落とされ、見た目に要る要素・フォーム部品・`class` / `style` / `data-*`・`<style>`・SVG の図形は残ります。落とされたものはアプリの DevTools の Console に `[sanitizeExtHtml]` として出ます。動きはすべて Hook（`panel-action` / `modal-action` / `preview-action`）で受け取る設計なので、HTML にスクリプトを書く必要はありません。
+
+`app.*` はすべて**同期呼び出し**です。戻り値はそのまま値として返り、Promise ではありません（`await` は不要です）。失敗すると `Error` が投げられます。エラーコードのプロパティは無いので、必要なら `e.message` を見ます。
+
+```js
+try {
+  app.metadata.set(mediaId, 'checked', '1');
+} catch (e) {
+  // 権限を宣言していない場合などに例外になる
+  console.error('[my-extension] ' + e.message);
+}
+```
+
+`console.log` などの出力は DevTools のコンソールに表示されます（DevTools は [開発者向けの推奨 Extension](/develop/recommended-extensions#devtools) です）。
+
+権限が必要な API は、manifest の `permissions` に宣言しないと呼べません。どの API にどの権限が要るかは [権限一覧](/reference/permissions) を参照してください。
+
+## ソースを読む {#reading-sources}
+
+実際に動く Extension のソースは、次の 2 か所で読めます。
+
+| 対象 | 読める場所 |
+|------|-----------|
+| 同梱 Extension・Skin | インストールすると `<プロファイル>/ext-cache/<ID>/` に展開されます。`.wce` は ZIP なので、展開しても中身を見られます |
+| サンプル（`hello-ext`・`native-test`・`skin-hello` など） | サンプル集として別に公開する予定です（準備中） |
+
+## 次に読むページ
+
+| ページ | 内容 |
+|-------|------|
+| [開発者向けの推奨 Extension](/develop/recommended-extensions) | 開発中に入れておくと便利な Extension（DevTools） |
+| [Runtime（JS / Native / Hybrid）](/develop/runtimes) | 3 種類の実行方式と選び方 |
+| [クイックスタート](/develop/quickstart) | 最小の Extension を作って動かす |
+| [Hook の仕組み](/develop/hooks) | イベントの受け取り方と戻り値による割り込み |
+| [Extension 間の呼び出し](/develop/extension-calls) | 他の Extension に機能を公開する・呼ぶ |
+| [データの保存](/develop/data-storage) | メタデータ・ストレージ・設定の使い分け |
+| [画面に機能を足す](/develop/ui) | ナビ項目・ページタブ・通知 |
+| [多言語対応](/develop/i18n) | 翻訳ファイルと `app.i18n` |
+| [Skin の作り方](/develop/skins) | 見た目を変える Skin |
+| [Skin はなぜこういう作りなのか](/develop/skin-design) | Skin が iframe の中で動き、`api` だけでコアに触れる理由 |
+| [ビルドと配布](/develop/build-and-distribute) | `.wce` の作り方とインストール方法 |

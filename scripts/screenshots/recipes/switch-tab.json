@@ -1,0 +1,1 @@
+{"script":"const sl=(ms)=>new Promise(r=>setTimeout(r,ms)); const name=window.__wcTabName; const t=Array.from(document.querySelectorAll('.tab-bar__tabs .tab-item')).find(e=>e.textContent.trim().startsWith(name)); if(!t) return 'no tab '+name; t.click(); await sl(2500); return 'switched to '+name;"}

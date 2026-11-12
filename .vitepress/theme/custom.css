@@ -1,0 +1,169 @@
+/* ブランドカラー（ウォームコーラル） */
+:root {
+  --vp-c-brand-1: #E87C6E;
+  --vp-c-brand-2: #D96B5D;
+  --vp-c-brand-3: #F09080;
+  --vp-c-brand-soft: rgba(232, 124, 110, 0.12);
+}
+
+/* ライトテーマの配色。ダークテーマ（html.dark）では VitePress 既定の暗色を使う */
+:root:not(.dark) {
+  --vp-c-brand-1: #E87C6E;
+  --vp-c-brand-2: #D96B5D;
+  --vp-c-brand-3: #F09080;
+  --vp-c-brand-soft: rgba(232, 124, 110, 0.12);
+
+  /* 背景：白・オフホワイト */
+  --vp-c-bg: #FFFFFF;
+  --vp-c-bg-soft: #FDF9F7;
+  --vp-c-bg-mute: #F7F3F0;
+
+  /* ボーダー：柔らかく */
+  --vp-c-divider: #EDE8E4;
+  --vp-c-border: #E8E2DD;
+
+  /* 文字色：ブラックではなくダークグレーで柔らかく */
+  --vp-c-text-1: #3D3530;
+  --vp-c-text-2: #7A6E68;
+  --vp-c-text-3: #A89F99;
+
+  /* ナビゲーション */
+  --vp-nav-bg-color: rgba(255, 255, 255, 0.88);
+
+  /* ボタン */
+  --vp-button-brand-bg: #E87C6E;
+  --vp-button-brand-hover-bg: #D96B5D;
+  --vp-button-brand-border: transparent;
+  --vp-button-brand-text: #FFFFFF;
+  --vp-button-alt-bg: #F7F3F0;
+  --vp-button-alt-hover-bg: #EDE8E4;
+  --vp-button-alt-border: #E8E2DD;
+  --vp-button-alt-text: #3D3530;
+
+  /* コードブロック */
+  --vp-code-bg: #FDF9F7;
+  --vp-code-block-bg: #FDF9F7;
+}
+
+/* ナビゲーション */
+html:not(.dark) .VPNav {
+  border-bottom: 1px solid #EDE8E4 !important;
+  backdrop-filter: blur(12px);
+}
+
+/* サイドバー */
+html:not(.dark) .VPSidebar {
+  background: #FEFCFB !important;
+  border-right: 1px solid #EDE8E4 !important;
+}
+
+/* フッター */
+html:not(.dark) .VPFooter {
+  background: #FDF9F7 !important;
+  border-top: 1px solid #EDE8E4 !important;
+  color: #9B8F88 !important;
+}
+
+/* リンク色 */
+a {
+  color: var(--vp-c-brand-1);
+}
+
+a:hover {
+  color: var(--vp-c-brand-2);
+}
+
+/* コード文字色 */
+html:not(.dark) .vp-code {
+  color: #C4624A !important;
+  background: #FDF0ED !important;
+}
+
+/* API / Hook 一覧ページは表が横に長いので、本文の最大幅を外して画面幅を使う */
+.catalog-page .VPDoc .container,
+.catalog-page .VPDoc .content,
+.catalog-page .VPDoc .content-container {
+  max-width: none !important;
+}
+
+/* ダークテーマ：ブランド色を暗い背景で読める明るさに寄せる */
+.dark {
+  --vp-c-brand-1: #F09080;
+  --vp-c-brand-2: #E87C6E;
+  --vp-c-brand-3: #D96B5D;
+  --vp-c-brand-soft: rgba(240, 144, 128, 0.16);
+  --vp-button-brand-bg: #E87C6E;
+  --vp-button-brand-hover-bg: #D96B5D;
+  --vp-button-brand-text: #FFFFFF;
+}
+
+/*
+ * サイドバーの各ページの下に付けた見出し（config.ts の withHeadingLookup）は、開いているページの分だけ出す。
+ * VitePress は表示中のページの項目に is-active、その見出しが選ばれているときに has-active を付ける
+ */
+.VPSidebarItem.level-1:not(.is-active):not(.has-active) > .items {
+  display: none;
+}
+
+.VPSidebarItem.level-2 .text {
+  font-size: 13px;
+  line-height: 20px;
+}
+
+.VPSidebarItem.level-2 > .item {
+  padding: 2px 0;
+}
+
+/*
+ * サイドバーのページ内見出しは、いま読んでいる位置の項目に色を付ける（sidebarScrollSpy.ts が data 属性を付ける）。
+ * VitePress 標準の is-active は URL の # で決まり、スクロールしても残り続けるので、見出し項目では打ち消す
+ */
+.VPSidebarItem.level-2.is-active > .item .link > .text {
+  color: var(--vp-c-text-2);
+}
+
+.VPSidebarItem.level-2.is-active > .item > .indicator {
+  background-color: transparent;
+}
+
+.VPSidebarItem.level-2[data-scroll-active] > .item .link > .text {
+  color: var(--vp-c-brand-1);
+}
+
+.VPSidebarItem.level-2[data-scroll-active] > .item > .indicator {
+  background-color: var(--vp-c-brand-1);
+}
+
+/* トップページは導入だけなので、ヘッダーの検索欄は出さない（index.md の pageClass: home-page）。各ページでは表示する */
+.home-page .VPNavBarSearch {
+  display: none;
+}
+
+/*
+ * ヘッダーのロゴ（月）とサイト名は、メニューより一回り大きくしてブランドとして目立たせる（Slack のトップを参考）。
+ * サイト名はトップページの見出しと同じ Outfit にそろえる
+ */
+:root {
+  --vp-nav-logo-height: 32px;
+}
+
+.VPNavBarTitle a.title {
+  font-family: 'Outfit', var(--vp-font-family-base);
+  font-size: 21px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.VPNavBarTitle a.title .logo {
+  margin-right: 10px;
+}
+
+@media (max-width: 767px) {
+  :root {
+    --vp-nav-logo-height: 28px;
+  }
+
+  .VPNavBarTitle a.title {
+    font-size: 19px;
+  }
+}

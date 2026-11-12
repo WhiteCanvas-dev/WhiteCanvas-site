@@ -1,0 +1,9 @@
+node_modules/
+.vitepress/dist/
+.vitepress/cache/
+
+# VitePress のビルド中にできる一時ファイル
+.vitepress/data/*.timestamp-*.mjs
+
+# 撮影用タガーのビルド産物（scripts/screenshots/README.md）
+scripts/screenshots/*.wce

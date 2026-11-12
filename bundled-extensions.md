@@ -1,0 +1,191 @@
+# 同梱 Extension
+
+WhiteCanvas に同梱されている公式の Extension の一覧です。表示名は Extension 欄に表示される名前です。
+
+## Extension の種類
+
+| 種類 | インストール | 無効化 | アンインストール | 更新 |
+|------|------|------|------|------|
+| **コア Extension** | アプリに同梱され、常にインストールされている | できる（関係する機能が止まるため警告が出る） | できない | アプリに同梱された版が変わると自動で入れ替わる |
+| **通常 Extension（自動インストール）** | 初回起動時に自動でインストールされる | できる | できる | 同梱された版のほうが新しいときだけ自動で更新される |
+
+コア Extension は、サムネイル生成やメタデータ取得のように、ほかの機能の前提となる処理を担当します。そのほかの機能は通常 Extension なので、使わないものは無効化・アンインストールできます。
+
+### Extension 欄での表示
+
+Extension 欄では、関係のある Extension を 2 つの方法でまとめて表示します。
+
+| まとめ方 | 意味 | 例 |
+|------|------|------|
+| **グループ** | 同じ分野の Extension を、折りたたみできる 1 つの見出しの下に並べます。並ぶ Extension どうしはそれぞれ単独で動きます。 | 「ai」の下に AI Meta（A1111 / ComfyUI） |
+| **親子** | ほかの Extension（本体）がないと動かない Extension（子）を、本体の下に枝線でぶら下げて表示します。 | 「Web ブックマーク登録」の下に YouTube Adapter、「AI Chat」の下に Claude Provider / OpenAI Compatible Provider、「AI Tagger」の下に WD Tagger v3 |
+
+- グループの中では、親子 → 単独の Extension の順に並びます。
+- 本体が無効になっている、またはインストールされていないときは、子の行に注意が表示されます。子が自動で無効になることはありません。
+- グループ名は、各 Extension の鉛筆ボタンから変更できます。本体のグループを変えると、子も一緒に移ります（子だけを別のグループに移すことはできません）。
+
+::: details Extension を作る人向け
+グループは manifest の `group`、親子は `dependsOn` で決まります。詳しくは manifest リファレンスの [`group`](/reference/manifest#group) と [`dependsOn`](/reference/manifest#dependson) を参照してください。
+:::
+
+## Runtime について
+
+Extension は、プログラムが動く環境（Runtime）によって 3 種類に分かれます。
+
+| Runtime | 説明 |
+|------|------|
+| **JS** | アプリ内蔵の JavaScript エンジンで動きます。追加のプログラムは不要です。 |
+| **Native** | Extension に含まれる実行ファイルを別プロセスで動かします。現在の公式 Extension に含まれているのは Windows 用の実行ファイルです。実行ファイルはあなたの権限で動き、アプリは制限できないので、同梱以外の Native Extension は信頼できる配布元のものだけを入れてください。 |
+| **Hybrid** | JS と Native の両方を使います。UI や設定は JS、重い処理は Native が担当します。 |
+
+詳しくは [Runtime の選び方](/develop/runtimes) を参照してください。
+
+## コア Extension
+
+| 表示名 | ID | Runtime |
+|------|------|------|
+| [Thumb Image](#thumb-image) | `thumb-image` | JS |
+| [Meta Image](#meta-image) | `meta-image` | JS |
+| [Meta Video](#meta-video) | `meta-video` | JS |
+| [Video Contact Sheet](#video-contact-sheet) | `video-contact-sheet` | JS |
+| [Sprite Video](#sprite-video) | `sprite-video` | JS |
+| [ZIP/CBZ アーカイブハンドラ](#archive-zip) | `archive-zip` | Hybrid |
+| [Folder Tree](#folder-tree) | `folder-tree` | JS |
+| [Web ブックマーク登録](#web-bookmark) | `web-bookmark` | JS |
+
+### Thumb Image {#thumb-image}
+
+`thumb-image` · JS
+
+サムネイル生成の入り口を受け持ちます。サムネイルが必要なメディアを生成キューに積み、アプリ本体がバックグラウンドで並列に生成します。無効にすると、新しいメディアのサムネイルが作られなくなります。
+
+### Meta Image {#meta-image}
+
+`meta-image` · JS
+
+画像の幅・高さ・フォーマット・EXIF（撮影日時・カメラ・露出・位置情報など）を読み取り、右パネルに表示できるようにします。JPEG・PNG・WebP・GIF・TIFF など多くの形式に対応しています。
+
+### Meta Video {#meta-video}
+
+`meta-video` · JS
+
+動画の再生時間・解像度・コーデック・フレームレート・ビットレートなどを読み取り、代表フレームからサムネイルを作ります。MP4・MKV・WebM・AVI・MOV・TS など幅広い形式に対応しています。処理にはアプリに同梱されている ffmpeg / ffprobe を使います。
+
+### Video Contact Sheet {#video-contact-sheet}
+
+`video-contact-sheet` · JS
+
+動画から複数のフレームを並べた「コンタクトシート」を生成し、右パネルに表示します。フレームをダブルクリックすると、その位置から再生できます。取り込み時の自動生成は設定の「パフォーマンス」でオン / オフでき、右クリックから再生成もできます。生成済みのメディアにはバッジが表示されます（表示位置は設定で変更可能）。
+
+### Sprite Video {#sprite-video}
+
+`sprite-video` · JS
+
+ビューアーのシークバーにカーソルを乗せたときのプレビュー画像（スプライト）を動画ごとに生成します。取り込み時の自動生成は設定の「パフォーマンス」でオン / オフでき、右クリックから再生成もできます。生成済みのメディアにはバッジが表示されます。
+
+### ZIP/CBZ アーカイブハンドラ {#archive-zip}
+
+`archive-zip` · Hybrid
+
+ZIP・CBZ 書庫をバーチャル展開し、中の画像・動画を個別のメディアとして登録します。表紙のサムネイル作成、ビューアーでの直接閲覧、ソース設定による自動展開、書庫が更新されたときの中身の追従にも対応しています。書庫の読み取りは Native 側が担当します。
+
+### Folder Tree {#folder-tree}
+
+`folder-tree` · JS
+
+アイコンパネルにフォルダのボタンを追加し、ソースごとのフォルダツリーを左パネルに表示します。フォルダをクリックすると、そのフォルダ（サブフォルダを含む）に絞り込めます。検索バーで `library:`（ソース）や `folder:`（フォルダ）の候補も表示します。
+
+### Web ブックマーク登録 {#web-bookmark}
+
+`web-bookmark` · JS
+
+アイコンパネルのボタンから URL を入力して、Web ページや動画をライブラリに登録します。ページのタイトルとサムネイルは登録時に取得されます。YouTube などサイトごとの対応はアダプター Extension（下記）が追加します。
+
+## 通常 Extension（自動インストール）
+
+初回起動時に自動でインストールされる Extension です。使わない場合は無効化・アンインストールできます。
+
+| 表示名 | ID | Runtime |
+|------|------|------|
+| [AI Meta — Stable Diffusion / A1111](#ai-meta-a1111) | `ai-meta-a1111` | JS |
+| [AI Meta — ComfyUI](#ai-meta-comfyui) | `ai-meta-comfyui` | JS |
+| [AI Chat](#ai-chat) | `ai-chat` | JS |
+| [Claude Provider](#claude-provider) | `claude.provider` | JS |
+| [OpenAI Compatible Provider](#openai-provider) | `openai.provider` | JS |
+| [AI Tagger](#ai-tagger) | `ai-tagger` | JS |
+| [WD Tagger v3](#wd-tagger) | `wd.tagger` | Hybrid |
+| [YouTube Adapter](#youtube-adapter) | `youtube.adapter` | JS |
+| [Web Image Adapter](#web-image-adapter) | `web-image.adapter` | JS |
+| [SD Launcher](#sd-launcher) | `sd-launcher` | JS |
+
+### AI Meta — Stable Diffusion / A1111 {#ai-meta-a1111}
+
+`ai-meta-a1111` · JS
+
+Stable Diffusion WebUI（A1111）形式で PNG に保存されたプロンプト・ネガティブプロンプト・モデル・生成パラメータを読み取ります。読み取った内容は右パネルとビューアーに整理して表示され、`prompt:` `negative:` `model:` や全文検索で探せます。LoRA や重み付け構文の強調表示、長いプロンプトの折りたたみは設定で切り替えられます。
+
+### AI Meta — ComfyUI {#ai-meta-comfyui}
+
+`ai-meta-comfyui` · JS
+
+ComfyUI が PNG に保存したワークフローから、KSampler ノードにつながるプロンプト・モデル・生成パラメータを読み取ります。表示・検索・設定項目は A1111 版と同じです。
+
+### AI Chat {#ai-chat}
+
+`ai-chat` · JS
+
+左パネルにチャットを追加し、自然な言葉でライブラリの検索・タグ付け・評価・メモの設定を頼めます。書き込みの前に確認する設定（既定でオン）、システムプロンプトの追記、選択中のサムネイルの添付（添付した画像は AI サービスに送られます）を設定できます。
+
+**必要なもの**：プロバイダー Extension（Claude Provider または OpenAI Compatible Provider）と、その接続設定。
+
+### Claude Provider {#claude-provider}
+
+`claude.provider` · JS
+
+AI Chat の接続先として、Anthropic の Claude（Messages API）を使えるようにします。ストリーミング表示・ツール呼び出し・画像入力に対応しています。モデルは API キーを保存すると一覧から選べます。
+
+**必要なもの**：Anthropic の API キー（OS の資格情報ストアに保存されます）。
+
+### OpenAI Compatible Provider {#openai-provider}
+
+`openai.provider` · JS
+
+AI Chat の接続先として、OpenAI の Chat Completions API と、その互換 API を使えるようにします。ベース URL を変えれば、OpenRouter・Groq・DeepSeek などのサービスや、LM Studio・ollama などのローカル実行環境にも接続できます。表示名は接続先に合わせて変更できます。
+
+**必要なもの**：接続先のベース URL と、必要に応じて API キー。
+
+### AI Tagger {#ai-tagger}
+
+`ai-tagger` · JS
+
+画像に Danbooru 形式のタグを AI で提案・付与します。右クリックの「AI でタグを提案...」で候補ダイアログを開き、カテゴリ（一般・キャラクター・作品・絵師・メタ）ごとに確認して付与します。しきい値（自動判定の MCut も可）、除外リスト、置換表、カテゴリごとの親タグなどを設定できます。
+
+AI が判定したレーティングは、表示名に置き換えて扱います。既定では `explicit` が NSFW、それ以外（`general` / `sensitive` / `questionable`）が SFW で、対応は設定で変えられます。右パネルの表示・`airating:` での検索（例 `airating:NSFW`）・タグ名には同じ表示名を使います。レーティングをタグとして付けるか（既定はオフ。付けると `レーティング/NSFW` のような形）、右パネルに表示するか（既定はオン）も設定で選べます。
+
+**必要なもの**：推論を担当するタガー Extension（WD Tagger v3）。
+
+### WD Tagger v3 {#wd-tagger}
+
+`wd.tagger` · Hybrid
+
+SmilingWolf 氏の WD v3 系タガー（Danbooru 形式タグの分類モデル）をパソコンの中で動かし、AI Tagger に推論機能を提供します。CPU で動くため GPU は不要で、画像を外部に送ることもありません。モデルは ViT（軽量・既定）・ConvNeXt・SwinV2・EVA02-Large（高精度・大きい）から選べます。
+
+**必要なもの**：AI Tagger。初回利用時にモデル（約 380 MB〜1.3 GB）と ONNX Runtime（約 80 MB）を Hugging Face / GitHub からダウンロードします（設定で自動ダウンロードをオフにもできます）。
+
+### YouTube Adapter {#youtube-adapter}
+
+`youtube.adapter` · JS
+
+YouTube の URL を Web ブックマークとして登録したときに、投稿者・タイトル・概要・再生数・投稿日などを取得し、全文検索の対象にします。`author:`（投稿者）と `site:`（サイト名）で検索できるようになります。
+
+### Web Image Adapter {#web-image-adapter}
+
+`web-image.adapter` · JS
+
+画像の直リンク URL（`.jpg` `.png` `.webp` など）を Web ブックマークとして登録したときに、その画像からサムネイルを作り、ビューアーで表示できるようにします。
+
+### SD Launcher {#sd-launcher}
+
+`sd-launcher` · JS
+
+パソコンの中で動いている Web ツール（既定は `http://localhost:7860` の Stable Diffusion WebUI）を、WhiteCanvas のタブの中に開きます。右クリックメニューと、タブバーの URL 入力の候補から開けます。URL とタブ名は設定で変更できます。

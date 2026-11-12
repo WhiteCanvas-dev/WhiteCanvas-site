@@ -1,0 +1,29 @@
+{
+  "name": "whitecanvas-site",
+  "version": "1.0.0",
+  "description": "WhiteCanvas official website",
+  "scripts": {
+    "dev": "vitepress dev",
+    "sync-api": "node scripts/sync-extension-api.mjs",
+    "prebuild": "npm run sync-api",
+    "build": "vitepress build",
+    "postbuild": "npm run check-anchors",
+    "check-anchors": "node scripts/check-anchors.mjs",
+    "preview": "vitepress preview"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/WhiteCanvas-dev/WhiteCanvas-site.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "module",
+  "bugs": {
+    "url": "https://github.com/WhiteCanvas-dev/WhiteCanvas-site/issues"
+  },
+  "homepage": "https://github.com/WhiteCanvas-dev/WhiteCanvas-site#readme",
+  "devDependencies": {
+    "vitepress": "^1.6.4"
+  }
+}

@@ -1,0 +1,528 @@
+<script setup lang="ts">
+import { computed } from 'vue'
+import { useData, withBase } from 'vitepress'
+import ChangelogList from './ChangelogList.vue'
+import Shots from './Shots.vue'
+import HeroFlow from './HeroFlow.vue'
+
+// トップページ。推しポイントを 1 つずつ大きなセクションにして、文章とスクリーンショットを並べる。
+// スクリーンショットは public/screenshots/home/ に置き、POINT_IMAGES（または Point.image）に public/ からの
+// パスを書く（無いセクションは同じ大きさの枠だけを出す）。クリックで拡大できる（Shots.vue）
+
+interface Point {
+  id: string
+  title: string
+  body: string
+  link: { text: string; href: string }
+  /** public/ からのパス（例: '/screenshots/home/search.webp'）。無ければ POINT_IMAGES、それも無ければ枠だけを出す */
+  image?: string
+}
+
+/** 1 つの推しポイントに出すスクリーンショット。複数ならスライドショーになる（Shots.vue） */
+interface PointShot {
+  src: string
+  label?: string
+  /** 強調する範囲（画像に対する % の [x, y, w, h]）。Shots.vue 参照 */
+  mark?: [number, number, number, number]
+  /** 枠に出す範囲。省略すると mark の周りを出す */
+  focus?: [number, number, number, number]
+}
+
+interface Copy {
+  eyebrow: string
+  title: string
+  lead: string
+  download: string
+  guide: string
+  placeholder: string
+  newsTitle: string
+  newsAll: string
+  points: Point[]
+}
+
+/** 推しポイントごとのスクリーンショット（ja / en 共通。画面は日本語 UI） */
+/**
+ * 冒頭のカバーフローに流す画面（Skin・表示モードを取り混ぜる）。ラベルは ja / en。
+ * 画像は public/screenshots/hero/（幅 1280px の軽量版）。ライトテーマの画面は撮り直してから足す
+ */
+const HERO_ITEMS: { src: string; ja: string; en: string }[] = [
+  { src: '/screenshots/hero/hero.webp', ja: 'デフォルト表示（ダーク）', en: 'Default view (Dark)' },
+  { src: '/screenshots/hero/skin-coverflow.webp', ja: 'Skin: CoverFlow', en: 'Skin: CoverFlow' },
+  { src: '/screenshots/hero/light-paper.webp', ja: 'テーマ: ペーパー（フィット表示）', en: 'Theme: Paper (fit view)' },
+  { src: '/screenshots/hero/skin-cinema.webp', ja: 'Skin: Cinema', en: 'Skin: Cinema' },
+  { src: '/screenshots/hero/light-snow.webp', ja: 'テーマ: スノー（マソンリー表示）', en: 'Theme: Snow (masonry view)' },
+  { src: '/screenshots/hero/skin-archive.webp', ja: 'Skin: Archive Shelf', en: 'Skin: Archive Shelf' },
+]
+const POINT_IMAGES: Record<string, PointShot[]> = {
+  // フォルダツリー（左パネル）
+  'files-stay': [{ src: '/screenshots/home/files-stay.webp', mark: [3.7, 13.6, 19.1, 61.4], focus: [0, 4, 50, 80] }],
+  // 枚数の多さが伝わる 7 列のマソンリー表示（強調なし）
+  fast: [{ src: '/screenshots/features/view-masonry.webp' }],
+  // 右パネルの AI メタデータ
+  'ai-images': [{ src: '/screenshots/home/ai-images.webp', mark: [67.5, 52, 32, 39.5] }],
+  // 書庫（1 行目の左 4 つ。書庫のバッジ）と、その中身（立方体のバッジ）が並ぶ一覧。両方が入るよう少し引いて、強調はしない
+  archives: [{ src: '/screenshots/home/archives.webp', focus: [0, 8, 78, 78] }],
+  // 左パネルの AI チャット
+  'ai-chat': [{ src: '/screenshots/home/ai-chat.webp', mark: [3.5, 12.5, 19.5, 85], focus: [0, 6, 48, 80] }],
+  // 設定 → MCP サーバー の上半分
+  mcp: [{ src: '/screenshots/home/mcp.webp', mark: [14.5, 6.5, 38.5, 43.5] }],
+  // 左パネルの Extension 一覧
+  extensions: [{ src: '/screenshots/home/extensions.webp', mark: [3.5, 12.5, 19.5, 85], focus: [0, 6, 48, 80] }],
+  // Skin は 3 種をスライドショーで見せる（できることページと同じ画像。間隔は SLIDESHOW_MS）
+  skins: [
+    { src: '/screenshots/features/skin-coverflow.webp', label: 'CoverFlow' },
+    { src: '/screenshots/features/skin-cinema.webp', label: 'Cinema' },
+    { src: '/screenshots/features/skin-archive.webp', label: 'Archive Shelf' },
+  ],
+  // 設定 → ソース（ローカル / 別ドライブ / NAS のフォルダが並ぶ）
+  local: [{ src: '/screenshots/home/local.webp', mark: [14, 10.5, 47, 40] }],
+}
+/** 複数枚のポイントは、タブではなくこの間隔のスライドショーにする */
+const SLIDESHOW_MS = 4000
+
+const ja: Copy = {
+  eyebrow: 'WhiteCanvas',
+  title: 'すべての画像・動画を、\n1 枚のキャンバスに。',
+  lead: 'ローカルに置いたままのファイルを、高速に整理・検索・閲覧。\nExtension で、あなただけの管理環境を組み立てられます。',
+  download: 'ダウンロード',
+  guide: 'できることを見る',
+  placeholder: 'スクリーンショット',
+  newsTitle: '最新情報',
+  newsAll: 'すべての更新情報',
+  points: [
+    {
+      id: 'files-stay',
+      title: 'ファイルは、置いた場所のまま',
+      body: 'フォルダを登録するだけで取り込み、追加・移動・削除も監視して追従します。元のフォルダ構造はそのままに、タグ・評価・検索を重ねて管理できます。',
+      link: { text: 'ライブラリとソース', href: '/guide/features#library-and-sources' },
+    },
+    {
+      id: 'fast',
+      title: '数十万件でも、軽く速く',
+      body: '全文検索のインデックスと仮想スクロールで、大きなライブラリや NAS 上のファイルでも快適に動きます。サムネイルはバックグラウンドで作られます。',
+      link: { text: '検索', href: '/guide/features#search' },
+    },
+    {
+      id: 'ai-images',
+      title: 'AI 生成画像のために',
+      body: 'A1111・ComfyUI のプロンプトやモデルを自動で読み取り、`prompt:` や `model:` で絞り込めます。ローカルの AI による自動タグ付けにも対応しています。',
+      link: { text: 'AI メタデータ', href: '/guide/features#ai-metadata' },
+    },
+    {
+      id: 'archives',
+      title: '書庫も、開かずにそのまま',
+      body: 'ZIP・CBZ の中の画像を、展開せずに 1 枚ずつのメディアとして扱えます。タグ付けも検索も、ほかのファイルと同じです。',
+      link: { text: '書庫のバーチャル展開', href: '/guide/features#virtual-expansion-of-archives' },
+    },
+    {
+      id: 'ai-chat',
+      title: '話しかけるだけで、整理が進む',
+      body: '「先月取り込んだ夕焼けの写真を探して、風景タグを付けて」。アプリの中のチャットに頼めば、検索・タグ付け・評価までまとめて片付きます。Claude のほか OpenAI 互換のサービスやローカルの AI も使えます。',
+      link: { text: 'AI チャット', href: '/guide/features#ai-chat' },
+    },
+    {
+      id: 'mcp',
+      title: 'いつもの AI から、ライブラリへ',
+      body: '内蔵の MCP サーバーで、Claude Desktop など MCP に対応した AI アプリからライブラリを検索・整理できます。接続はこのパソコンの中だけで、AI に見せる範囲も絞れます。',
+      link: { text: 'MCP サーバー', href: '/guide/features#mcp-server' },
+    },
+    {
+      id: 'extensions',
+      title: 'Extension で、自分の道具に',
+      body: '機能の多くは Extension です。必要なものだけを入れて、使わないものは外せます。新しい生成ツールや Web サービスへの対応も、Extension を足すだけです。',
+      link: { text: 'Extension 開発', href: '/develop/' },
+    },
+    {
+      id: 'skins',
+      title: '見た目も、中身に合わせて',
+      body: 'Skin で、タブごとに見た目とレイアウトをまるごと変えられます。写真は高密度のグリッドで、動画は横に流れる棚で、漫画は本棚で。配色も Skin ごとに選べ、自分で作ることもできます。',
+      link: { text: 'Skin', href: '/guide/features#skins' },
+    },
+    {
+      id: 'local',
+      title: 'データは、すべて手元に',
+      body: 'クラウドのアカウントは不要で、ライブラリ・サムネイル・設定はパソコンの中に保存されます。profiles フォルダを置けば、フォルダごと持ち運べます。',
+      link: { text: 'ダウンロード', href: '/download' },
+    },
+  ],
+}
+
+const en: Copy = {
+  eyebrow: 'WhiteCanvas',
+  title: 'All your images and videos,\non a single canvas.',
+  lead: 'Organize, search, and browse files right where they are —\nfast. Build your own setup with extensions.',
+  download: 'Download',
+  guide: 'See what it can do',
+  placeholder: 'Screenshot',
+  newsTitle: 'Latest updates',
+  newsAll: 'All updates',
+  points: [
+    {
+      id: 'files-stay',
+      title: 'Your files stay where they are',
+      body: 'Register a folder and its files are imported; additions, moves and deletions are followed automatically. Tags, ratings and search sit on top of your existing folder structure.',
+      link: { text: 'Library and sources', href: '/en/guide/features#library-and-sources' },
+    },
+    {
+      id: 'fast',
+      title: 'Fast, even with hundreds of thousands',
+      body: 'A full-text index and virtual scrolling keep large libraries — and files on a NAS — responsive. Thumbnails are generated in the background.',
+      link: { text: 'Search', href: '/en/guide/features#search' },
+    },
+    {
+      id: 'ai-images',
+      title: 'Made for AI-generated images',
+      body: 'Prompts and models from A1111 and ComfyUI are read automatically and searchable with `prompt:` and `model:`. Local AI tagging is supported too.',
+      link: { text: 'AI metadata', href: '/en/guide/features#ai-metadata' },
+    },
+    {
+      id: 'archives',
+      title: 'Archives, without unpacking',
+      body: 'Images inside ZIP and CBZ archives become individual media items without extracting anything. Tag and search them like any other file.',
+      link: { text: 'Virtual expansion', href: '/en/guide/features#virtual-expansion-of-archives' },
+    },
+    {
+      id: 'ai-chat',
+      title: 'Just ask, and it gets organized',
+      body: '“Find the sunset photos I imported last month and tag them landscape.” Ask the built-in chat, and searching, tagging and rating are handled in one go. It works with Claude, OpenAI-compatible services and local AI.',
+      link: { text: 'AI chat', href: '/en/guide/features#ai-chat' },
+    },
+    {
+      id: 'mcp',
+      title: 'Your library, from the AI you already use',
+      body: 'The built-in MCP server lets Claude Desktop and other MCP-compatible AI apps search and organize your library. Connections stay on this computer, and you choose what the AI can see.',
+      link: { text: 'MCP server', href: '/en/guide/features#mcp-server' },
+    },
+    {
+      id: 'extensions',
+      title: 'Make it your own with extensions',
+      body: 'Most features are extensions: install only what you need and remove the rest. Supporting a new generator or web service is just another extension.',
+      link: { text: 'Extension development', href: '/en/develop/' },
+    },
+    {
+      id: 'skins',
+      title: 'A look that fits what you collect',
+      body: 'Skins change the look and layout of each tab entirely — a dense grid for photos, scrolling shelves for videos, a bookshelf for manga. Each skin has its own color themes, and you can build your own.',
+      link: { text: 'Skins', href: '/en/guide/features#skins' },
+    },
+    {
+      id: 'local',
+      title: 'Your data stays with you',
+      body: 'No cloud account needed — your library, thumbnails and settings live on your machine. Add a profiles folder and you can carry the whole thing around.',
+      link: { text: 'Download', href: '/en/download' },
+    },
+  ],
+}
+
+const { lang } = useData()
+const copy = computed(() => (lang.value.startsWith('ja') ? ja : en))
+const prefix = computed(() => (lang.value.startsWith('ja') ? '' : '/en'))
+const heroItems = computed(() =>
+  HERO_ITEMS.map((it) => ({ src: it.src, label: lang.value.startsWith('ja') ? it.ja : it.en })),
+)
+const points = computed(() =>
+  copy.value.points.map((p) => {
+    const shots: PointShot[] | undefined = p.image ? [{ src: p.image }] : POINT_IMAGES[p.id]
+    // alt はポイントの見出し。タブがあるときはラベルも添える
+    return { ...p, shots: shots?.map((s) => ({ ...s, alt: s.label ? `${p.title}: ${s.label}` : p.title })) }
+  }),
+)
+
+/** `code` だけをインラインのコードとして描く（文言はこのファイルの固定文字列なので HTML エスケープ以外は不要） */
+function renderInline(text: string): string {
+  const escaped = text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+  return escaped.replace(/`([^`]+)`/g, '<code>$1</code>')
+}
+</script>
+
+<template>
+  <div class="wc-home">
+    <header class="hero">
+      <p class="eyebrow">{{ copy.eyebrow }}</p>
+      <h1 class="title">{{ copy.title }}</h1>
+      <p class="lead">{{ copy.lead }}</p>
+      <div class="actions">
+        <a class="btn primary" :href="withBase(`${prefix}/download`)">{{ copy.download }}</a>
+        <a class="btn ghost" :href="withBase(`${prefix}/guide/features`)">{{ copy.guide }} →</a>
+      </div>
+      <HeroFlow :items="heroItems" />
+    </header>
+
+    <section v-for="p in points" :id="p.id" :key="p.id" class="point">
+      <div class="point-text">
+        <h2 class="point-title">{{ p.title }}</h2>
+        <p class="point-body" v-html="renderInline(p.body)" />
+        <a class="point-link" :href="withBase(p.link.href)">{{ p.link.text }} →</a>
+      </div>
+      <Shots v-if="p.shots" class="point-shot" :items="p.shots" :auto="SLIDESHOW_MS" />
+      <div v-else class="shot" role="img" :aria-label="`${copy.placeholder}: ${p.title}`">
+        <span class="shot-label">{{ copy.placeholder }}</span>
+      </div>
+    </section>
+
+    <!-- 更新情報（changelog/*.md）の新しいものから 3 件。追加は changelog/ にファイルを置くだけ -->
+    <section class="news">
+      <div class="news-head">
+        <h2 class="news-title">{{ copy.newsTitle }}</h2>
+        <a class="point-link" :href="withBase(`${prefix}/changelog/`)">{{ copy.newsAll }} →</a>
+      </div>
+      <ChangelogList :limit="3" />
+    </section>
+  </div>
+</template>
+
+<style scoped>
+/*
+ * 文字組みは Cursor のトップページを参考に、見出しも本文も太くしない（和文は 500）。
+ * 字間はわずかに詰め、説明文は見出しと同じ大きさで色だけを薄くする
+ */
+.wc-home {
+  --home-font: 'Zen Kaku Gothic New', var(--vp-font-family-base);
+  --home-max: 1440px;
+  max-width: var(--home-max);
+  margin: 0 auto;
+  padding: 0 24px 96px;
+  font-family: var(--home-font);
+  font-feature-settings: 'palt';
+  color: var(--vp-c-text-1);
+}
+
+.hero {
+  padding: 96px 0 72px;
+}
+
+.eyebrow {
+  margin: 0 0 24px;
+  font-family: 'Outfit', var(--home-font);
+  font-size: clamp(34px, 3.8vw, 54px);
+  line-height: 1.1;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  /* 始まりと終わりを同じ色にしたグラデーションを横に並べて流す（つなぎ目が見えないように） */
+  background: linear-gradient(90deg, #e87c6e, #f0a857, #6bbf8a, #4a90e2, #9b7ec8, #e06090, #e87c6e);
+  background-size: 300% auto;
+  background-repeat: repeat-x;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation: home-gradient 20s linear infinite;
+  width: fit-content;
+}
+
+/*
+ * 背景の幅は文字の 3 倍なので、background-position の % は (文字幅 - 背景幅) = -2 倍の幅に対する割合になる。
+ * 150% でちょうど背景 1 枚分（3 倍の幅）ずれ、次の 1 枚の先頭と同じ見た目になるので、最初に戻っても色が飛ばない。
+ * 以前の 100% では 2 倍分しかずれず、ループの境目で色がパッと切り替わっていた
+ */
+@keyframes home-gradient {
+  from {
+    background-position: 0% center;
+  }
+  to {
+    background-position: 150% center;
+  }
+}
+
+.title {
+  margin: 0;
+  max-width: 20em;
+  font-size: clamp(32px, 4.4vw, 52px);
+  line-height: 1.25;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  white-space: pre-line;
+  word-break: auto-phrase;
+}
+
+.lead {
+  margin: 24px 0 0;
+  max-width: 36em;
+  font-size: clamp(16px, 1.6vw, 19px);
+  line-height: 1.8;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  color: var(--vp-c-text-2);
+  white-space: pre-line;
+  word-break: auto-phrase;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 32px;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  height: 44px;
+  padding: 0 22px;
+  border-radius: 999px;
+  font-size: 15px;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  text-decoration: none;
+  transition: background-color 0.2s, color 0.2s, border-color 0.2s;
+}
+
+.btn.primary {
+  background: var(--vp-c-text-1);
+  color: var(--vp-c-bg);
+}
+
+.btn.primary:hover {
+  background: var(--vp-c-brand-1);
+  color: #fff;
+}
+
+.btn.ghost {
+  color: var(--vp-c-text-1);
+  border: 1px solid var(--vp-c-divider);
+}
+
+.btn.ghost:hover {
+  border-color: var(--vp-c-text-2);
+}
+
+/* スクリーンショット（画像が無いうちは同じ比率の枠） */
+.shot {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  border-radius: 12px;
+  border: 1px solid var(--vp-c-divider);
+  background:
+    radial-gradient(120% 80% at 0% 0%, var(--vp-c-brand-soft), transparent 60%),
+    var(--vp-c-bg-soft);
+  object-fit: cover;
+}
+
+/* Shots の枠は大きく角を取り、トップページでは影で浮かせる */
+.point-shot :deep(.shots-frame) {
+  border-radius: 16px;
+  box-shadow: 0 24px 64px -24px rgba(0, 0, 0, 0.35);
+}
+
+.point-shot {
+  margin: 0;
+  min-width: 0;
+}
+
+.shot-label {
+  font-size: 13px;
+  letter-spacing: 0.08em;
+  color: var(--vp-c-text-3);
+}
+
+/* 推しポイント：左に文章（上下中央）、右に大きなスクリーンショット */
+.point {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 8fr);
+  gap: 56px;
+  align-items: center;
+  margin-top: 24px;
+  padding: 40px;
+  border-radius: 16px;
+  background: var(--vp-c-bg-soft);
+  /* #skins などで飛んできたとき、固定ヘッダーの下に隠れないようにする */
+  scroll-margin-top: calc(var(--vp-nav-height) + 24px);
+}
+
+.point-text {
+  padding-left: 8px;
+}
+
+.point-title,
+.point-body {
+  margin: 0;
+  font-size: clamp(17px, 1.8vw, 22px);
+  line-height: 1.6;
+  font-weight: 500;
+  letter-spacing: -0.005em;
+  word-break: auto-phrase;
+}
+
+.point-title {
+  color: var(--vp-c-text-1);
+  /* .vp-doc の見出しの装飾を受けないよう、ここで打ち消す */
+  border: 0;
+  padding: 0;
+}
+
+.point-body {
+  margin-top: 4px;
+  color: var(--vp-c-text-2);
+}
+
+.point-body :deep(code) {
+  font-size: 0.85em;
+  padding: 1px 6px;
+  border-radius: 4px;
+  background: var(--vp-c-default-soft);
+  color: var(--vp-c-text-1);
+}
+
+.point-link {
+  display: inline-block;
+  margin-top: 20px;
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--vp-c-brand-1);
+  text-decoration: none;
+}
+
+.point-link:hover {
+  text-decoration: underline;
+}
+
+.point .shot {
+  border-color: transparent;
+  background:
+    radial-gradient(120% 80% at 100% 0%, var(--vp-c-brand-soft), transparent 60%),
+    var(--vp-c-bg);
+}
+
+@media (max-width: 860px) {
+  .hero {
+    padding: 56px 0 48px;
+  }
+
+  .point {
+    grid-template-columns: 1fr;
+    gap: 24px;
+    padding: 24px;
+  }
+
+  .point-text {
+    padding-left: 0;
+  }
+}
+
+/* 最新情報 */
+.news {
+  margin-top: 96px;
+}
+
+.news-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
+.news-title {
+  margin: 0;
+  font-size: clamp(24px, 2.4vw, 32px);
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  border: 0;
+  padding: 0;
+}
+
+.news-head .point-link {
+  margin-top: 0;
+}
+</style>

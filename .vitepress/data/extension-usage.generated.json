@@ -1,0 +1,407 @@
+{
+  "api": {
+    "app.aiMeta.readChunk": [
+      "ai-meta-a1111",
+      "ai-meta-comfyui"
+    ],
+    "app.aiMeta.save": [
+      "ai-meta-a1111",
+      "ai-meta-comfyui"
+    ],
+    "app.archive.expandVirtual": [
+      "archive-zip"
+    ],
+    "app.archive.listEntries": [
+      "archive-zip"
+    ],
+    "app.archive.syncVirtual": [
+      "archive-zip"
+    ],
+    "app.config.getContactSheetAutoGenerate": [
+      "video-contact-sheet"
+    ],
+    "app.config.getSpriteAutoGenerate": [
+      "sprite-video"
+    ],
+    "app.contactSheetQueue.add": [
+      "video-contact-sheet"
+    ],
+    "app.contactSheetQueue.isPaused": [
+      "video-contact-sheet"
+    ],
+    "app.event.emit": [
+      "sprite-video",
+      "video-contact-sheet"
+    ],
+    "app.ext.call": [
+      "ai-chat",
+      "ai-tagger"
+    ],
+    "app.ext.list": [
+      "ai-chat",
+      "ai-tagger"
+    ],
+    "app.ext.provide": [
+      "ai-tagger",
+      "claude.provider",
+      "openai.provider",
+      "wd.tagger"
+    ],
+    "app.extSearchText.add": [
+      "ai-tagger",
+      "youtube.adapter"
+    ],
+    "app.ffmpeg.exec": [
+      "meta-video",
+      "sprite-video",
+      "video-contact-sheet"
+    ],
+    "app.hooks.register": [
+      "ai-chat",
+      "ai-meta-a1111",
+      "ai-meta-comfyui",
+      "ai-tagger",
+      "archive-zip",
+      "folder-tree",
+      "meta-image",
+      "meta-video",
+      "sd-launcher",
+      "sprite-video",
+      "thumb-image",
+      "video-contact-sheet",
+      "wd.tagger",
+      "web-bookmark",
+      "web-image.adapter",
+      "youtube.adapter"
+    ],
+    "app.http.get": [
+      "youtube.adapter"
+    ],
+    "app.i18n.locale": [
+      "wd.tagger"
+    ],
+    "app.i18n.registerLocale": [
+      "archive-zip",
+      "folder-tree",
+      "meta-image",
+      "meta-video",
+      "sd-launcher",
+      "sprite-video",
+      "video-contact-sheet",
+      "web-bookmark"
+    ],
+    "app.i18n.t": [
+      "ai-chat",
+      "ai-tagger",
+      "archive-zip",
+      "claude.provider",
+      "folder-tree",
+      "meta-image",
+      "meta-video",
+      "openai.provider",
+      "sd-launcher",
+      "sprite-video",
+      "video-contact-sheet",
+      "wd.tagger",
+      "web-bookmark"
+    ],
+    "app.image.readExif": [
+      "meta-image"
+    ],
+    "app.image.saveDetail": [
+      "meta-image"
+    ],
+    "app.mcp.callTool": [
+      "ai-chat"
+    ],
+    "app.mcp.listTools": [
+      "ai-chat"
+    ],
+    "app.media.get": [
+      "ai-meta-a1111",
+      "ai-meta-comfyui",
+      "ai-tagger",
+      "archive-zip",
+      "sprite-video",
+      "video-contact-sheet"
+    ],
+    "app.media.getFilePath": [
+      "ai-tagger",
+      "meta-video",
+      "sprite-video",
+      "video-contact-sheet"
+    ],
+    "app.media.saveVideoDetail": [
+      "meta-video"
+    ],
+    "app.media.setDuration": [
+      "youtube.adapter"
+    ],
+    "app.metadata.get": [
+      "youtube.adapter"
+    ],
+    "app.metadata.remove": [
+      "ai-tagger"
+    ],
+    "app.metadata.set": [
+      "ai-meta-a1111",
+      "ai-meta-comfyui",
+      "ai-tagger",
+      "web-image.adapter",
+      "youtube.adapter"
+    ],
+    "app.native.call": [
+      "wd.tagger"
+    ],
+    "app.net.fetch": [
+      "claude.provider",
+      "openai.provider"
+    ],
+    "app.net.stream": [
+      "claude.provider",
+      "openai.provider"
+    ],
+    "app.notify.post": [
+      "ai-tagger",
+      "wd.tagger"
+    ],
+    "app.search.clearFilter": [
+      "folder-tree"
+    ],
+    "app.search.registerSuggestions": [
+      "folder-tree"
+    ],
+    "app.search.setFilter": [
+      "folder-tree"
+    ],
+    "app.search.setPrompt": [
+      "ai-meta-a1111",
+      "ai-meta-comfyui"
+    ],
+    "app.search.setQuery": [
+      "ai-chat"
+    ],
+    "app.settings.get": [
+      "ai-chat",
+      "ai-tagger",
+      "claude.provider",
+      "openai.provider",
+      "sd-launcher",
+      "sprite-video",
+      "video-contact-sheet",
+      "wd.tagger",
+      "youtube.adapter"
+    ],
+    "app.settings.onChange": [
+      "sprite-video",
+      "video-contact-sheet"
+    ],
+    "app.source.folderList": [
+      "folder-tree"
+    ],
+    "app.source.list": [
+      "archive-zip",
+      "folder-tree"
+    ],
+    "app.spriteQueue.add": [
+      "sprite-video"
+    ],
+    "app.spriteQueue.isPaused": [
+      "sprite-video"
+    ],
+    "app.storage.get": [
+      "ai-chat"
+    ],
+    "app.storage.set": [
+      "ai-chat"
+    ],
+    "app.tabs.openUrl": [
+      "sd-launcher"
+    ],
+    "app.tabs.registerUrlSuggestion": [
+      "sd-launcher"
+    ],
+    "app.tags.add": [
+      "ai-tagger"
+    ],
+    "app.tags.listForMedia": [
+      "ai-tagger"
+    ],
+    "app.thumb.deleteFrames": [
+      "sprite-video",
+      "video-contact-sheet"
+    ],
+    "app.thumb.fileExists": [
+      "sprite-video",
+      "video-contact-sheet"
+    ],
+    "app.thumb.forceRegenerate": [
+      "meta-video"
+    ],
+    "app.thumb.generateFromUrl": [
+      "web-image.adapter"
+    ],
+    "app.thumb.generatePending": [
+      "thumb-image"
+    ],
+    "app.thumb.getFrameDir": [
+      "sprite-video",
+      "video-contact-sheet"
+    ],
+    "app.thumb.readFile": [
+      "video-contact-sheet"
+    ],
+    "app.thumb.writeFile": [
+      "sprite-video",
+      "video-contact-sheet"
+    ],
+    "app.ui.addContextMenuItem": [
+      "ai-tagger",
+      "archive-zip",
+      "meta-image",
+      "meta-video",
+      "sd-launcher",
+      "sprite-video",
+      "video-contact-sheet"
+    ],
+    "app.ui.clearPreviewOverlay": [
+      "sprite-video",
+      "video-contact-sheet"
+    ],
+    "app.ui.closeModal": [
+      "ai-tagger"
+    ],
+    "app.ui.registerNavItem": [
+      "ai-chat",
+      "folder-tree",
+      "web-bookmark"
+    ],
+    "app.ui.registerSidePanel": [
+      "ai-chat",
+      "folder-tree"
+    ],
+    "app.ui.setContactSheet": [
+      "video-contact-sheet"
+    ],
+    "app.ui.setPreviewOverlay": [
+      "sprite-video",
+      "video-contact-sheet"
+    ],
+    "app.ui.setSidePanelHtml": [
+      "ai-chat",
+      "folder-tree"
+    ],
+    "app.ui.showModal": [
+      "ai-tagger"
+    ],
+    "app.webBookmark.refetchMeta": [
+      "web-bookmark",
+      "youtube.adapter"
+    ],
+    "app.webBookmark.registerSite": [
+      "youtube.adapter"
+    ]
+  },
+  "hooks": {
+    "ai-tagger:suggest": [
+      "ai-tagger"
+    ],
+    "ai-tagger:suggest-batch": [
+      "ai-tagger"
+    ],
+    "app-started": [
+      "ai-chat",
+      "ai-tagger",
+      "archive-zip",
+      "folder-tree",
+      "meta-image",
+      "meta-video",
+      "sd-launcher",
+      "sprite-video",
+      "video-contact-sheet",
+      "web-bookmark",
+      "youtube.adapter"
+    ],
+    "contact-sheet:enqueue": [
+      "video-contact-sheet"
+    ],
+    "contact-sheet:generate": [
+      "video-contact-sheet"
+    ],
+    "library-changed": [
+      "folder-tree"
+    ],
+    "library-scan-completed": [
+      "thumb-image"
+    ],
+    "locale-changed": [
+      "ai-chat",
+      "folder-tree"
+    ],
+    "media-deleted": [
+      "sprite-video",
+      "video-contact-sheet"
+    ],
+    "media-focused": [
+      "ai-chat",
+      "sprite-video",
+      "video-contact-sheet"
+    ],
+    "media-indexed": [
+      "ai-meta-a1111",
+      "ai-meta-comfyui",
+      "archive-zip",
+      "meta-image",
+      "meta-video",
+      "web-bookmark"
+    ],
+    "media:refresh-meta": [
+      "meta-video"
+    ],
+    "media:reindex": [
+      "meta-video",
+      "sprite-video"
+    ],
+    "modal-action": [
+      "ai-tagger"
+    ],
+    "panel-action": [
+      "ai-chat",
+      "folder-tree"
+    ],
+    "sd-launcher:open": [
+      "sd-launcher"
+    ],
+    "selection-changed": [
+      "video-contact-sheet"
+    ],
+    "settings-changed": [
+      "ai-chat",
+      "sprite-video",
+      "video-contact-sheet",
+      "wd.tagger"
+    ],
+    "sprite-video:enqueue": [
+      "sprite-video"
+    ],
+    "sprite-video:enqueue-batch": [
+      "sprite-video"
+    ],
+    "sprite-video:generate": [
+      "sprite-video"
+    ],
+    "thumb-generated": [
+      "video-contact-sheet"
+    ],
+    "video-contact-sheet:enqueue-batch": [
+      "video-contact-sheet"
+    ],
+    "web-bookmark:registered": [
+      "web-image.adapter",
+      "youtube.adapter"
+    ],
+    "web-bookmark:thumbnail-fallback": [
+      "youtube.adapter"
+    ]
+  }
+}

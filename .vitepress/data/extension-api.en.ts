@@ -1,0 +1,550 @@
+// extension-api.ts の英訳。キーは日本語データ側の値（ID・シグネチャ・Hook 名）。
+// 翻訳が無いキーは表示側で日本語にフォールバックする。
+export interface MethodTranslation { summary: string; returns?: string | null; example?: string }
+export interface HookTranslation { summary: string; payload?: string; returns?: string | null }
+export interface CatalogTranslation {
+  bundled: Record<string, { name: string; summary: string }>          // キー: BundledExtension.id
+  namespaces: Record<string, { summary: string }>                      // キー: ApiNamespace.id
+  methods: Record<string, MethodTranslation>                           // キー: ApiMethod.signature（完全一致）
+  hookCategories: Record<string, string>                               // キー: HookEntry.category（日本語のカテゴリ名）
+  hooks: Record<string, HookTranslation>                               // キー: HookEntry.name
+}
+
+export const en: CatalogTranslation = {
+  bundled: {
+    'archive-zip': { name: 'ZIP/CBZ Archive Handler', summary: 'Virtually expands ZIP and CBZ archives (the reference implementation for adding archive formats).' },
+    'folder-tree': { name: 'Folder Tree', summary: 'Filters media by a per-source folder tree.' },
+    'meta-image': { name: 'Meta Image', summary: 'Extracts image width, height, and EXIF data.' },
+    'meta-video': { name: 'Meta Video', summary: 'Extracts video metadata with ffprobe.' },
+    'sprite-video': { name: 'Sprite Video', summary: 'Generates sprite sheets for seek bar previews.' },
+    'thumb-image': { name: 'Thumb Image', summary: 'Manages the thumbnail generation queue.' },
+    'video-contact-sheet': { name: 'Video Contact Sheet', summary: 'Generates contact sheets for videos.' },
+    'web-bookmark': { name: 'Web Bookmark', summary: 'Registers URLs as web bookmarks.' },
+    'ai-chat': { name: 'AI Chat', summary: 'Search, tag, and rate media from a chat.' },
+    'ai-meta-a1111': { name: 'AI Meta — A1111', summary: 'Extracts A1111-style generation parameters.' },
+    'ai-meta-comfyui': { name: 'AI Meta — ComfyUI', summary: 'Parses ComfyUI node graphs.' },
+    'ai-tagger': { name: 'AI Tagger', summary: 'Suggests and applies tags using AI.' },
+    'wd.tagger': { name: 'WD Tagger v3', summary: 'Runs the WD v3 tagger locally.' },
+    'claude.provider': { name: 'Claude Provider', summary: 'Makes Claude available as a provider for ai-chat.' },
+    'openai.provider': { name: 'OpenAI Compatible Provider', summary: 'Makes OpenAI-compatible APIs available as a provider.' },
+    'sd-launcher': { name: 'SD Launcher', summary: 'Opens tools running on localhost in a tab.' },
+    'youtube.adapter': { name: 'YouTube Adapter', summary: 'Fetches video information from YouTube.' },
+    'web-image.adapter': { name: 'Web Image Adapter', summary: 'Handles bookmarks of direct image links.' },
+  },
+
+  namespaces: {
+    media: { summary: 'Search and retrieve media, and write attributes such as rating and memo' },
+    metadata: { summary: 'Extension-scoped key-value metadata, also used to render HTML in the right panel' },
+    tags: { summary: 'List, assign, and remove tags' },
+    search: { summary: 'Control the search bar, filter pills, and suggestions' },
+    extSearchText: { summary: 'Add extension-provided text to full-text search' },
+    ui: { summary: 'UI extensions such as context menu items, side panels, previews, and modals' },
+    tabs: { summary: 'URL tabs (open localhost tools in an iframe) and extension page tabs' },
+    notify: { summary: 'Notification center' },
+    hooks: { summary: 'Subscribe to hooks (core events)' },
+    event: { summary: 'Send events to skins and the core UI' },
+    settings: { summary: 'Setting values declared in the manifest `settings`' },
+    storage: { summary: 'Persistent per-extension key-value store (the same area as a skin\'s `api.storage`)' },
+    keychain: { summary: 'Store secrets such as API keys in the OS keystore' },
+    net: { summary: 'HTTP requests (regular fetch and streaming responses)' },
+    ext: { summary: 'Cross-extension API calls (the provides registry)' },
+    native: { summary: 'Call your own native binary from the JS side of a hybrid extension' },
+    mcp: { summary: 'Use the built-in MCP server\'s tool layer directly' },
+    thumb: { summary: 'Thumbnail generation queue and frame cache' },
+    queue: { summary: 'Generation queues for sprites and contact sheets' },
+    ffmpeg: { summary: 'Run the bundled ffmpeg / ffprobe' },
+    image: { summary: 'Image EXIF and dimensions' },
+    aiMeta: { summary: 'Metadata for AI-generated images (reading PNG chunks and saving in a unified schema)' },
+    archive: { summary: 'Archive (ZIP / 7Z / RAR) entries and virtual expansion' },
+    webBookmark: { summary: 'Web bookmarks (register URLs as media)' },
+    source: { summary: 'Read sources (watched folders) and core settings' },
+    i18n: { summary: 'Extension localization' },
+    meta: { summary: 'Legacy metadata extraction API (deprecated)' },
+  },
+
+  methods: {
+    // app.media
+    'app.media.search(filter)': {
+      summary: 'Searches media with a filter. You can narrow results by sort order, tags, rating, folder, and full-text search. A `MediaItem` has `media_id` / `filename` / `media_type` / `thumb_status` / `width` / `height` / `view_count` / `last_viewed_at` / `library_id` / `file_size` (bytes) / `hash` (content hash; null if not computed yet) / `mtime` / `rating`.',
+    },
+    'app.media.list(filter)': {
+      summary: 'Lists media. Accepts the same filter as `search`.',
+    },
+    'app.media.get(mediaId)': {
+      summary: 'Gets a single media item, or null if it does not exist.',
+      example: `const m = app.media.get(payload.mediaId)
+if (m && m.media_type === 'video') {
+  // Handle videos only
+}`,
+    },
+    'app.media.getFilePath(mediaId)': {
+      summary: 'Returns the absolute path of the media file, for passing to ffmpeg or native processing.',
+    },
+    'app.media.setRating(mediaId, rating)': {
+      summary: 'Sets the star rating (1–5). Pass null to clear it. Fires the `media-updated` hook and is reflected in the UI immediately.',
+      example: `app.media.setRating(mediaId, 5)
+app.media.setRating(mediaId, null) // Clear the rating`,
+    },
+    'app.media.setMemo(mediaId, memo)': {
+      summary: 'Sets the memo. It is also indexed for full-text search (including `memo:`). Pass null or an empty string to clear it.',
+      example: `app.media.setMemo(mediaId, 'Review later')`,
+    },
+    'app.media.saveVideoDetail(mediaId, meta)': {
+      summary: 'Saves detailed video metadata (duration, resolution, codec, etc.).',
+    },
+    'app.media.setDuration(mediaId, seconds)': {
+      summary: 'Updates only the duration. Intended for web bookmarks, which do not go through ffprobe.',
+    },
+    'app.media.groupBy(field, opts?)': {
+      summary: 'Returns groups of media that share the same value. `field` is `"file_size"` or `"hash"`. The grouping runs in the core\'s database, so you never compare items one by one in JS, even with hundreds of thousands of them. Only media with an actual file are included (items in the trash, virtual children inside archives, web bookmarks, and missing files are excluded). `opts` is `{ minCount? (default 2), minSize? (default 1, which excludes 0-byte files), libraryIds?, mediaIds? }`.',
+      returns: '{ key, mediaIds }[] (key is a number for sizes and a string for hashes)',
+      example: `// Narrow down by identical size first, then confirm with hashes
+const ids = app.media.groupBy('file_size').flatMap(g => g.mediaIds)
+for (let i = 0; i < ids.length; i += 200) app.media.computeHash(ids.slice(i, i + 200))
+const dups = app.media.groupBy('hash', { mediaIds: ids })`,
+    },
+    'app.media.computeHash(mediaIds)': {
+      summary: 'Computes and stores a hash of the file contents (xxHash3). Already computed hashes are returned without reading the file. Up to 200 items per call (a large video can take several seconds on its own, so split the work and show progress). Virtual children inside archives and missing files return `hash: null` with an `error`. The stored hash is cleared when the file contents change, so you never get a stale value.',
+      example: `const results = app.media.computeHash(batch)
+results.filter(r => r.error).forEach(r => console.warn(r.mediaId, r.error))`,
+    },
+    'app.media.delete(mediaIds, opts?)': {
+      summary: 'Deletes media. By default the files move to the in-app trash (they can be restored); with `opts.permanent: true` the actual files are deleted without going through the trash. Like deleting from the UI, it fires the `media-deleted` hook.',
+      example: `app.media.delete(ids)                      // Move to the trash
+app.media.delete(ids, { permanent: true })  // Delete permanently`,
+    },
+
+    // app.metadata
+    'app.metadata.set(mediaId, key, value, opts?)': {
+      summary: 'Writes a key-value pair to a media item. The `ext:<id>` namespace is added automatically. With `isHtml: true`, the value is rendered as an HTML section in the right panel and the viewer.',
+      example: `app.metadata.set(mediaId, 'views', '12,345')
+
+// Show as HTML in the right panel
+app.metadata.set(mediaId, 'panel', '<div class="info">12,345 views</div>', { isHtml: true })`,
+    },
+    'app.metadata.get(mediaId, key)': {
+      summary: 'Gets a value from your own extension\'s namespace, or null if it is not set.',
+    },
+    'app.metadata.remove(mediaId, key)': {
+      summary: 'Deletes a key-value pair, returning it to the unset state.',
+    },
+
+    // app.tags
+    'app.tags.list(opts?)': {
+      summary: 'Returns the list of tags. Use `query` for a partial name match.',
+    },
+    'app.tags.listForMedia(mediaId)': {
+      summary: 'Returns the tags assigned to a media item. `path` is in `parent/child` form.',
+    },
+    'app.tags.add(mediaId, tagName)': {
+      summary: 'Assigns a tag, creating it if it does not exist. Accepts a `parent/child` path, and ancestor tags are assigned as well (cascade).',
+    },
+    'app.tags.remove(mediaId, tagName)': {
+      summary: 'Removes a tag.',
+    },
+
+    // app.search
+    'app.search.setFilter({ label, value })': {
+      summary: 'Adds a filter pill to the active tab to narrow the results.',
+    },
+    'app.search.clearFilter(prefix)': {
+      summary: 'Removes all filters that start with the given prefix.',
+    },
+    'app.search.setQuery(query)': {
+      summary: 'Puts a query into the search box of the active media tab and runs the search. Pass an empty string to clear it.',
+    },
+    'app.search.registerSuggestions(prefix, label, items)': {
+      summary: 'Registers a custom prefix and its candidates for search bar autocomplete. Calling again with the same prefix overwrites them.',
+      example: `app.search.registerSuggestions('eval', 'Quick rating', [
+  { value: 'positive', label: '👍 positive' },
+  { value: 'negative', label: '👎 negative' },
+])`,
+    },
+    'app.search.setPrompt(mediaId, positive, negative)': {
+      summary: 'Registers AI generation prompts in the full-text search index (`prompt:` / `negative:`).',
+    },
+
+    // app.extSearchText
+    'app.extSearchText.add(mediaId, text)': {
+      summary: 'Makes text such as OCR results or video descriptions searchable with full-text search. Queries of one or two characters also match.',
+    },
+
+    // app.ui
+    'app.ui.addContextMenuItem(item)': {
+      summary: 'Adds an item to the media context menu. Clicking it calls the hook named in `actionHook`. Supports batch processing for multiple selections and nested menus.',
+    },
+    'app.ui.registerNavItem({ id, icon, tooltip, page? })': {
+      summary: 'Adds an icon to the IconRail on the left edge. With `page`, clicking it opens that page tab from the manifest `pages`; without it, it toggles the side panel reserved with `registerSidePanel`. Items that do not fit are folded into the "…" menu at the bottom, and users can hide items by right-clicking them. Items with `page` (items that do something right away when clicked) can be moved next to the search bar by the user (items that open a side panel cannot; the core decides this). The order, hidden items, and placement belong to the user and cannot be changed by an extension.',
+      example: `// An item that opens a side panel
+app.ui.registerNavItem({ id: 'my-panel', icon: '<svg>…</svg>', tooltip: 'My Panel' })
+// An item that opens a page tab
+app.ui.registerNavItem({ id: 'my-page', icon: '<svg>…</svg>', tooltip: 'My Page', page: 'main' })`,
+    },
+    'app.ui.registerSidePanel({ id })': {
+      summary: 'Reserves a render target for a side panel. Use the same id as in `registerNavItem`.',
+    },
+    'app.ui.setSidePanelHtml(id, html)': {
+      summary: 'Renders HTML in a side panel. Clicks on `[data-action]` elements and form input arrive via the `panel-action` hook.',
+      example: `app.ui.setSidePanelHtml('my-panel', \`
+  <button data-action="refresh">Reload</button>
+\`)
+app.hooks.register('panel-action', p => {
+  if (p.action === 'refresh') render()
+})`,
+    },
+    'app.ui.showModal({ html, title? })': {
+      summary: 'Shows extension HTML in a modal. Interactions arrive via the `modal-action` hook, with input values in `inputs`.',
+      example: `app.ui.showModal({
+  title: 'Confirm',
+  html: '<input name="q"><button data-action="ok">OK</button>',
+})
+app.hooks.register('modal-action', p => {
+  if (p.action === 'ok') { console.log(p.inputs.q); app.ui.closeModal() }
+})`,
+    },
+    'app.ui.closeModal()': {
+      summary: 'Closes the modal you opened.',
+    },
+    'app.ui.showMediaListDialog({ mediaIds, title? })': {
+      summary: 'Shows thumbnails of the given media in a dialog (for example, to present duplicate candidates).',
+      example: `app.ui.showMediaListDialog({ mediaIds: dupIds, title: 'Possible duplicates' })`,
+    },
+    'app.ui.setPreview(content)': {
+      summary: 'Replaces the right panel preview with an image, video, or HTML. It reverts automatically when another media item is selected.',
+    },
+    'app.ui.clearPreview()': {
+      summary: 'Restores the default preview.',
+    },
+    'app.ui.setPreviewOverlay({ position, html })': {
+      summary: 'Overlays HTML such as badges on a corner of the preview. The usual pattern is to draw it from the `media-focused` hook.',
+    },
+    'app.ui.clearPreviewOverlay()': {
+      summary: 'Removes the preview overlay you added.',
+    },
+    'app.ui.setContactSheet({ mediaId, frames })': {
+      summary: 'Shows a list of frames in the "Contact sheet" section of the right panel and the viewer. Pass an empty array to hide it.',
+    },
+    'app.ui.registerMetaSection({ id, label })': {
+      summary: 'Adds a custom section to the metadata panel.',
+      example: `app.ui.registerMetaSection({ id: 'stats', label: 'Stats' })`,
+    },
+    'app.ui.updateMetaSection({ id, mediaId, rows })': {
+      summary: 'Updates the contents of a registered section. It is rendered only when it matches the media currently shown.',
+      example: `app.ui.updateMetaSection({
+  id: 'stats', mediaId,
+  rows: [{ label: 'Views', value: '1,234' }],
+})`,
+    },
+    'app.ui.highlightNode(nodeId)': {
+      summary: 'Marks the `[data-node-id]` element in extension HTML as selected (for example, to show the selection in a tree).',
+    },
+
+    // app.tabs
+    'app.tabs.openUrl(url, title?)': {
+      summary: 'Opens a localhost URL as a tab inside the app.',
+    },
+    'app.tabs.registerUrlSuggestion({ label, url })': {
+      summary: 'Adds a suggestion to the URL input dialog opened by right-clicking "+". Call it inside `app-started`.',
+    },
+    'app.tabs.openPage(pageId, opts?)': {
+      summary: 'Opens one of your own pages declared in the manifest `pages` as a tab. `opts` is `{ title?, params? }`. If a tab for the same page is already open, it is brought to the front instead of opening a new one, and `params` is passed again (the page receives it with `wcPage.on(\'params\', …)`). Specifying an undeclared page throws an error.',
+    },
+    'app.tabs.postToPage(pageId, event, payload?)': {
+      summary: 'Sends an event to one of your own pages that is open (the page receives it with `wcPage.on(event, cb)`). Does nothing if the page is not open.',
+    },
+
+    // app.notify
+    'app.notify.post({ id?, type?, title, body?, errorDetail?, progress?, details?, action? })': {
+      summary: 'Posts a notification to the notification center. `type` is `info` (default) / `success` / `warning` / `error` / `progress`. With an `id`, a later `post` / `update` with the same `id` overwrites it and `dismiss` removes it (ids are scoped per extension, so they never collide with other extensions). `progress` is `{ current, total }`, `details` is an array of strings (up to 1000; users can list and copy them), and `action` is a `{ label, hook, params? }` button that fires your own extension\'s hook `hook` with `params` as the payload. The notification shows the manifest `icon` and `name` as its source.',
+      example: `app.notify.post({
+  id: 'scan',
+  type: 'progress',
+  title: 'Searching for duplicates',
+  progress: { current: 120, total: 800 },
+})`,
+    },
+    'app.notify.update(id, patch)': {
+      summary: 'Applies only the fields in `patch` to a notification you posted with an `id` (`title` / `body` / `type` / `errorDetail` / `progress` / `details` / `action`; `null` removes that field). When `type` changes from `progress` to something else, a toast appears and the notification becomes unread again. For an unknown `id`, it behaves like `post` if `title` is given.',
+      example: `app.notify.update('scan', {
+  type: 'success',
+  title: 'Found 12 duplicate groups',
+  progress: null,
+  action: { label: 'Open results', hook: 'my-ext:open-result' },
+})
+app.hooks.register('my-ext:open-result', () => app.tabs.openPage('main'))`,
+    },
+    'app.notify.dismiss(id)': {
+      summary: 'Removes a notification you posted with an `id`.',
+    },
+
+    // app.hooks
+    'app.hooks.register(name, handler)': {
+      summary: 'Subscribes to a hook. Only the core fires hooks. Some hooks let the handler stop processing or return a result through its return value (see the Hooks reference).',
+      example: `app.hooks.register('media-indexed', p => {
+  if (p.mediaType !== 'image') return
+  // Extract metadata, etc.
+})`,
+    },
+
+    // app.event
+    'app.event.emit(name, payload)': {
+      summary: 'Sends an event to the whole WebView. The name must start with `ext:<your ID>:` or `<your ID>:`. Skins receive it by listening for it.',
+    },
+
+    // app.settings
+    'app.settings.get(key)': {
+      summary: 'Gets a single setting value. Always returns the latest value.',
+    },
+    'app.settings.set(key, value)': {
+      summary: 'Saves a setting value.',
+    },
+    'app.settings.getAll()': {
+      summary: 'Gets all of your setting values at once.',
+    },
+    'app.settings.onChange(handler)': {
+      summary: 'Called when settings are saved. The standard way to re-render immediately.',
+    },
+
+    // app.storage
+    'app.storage.get(key)': {
+      summary: 'Gets a string, or null if it is not set.',
+    },
+    'app.storage.set(key, value)': {
+      summary: 'Saves a string (overwriting any existing value).',
+    },
+    'app.storage.remove(key)': {
+      summary: 'Deletes a key.',
+    },
+
+    // app.keychain
+    'app.keychain.get(key)': {
+      summary: 'Gets a secret. Secrets are namespaced per profile and per extension, so other extensions cannot read them.',
+    },
+    'app.keychain.set(key, value)': {
+      summary: 'Saves a secret. With `type: "secret"` in the settings schema, values entered in the UI are stored in the keychain automatically.',
+    },
+    'app.keychain.remove(key)': {
+      summary: 'Deletes a secret.',
+    },
+
+    // app.net / app.http
+    'app.net.fetch(url, options?)': {
+      summary: 'Sends an HTTP request with any method. Passing an object as the body sends it as JSON.',
+    },
+    'app.net.stream(url, options, onChunk)': {
+      summary: 'Receives SSE / chunked responses incrementally. Intended for streaming LLM responses. Returning false from `onChunk` aborts the request.',
+      example: `app.net.stream(url, { method: 'POST', body, sse: true }, chunk => {
+  appendText(chunk.data)
+  return !cancelled // Return false to abort
+})`,
+    },
+    'app.http.get(url)': {
+      summary: 'A simple HTTP GET (10-second timeout). Intended for fetching OGP data and public APIs.',
+    },
+
+    // app.ext
+    'app.ext.provide(api, handler)': {
+      summary: 'Exposes an API to other extensions. It must be declared in the manifest `provides`. You can also stream responses with `ctx.emit()`.',
+    },
+    'app.ext.call(api, params, opts?)': {
+      summary: 'Calls an API exposed by another extension. Throws `ExtensionNotAvailable` if the provider is disabled. Use `onChunk` to receive results incrementally.',
+    },
+    'app.ext.list(prefix?)': {
+      summary: 'Lists the currently provided APIs by prefix match (for example, to detect installed providers).',
+    },
+
+    // app.native
+    'app.native.call(method, params?, opts?)': {
+      summary: 'Calls a JSON-RPC method of your own `nativeEntry` and returns the result. Starts the native process if it is not running.',
+    },
+
+    // app.mcp
+    'app.mcp.listTools()': {
+      summary: 'Returns the MCP tool definitions, for passing to LLM function calling.',
+    },
+    'app.mcp.callTool(name, args?)': {
+      summary: 'Runs an MCP tool without going through HTTP. Exposure scope and write permission follow the MCP settings.',
+    },
+
+    // app.thumb
+    'app.thumb.generate(mediaId)': {
+      summary: 'Adds one item to the thumbnail generation queue.',
+    },
+    'app.thumb.generatePending()': {
+      summary: 'Queues all media without thumbnails and returns the count.',
+    },
+    'app.thumb.getStatus(mediaId)': {
+      summary: 'Returns the thumbnail generation status.',
+    },
+    'app.thumb.forceRegenerate(mediaId)': {
+      summary: 'Deletes the thumbnail and frame cache and regenerates them.',
+    },
+    'app.thumb.generateFromUrl(mediaId, url)': {
+      summary: 'Downloads an image from a URL and uses it as the thumbnail.',
+    },
+    'app.thumb.registerThumbnailer(cap, handler)': {
+      summary: 'Replaces thumbnail generation for a specific type with your own implementation (service registration).',
+      example: `app.thumb.registerThumbnailer('thumbnailer:pdf', p => {
+  // Delegate to the core if we cannot generate it
+  return app.thumb.generateCore(p.mediaId)
+})`,
+    },
+    'app.thumb.generateCore(mediaId)': {
+      summary: 'Explicitly calls the core\'s built-in thumbnail generation (for delegating from `registerThumbnailer`).',
+    },
+    'app.thumb.getFrameDir(mediaId)': {
+      summary: 'Returns the frame cache directory, for use as the ffmpeg output location.',
+    },
+    'app.thumb.writeFile(mediaId, filename, content)': {
+      summary: 'Writes a text file (VTT / JSON, etc.) to the frame cache.',
+    },
+    'app.thumb.readFile(mediaId, filename)': {
+      summary: 'Reads a text file from the frame cache, or returns null if it does not exist.',
+    },
+    'app.thumb.fileExists(mediaId, filename)': {
+      summary: 'Checks whether a file exists in the frame cache.',
+    },
+    'app.thumb.deleteFrames(mediaId)': {
+      summary: 'Deletes the thumbnail and frame cache (for cleanup on `media-deleted`).',
+    },
+
+    // app.spriteQueue / app.contactSheetQueue
+    'app.spriteQueue.add(mediaId)': {
+      summary: 'Adds one item to the sprite generation queue. Processing happens through the `sprite-video:generate` hook.',
+    },
+    'app.spriteQueue.isPaused()': {
+      summary: 'Whether the sprite generation queue is paused.',
+    },
+    'app.contactSheetQueue.add(mediaId)': {
+      summary: 'Adds one item to the contact sheet generation queue.',
+    },
+    'app.contactSheetQueue.isPaused()': {
+      summary: 'Whether the contact sheet generation queue is paused.',
+    },
+
+    // app.ffmpeg
+    'app.ffmpeg.exec(args, options?)': {
+      summary: 'Runs ffmpeg or ffprobe. Output is restricted to the library or the thumbnail cache area. `options`: `binary` (`ffmpeg` / `ffprobe`), `timeout_ms` (default 60 s; when exceeded the process is killed and an error is thrown, except when `progressEvent` is given, where it only stops waiting), `useGpu` (use the configured GPU decoder, falling back to CPU on failure), and `progressEvent` / `durationMs` / `progressMeta` (receive progress as a Tauri event).',
+    },
+    'app.ffmpeg.extractFrames(mediaId, count, maxWidth)': {
+      summary: 'Legacy API. Use `app.ffmpeg.exec` + `app.thumb.getFrameDir` instead.',
+      example: `// Deprecated: use app.ffmpeg.exec`,
+    },
+
+    // app.image
+    'app.image.readExif(mediaId)': {
+      summary: 'Reads the image dimensions, format, and EXIF data.',
+    },
+    'app.image.saveDetail(mediaId, meta)': {
+      summary: 'Saves detailed image metadata.',
+    },
+
+    // app.aiMeta
+    'app.aiMeta.readChunk(mediaId, keyword)': {
+      summary: 'Returns a PNG tEXt / iTXt chunk as a string.',
+    },
+    'app.aiMeta.save(mediaId, data, generator?)': {
+      summary: 'Saves prompts, model, and generation parameters in a unified schema. Used by searches such as `model:`.',
+    },
+
+    // app.archive
+    'app.archive.listEntries(mediaId)': {
+      summary: 'Returns the list of entries in an archive. Processing is delegated to the native extension that supports the format.',
+    },
+    'app.archive.expandVirtual(parentId, entries)': {
+      summary: 'Registers the contents of an archive as virtual child media (syncs the differences if it is already expanded).',
+    },
+    'app.archive.syncVirtual(parentId)': {
+      summary: 'Re-reads an already expanded archive and syncs the differences. Call it when the parent archive is updated.',
+    },
+    'app.archive.readEntry(mediaId)': {
+      summary: 'Returns the original bytes of a virtual child media item as base64.',
+    },
+
+    // app.webBookmark
+    'app.webBookmark.register({ url, title, thumbnailUrl? })': {
+      summary: 'Registers a URL as a web bookmark and returns its mediaId. If it is already registered, returns the existing ID.',
+    },
+    'app.webBookmark.registerSite({ pattern, name, svgIcon })': {
+      summary: 'Registers a site badge (the logo at the top right of the thumbnail).',
+    },
+    'app.webBookmark.refetchMeta(mediaId, opts?)': {
+      summary: 'Re-fetches OGP data and updates the title and thumbnail.',
+    },
+
+    // app.source / app.config
+    'app.source.list()': {
+      summary: 'Returns the list of registered sources.',
+    },
+    'app.source.folderList(libraryId?)': {
+      summary: 'Returns the list of folders under a source.',
+    },
+    'app.config.getSpriteAutoGenerate()': {
+      summary: 'Returns the "Auto-generate sprites" setting.',
+    },
+    'app.config.getContactSheetAutoGenerate()': {
+      summary: 'Returns the "Auto-generate contact sheets" setting.',
+    },
+
+    // app.i18n
+    'app.i18n.registerLocale(locale, messages, { label? })': {
+      summary: 'Registers translation messages. If you declare `locales` in the manifest, they are loaded automatically.',
+      example: `app.i18n.registerLocale('en', { menu: { suggest: 'Suggest tags with AI...' } })`,
+    },
+    'app.i18n.t(key)': {
+      summary: 'Returns the translated string for the current language.',
+    },
+    'app.i18n.locale()': {
+      summary: 'Returns the current language (`ja` / `en`). Detect changes with the `locale-changed` hook.',
+    },
+
+    // app.meta
+    'app.meta.extractImage(mediaId) / extractVideo(mediaId)': {
+      summary: 'Legacy API. Use `app.image.readExif` + `saveDetail`, or `app.ffmpeg.exec` + `saveVideoDetail` instead.',
+      example: `// Deprecated`,
+    },
+  },
+
+  hookCategories: {
+    'アプリ': 'App',
+    '取り込み': 'Import',
+    'メディア': 'Media',
+    'タグ': 'Tags',
+    'UI': 'UI',
+    'ビューアー': 'Viewer',
+    'ライブラリ': 'Library',
+    'サムネイル': 'Thumbnails',
+    'Web ブックマーク': 'Web bookmarks',
+    'Extension': 'Extension',
+  },
+
+  hooks: {
+    'app-started': { summary: 'Fires at startup, and right after the extension is enabled or installed. The starting point for initialization.' },
+    'app-quit': { summary: 'When the app quits. For saving and cleanup (waits up to 5 seconds).' },
+    'media-indexed': { summary: 'When new media is registered. The starting point for metadata extraction extensions.' },
+    'media-import-tag': { summary: 'The tagging phase during import (scan path only).', returns: 'Return { tags: [...] } and the core assigns them' },
+    'media-updated': { summary: 'When the rating, memo, or view history changes.' },
+    'media-deleted': { summary: 'After media is deleted. Use it to clean up caches.' },
+    'media-moved': { summary: 'After a file is moved or renamed.' },
+    'tag-assign-pre': { summary: 'Right before a tag is assigned. Can be stopped by an ignore list, for example.', returns: 'Return false to reject the assignment' },
+    'tag-list-filter': { summary: 'Modifies the list of tag candidates.', returns: 'Return { candidates } to replace the candidates' },
+    'selection-changed': { summary: 'When the selection in the list changes.' },
+    'media-focused': { summary: 'When focus moves to a single item in the right panel or the viewer. The starting point for drawing preview overlays.' },
+    'panel-action': { summary: 'Interaction with `[data-action]` in side panel HTML.' },
+    'preview-action': { summary: 'Interaction with `[data-action]` in right panel HTML (setPreview / ext_panels).' },
+    'modal-action': { summary: 'Interaction with `[data-action]` in modal HTML.' },
+    'viewer-open': { summary: 'Right before the viewer opens. Use it to replace the built-in viewer with your own.', returns: 'Return false to keep the built-in viewer from opening' },
+    'viewer-opened': { summary: 'When media is opened in the viewer.' },
+    'library-added': { summary: 'When a source is registered.' },
+    'library-removed': { summary: 'When a source is removed.' },
+    'library-scan-completed': { summary: 'After a scan completes.' },
+    'library-changed': { summary: 'A combined change notification for additions, removals, and completed scans.' },
+    'thumb-generated': { summary: 'When a thumbnail is generated. The starting point for follow-up generation.' },
+    'sprite-video:generate': { summary: 'When the sprite queue requests generation. On failure, return `{ ok: false, error, code }` (`code` is the reason code shown in the Errors tab of the queue monitor, in the display language; if omitted, the core derives it from `error`).' },
+    'contact-sheet:generate': { summary: 'When the contact sheet queue requests generation. Report failures the same way as `sprite-video:generate`.' },
+    'web-bookmark:registered': { summary: 'Right after a web bookmark is registered. The starting point for fetching site-specific information.' },
+    'web-bookmark:thumbnail-fallback': { summary: 'When no OGP image is available, return candidate thumbnail URLs.' },
+    'settings-changed': { summary: 'When your settings are saved (delivered only to you).' },
+    'locale-changed': { summary: 'When the display language changes.' },
+  },
+}
