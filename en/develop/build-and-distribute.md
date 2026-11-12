@@ -84,35 +84,21 @@ You need four files. Use them **as they are**; there is nothing to edit.
 
 <a class="wc-download" :href="tpl('whitecanvas-extension-template.zip')" download>whitecanvas-extension-template.zip</a>
 
-Download the ZIP and extract it at the **top level** of your repository. You get a `.github/` folder plus `.gitattributes` and `.gitignore` (files starting with `.` may be hidden in Explorer or Finder).
+Download the ZIP and extract it at the **top level** of your repository. You get a `.github/` folder plus `.gitattributes` and `.gitignore` (files starting with `.` may be hidden in File Explorer).
 
 **Add them with a command**
 
-Run this at the top level of your repository.
+Run this in PowerShell at the top level of your repository.
 
-::: code-group
-
-```bash [bash / macOS / Linux]
-# Run at the top level of your repository
-BASE=https://whitecanvas-dev.github.io/WhiteCanvas-site/extension-template
-mkdir -p .github/workflows .github/scripts
-curl -fsSL -o .github/workflows/release.yml $BASE/release.yml
-curl -fsSL -o .github/scripts/pack-wce.mjs  $BASE/pack-wce.mjs
-curl -fsSL -o .gitattributes                $BASE/gitattributes
-curl -fsSL -o .gitignore                    $BASE/gitignore
-```
-
-```powershell [PowerShell / Windows]
+```powershell
 # Run at the top level of your repository
 $base = 'https://whitecanvas-dev.github.io/WhiteCanvas-site/extension-template'
 New-Item -ItemType Directory -Force .github/workflows, .github/scripts | Out-Null
-Invoke-WebRequest "$base/release.yml"   -OutFile .github/workflows/release.yml
-Invoke-WebRequest "$base/pack-wce.mjs"  -OutFile .github/scripts/pack-wce.mjs
-Invoke-WebRequest "$base/gitattributes" -OutFile .gitattributes
-Invoke-WebRequest "$base/gitignore"     -OutFile .gitignore
+Invoke-WebRequest "$base/release.yml"   -OutFile .github/workflows/release.yml -UseBasicParsing
+Invoke-WebRequest "$base/pack-wce.mjs"  -OutFile .github/scripts/pack-wce.mjs -UseBasicParsing
+Invoke-WebRequest "$base/gitattributes" -OutFile .gitattributes -UseBasicParsing
+Invoke-WebRequest "$base/gitignore"     -OutFile .gitignore -UseBasicParsing
 ```
-
-:::
 
 | File | Put it at | What it does |
 |---|---|---|

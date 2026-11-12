@@ -84,35 +84,21 @@ my-extension/
 
 <a class="wc-download" :href="tpl('whitecanvas-extension-template.zip')" download>whitecanvas-extension-template.zip</a>
 
-ZIP をダウンロードして、リポジトリの**直下**に展開します。`.github/` フォルダと `.gitattributes`・`.gitignore` ができます（`.` で始まるファイルは、エクスプローラーや Finder では隠れて見えないことがあります）。
+ZIP をダウンロードして、リポジトリの**直下**に展開します。`.github/` フォルダと `.gitattributes`・`.gitignore` ができます（`.` で始まるファイルは、エクスプローラーでは隠れて見えないことがあります）。
 
 **コマンドで入れる**
 
-リポジトリの直下で実行します。
+PowerShell で、リポジトリの直下で実行します。
 
-::: code-group
-
-```bash [bash / macOS / Linux]
-# リポジトリの直下で実行する
-BASE=https://whitecanvas-dev.github.io/WhiteCanvas-site/extension-template
-mkdir -p .github/workflows .github/scripts
-curl -fsSL -o .github/workflows/release.yml $BASE/release.yml
-curl -fsSL -o .github/scripts/pack-wce.mjs  $BASE/pack-wce.mjs
-curl -fsSL -o .gitattributes                $BASE/gitattributes
-curl -fsSL -o .gitignore                    $BASE/gitignore
-```
-
-```powershell [PowerShell / Windows]
+```powershell
 # リポジトリの直下で実行する
 $base = 'https://whitecanvas-dev.github.io/WhiteCanvas-site/extension-template'
 New-Item -ItemType Directory -Force .github/workflows, .github/scripts | Out-Null
-Invoke-WebRequest "$base/release.yml"   -OutFile .github/workflows/release.yml
-Invoke-WebRequest "$base/pack-wce.mjs"  -OutFile .github/scripts/pack-wce.mjs
-Invoke-WebRequest "$base/gitattributes" -OutFile .gitattributes
-Invoke-WebRequest "$base/gitignore"     -OutFile .gitignore
+Invoke-WebRequest "$base/release.yml"   -OutFile .github/workflows/release.yml -UseBasicParsing
+Invoke-WebRequest "$base/pack-wce.mjs"  -OutFile .github/scripts/pack-wce.mjs -UseBasicParsing
+Invoke-WebRequest "$base/gitattributes" -OutFile .gitattributes -UseBasicParsing
+Invoke-WebRequest "$base/gitignore"     -OutFile .gitignore -UseBasicParsing
 ```
-
-:::
 
 | ファイル | 置く場所 | 役割 |
 |---|---|---|
