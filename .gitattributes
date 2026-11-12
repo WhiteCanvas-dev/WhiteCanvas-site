@@ -1,0 +1,4 @@
+# 作者に配るファイル（npm run sync-template が本体から LF で写す）は、Windows の手元でも LF のまま扱う。
+# CRLF で取り出すと、同期のたびに「変更あり」になるため（中身は同じ）
+public/extension-template/* text eol=lf
+public/extension-template/*.zip binary
