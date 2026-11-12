@@ -5,7 +5,8 @@
   "scripts": {
     "dev": "vitepress dev",
     "sync-api": "node scripts/sync-extension-api.mjs",
-    "prebuild": "npm run sync-api",
+    "sync-template": "node scripts/sync-extension-template.mjs",
+    "prebuild": "npm run sync-api && npm run sync-template",
     "build": "vitepress build",
     "postbuild": "npm run check-anchors",
     "check-anchors": "node scripts/check-anchors.mjs",
