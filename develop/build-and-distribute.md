@@ -63,7 +63,11 @@ my-extension/
     └── scripts/pack-wce.mjs
 ```
 
-リポジトリの名前は自由です（公式は Extension が `WhiteCanvas-ext-<id>`、Skin が `WhiteCanvas-skin-<名前>`）。`manifest.json` の `id` は、一覧の中でほかと重ならないものにします（[manifest.json リファレンス](/reference/manifest)）。
+リポジトリの名前は自由です（公式は Extension が `WhiteCanvas-ext-<id>`、Skin が `WhiteCanvas-skin-<名前>`）。`manifest.json` の `id` は、**リポジトリの持ち主（GitHub のユーザー名か組織名）+ `.` + 名前** にします（例: リポジトリが `alice/photo-tagger` なら `alice.photo-tagger`）。GitHub の名前はほかの人と重ならないので、一覧の中を探さなくても、ほかの作者と重ならない `id` になります。大文字と小文字は区別しません（[manifest.json リファレンス](/reference/manifest)）。
+
+::: warning `id` は公開した後に変えない
+`id` は、インストール先・設定・保存データの置き場所や、ほかの Extension からの参照（`dependsOn` など）に使われます。変えると別の Extension として扱われ、使っている人の設定やデータが引き継がれません。
+:::
 
 ### 2. Release のワークフローを入れる {#workflow}
 
@@ -127,11 +131,11 @@ git push origin v1.0.0
 
 ### 4. 一覧に登録する {#register}
 
-[WhiteCanvas-registry](https://github.com/WhiteCanvas-dev/WhiteCanvas-registry) をフォークし、`sources/community/<id>.json` を足して PR を出します。`<id>` は `manifest.json` の `id` と同じにします。中身はリポジトリの場所だけです。
+[WhiteCanvas-registry](https://github.com/WhiteCanvas-dev/WhiteCanvas-registry) をフォークし、`sources/community/<id>.json` を足して PR を出します。`<id>` は `manifest.json` の `id` と同じにします（例: `sources/community/alice.photo-tagger.json`）。中身はリポジトリの場所だけです。
 
 ```json
 {
-  "repo": "your-name/my-extension"
+  "repo": "alice/photo-tagger"
 }
 ```
 
@@ -140,6 +144,7 @@ PR では、次のことが自動で確かめられます。
 - リポジトリがあり、`.wce` を添付した Release があること
 - `.wce` の中の `manifest.json` の `id` が、ファイル名の `<id>` と同じであること
 - `manifest.json` の `version` が、Release のタグと同じであること
+- `id` がリポジトリの持ち主の名前 + `.` で始まること
 - 同じ `id` がすでに使われていないこと
 
 マージされると、アプリの「探す」に出ます。公式以外の Extension には「**公式以外**」の印が付きます（`sources/official/` は WhiteCanvas が作った Extension の置き場所で、作者が自分で公式を名乗ることはできません）。
@@ -182,7 +187,8 @@ README は既定のブランチから読むので、直すだけで詳細画面�
 |------|-----------|
 | ワークフローが「version が期待した版と違います」で失敗する | タグと `manifest.json` の `version` が違います。`version` を直してコミットし、タグを付け直します |
 | 登録の PR のチェックが「.wce を添付した Release がありません」で失敗する | 先に Release を作ってください。下書き・プレリリースは数えません。非公開のリポジトリも読めません |
-| 「id がすでに使われています」で失敗する | ほかの Extension と `id` が重なっています。`manifest.json` の `id` を変えて、Release を作り直します |
+| 「id は repo の持ち主の名前で始めてください」で失敗する | `id` を `<持ち主>.<名前>` にして Release を作り直し、登録のファイル名も同じ `id` にします |
+| 「id がすでに使われています」で失敗する | 同じ `id` が登録済みです（自分の別の Extension と重なっていないか確かめます）。`manifest.json` の `id` を変えて、Release を作り直します |
 | 新しい版が一覧に出ない | 取り込みは 6 時間ごとです。それより長く出ないときは、その Release の `.wce` の `id`・`version` がタグや登録と合っているか確かめます（合わない版があると、その登録は前に取り込んだ内容のまま止まります） |
 | アプリの「探す」で更新が出ない | アプリは一覧をしばらく覚えています。「探す」の **一覧を読み直す** ボタンで読み直せます |
 

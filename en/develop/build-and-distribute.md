@@ -63,7 +63,11 @@ my-extension/
     └── scripts/pack-wce.mjs
 ```
 
-You can name the repository anything you like (official ones use `WhiteCanvas-ext-<id>` for extensions and `WhiteCanvas-skin-<name>` for skins). The `id` in `manifest.json` must not clash with any other entry in the index ([manifest.json reference](/en/reference/manifest)).
+You can name the repository anything you like (official ones use `WhiteCanvas-ext-<id>` for extensions and `WhiteCanvas-skin-<name>` for skins). Set `id` in `manifest.json` to **the repository owner (your GitHub user or organization name) + `.` + a name** (for example `alice.photo-tagger` for the repository `alice/photo-tagger`). GitHub names are unique, so your `id` won't clash with other authors' without you having to search the index. Case doesn't matter ([manifest.json reference](/en/reference/manifest)).
+
+::: warning Don't change the `id` after you publish
+The `id` decides where the extension is installed and where its settings and saved data are kept, and other extensions refer to it (`dependsOn` and so on). Changing it makes a different extension, and users lose their settings and data.
+:::
 
 ### 2. Add the release workflow {#workflow}
 
@@ -127,11 +131,11 @@ Within a few minutes, `<id>-1.0.0.wce` appears under your repository's Releases.
 
 ### 4. Register with the index {#register}
 
-Fork [WhiteCanvas-registry](https://github.com/WhiteCanvas-dev/WhiteCanvas-registry), add `sources/community/<id>.json`, and open a PR. Use the same `<id>` as in `manifest.json`. The file contains only where your repository is:
+Fork [WhiteCanvas-registry](https://github.com/WhiteCanvas-dev/WhiteCanvas-registry), add `sources/community/<id>.json`, and open a PR. Use the same `<id>` as in `manifest.json` (for example `sources/community/alice.photo-tagger.json`). The file contains only where your repository is:
 
 ```json
 {
-  "repo": "your-name/my-extension"
+  "repo": "alice/photo-tagger"
 }
 ```
 
@@ -140,6 +144,7 @@ The PR automatically checks that:
 - The repository exists and has a Release with a `.wce` attached
 - The `id` in the `.wce`'s `manifest.json` matches the `<id>` in the file name
 - The `version` in `manifest.json` matches the Release tag
+- The `id` starts with the repository owner's name + `.`
 - The `id` isn't already taken
 
 Once merged, your extension appears in the app's **Browse**. Extensions not made by WhiteCanvas carry a **Third-party** badge. (`sources/official/` holds the extensions WhiteCanvas makes, so authors can't label their own work as official.)
@@ -182,7 +187,8 @@ The workflow doesn't compile anything. **Commit your built executables to the re
 |---------|---------------|
 | The workflow fails because the version doesn't match the expected one | The tag and the `version` in `manifest.json` differ. Fix `version`, commit, and tag again |
 | The registration PR's check fails with "no Release with a .wce attached" | Create a Release first. Drafts and pre-releases don't count, and private repositories can't be read |
-| The check says the id is already taken | Your `id` clashes with another extension. Change the `id` in `manifest.json` and release again |
+| The check says the id must start with the repository owner's name | Set `id` to `<owner>.<name>`, release again, and name the registration file after the same `id` |
+| The check says the id is already taken | That `id` is already registered (check it doesn't clash with another of your own extensions). Change the `id` in `manifest.json` and release again |
 | A new version doesn't appear in the index | The index updates every 6 hours. If it takes longer, check that the `.wce`'s `id` and `version` match the tag and your registration. A mismatching Release stops your entry at what was picked up before |
 | The app's **Browse** doesn't show the update | The app keeps the index for a while. Use the **Reload the index** button in **Browse** |
 
