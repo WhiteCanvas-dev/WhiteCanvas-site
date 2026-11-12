@@ -171,4 +171,4 @@ README は既定のブランチから読むので、直すだけで詳細画面�
 
 - [ビルドと配布](/develop/build-and-distribute) — `.wce` の中身・手で配る方法・インストール
 - [manifest.json リファレンス](/reference/manifest)
-- [一覧の形式（WhiteCanvas-registry）](https://github.com/WhiteCanvas-dev/WhiteCanvas-registry#readme)
+- [一覧の形式（WhiteCanvas-registry）](https://github.com/WhiteCanvas-dev/WhiteCanvas-registry/blob/main/README.ja.md)
