@@ -208,15 +208,7 @@ git push origin v1.0.0
 
 マージされると、アプリの「探す」に出ます。公式以外の Extension には「**公式以外**」の印が付きます（作者が自分で公式を名乗ることはできません）。
 
-::: details PR で登録する
-[WhiteCanvas-registry](https://github.com/WhiteCanvas-dev/WhiteCanvas-registry) をフォークし、`sources/community/<id>.json`（例: `sources/community/alice.photo-tagger.json`）を足して PR を出しても登録できます。中身はリポジトリの場所だけです。PR でも同じことが自動で確かめられます。
-
-```json
-{
-  "repo": "alice/photo-tagger"
-}
-```
-:::
+登録は Issue のフォームからだけ受け付けます。PR を出すと、フォームへの案内が付いて自動で閉じられます。
 
 ### 5. 新しい版を出す {#update}
 

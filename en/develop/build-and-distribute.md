@@ -210,15 +210,7 @@ You don't need to enter the `id`; it is read from `manifest.json` in your Releas
 
 Once merged, your extension appears in the app's **Browse**. Extensions not made by WhiteCanvas carry a **Third-party** badge (authors can't label their own work as official).
 
-::: details Registering with a pull request
-You can also fork [WhiteCanvas-registry](https://github.com/WhiteCanvas-dev/WhiteCanvas-registry), add `sources/community/<id>.json` (for example `sources/community/alice.photo-tagger.json`), and open a pull request. The file contains only where your repository is, and the same checks run on it.
-
-```json
-{
-  "repo": "alice/photo-tagger"
-}
-```
-:::
+Registrations are accepted only through the issue form. A pull request is closed automatically with a pointer to the form.
 
 ### 5. Release a new version {#update}
 
