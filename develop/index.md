@@ -159,5 +159,4 @@ try {
 | [多言語対応](/develop/i18n) | 翻訳ファイルと `app.i18n` |
 | [Skin の作り方](/develop/skins) | 見た目を変える Skin |
 | [Skin はなぜこういう作りなのか](/develop/skin-design) | Skin が iframe の中で動き、`api` だけでコアに触れる理由 |
-| [ビルドと配布](/develop/build-and-distribute) | `.wce` の作り方とインストール方法 |
-| [一覧に載せる](/develop/publish) | 自分のリポジトリから Release を作り、アプリの「探す」に出す |
+| [ビルドと配布](/develop/build-and-distribute) | 一覧に載せてアプリの「探す」に出す方法（推奨）・`.wce` の作り方・インストール方法 |
