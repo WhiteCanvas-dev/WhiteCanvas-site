@@ -137,11 +137,12 @@ APIs that need a permission can only be called if that permission is declared in
 
 ## Reading the source {#reading-sources}
 
-You can read the source of working extensions in two places.
+You can read the source of working extensions here.
 
 | What | Where |
 |------|-------|
-| Bundled extensions and skins | Once installed, they are unpacked into `<profile>/ext-cache/<ID>/`. A `.wce` is a ZIP archive, so you can also just unzip it |
+| Official extensions and skins | Each one is published in its own GitHub repository. See [WhiteCanvas-extensions](https://github.com/WhiteCanvas-dev/WhiteCanvas-extensions#readme) for the list (core extensions' source lives there too) |
+| Installed extensions and skins | Once installed, they are unpacked into `<profile>/ext-cache/<ID>/`. A `.wce` is a ZIP archive, so you can also just unzip it |
 | Samples (`hello-ext`, `native-test`, `skin-hello`, and others) | To be published separately as a sample collection (coming soon) |
 
 ## Where to go next
@@ -159,3 +160,4 @@ You can read the source of working extensions in two places.
 | [Building Skins](/en/develop/skins) | Skins that change the look |
 | [Why Skins Are Built This Way](/en/develop/skin-design) | Why skins run in an iframe and reach the core only through `api` |
 | [Build & Distribute](/en/develop/build-and-distribute) | Creating `.wce` files and installing them |
+| [Listing Your Extension](/en/develop/publish) | Releasing from your own repository and appearing in the app's Browse |

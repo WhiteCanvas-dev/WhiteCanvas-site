@@ -107,6 +107,7 @@ interface SidebarLabels {
   skins: string
   skinDesign: string
   build: string
+  publish: string
   reference: string
   api: string
   hookList: string
@@ -144,6 +145,7 @@ function sidebar(prefix: string, l: SidebarLabels, headings: HeadingLookup): Def
         page(l.skins, `${prefix}/develop/skins`),
         page(l.skinDesign, `${prefix}/develop/skin-design`),
         page(l.build, `${prefix}/develop/build-and-distribute`),
+        page(l.publish, `${prefix}/develop/publish`),
       ],
     },
     {
@@ -186,6 +188,7 @@ const jaLabels: SidebarLabels = {
   skins: 'Skin の作り方',
   skinDesign: 'Skin はなぜこういう作りなのか',
   build: 'ビルドと配布',
+  publish: '一覧に載せる',
   reference: 'リファレンス',
   api: 'JS API 一覧',
   hookList: 'Hook 一覧',
@@ -214,6 +217,7 @@ const enLabels: SidebarLabels = {
   skins: 'Building Skins',
   skinDesign: 'Why Skins Are Built This Way',
   build: 'Build & Distribute',
+  publish: 'Listing Your Extension',
   reference: 'Reference',
   api: 'JS API',
   hookList: 'Hooks',

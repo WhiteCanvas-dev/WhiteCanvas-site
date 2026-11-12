@@ -41,6 +41,7 @@ tar --format zip -cf ../my-extension.wce *
 
 | 方法 | 手順 | 向いている場面 |
 |------|------|-------------|
+| 一覧から入れる | アイコンパネルの **Extension** アイコン → Extension 欄の **探す** で、入れたいものの **インストール** を押す | 一覧に載っている Extension・Skin（載せ方は[一覧に載せる](/develop/publish)） |
 | ファイルから追加 | アイコンパネルの **Extension** アイコン → Extension 管理欄の **ファイルから追加** で `.wce` を選ぶ。Skin は管理欄の **スキン** 欄から追加する | 通常のインストール |
 | URL から追加 | Extension 管理欄の **URL から追加** に `.wce` ファイルの URL を入れる（URL は `.wce` で終わる必要があります） | Web で配布されている Extension |
 | プロファイルのフォルダに置く | `<プロファイル>/extensions/`（Skin は `<プロファイル>/skins/`）に `.wce` を置いて、アプリを起動する | まとめて入れる・入れ替える |
@@ -79,7 +80,7 @@ Dev Installer は、開発者向けの推奨 Extension「[WhiteCanvas DevTools](
 
 どちらも `1.2.0` のような semver 形式で書きます。形式が違うとインストール時にエラーになります。
 
-## Native を含む場合の注意
+## Native を含む場合の注意 {#native}
 
 - 実行ファイルは manifest の `nativeEntry` に OS ごとに書きます（`{ "windows": "bin/windows/plugin.exe" }`）。アプリは実行中の OS のキー（`windows` / `macos` / `linux`）のパスを使います。配布する OS の分だけ実行ファイルを同梱してください。
 - Native のソース（`native/` など）とビルド成果物（`target/`）は、`.wce` に入れないでください。サイズが大きくなるうえ、動作には使われません。
@@ -89,6 +90,7 @@ Dev Installer は、開発者向けの推奨 Extension「[WhiteCanvas DevTools](
 
 ## 関連ページ
 
+- [一覧に載せる](/develop/publish) — 自分のリポジトリから Release を作り、アプリの「探す」に出す
 - [manifest.json リファレンス](/reference/manifest)
 - [クイックスタート](/develop/quickstart) — 作ってから動かすまでの流れ
 - [Runtime（JS / Native / Hybrid）](/develop/runtimes)
