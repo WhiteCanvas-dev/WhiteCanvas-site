@@ -45,7 +45,7 @@ my-extension.wce
 
 | いつ | あなたがやること | 一覧がやること |
 |------|----------------|--------------|
-| 最初の 1 回 | 1. リポジトリを用意する<br>2. Release のワークフローを入れる<br>3. 最初の Release を作る<br>4. 一覧に登録の PR を出す | PR の中身（リポジトリ・Release・`id`）を自動で確かめる |
+| 最初の 1 回 | 1. リポジトリを用意する<br>2. Release のワークフローを入れる<br>3. 最初の Release を作る<br>4. 登録の Issue を送る | 中身（リポジトリ・Release・`id`）を自動で確かめ、登録の PR を作る（管理者がマージ） |
 | 版を出すたび | `version` を上げて、タグ `v<version>` を push する | 6 時間ごとに Release を見に行き、新しい版を取り込む |
 
 一覧に手で書くのは**リポジトリの場所だけ**です。版・対応する WhiteCanvas のバージョン・ハッシュ・アイコン・README の場所は、一覧が `.wce` とリポジトリから読み取ります。
@@ -192,27 +192,35 @@ git push origin v1.0.0
 
 ### 4. 一覧に登録する {#register}
 
-[WhiteCanvas-registry](https://github.com/WhiteCanvas-dev/WhiteCanvas-registry) をフォークし、`sources/community/<id>.json` を足して PR を出します。`<id>` は `manifest.json` の `id` と同じにします（例: `sources/community/alice.photo-tagger.json`）。中身はリポジトリの場所だけです。
+[登録の Issue のフォーム](https://github.com/WhiteCanvas-dev/WhiteCanvas-registry/issues/new?template=register.yml)を開き、リポジトリ（`alice/photo-tagger` か GitHub の URL）を書いて送ります。**フォークや PR は要りません。**
+
+数分でボットが次のことを確かめます。`id` は Release の `.wce` の `manifest.json` から読むので、書く必要はありません。
+
+- リポジトリが公開されていて、`.wce` を添付した Release があること
+- `manifest.json` の `version` が、Release のタグと同じであること
+- `id` がリポジトリの持ち主の名前 + `.` で始まること
+- 同じ `id` がすでに使われていないこと
+
+| 結果 | ボットがやること | あなたがやること |
+|------|----------------|----------------|
+| 通った | 登録の PR を作り、Issue にお知らせする | 何もしない。管理者がマージすると一覧に載る |
+| 通らなかった | 直すところを Issue にコメントする | リポジトリを直し（必要なら Release を作り直し）、Issue を編集する。もう一度確かめる |
+
+マージされると、アプリの「探す」に出ます。公式以外の Extension には「**公式以外**」の印が付きます（作者が自分で公式を名乗ることはできません）。
+
+::: details PR で登録する
+[WhiteCanvas-registry](https://github.com/WhiteCanvas-dev/WhiteCanvas-registry) をフォークし、`sources/community/<id>.json`（例: `sources/community/alice.photo-tagger.json`）を足して PR を出しても登録できます。中身はリポジトリの場所だけです。PR でも同じことが自動で確かめられます。
 
 ```json
 {
   "repo": "alice/photo-tagger"
 }
 ```
-
-PR では、次のことが自動で確かめられます。
-
-- リポジトリがあり、`.wce` を添付した Release があること
-- `.wce` の中の `manifest.json` の `id` が、ファイル名の `<id>` と同じであること
-- `manifest.json` の `version` が、Release のタグと同じであること
-- `id` がリポジトリの持ち主の名前 + `.` で始まること
-- 同じ `id` がすでに使われていないこと
-
-マージされると、アプリの「探す」に出ます。公式以外の Extension には「**公式以外**」の印が付きます（`sources/official/` は WhiteCanvas が作った Extension の置き場所で、作者が自分で公式を名乗ることはできません）。
+:::
 
 ### 5. 新しい版を出す {#update}
 
-登録は 1 回だけです。PR を出し直す必要はありません。
+登録は 1 回だけです。もう一度 Issue を送る必要はありません。
 
 1. `manifest.json` の `version` を上げてコミットします。
 2. タグ `v<version>` を push します。
@@ -247,9 +255,9 @@ README は既定のブランチから読むので、直すだけで詳細画面�
 | 症状 | 原因と対処 |
 |------|-----------|
 | ワークフローが「does not match the expected version」で失敗する | タグと `manifest.json` の `version` が違います。`version` を直してコミットし、タグを付け直します |
-| 登録の PR のチェックが「.wce を添付した Release がありません」で失敗する | 先に Release を作ってください。下書き・プレリリースは数えません。非公開のリポジトリも読めません |
-| 「id は repo の持ち主の名前で始めてください」で失敗する | `id` を `<持ち主>.<名前>` にして Release を作り直し、登録のファイル名も同じ `id` にします |
-| 「id がすでに使われています」で失敗する | 同じ `id` が登録済みです（自分の別の Extension と重なっていないか確かめます）。`manifest.json` の `id` を変えて、Release を作り直します |
+| 登録のチェックが「no Release with a .wce attached」で失敗する | 先に Release を作ってください。下書き・プレリリースは数えません。非公開のリポジトリも読めません |
+| 「the id must start with the repository owner's name」で失敗する | `id` を `<持ち主>.<名前>` にして Release を作り直し、Issue を編集してもう一度確かめます |
+| 「is already registered」「is already taken」で失敗する | 同じ `id` が登録済みです（自分の別の Extension と重なっていないか確かめます）。`manifest.json` の `id` を変えて、Release を作り直します |
 | 新しい版が一覧に出ない | 取り込みは 6 時間ごとです。それより長く出ないときは、その Release の `.wce` の `id`・`version` がタグや登録と合っているか確かめます（合わない版があると、その登録は前に取り込んだ内容のまま止まります） |
 | アプリの「探す」で更新が出ない | アプリは一覧をしばらく覚えています。「探す」の **一覧を読み直す** ボタンで読み直せます |
 

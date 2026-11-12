@@ -45,7 +45,7 @@ All official extensions are listed the same way ([real examples](#examples)).
 
 | When | What you do | What the index does |
 |------|-------------|---------------------|
-| Once | 1. Set up a repository<br>2. Add the release workflow<br>3. Create your first Release<br>4. Open a registration PR | Checks the PR automatically (repository, Release, `id`) |
+| Once | 1. Set up a repository<br>2. Add the release workflow<br>3. Create your first Release<br>4. Send a registration issue | Checks it automatically (repository, Release, `id`) and opens a registration pull request (merged by a maintainer) |
 | For every version | Bump `version` and push a `v<version>` tag | Visits your Releases every 6 hours and picks up new versions |
 
 The only thing you write into the index is **where your repository is**. The index reads everything else — the version, the WhiteCanvas versions it supports, the hash, the icon, and where the README is — from your `.wce` and your repository.
@@ -192,27 +192,37 @@ Within a few minutes, `<id>-1.0.0.wce` appears under your repository's Releases.
 
 ### 4. Register with the index {#register}
 
-Fork [WhiteCanvas-registry](https://github.com/WhiteCanvas-dev/WhiteCanvas-registry), add `sources/community/<id>.json`, and open a PR. Use the same `<id>` as in `manifest.json` (for example `sources/community/alice.photo-tagger.json`). The file contains only where your repository is:
+Open the [registration issue form](https://github.com/WhiteCanvas-dev/WhiteCanvas-registry/issues/new?template=register.yml), enter your repository (`alice/photo-tagger` or its GitHub URL), and submit. **No fork or pull request needed.**
+
+Within a few minutes, a bot checks that:
+
+- The repository is public and has a Release with a `.wce` attached
+- The `version` in `manifest.json` matches the Release tag
+- The `id` starts with the repository owner's name + `.`
+- The `id` isn't already taken
+
+You don't need to enter the `id`; it is read from `manifest.json` in your Release's `.wce`.
+
+| Result | What the bot does | What you do |
+|--------|-------------------|-------------|
+| Passed | Opens a registration pull request and lets you know on the issue | Nothing. Your extension is listed once a maintainer merges it |
+| Failed | Comments on the issue with what to fix | Fix your repository (release again if needed), then edit the issue to run the check again |
+
+Once merged, your extension appears in the app's **Browse**. Extensions not made by WhiteCanvas carry a **Third-party** badge (authors can't label their own work as official).
+
+::: details Registering with a pull request
+You can also fork [WhiteCanvas-registry](https://github.com/WhiteCanvas-dev/WhiteCanvas-registry), add `sources/community/<id>.json` (for example `sources/community/alice.photo-tagger.json`), and open a pull request. The file contains only where your repository is, and the same checks run on it.
 
 ```json
 {
   "repo": "alice/photo-tagger"
 }
 ```
-
-The PR automatically checks that:
-
-- The repository exists and has a Release with a `.wce` attached
-- The `id` in the `.wce`'s `manifest.json` matches the `<id>` in the file name
-- The `version` in `manifest.json` matches the Release tag
-- The `id` starts with the repository owner's name + `.`
-- The `id` isn't already taken
-
-Once merged, your extension appears in the app's **Browse**. Extensions not made by WhiteCanvas carry a **Third-party** badge. (`sources/official/` holds the extensions WhiteCanvas makes, so authors can't label their own work as official.)
+:::
 
 ### 5. Release a new version {#update}
 
-You register only once, so there's no need to open another PR.
+You register only once, so there's no need to send another issue.
 
 1. Bump `version` in `manifest.json` and commit.
 2. Push a `v<version>` tag.
@@ -247,9 +257,9 @@ The workflow doesn't compile anything. **Commit your built executables to the re
 | Symptom | Cause and fix |
 |---------|---------------|
 | The workflow fails with "does not match the expected version" | The tag and the `version` in `manifest.json` differ. Fix `version`, commit, and tag again |
-| The registration PR's check fails with "no Release with a .wce attached" | Create a Release first. Drafts and pre-releases don't count, and private repositories can't be read |
-| The check says the id must start with the repository owner's name | Set `id` to `<owner>.<name>`, release again, and name the registration file after the same `id` |
-| The check says the id is already taken | That `id` is already registered (check it doesn't clash with another of your own extensions). Change the `id` in `manifest.json` and release again |
+| The registration check fails with "no Release with a .wce attached" | Create a Release first. Drafts and pre-releases don't count, and private repositories can't be read |
+| The check says the id must start with the repository owner's name | Set `id` to `<owner>.<name>`, release again, then edit the issue to run the check again |
+| The check says the id is already registered or taken | That `id` is already registered (check it doesn't clash with another of your own extensions). Change the `id` in `manifest.json` and release again |
 | A new version doesn't appear in the index | The index updates every 6 hours. If it takes longer, check that the `.wce`'s `id` and `version` match the tag and your registration. A mismatching Release stops your entry at what was picked up before |
 | The app's **Browse** doesn't show the update | The app keeps the index for a while. Use the **Reload the index** button in **Browse** |
 
