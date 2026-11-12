@@ -88,9 +88,11 @@ ZIP をダウンロードして、リポジトリの**直下**に展開します
 
 **コマンドで入れる**
 
-PowerShell で、リポジトリの直下で実行します。
+リポジトリの直下で実行します（PowerShell と Git Bash のどちらでも）。
 
-```powershell
+::: code-group
+
+```powershell [PowerShell]
 # リポジトリの直下で実行する
 $base = 'https://whitecanvas-dev.github.io/WhiteCanvas-site/extension-template'
 New-Item -ItemType Directory -Force .github/workflows, .github/scripts | Out-Null
@@ -99,6 +101,18 @@ Invoke-WebRequest "$base/pack-wce.mjs"  -OutFile .github/scripts/pack-wce.mjs -U
 Invoke-WebRequest "$base/gitattributes" -OutFile .gitattributes -UseBasicParsing
 Invoke-WebRequest "$base/gitignore"     -OutFile .gitignore -UseBasicParsing
 ```
+
+```bash [Git Bash]
+# リポジトリの直下で実行する
+BASE=https://whitecanvas-dev.github.io/WhiteCanvas-site/extension-template
+mkdir -p .github/workflows .github/scripts
+curl -fsSL -o .github/workflows/release.yml $BASE/release.yml
+curl -fsSL -o .github/scripts/pack-wce.mjs  $BASE/pack-wce.mjs
+curl -fsSL -o .gitattributes                $BASE/gitattributes
+curl -fsSL -o .gitignore                    $BASE/gitignore
+```
+
+:::
 
 | ファイル | 置く場所 | 役割 |
 |---|---|---|

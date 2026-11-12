@@ -88,9 +88,11 @@ Download the ZIP and extract it at the **top level** of your repository. You get
 
 **Add them with a command**
 
-Run this in PowerShell at the top level of your repository.
+Run this at the top level of your repository (in PowerShell or Git Bash).
 
-```powershell
+::: code-group
+
+```powershell [PowerShell]
 # Run at the top level of your repository
 $base = 'https://whitecanvas-dev.github.io/WhiteCanvas-site/extension-template'
 New-Item -ItemType Directory -Force .github/workflows, .github/scripts | Out-Null
@@ -99,6 +101,18 @@ Invoke-WebRequest "$base/pack-wce.mjs"  -OutFile .github/scripts/pack-wce.mjs -U
 Invoke-WebRequest "$base/gitattributes" -OutFile .gitattributes -UseBasicParsing
 Invoke-WebRequest "$base/gitignore"     -OutFile .gitignore -UseBasicParsing
 ```
+
+```bash [Git Bash]
+# Run at the top level of your repository
+BASE=https://whitecanvas-dev.github.io/WhiteCanvas-site/extension-template
+mkdir -p .github/workflows .github/scripts
+curl -fsSL -o .github/workflows/release.yml $BASE/release.yml
+curl -fsSL -o .github/scripts/pack-wce.mjs  $BASE/pack-wce.mjs
+curl -fsSL -o .gitattributes                $BASE/gitattributes
+curl -fsSL -o .gitignore                    $BASE/gitignore
+```
+
+:::
 
 | File | Put it at | What it does |
 |---|---|---|
