@@ -159,5 +159,4 @@ You can read the source of working extensions here.
 | [Localization](/en/develop/i18n) | Translation files and `app.i18n` |
 | [Building Skins](/en/develop/skins) | Skins that change the look |
 | [Why Skins Are Built This Way](/en/develop/skin-design) | Why skins run in an iframe and reach the core only through `api` |
-| [Build & Distribute](/en/develop/build-and-distribute) | Creating `.wce` files and installing them |
-| [Listing Your Extension](/en/develop/publish) | Releasing from your own repository and appearing in the app's Browse |
+| [Build & Distribute](/en/develop/build-and-distribute) | Listing in the index so your extension appears in the app's Browse (recommended), building `.wce` files, and installing them |
