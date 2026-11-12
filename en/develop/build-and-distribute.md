@@ -1,3 +1,9 @@
+<script setup>
+import { withBase } from 'vitepress'
+// 一覧に載せるためのファイル（public/extension-template/）。npm run sync-template が本体から写す
+const tpl = (name) => withBase(`/extension-template/${name}`)
+</script>
+
 # Build & Distribute
 
 Extensions, including skins, are installed and distributed as `.wce` files. A `.wce` is **a ZIP archive with a different extension**.
@@ -31,9 +37,9 @@ my-extension.wce
 
 ## List it in the index (recommended) {#publish}
 
-This page shows how to get your extension or skin into **Browse** in WhiteCanvas's Extension panel. You **register your repository once** with the index ([WhiteCanvas-registry](https://github.com/WhiteCanvas-dev/WhiteCanvas-registry)). After that, every Release you create in your own repository shows up in the index as a new version.
+This section shows how to get your extension or skin into **Browse** in WhiteCanvas's Extension panel. You **register your repository once** with the index ([WhiteCanvas-registry](https://github.com/WhiteCanvas-dev/WhiteCanvas-registry)). After that, every Release you create in your own repository shows up in the index as a new version.
 
-All official extensions are listed the same way. If you're unsure about anything, copy one of the [example repositories](#examples).
+All official extensions are listed the same way ([real examples](#examples)).
 
 ### How it works {#publish-flow}
 
@@ -58,6 +64,7 @@ my-extension/
 ├── README.ja.md             # Other languages (optional)
 ├── docs/screenshot.webp     # Images for the README (optional)
 ├── .gitattributes           # Keeps line endings consistent (recommended)
+├── .gitignore
 └── .github/
     ├── workflows/release.yml
     └── scripts/pack-wce.mjs
@@ -71,22 +78,76 @@ The `id` decides where the extension is installed and where its settings and sav
 
 ### 2. Add the release workflow {#workflow}
 
-Copy the two files under `.github/` from an [example repository](#examples) as they are. Each one is self-contained, and there's nothing to edit.
+You need four files. Use them **as they are**; there is nothing to edit.
 
-```bash
-# Run at the top of your repository
+**Add them all at once (recommended)**
+
+<a class="wc-download" :href="tpl('whitecanvas-extension-template.zip')" download>whitecanvas-extension-template.zip</a>
+
+Download the ZIP and extract it at the **top level** of your repository. You get a `.github/` folder plus `.gitattributes` and `.gitignore` (files starting with `.` may be hidden in Explorer or Finder).
+
+**Add them with a command**
+
+Run this at the top level of your repository.
+
+::: code-group
+
+```bash [bash / macOS / Linux]
+# Run at the top level of your repository
+BASE=https://whitecanvas-dev.github.io/WhiteCanvas-site/extension-template
 mkdir -p .github/workflows .github/scripts
-BASE=https://raw.githubusercontent.com/WhiteCanvas-dev/WhiteCanvas-skin-coverflow/main
-curl -fsSL -o .github/workflows/release.yml  $BASE/.github/workflows/release.yml
-curl -fsSL -o .github/scripts/pack-wce.mjs   $BASE/.github/scripts/pack-wce.mjs
-curl -fsSL -o .gitattributes                 $BASE/.gitattributes
+curl -fsSL -o .github/workflows/release.yml $BASE/release.yml
+curl -fsSL -o .github/scripts/pack-wce.mjs  $BASE/pack-wce.mjs
+curl -fsSL -o .gitattributes                $BASE/gitattributes
+curl -fsSL -o .gitignore                    $BASE/gitignore
 ```
 
-| File | What it does |
-|------|--------------|
-| `.github/workflows/release.yml` | Runs when you push a `v*` tag, builds the `.wce`, and attaches it to a Release |
-| `.github/scripts/pack-wce.mjs` | Builds the `.wce`. Needs only Node (no extra packages) |
-| `.gitattributes` | Normalizes text files to LF, so the `.wce` comes out the same on every OS |
+```powershell [PowerShell / Windows]
+# Run at the top level of your repository
+$base = 'https://whitecanvas-dev.github.io/WhiteCanvas-site/extension-template'
+New-Item -ItemType Directory -Force .github/workflows, .github/scripts | Out-Null
+Invoke-WebRequest "$base/release.yml"   -OutFile .github/workflows/release.yml
+Invoke-WebRequest "$base/pack-wce.mjs"  -OutFile .github/scripts/pack-wce.mjs
+Invoke-WebRequest "$base/gitattributes" -OutFile .gitattributes
+Invoke-WebRequest "$base/gitignore"     -OutFile .gitignore
+```
+
+:::
+
+| File | Put it at | What it does |
+|---|---|---|
+| <a :href="tpl('release.yml')" download="release.yml">release.yml</a> | `.github/workflows/release.yml` | Runs when you push a `v*` tag, builds the `.wce`, and attaches it to a Release |
+| <a :href="tpl('pack-wce.mjs')" download="pack-wce.mjs">pack-wce.mjs</a> | `.github/scripts/pack-wce.mjs` | Builds the `.wce`. Needs only Node (no extra packages) |
+| <a :href="tpl('gitattributes')" download=".gitattributes">.gitattributes</a> | `.gitattributes` | Normalizes text files to LF, so the `.wce` comes out the same on every OS |
+| <a :href="tpl('gitignore')" download=".gitignore">.gitignore</a> | `.gitignore` | Keeps built `.wce` files and build output out of your commits |
+
+**Read them first**
+
+They are all short. Check what they do before you add them.
+
+::: details .github/workflows/release.yml
+
+<<< @/public/extension-template/release.yml{yaml}
+
+:::
+
+::: details .github/scripts/pack-wce.mjs
+
+<<< @/public/extension-template/pack-wce.mjs{js}
+
+:::
+
+::: details .gitattributes
+
+<<< @/public/extension-template/gitattributes{txt}
+
+:::
+
+::: details .gitignore
+
+<<< @/public/extension-template/gitignore{txt}
+
+:::
 
 The workflow:
 
@@ -185,18 +246,18 @@ The workflow doesn't compile anything. **Commit your built executables to the re
 
 | Symptom | Cause and fix |
 |---------|---------------|
-| The workflow fails because the version doesn't match the expected one | The tag and the `version` in `manifest.json` differ. Fix `version`, commit, and tag again |
+| The workflow fails with "does not match the expected version" | The tag and the `version` in `manifest.json` differ. Fix `version`, commit, and tag again |
 | The registration PR's check fails with "no Release with a .wce attached" | Create a Release first. Drafts and pre-releases don't count, and private repositories can't be read |
 | The check says the id must start with the repository owner's name | Set `id` to `<owner>.<name>`, release again, and name the registration file after the same `id` |
 | The check says the id is already taken | That `id` is already registered (check it doesn't clash with another of your own extensions). Change the `id` in `manifest.json` and release again |
 | A new version doesn't appear in the index | The index updates every 6 hours. If it takes longer, check that the `.wce`'s `id` and `version` match the tag and your registration. A mismatching Release stops your entry at what was picked up before |
 | The app's **Browse** doesn't show the update | The app keeps the index for a while. Use the **Reload the index** button in **Browse** |
 
-### Example repositories {#examples}
+### Real examples (official repositories) {#examples}
 
 Every official extension and skin is published in the form this page describes. The full list is in [WhiteCanvas-extensions](https://github.com/WhiteCanvas-dev/WhiteCanvas-extensions#readme).
 
-| Example | Kind | What to look at |
+| Repository | Kind | What to look at |
 |---------|------|-----------------|
 | [WhiteCanvas-ext-quick-flag](https://github.com/WhiteCanvas-dev/WhiteCanvas-ext-quick-flag) | JS extension | A small layout (just `manifest.json` and `plugins/`). Settings, a search filter, and a preview badge |
 | [WhiteCanvas-ext-archive-7z](https://github.com/WhiteCanvas-dev/WhiteCanvas-ext-archive-7z) | Native extension | Where to put built executables (`bin/`) and source (`native/`) |

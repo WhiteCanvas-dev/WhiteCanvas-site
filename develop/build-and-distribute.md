@@ -1,3 +1,9 @@
+<script setup>
+import { withBase } from 'vitepress'
+// 一覧に載せるためのファイル（public/extension-template/）。npm run sync-template が本体から写す
+const tpl = (name) => withBase(`/extension-template/${name}`)
+</script>
+
 # ビルドと配布
 
 Extension（Skin を含む）は `.wce` ファイルにしてインストール・配布します。`.wce` は **ZIP の拡張子を変えたもの**です。
@@ -33,7 +39,7 @@ my-extension.wce
 
 作った Extension・Skin を、WhiteCanvas の Extension 欄 →「**探す**」に出す方法です。一覧（[WhiteCanvas-registry](https://github.com/WhiteCanvas-dev/WhiteCanvas-registry)）に**自分のリポジトリを 1 回だけ登録**すると、それからは自分のリポジトリで Release を作るだけで、新しい版が一覧に入ります。
 
-公式の Extension も、すべて同じ手順で載せています。迷ったら[見本のリポジトリ](#examples)をそのまま真似してください。
+公式の Extension も、すべて同じ手順で載せています（[実例](#examples)）。
 
 ### 全体の流れ {#publish-flow}
 
@@ -58,6 +64,7 @@ my-extension/
 ├── README.ja.md             # ほかの言語（任意）
 ├── docs/screenshot.webp     # README の画像（任意）
 ├── .gitattributes           # 改行コードをそろえる（推奨）
+├── .gitignore
 └── .github/
     ├── workflows/release.yml
     └── scripts/pack-wce.mjs
@@ -71,22 +78,76 @@ my-extension/
 
 ### 2. Release のワークフローを入れる {#workflow}
 
-`.github/` の 2 つのファイルを、[見本のリポジトリ](#examples)からそのまま写します。どちらも 1 ファイルで完結していて、書き換える場所はありません。
+必要なファイルは 4 つです。どれも**書き換えずにそのまま**使えます。
 
-```bash
+**まとめて入れる（おすすめ）**
+
+<a class="wc-download" :href="tpl('whitecanvas-extension-template.zip')" download>whitecanvas-extension-template.zip</a>
+
+ZIP をダウンロードして、リポジトリの**直下**に展開します。`.github/` フォルダと `.gitattributes`・`.gitignore` ができます（`.` で始まるファイルは、エクスプローラーや Finder では隠れて見えないことがあります）。
+
+**コマンドで入れる**
+
+リポジトリの直下で実行します。
+
+::: code-group
+
+```bash [bash / macOS / Linux]
 # リポジトリの直下で実行する
+BASE=https://whitecanvas-dev.github.io/WhiteCanvas-site/extension-template
 mkdir -p .github/workflows .github/scripts
-BASE=https://raw.githubusercontent.com/WhiteCanvas-dev/WhiteCanvas-skin-coverflow/main
-curl -fsSL -o .github/workflows/release.yml  $BASE/.github/workflows/release.yml
-curl -fsSL -o .github/scripts/pack-wce.mjs   $BASE/.github/scripts/pack-wce.mjs
-curl -fsSL -o .gitattributes                 $BASE/.gitattributes
+curl -fsSL -o .github/workflows/release.yml $BASE/release.yml
+curl -fsSL -o .github/scripts/pack-wce.mjs  $BASE/pack-wce.mjs
+curl -fsSL -o .gitattributes                $BASE/gitattributes
+curl -fsSL -o .gitignore                    $BASE/gitignore
 ```
 
-| ファイル | 役割 |
-|---------|------|
-| `.github/workflows/release.yml` | タグ `v*` を push すると動き、`.wce` を作って Release に載せる |
-| `.github/scripts/pack-wce.mjs` | `.wce` を作るスクリプト。Node だけで動く（追加のパッケージ不要） |
-| `.gitattributes` | テキストの改行を LF にそろえる。どの OS で作っても同じ `.wce` になるように |
+```powershell [PowerShell / Windows]
+# リポジトリの直下で実行する
+$base = 'https://whitecanvas-dev.github.io/WhiteCanvas-site/extension-template'
+New-Item -ItemType Directory -Force .github/workflows, .github/scripts | Out-Null
+Invoke-WebRequest "$base/release.yml"   -OutFile .github/workflows/release.yml
+Invoke-WebRequest "$base/pack-wce.mjs"  -OutFile .github/scripts/pack-wce.mjs
+Invoke-WebRequest "$base/gitattributes" -OutFile .gitattributes
+Invoke-WebRequest "$base/gitignore"     -OutFile .gitignore
+```
+
+:::
+
+| ファイル | 置く場所 | 役割 |
+|---|---|---|
+| <a :href="tpl('release.yml')" download="release.yml">release.yml</a> | `.github/workflows/release.yml` | タグ `v*` を push すると動き、`.wce` を作って Release に載せる |
+| <a :href="tpl('pack-wce.mjs')" download="pack-wce.mjs">pack-wce.mjs</a> | `.github/scripts/pack-wce.mjs` | `.wce` を作るスクリプト。Node だけで動く（追加のパッケージ不要） |
+| <a :href="tpl('gitattributes')" download=".gitattributes">.gitattributes</a> | `.gitattributes` | テキストの改行を LF にそろえる。どの OS で作っても同じ `.wce` になるように |
+| <a :href="tpl('gitignore')" download=".gitignore">.gitignore</a> | `.gitignore` | 作った `.wce` やビルドの産物をコミットしない |
+
+**中身を見る**
+
+どれも短いファイルです。何をしているか確かめてから入れてください。
+
+::: details .github/workflows/release.yml
+
+<<< @/public/extension-template/release.yml{yaml}
+
+:::
+
+::: details .github/scripts/pack-wce.mjs
+
+<<< @/public/extension-template/pack-wce.mjs{js}
+
+:::
+
+::: details .gitattributes
+
+<<< @/public/extension-template/gitattributes{txt}
+
+:::
+
+::: details .gitignore
+
+<<< @/public/extension-template/gitignore{txt}
+
+:::
 
 ワークフローがやることは次のとおりです。
 
@@ -185,18 +246,18 @@ README は既定のブランチから読むので、直すだけで詳細画面�
 
 | 症状 | 原因と対処 |
 |------|-----------|
-| ワークフローが「version が期待した版と違います」で失敗する | タグと `manifest.json` の `version` が違います。`version` を直してコミットし、タグを付け直します |
+| ワークフローが「does not match the expected version」で失敗する | タグと `manifest.json` の `version` が違います。`version` を直してコミットし、タグを付け直します |
 | 登録の PR のチェックが「.wce を添付した Release がありません」で失敗する | 先に Release を作ってください。下書き・プレリリースは数えません。非公開のリポジトリも読めません |
 | 「id は repo の持ち主の名前で始めてください」で失敗する | `id` を `<持ち主>.<名前>` にして Release を作り直し、登録のファイル名も同じ `id` にします |
 | 「id がすでに使われています」で失敗する | 同じ `id` が登録済みです（自分の別の Extension と重なっていないか確かめます）。`manifest.json` の `id` を変えて、Release を作り直します |
 | 新しい版が一覧に出ない | 取り込みは 6 時間ごとです。それより長く出ないときは、その Release の `.wce` の `id`・`version` がタグや登録と合っているか確かめます（合わない版があると、その登録は前に取り込んだ内容のまま止まります） |
 | アプリの「探す」で更新が出ない | アプリは一覧をしばらく覚えています。「探す」の **一覧を読み直す** ボタンで読み直せます |
 
-### 見本のリポジトリ {#examples}
+### 実例（公式のリポジトリ） {#examples}
 
 公式の Extension・Skin は、すべてこのページの形で公開しています。全体の一覧は [WhiteCanvas-extensions](https://github.com/WhiteCanvas-dev/WhiteCanvas-extensions#readme) にあります。
 
-| 見本 | 種類 | 見どころ |
+| リポジトリ | 種類 | 見どころ |
 |------|------|---------|
 | [WhiteCanvas-ext-quick-flag](https://github.com/WhiteCanvas-dev/WhiteCanvas-ext-quick-flag) | JS の Extension | 小さな構成（`manifest.json` と `plugins/` だけ）。設定・検索フィルター・プレビューのバッジ |
 | [WhiteCanvas-ext-archive-7z](https://github.com/WhiteCanvas-dev/WhiteCanvas-ext-archive-7z) | Native の Extension | ビルド済みの実行ファイル（`bin/`）とソース（`native/`）の置き方 |
