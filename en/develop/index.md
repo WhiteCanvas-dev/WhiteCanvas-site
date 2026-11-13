@@ -149,6 +149,7 @@ You can read the source of working extensions here.
 
 | Page | What it covers |
 |------|----------------|
+| [Getting Set Up](/en/develop/setup) | What WhiteCanvas uses, and what to have on your machine |
 | [Recommended extensions for developers](/en/develop/recommended-extensions) | Extensions worth installing while you develop (DevTools) |
 | [Runtimes (JS / Native / Hybrid)](/en/develop/runtimes) | The three ways to run code and how to choose |
 | [Quick Start](/en/develop/quickstart) | Build and run a minimal extension |
