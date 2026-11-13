@@ -27,12 +27,12 @@ The app itself is built with Tauri v2 (Rust). Its screens use Vue 3 and TypeScri
 |------|----|------|-----------------|---------------|
 | WhiteCanvas | Required | Required | Required | Install and run what you build (releases currently target Windows (x64)) |
 | [WhiteCanvas DevTools](/en/develop/recommended-extensions#devtools) | Recommended | Recommended | Recommended | Reinstall from your source folder (Dev Installer), and see `console.log` output and hooks as they fire |
-| A text editor (VS Code or similar) | Required | Required | Required | Writing code |
+| Something to write code with | Any | Any | Any | An editor such as VS Code, or an AI coding tool; either works |
 | Git and a GitHub account | To list it | To list it | To list it | Create a repository and publish Releases ([List it in the index](/en/develop/build-and-distribute#publish)) |
 | Node.js (20.15 / 22.2 or later) | Optional | Optional | Optional | Building a `.wce` on your machine ([Building a `.wce` locally](/en/develop/build-and-distribute#local-build)). Releases for the index are built on GitHub, so you can publish without it |
 | Rust ([rustup](https://rustup.rs/)) and Visual Studio Build Tools (C++) | — | — | If you write it in Rust | Building the executable. Building Rust on Windows needs Microsoft's C++ build tools (install them as rustup instructs) |
 
-- **For JS and skins, an editor and WhiteCanvas are all you need.** There is no build step.
+- **For JS and skins, something to write code with and WhiteCanvas are all you need.** There is no build step.
 - **For Native and Hybrid, you commit the built executable to your repository yourself** ([Native / Hybrid: build the executable yourself and commit it](/en/develop/build-and-distribute#native-build)).
 
 ## Where to go next {#next}
