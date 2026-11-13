@@ -93,8 +93,8 @@ my-native-extension/
 ├── README.md                # Your main README (shown in the app's detail view)
 ├── README.ja.md             # Other languages (optional)
 ├── docs/screenshot.webp     # Images for the README (optional)
-├── .gitattributes           # Keeps line endings consistent (added in step 2)
-├── .gitignore               # (added in step 2)
+├── .gitattributes           # Keeps line endings consistent (optional)
+├── .gitignore               # (optional)
 └── .github/
     ├── workflows/release.yml   # (added in step 2)
     └── scripts/pack-wce.mjs    # (added in step 2)
@@ -134,54 +134,36 @@ The `native/` source works fine inside the `.wce`, but it only adds size, so we 
 
 ### 2. Add the release workflow {#workflow}
 
-You need four files. Use them **as they are**; there is nothing to edit.
+Two files are required. Use them **as they are**; there is nothing to edit.
 
-**Add them all at once (recommended)**
+**Add them with a command (recommended)**
+
+Run this one line at the top level of your repository. It works the same in PowerShell and Git Bash (it uses `curl.exe`, which ships with Windows 10 and later; in PowerShell, `curl` is an alias for another command, so write `.exe`). If the files already exist, they are replaced with the latest version, so you can also use it to update.
+
+```bash
+curl.exe -fsSL --create-dirs -o .github/workflows/release.yml https://whitecanvas-dev.github.io/WhiteCanvas-site/extension-template/release.yml -o .github/scripts/pack-wce.mjs https://whitecanvas-dev.github.io/WhiteCanvas-site/extension-template/pack-wce.mjs
+```
+
+**Add them from a ZIP**
 
 <a class="wc-download" :href="tpl('whitecanvas-extension-template.zip')" download>whitecanvas-extension-template.zip</a>
 
-Download the ZIP and extract it at the **top level** of your repository. You get a `.github/` folder plus `.gitattributes` and `.gitignore` (files starting with `.` may be hidden in File Explorer).
-
-**Add them with a command**
-
-Run this one line at the top level of your repository. It works the same in PowerShell and Git Bash (it uses `curl.exe`, which ships with Windows 10 and later; in PowerShell, `curl` is an alias for another command, so write `.exe`).
-
-```bash
-curl.exe -fsSL --create-dirs -o .github/workflows/release.yml https://whitecanvas-dev.github.io/WhiteCanvas-site/extension-template/release.yml -o .github/scripts/pack-wce.mjs https://whitecanvas-dev.github.io/WhiteCanvas-site/extension-template/pack-wce.mjs -o .gitattributes https://whitecanvas-dev.github.io/WhiteCanvas-site/extension-template/gitattributes -o .gitignore https://whitecanvas-dev.github.io/WhiteCanvas-site/extension-template/gitignore
-```
+Download it and extract it at the **top level** of your repository. You get a `.github/` folder (folders starting with `.` may be hidden in File Explorer).
 
 | File | Put it at | What it does |
 |---|---|---|
 | <a :href="tpl('release.yml')" download="release.yml">release.yml</a> | `.github/workflows/release.yml` | Runs when you push a `v*` tag, builds the `.wce`, and attaches it to a Release |
 | <a :href="tpl('pack-wce.mjs')" download="pack-wce.mjs">pack-wce.mjs</a> | `.github/scripts/pack-wce.mjs` | Builds the `.wce`. Needs only Node (no extra packages) |
-| <a :href="tpl('gitattributes')" download=".gitattributes">.gitattributes</a> | `.gitattributes` | Normalizes text files to LF, so the `.wce` comes out the same on every OS |
-| <a :href="tpl('gitignore')" download=".gitignore">.gitignore</a> | `.gitignore` | Keeps built `.wce` files and build output out of your commits |
 
-**Read them first**
-
-They are all short. Check what they do before you add them.
-
-::: details .github/workflows/release.yml
+::: details Contents of .github/workflows/release.yml
 
 <<< @/public/extension-template/release.yml{yaml}
 
 :::
 
-::: details .github/scripts/pack-wce.mjs
+::: details Contents of .github/scripts/pack-wce.mjs
 
 <<< @/public/extension-template/pack-wce.mjs{js}
-
-:::
-
-::: details .gitattributes
-
-<<< @/public/extension-template/gitattributes{txt}
-
-:::
-
-::: details .gitignore
-
-<<< @/public/extension-template/gitignore{txt}
 
 :::
 
@@ -190,6 +172,27 @@ The workflow:
 - Compares the `version` in `manifest.json` with the tag and **fails if they differ**, so a `.wce` never ships under the wrong label.
 - Produces **the same file** from the same contents, whenever and wherever it runs (files are sorted by name, and timestamps are fixed). The index lists this file's SHA-256, and the app checks it after downloading.
 - Pins the actions it uses (`actions/checkout`, `actions/setup-node`) to a commit rather than a tag. When you update one, take the commit from the action's official release and change the version comment next to it at the same time.
+
+#### Optional: `.gitignore` and `.gitattributes` {#optional-files}
+
+You can release without them. Decide for yourself whether to add them. If you already have these files, don't replace them; add the contents below instead.
+
+| File | What it's for | Without it |
+|---|---|---|
+| <a :href="tpl('gitignore')" download=".gitignore">.gitignore</a> | Keeps `.wce` files you build locally (`dist/`) and Native build output (`target/`) out of your commits | You may commit them by accident |
+| <a :href="tpl('gitattributes')" download=".gitattributes">.gitattributes</a> | Normalizes text files to LF | Releases still work. A `.wce` you build locally may have a different SHA-256 from the Release's |
+
+::: details What to add to .gitignore
+
+<<< @/public/extension-template/gitignore{txt}
+
+:::
+
+::: details What to add to .gitattributes
+
+<<< @/public/extension-template/gitattributes{txt}
+
+:::
 
 #### Keeping files out of the `.wce` {#wceignore}
 

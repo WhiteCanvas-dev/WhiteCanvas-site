@@ -93,8 +93,8 @@ my-native-extension/
 ├── README.md                # 標準の README（アプリの詳細画面に出る）
 ├── README.ja.md             # ほかの言語（任意）
 ├── docs/screenshot.webp     # README の画像（任意）
-├── .gitattributes           # 改行コードをそろえる（2. で入れる）
-├── .gitignore               # （2. で入れる）
+├── .gitattributes           # 改行コードをそろえる（任意）
+├── .gitignore               # （任意）
 └── .github/
     ├── workflows/release.yml   # （2. で入れる）
     └── scripts/pack-wce.mjs    # （2. で入れる）
@@ -134,54 +134,36 @@ git add bin/windows/plugin.exe
 
 ### 2. Release のワークフローを入れる {#workflow}
 
-必要なファイルは 4 つです。どれも**書き換えずにそのまま**使えます。
+必須のファイルは 2 つです。どちらも**書き換えずにそのまま**使えます。
 
-**まとめて入れる（おすすめ）**
+**コマンドで入れる（おすすめ）**
+
+リポジトリの直下で、次の 1 行を実行します。PowerShell でも Git Bash でも同じです（Windows 10 以降に入っている `curl.exe` を使います。PowerShell では `curl` が別のコマンドの別名なので、`.exe` まで書きます）。すでにあるときは最新版に置き換わるので、更新にも使えます。
+
+```bash
+curl.exe -fsSL --create-dirs -o .github/workflows/release.yml https://whitecanvas-dev.github.io/WhiteCanvas-site/extension-template/release.yml -o .github/scripts/pack-wce.mjs https://whitecanvas-dev.github.io/WhiteCanvas-site/extension-template/pack-wce.mjs
+```
+
+**ZIP で入れる**
 
 <a class="wc-download" :href="tpl('whitecanvas-extension-template.zip')" download>whitecanvas-extension-template.zip</a>
 
-ZIP をダウンロードして、リポジトリの**直下**に展開します。`.github/` フォルダと `.gitattributes`・`.gitignore` ができます（`.` で始まるファイルは、エクスプローラーでは隠れて見えないことがあります）。
-
-**コマンドで入れる**
-
-リポジトリの直下で、次の 1 行を実行します。PowerShell でも Git Bash でも同じです（Windows 10 以降に入っている `curl.exe` を使います。PowerShell では `curl` が別のコマンドの別名なので、`.exe` まで書きます）。
-
-```bash
-curl.exe -fsSL --create-dirs -o .github/workflows/release.yml https://whitecanvas-dev.github.io/WhiteCanvas-site/extension-template/release.yml -o .github/scripts/pack-wce.mjs https://whitecanvas-dev.github.io/WhiteCanvas-site/extension-template/pack-wce.mjs -o .gitattributes https://whitecanvas-dev.github.io/WhiteCanvas-site/extension-template/gitattributes -o .gitignore https://whitecanvas-dev.github.io/WhiteCanvas-site/extension-template/gitignore
-```
+ダウンロードして、リポジトリの**直下**に展開します。`.github/` フォルダができます（`.` で始まるフォルダは、エクスプローラーでは隠れて見えないことがあります）。
 
 | ファイル | 置く場所 | 役割 |
 |---|---|---|
 | <a :href="tpl('release.yml')" download="release.yml">release.yml</a> | `.github/workflows/release.yml` | タグ `v*` を push すると動き、`.wce` を作って Release に載せる |
 | <a :href="tpl('pack-wce.mjs')" download="pack-wce.mjs">pack-wce.mjs</a> | `.github/scripts/pack-wce.mjs` | `.wce` を作るスクリプト。Node だけで動く（追加のパッケージ不要） |
-| <a :href="tpl('gitattributes')" download=".gitattributes">.gitattributes</a> | `.gitattributes` | テキストの改行を LF にそろえる。どの OS で作っても同じ `.wce` になるように |
-| <a :href="tpl('gitignore')" download=".gitignore">.gitignore</a> | `.gitignore` | 作った `.wce` やビルドの産物をコミットしない |
 
-**中身を見る**
-
-どれも短いファイルです。何をしているか確かめてから入れてください。
-
-::: details .github/workflows/release.yml
+::: details .github/workflows/release.yml の中身
 
 <<< @/public/extension-template/release.yml{yaml}
 
 :::
 
-::: details .github/scripts/pack-wce.mjs
+::: details .github/scripts/pack-wce.mjs の中身
 
 <<< @/public/extension-template/pack-wce.mjs{js}
-
-:::
-
-::: details .gitattributes
-
-<<< @/public/extension-template/gitattributes{txt}
-
-:::
-
-::: details .gitignore
-
-<<< @/public/extension-template/gitignore{txt}
 
 :::
 
@@ -190,6 +172,27 @@ curl.exe -fsSL --create-dirs -o .github/workflows/release.yml https://whitecanva
 - `manifest.json` の `version` とタグを比べ、**違えば失敗**します（ラベルと中身が違う `.wce` を配らないため）。
 - 同じ中身なら、いつ・どこで作っても**同じファイル**になります（ファイルの並びは名前順、日時は固定）。一覧はこのファイルの SHA-256 を載せ、アプリはダウンロード後に照合します。
 - 使う Action（`actions/checkout`・`actions/setup-node`）は、タグではなくコミットで固定してあります。上げるときは、公式のリリースのコミットと右のコメントの版を一緒に書き換えます。
+
+#### 任意: `.gitignore`・`.gitattributes` {#optional-files}
+
+無くても Release は作れます。入れるかどうかは、それぞれ判断してください。すでに持っているときは、ファイルを置き換えずに、下の中身を足してください。
+
+| ファイル | 何のため | 無いとどうなるか |
+|---|---|---|
+| <a :href="tpl('gitignore')" download=".gitignore">.gitignore</a> | 手元で作った `.wce`（`dist/`）や Native のビルドの産物（`target/`）をコミットしない | うっかりコミットすることがある |
+| <a :href="tpl('gitattributes')" download=".gitattributes">.gitattributes</a> | テキストの改行を LF にそろえる | Release は作れる。手元で作った `.wce` と Release の `.wce` の SHA-256 が違うことがある |
+
+::: details .gitignore に足す内容
+
+<<< @/public/extension-template/gitignore{txt}
+
+:::
+
+::: details .gitattributes に足す内容
+
+<<< @/public/extension-template/gitattributes{txt}
+
+:::
 
 #### `.wce` に入れないもの {#wceignore}
 
