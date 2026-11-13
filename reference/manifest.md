@@ -31,7 +31,7 @@
 | [`group`](#group) | string | — | Extension 一覧でのグループ名（`/` 区切りでネスト可） |
 | [`fileTypes`](#filetypes) | `Record<string, string[]>` | — | スキャン・監視の対象に加える拡張子 |
 | [`searchFilters`](#searchfilters) | object[] | — | メタデータを `<token>:<value>` で検索できるようにする宣言 |
-| [`previewOverlay`](#previewoverlay) | `{ label: string }` | — | プレビューの四隅バッジを出す Extension であることの宣言 |
+| [`previewOverlay`](#previewoverlay) | `{ label: string, labelKey?: string }` | — | プレビューの四隅バッジを出す Extension であることの宣言 |
 | [`panelStyle`](#panelstyle) | string | — | 右パネル・ビューアーの詳細パネルの、自分のセクションに当てる CSS ファイル |
 | [`pages`](#pages) | object | — | Extension のページタブの宣言 |
 | [`locales`](#locales) | `Record<string, string>` | — | 翻訳ファイルのパス |
@@ -167,27 +167,32 @@ manifest の値はインストール時の初期値です。ユーザーが一�
 | `token` | string | ✅ | 検索で使う語（例: `eval` → `eval:positive`）。英数字・`_`・`-` のみ |
 | `key` | string | ✅ | メタデータのキー。自分の Extension の名前空間に自動で限定されるので、名前空間は書かない |
 | `label` | string | — | 検索候補に出す表示名 |
-| `valueSource` | string | — | 値の候補の出し方。省略時は保存済みのメタデータの値。`"siteBadges"` にすると、`app.webBookmark.registerSite` で登録されたサイト名を候補にする |
+| `labelKey` | string | — | `label` の翻訳キー。自分の `locales` から表示言語の訳を引く。訳が無ければ `label` を出す（[多言語対応](/develop/i18n#manifest-text)） |
+| `valueSource` | string | — | 値の候補の出し方。省略時は保存済みのメタデータの値。`"siteBadges"` にすると、`app.webBookmark.registerSite` で登録されたサイト名のうち、ライブラリに値があるサイトだけを候補にする |
 
 ```json
 "searchFilters": [
-  { "token": "eval", "key": "evaluation", "label": "評価" }
+  { "token": "eval", "key": "evaluation", "label": "評価", "labelKey": "myExt.searchFilters.eval" }
 ]
 ```
 
 `token` には次の制約があります。違反するとインストールできません。
 
 - 空にできない（`key` も同様）
+- 英数字・`_`・`-` 以外の文字は使えない
 - コアの予約語は使えない: `tag` `type` `date` `rating` `library` `folder` `or` `and` `not` `ext` `filename` `path` `memo` `size` `created` `added` `mtime` `last_viewed` `view_count` `prompt` `negative` `model`
 - 同じ manifest の中で重複できない（大文字小文字は区別しない）
-- 有効な他の Extension がすでに使っている `token` は使えない
+
+他の Extension と同じ `token` を宣言することはできます。そのときは、検索がどの Extension の値でも引きます（OR）。検索の候補にも 1 つにまとまって出て、宣言している Extension の名前が並びます。`key` は Extension ごとに違ってもかまいません。
+
+Web サイトのアダプターは、`site:` を `token` `site`・`key` `site`・`valueSource: "siteBadges"` で宣言し、バッジと同じ名前を値に書く決まりにしています（[Web サイトに対応する](/develop/web-sites#rules)）。
 
 ### `previewOverlay`
 
-[`app.ui.setPreviewOverlay`](/reference/api#app-ui-setpreviewoverlay) でプレビューの四隅にバッジを出す Extension であることを宣言します。`label` は、設定画面のバッジ表示順の一覧に表示される名前です。
+[`app.ui.setPreviewOverlay`](/reference/api#app-ui-setpreviewoverlay) でプレビューの四隅にバッジを出す Extension であることを宣言します。`label` は、設定画面のバッジ表示順の一覧に表示される名前です。`labelKey` に翻訳キーを書くと、自分の `locales` から表示言語の訳を出します（訳が無ければ `label`）。
 
 ```json
-"previewOverlay": { "label": "クイック評価" }
+"previewOverlay": { "label": "クイック評価", "labelKey": "quickFlag.previewOverlay.label" }
 ```
 
 ### `panelStyle`
@@ -255,6 +260,32 @@ JS Extension 以外（翻訳だけの Extension など）でも読み込まれ�
 | `label` | ✅ | 表示するラベル |
 | `default` | `info` 以外は ✅ | 設定画面での初期値 |
 | `description` | — | 補足説明。すべての `type` でラベルの下に表示される |
+| `labelKey` / `descriptionKey` / `placeholderKey` | — | `label` / `description` / `placeholder` の翻訳キー（下記） |
+
+#### 文言の翻訳 {#settings-translation}
+
+`label` / `description` / `placeholder` の横に `labelKey` / `descriptionKey` / `placeholderKey` を書くと、コアが自分の `locales` から表示言語の訳を引いて出します。表示言語の訳が無いときは、書いてある文言（`label` など）をそのまま出します。選択肢の名前も同じように訳せます。
+
+| 対象 | 書き方 |
+|------|--------|
+| 設定項目 | `{ "label": "…", "labelKey": "…", "description": "…", "descriptionKey": "…" }` |
+| `select` などの選択肢 | `{ "value": 480, "label": "中", "labelKey": "…" }`（文字列だけの選択肢は訳せない） |
+| Skin の `theme` の選択肢 | `{ "night": { "label": "ナイト", "labelKey": "…", "vars": { … } } }` |
+
+```json
+"thumb_size": {
+  "type": "select",
+  "label": "サムネイルサイズ",
+  "labelKey": "myExt.settings.thumbSize.label",
+  "default": 480,
+  "options": [
+    { "value": 240, "label": "小", "labelKey": "myExt.settings.thumbSize.small" },
+    { "value": 480, "label": "中", "labelKey": "myExt.settings.thumbSize.medium" }
+  ]
+}
+```
+
+訳すのは表示だけで、保存される値（`value`）は変わりません。翻訳ファイルの書き方は [多言語対応](/develop/i18n#manifest-text) を参照してください。
 
 #### Extension で使える `type`
 
@@ -262,7 +293,7 @@ JS Extension 以外（翻訳だけの Extension など）でも読み込まれ�
 |--------|----|---------------|
 | `boolean` | トグルスイッチ | — |
 | `number` | 数値入力。`min` と `max` を両方書くとスライダー付き | `min` / `max` / `step`（既定 1） / `placeholder` |
-| `select` | 4 択以下はセグメントボタン、5 択以上はドロップダウン | `options`（`string[]` または `{ label, value }[]`） / `display`（`"auto"`（既定） / `"segment"` / `"select"`） |
+| `select` | 4 択以下はセグメントボタン、5 択以上はドロップダウン | `options`（`string[]` または `{ label, value, labelKey? }[]`） / `display`（`"auto"`（既定） / `"segment"` / `"select"`） |
 | `select` + `optionsFrom` | 選択肢を provides API から取得するドロップダウン | `optionsFrom`（下記） / `placeholder` |
 | `color` | カラーピッカー | — |
 | `string` | 1 行のテキスト入力 | `placeholder` |
@@ -311,7 +342,7 @@ JS Extension 以外（翻訳だけの Extension など）でも読み込まれ�
 | `number` | Extension と同じ | `min` / `max` / `step` / `placeholder` |
 | `select` | Extension と同じ | `options` / `display` |
 | `color` | カラーピッカー | `css_var`（変更が即座に反映される CSS カスタムプロパティ名） |
-| `theme` | テーマのカードから選ぶ。選ぶと CSS カスタムプロパティを一括で上書きする | `options`（キーがテーマ ID、値が `{ label, vars }`） |
+| `theme` | テーマのカードから選ぶ。選ぶと CSS カスタムプロパティを一括で上書きする | `options`（キーがテーマ ID、値が `{ label, labelKey?, vars }`） |
 | `select_or_input` | プリセットのボタン + 数値入力 | `options`（`{ label, value: number }[]`） / `min` / `max` |
 
 #### 設定値の読み取り

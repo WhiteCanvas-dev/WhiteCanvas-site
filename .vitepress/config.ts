@@ -104,6 +104,7 @@ interface SidebarLabels {
   extensionCalls: string
   dataStorage: string
   ui: string
+  webSites: string
   i18n: string
   skins: string
   skinDesign: string
@@ -145,6 +146,7 @@ function sidebar(prefix: string, l: SidebarLabels, headings: HeadingLookup): Def
         page(l.extensionCalls, `${prefix}/develop/extension-calls`),
         page(l.dataStorage, `${prefix}/develop/data-storage`),
         page(l.ui, `${prefix}/develop/ui`),
+        page(l.webSites, `${prefix}/develop/web-sites`),
         page(l.i18n, `${prefix}/develop/i18n`),
         page(l.skins, `${prefix}/develop/skins`),
         page(l.skinDesign, `${prefix}/develop/skin-design`),
@@ -189,6 +191,7 @@ const jaLabels: SidebarLabels = {
   extensionCalls: 'Extension 間の呼び出し',
   dataStorage: 'データの保存',
   ui: '画面に機能を足す',
+  webSites: 'Web サイトに対応する',
   i18n: '多言語対応',
   skins: 'Skin の作り方',
   skinDesign: 'Skin はなぜこういう作りなのか',
@@ -220,6 +223,7 @@ const enLabels: SidebarLabels = {
   extensionCalls: 'Calling Other Extensions',
   dataStorage: 'Storing Data',
   ui: 'Adding to the UI',
+  webSites: 'Supporting a Website',
   i18n: 'Localization',
   skins: 'Building Skins',
   skinDesign: 'Why Skins Are Built This Way',

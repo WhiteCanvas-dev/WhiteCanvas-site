@@ -31,7 +31,7 @@
 | [`group`](#group) | string | — | Group name in the extension list (nest with `/`) |
 | [`fileTypes`](#filetypes) | `Record<string, string[]>` | — | File extensions to add to scanning and watching |
 | [`searchFilters`](#searchfilters) | object[] | — | Makes metadata searchable as `<token>:<value>` |
-| [`previewOverlay`](#previewoverlay) | `{ label: string }` | — | Declares that the extension shows badges in the preview corners |
+| [`previewOverlay`](#previewoverlay) | `{ label: string, labelKey?: string }` | — | Declares that the extension shows badges in the preview corners |
 | [`panelStyle`](#panelstyle) | string | — | CSS file applied to your section in the right panel and the viewer's detail panel |
 | [`pages`](#pages) | object | — | Declares the extension's page tabs |
 | [`locales`](#locales) | `Record<string, string>` | — | Paths to translation files |
@@ -167,27 +167,32 @@ Lets users filter by values saved with [`app.metadata.set`](/en/reference/api#ap
 | `token` | string | ✅ | Word used in the search (e.g. `eval` → `eval:positive`). Letters, digits, `_`, and `-` only |
 | `key` | string | ✅ | Metadata key. It is scoped to your extension's namespace automatically, so do not include the namespace |
 | `label` | string | — | Display name shown in search suggestions |
-| `valueSource` | string | — | Where value suggestions come from. Defaults to the saved metadata values. `"siteBadges"` suggests the site names registered with `app.webBookmark.registerSite` |
+| `labelKey` | string | — | Translation key for `label`, looked up in your own `locales` for the display language. Falls back to `label` if there is no translation ([Localization](/en/develop/i18n#manifest-text)) |
+| `valueSource` | string | — | Where value suggestions come from. Defaults to the saved metadata values. `"siteBadges"` suggests the site names registered with `app.webBookmark.registerSite`, limited to sites that have values in the library |
 
 ```json
 "searchFilters": [
-  { "token": "eval", "key": "evaluation", "label": "Evaluation" }
+  { "token": "eval", "key": "evaluation", "label": "Evaluation", "labelKey": "myExt.searchFilters.eval" }
 ]
 ```
 
 `token` has the following constraints. Violating them makes installation fail.
 
 - Must not be empty (nor may `key`)
+- Only letters, digits, `_`, and `-` are allowed
 - Core reserved words cannot be used: `tag` `type` `date` `rating` `library` `folder` `or` `and` `not` `ext` `filename` `path` `memo` `size` `created` `added` `mtime` `last_viewed` `view_count` `prompt` `negative` `model`
 - Must be unique within the manifest (case-insensitive)
-- Must not already be used by another enabled extension
+
+You may declare the same `token` as another extension. Search then matches values from any of them (OR). The search suggestions show the token once, listing the extensions that declare it. The `key` may differ between extensions.
+
+Website adapters follow a convention for `site:`: declare it with token `site`, key `site`, and `valueSource: "siteBadges"`, and write the badge name as the value ([Supporting a Website](/en/develop/web-sites#rules)).
 
 ### `previewOverlay`
 
-Declares that the extension shows badges in the preview corners with [`app.ui.setPreviewOverlay`](/en/reference/api#app-ui-setpreviewoverlay). `label` is the name shown in the badge order list on the settings screen.
+Declares that the extension shows badges in the preview corners with [`app.ui.setPreviewOverlay`](/en/reference/api#app-ui-setpreviewoverlay). `label` is the name shown in the badge order list on the settings screen. Put a translation key in `labelKey` to show the translation for the display language from your own `locales` (falling back to `label`).
 
 ```json
-"previewOverlay": { "label": "Quick Flag" }
+"previewOverlay": { "label": "Quick Flag", "labelKey": "quickFlag.previewOverlay.label" }
 ```
 
 ### `panelStyle`
@@ -255,6 +260,32 @@ When you declare settings, the core builds the settings UI for you (the settings
 | `label` | ✅ | Label to display |
 | `default` | ✅ except `info` | Initial value on the settings screen |
 | `description` | — | Help text. Shown under the label for every `type` |
+| `labelKey` / `descriptionKey` / `placeholderKey` | — | Translation keys for `label` / `description` / `placeholder` (below) |
+
+#### Translating the text {#settings-translation}
+
+Put `labelKey` / `descriptionKey` / `placeholderKey` next to `label` / `description` / `placeholder`, and the core looks up the translation for the display language in your own `locales`. If there is no translation for the display language, the literal text (`label` and so on) is shown. Option names can be translated the same way.
+
+| Target | How to write it |
+|--------|-----------------|
+| A setting | `{ "label": "…", "labelKey": "…", "description": "…", "descriptionKey": "…" }` |
+| Options of `select` and others | `{ "value": 480, "label": "Medium", "labelKey": "…" }` (plain string options can't be translated) |
+| Options of a skin's `theme` | `{ "night": { "label": "Night", "labelKey": "…", "vars": { … } } }` |
+
+```json
+"thumb_size": {
+  "type": "select",
+  "label": "Thumbnail size",
+  "labelKey": "myExt.settings.thumbSize.label",
+  "default": 480,
+  "options": [
+    { "value": 240, "label": "Small", "labelKey": "myExt.settings.thumbSize.small" },
+    { "value": 480, "label": "Medium", "labelKey": "myExt.settings.thumbSize.medium" }
+  ]
+}
+```
+
+Only the displayed text is translated; the stored value (`value`) stays the same. See [Localization](/en/develop/i18n#manifest-text) for the translation files.
 
 #### `type` values for extensions
 
@@ -262,7 +293,7 @@ When you declare settings, the core builds the settings UI for you (the settings
 |--------|----|--------------|
 | `boolean` | Toggle switch | — |
 | `number` | Number input. With both `min` and `max`, a slider is added | `min` / `max` / `step` (default 1) / `placeholder` |
-| `select` | Segmented buttons for up to 4 options, a dropdown for 5 or more | `options` (`string[]` or `{ label, value }[]`) / `display` (`"auto"` (default) / `"segment"` / `"select"`) |
+| `select` | Segmented buttons for up to 4 options, a dropdown for 5 or more | `options` (`string[]` or `{ label, value, labelKey? }[]`) / `display` (`"auto"` (default) / `"segment"` / `"select"`) |
 | `select` + `optionsFrom` | Dropdown whose options come from a provides API | `optionsFrom` (below) / `placeholder` |
 | `color` | Color picker | — |
 | `string` | Single-line text input | `placeholder` |
@@ -311,7 +342,7 @@ If the options cannot be fetched (no API key yet, offline, and so on), the field
 | `number` | Same as for extensions | `min` / `max` / `step` / `placeholder` |
 | `select` | Same as for extensions | `options` / `display` |
 | `color` | Color picker | `css_var` (CSS custom property that reflects changes immediately) |
-| `theme` | Choose from theme cards. Choosing one overrides a set of CSS custom properties at once | `options` (keys are theme IDs, values are `{ label, vars }`) |
+| `theme` | Choose from theme cards. Choosing one overrides a set of CSS custom properties at once | `options` (keys are theme IDs, values are `{ label, labelKey?, vars }`) |
 | `select_or_input` | Preset buttons + number input | `options` (`{ label, value: number }[]`) / `min` / `max` |
 
 #### Reading setting values

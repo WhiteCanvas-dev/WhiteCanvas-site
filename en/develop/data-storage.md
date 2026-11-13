@@ -55,7 +55,9 @@ Declare `searchFilters` in the manifest, and users can filter by your saved valu
 app.metadata.set(mediaId, 'evaluation', 'positive');   // → search for eval:positive
 ```
 
-A `token` may contain only letters, digits, `_`, and `-`. Core search keywords (`tag`, `type`, `rating`, `date`, `folder`, `filename`, `ext`, ...) and tokens already used by other extensions are rejected at install time.
+A `token` may contain only letters, digits, `_`, and `-`. Core search keywords (`tag`, `type`, `rating`, `date`, `folder`, `filename`, `ext`, ...) are rejected at install time.
+
+You may declare the same `token` as another extension. Search then matches values from all of them (and the suggestions show it once). For the `site:` filter shared by website adapters, see [Supporting a Website](/en/develop/web-sites#rules).
 
 ### Showing it in the right panel (`isHtml: true`) {#right-panel}
 
@@ -200,7 +202,7 @@ Main `type`s available to extensions:
 | `secret` | Masked input | Stored in the OS keystore (see below) |
 | `info` | Read-only text | Holds no value. Set the body with `text` or a translation key `i18nKey` |
 
-Each entry has `type`, `label`, and `default`, and can add a `description` for extra help text. `default` is what the settings screen shows initially, but `app.settings.get()` returns `null` for any setting the user has never saved, so apply the same fallback in your JS.
+Each entry has `type`, `label`, and `default`, and can add a `description` for extra help text. `default` is what the settings screen shows initially, but `app.settings.get()` returns `null` for any setting the user has never saved, so apply the same fallback in your JS. To show `label` and friends in the display language, add translation keys such as `labelKey` next to them ([Localization](/en/develop/i18n#manifest-text)).
 
 ### Secrets
 

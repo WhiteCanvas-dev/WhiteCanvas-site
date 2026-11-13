@@ -123,7 +123,8 @@ Skin を適用していないタブ（デフォルト表示）の配色を選べ
 | 構文 | 追加する Extension | 例 |
 |------|------|------|
 | `library:` / `folder:` | Folder Tree（ソース・フォルダで絞る。候補から選ぶのが簡単です） | — |
-| `author:` / `site:` | YouTube Adapter（投稿者・サイト名） | `site:YouTube` |
+| `author:` | YouTube Adapter（投稿者） | `author:<名前>` |
+| `site:` | YouTube / ニコニコ / Vimeo の各 Adapter（サイト名。バッジと同じ名前） | `site:YouTube` |
 | `airating:` | AI Tagger（AI が判定したレーティング。表示名で指定） | `airating:SFW` |
 
 コア以外の Extension が追加した検索キーは、候補一覧の `ext:` の下にまとまって表示されます。よく使うものはピン留めすると、トップレベルに常に表示されます。

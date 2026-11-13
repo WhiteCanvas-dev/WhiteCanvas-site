@@ -1093,10 +1093,10 @@ const workflow = app.aiMeta.readChunk(mediaId, 'prompt')   // ComfyUI`,
       {
         signature: 'app.webBookmark.registerSite({ pattern, name, svgIcon })',
         permission: null,
-        summary: 'サイトのバッジ（サムネ右上のロゴ）を登録する。',
+        summary: 'サイトのバッジ（サムネ右上のロゴ）を登録する。pattern は URL に含まれる文字列（部分一致）。',
         returns: null,
         example: `app.webBookmark.registerSite({
-  pattern: 'youtube.com|youtu.be',
+  pattern: 'youtube.com',
   name: 'YouTube',
   svgIcon: '<svg>…</svg>',
 })`,

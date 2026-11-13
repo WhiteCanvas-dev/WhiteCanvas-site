@@ -15,7 +15,8 @@ WhiteCanvas は「コアは小さく、機能は Extension で足す」という
 | 広い画面が要る独自のページをタブで開く | manifest の `pages` + `app.tabs.openPage`（[ページタブ](/develop/ui#page-tabs)） |
 | 処理の進み具合や結果を知らせる | `app.notify.post` / `update` / `dismiss`（[通知](/develop/ui#notifications)） |
 | 取り込み時にメタデータを読む・タグを付ける | `media-indexed` / `media-import-tag` などの [Hook](/develop/hooks) |
-| 自分の保存した値で検索できるようにする | manifest の `searchFilters` |
+| 自分の保存した値で検索できるようにする | manifest の `searchFilters`（[データの保存](/develop/data-storage)） |
+| 動画・画像サイトのブックマークにバッジや `site:` を付ける | サイトのアダプター（[Web サイトに対応する](/develop/web-sites)） |
 | 設定画面を用意する | manifest の `settings`（UI はコアが自動生成） |
 | 外部の Web API と通信する | `app.net.fetch` / `app.net.stream`（権限が必要） |
 | 重い処理（画像処理・推論・書庫の読み取り）をする | [Native Runtime](/develop/runtimes) |
@@ -157,6 +158,7 @@ try {
 | [Extension 間の呼び出し](/develop/extension-calls) | 他の Extension に機能を公開する・呼ぶ |
 | [データの保存](/develop/data-storage) | メタデータ・ストレージ・設定の使い分け |
 | [画面に機能を足す](/develop/ui) | ナビ項目・ページタブ・通知 |
+| [Web サイトに対応する](/develop/web-sites) | サイトのアダプターでバッジ・`site:`・追加の情報を付ける |
 | [多言語対応](/develop/i18n) | 翻訳ファイルと `app.i18n` |
 | [Skin の作り方](/develop/skins) | 見た目を変える Skin |
 | [Skin はなぜこういう作りなのか](/develop/skin-design) | Skin が iframe の中で動き、`api` だけでコアに触れる理由 |
