@@ -149,6 +149,10 @@ The workflow:
 - Produces **the same file** from the same contents, whenever and wherever it runs (files are sorted by name, and timestamps are fixed). The index lists this file's SHA-256, and the app checks it after downloading.
 - Pins the actions it uses (`actions/checkout`, `actions/setup-node`) to a commit rather than a tag. When you update one, take the commit from the action's official release and change the version comment next to it at the same time.
 
+::: tip License
+These two files are under [MIT-0](https://opensource.org/license/mit-0): change and share them freely, with no need to keep a copyright notice. Your extension's own license is up to you; put a `LICENSE` file in your repository (the official extensions use MIT).
+:::
+
 To build the same `.wce` on your machine and try it, see [With the script](/en/develop/local#local-build). To leave files out, see [Keeping files out of the `.wce`](/en/develop/local#wceignore).
 
 #### Optional: `.gitignore` and `.gitattributes` {#optional-files}
