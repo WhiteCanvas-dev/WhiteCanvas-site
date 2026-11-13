@@ -261,9 +261,20 @@ You register only once, so there's no need to send another issue.
 
 The index lists the 3 newest versions plus the last version for each `minAppVersion`. That way, even after your latest version starts requiring a newer WhiteCanvas, there's still a version that installs on older ones. **When you start using a new API, raise `minAppVersion` to the WhiteCanvas version that added it.** If you forget, older WhiteCanvas versions will install a version that doesn't work on them.
 
-::: tip Releases that stay out of the index
-Draft and pre-release Releases are not picked up. Publish test builds as pre-releases to share them without listing them.
-:::
+#### Bump the version only when you distribute {#when-to-bump}
+
+You don't need to bump the version every time you change something during development.
+
+| When | How | Bump the version? |
+|------|-----|-------------------|
+| Trying it yourself while developing | Pick your source folder in DevTools' **Dev Installer** ([Dev Installer](#dev-installer)) | No. It reinstalls without looking at the version |
+| Trying a `.wce` yourself | **Add from file** | No. An extension with the same `id` is replaced |
+| Having someone else try it | Bump the version, push the tag, and mark the Release as a **pre-release** on GitHub | Yes |
+| Publishing | Bump the version and push the tag | Yes |
+
+- **A version's `.wce` can't be replaced once it is published.** The release workflow refuses to overwrite a Release that already has a `.wce`. If the contents changed under the same version, people who already installed it would keep the old contents while new installs get the new ones. After a fix, bump the version, for example `1.0.1` → `1.0.2`.
+- **Draft and pre-release Releases are not picked up by the index.** Publish test builds as pre-releases to share them without listing them.
+- **Don't use pre-release version numbers such as `1.1.0-beta.1`.** WhiteCanvas currently compares versions as numbers split on `.`, so it would treat `1.1.0-beta.1` as newer than the final `1.1.0`. Bump test builds normally too, like `1.0.1` and `1.0.2`.
 
 ### README and images {#readme}
 
@@ -291,6 +302,7 @@ The workflow doesn't compile anything. **Commit your built executables to the re
 | The registration check fails with "no Release with a .wce attached" | Create a Release first. Drafts and pre-releases don't count, and private repositories can't be read |
 | The check says the id must start with the repository owner's name | Set `id` to `<owner>.<name>`, release again, then edit the issue to run the check again |
 | The check says the id is already registered or taken | That `id` is already registered (check it doesn't clash with another of your own extensions). Change the `id` in `manifest.json` and release again |
+| The workflow fails with "already has a .wce" | That version's `.wce` is already published and can't be replaced. Bump `version` and push a new tag |
 | A new version doesn't appear in the index | The index updates every 6 hours. If it takes longer, check that the `.wce`'s `id` and `version` match the tag and your registration. A mismatching Release stops your entry at what was picked up before |
 | The app's **Browse** doesn't show the update | The app keeps the index for a while. Use the **Reload the index** button in **Browse** |
 
@@ -356,12 +368,12 @@ The Dev Installer is part of [WhiteCanvas DevTools](/en/develop/recommended-exte
 An installed extension runs from a copy unpacked into the profile. Editing the source folder doesn't change the installed extension. Always **rebuild, then reinstall** (with the Dev Installer, just pick the folder again).
 :::
 
-1. Bump `version` in the manifest.
+1. If you're distributing it, bump `version` in the manifest (not needed just to try it yourself; see [Bump the version only when you distribute](#when-to-bump)).
 2. Rebuild the `.wce`.
 3. Reinstall it with **Add from file** (an extension with the same ID is replaced).
 4. If the behavior doesn't change, disable and re-enable the extension, or restart the app.
 
-If you forget to bump `version`, the profile-folder method treats the file as "the same version" and doesn't unpack it again. Making a habit of bumping the version on every change keeps every method working.
+Only the profile-folder method treats a file with the same `version` as "the same version" and doesn't unpack it again. To reinstall that way, bump the version, or use **Add from file** or the Dev Installer instead.
 
 Uninstalling deletes the extension's metadata, settings, and secrets (keystore values). To update, install over the existing version instead of uninstalling first.
 
