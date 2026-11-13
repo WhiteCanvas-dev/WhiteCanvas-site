@@ -160,6 +160,52 @@ try {
 - The `type:has_video` filter (used by video skins and others) only includes web bookmarks whose video length is known. If you know the length, write it with `app.media.setDuration(mediaId, seconds)` (permission `media:write`).
 - Register text for full-text search with `app.extSearchText.add(mediaId, text)` (permission `search:write`).
 
+## Refreshing the information {#refresh}
+
+It's kind to let users refresh what you fetched at registration (view counts, title details, the thumbnail, and so on). A refresh can come from three places, so put the fetching in one function and call it from all three.
+
+| Trigger | Hook you receive | Notes |
+|---|---|---|
+| Registration | `web-bookmark:registered` | The URL is in `payload.sourceUrl` |
+| "Refresh Metadata" in the right-click menu | `media-indexed` (`mediaType: 'web_bookmark'`) | The core web-bookmark extension refreshes the title and thumbnail. For web bookmarks it doesn't fire during scans |
+| A button in the right panel (optional) | `preview-action` | When you put a `data-action` element in your section. `payload.mediaId` is the media whose section was clicked |
+
+`media-indexed` and `preview-action` don't carry the URL, so get it with `app.media.get(mediaId).source_url` and check that it's your site (permission `media:read`).
+
+```js
+// manifest: "hooks": ["web-bookmark:registered", "media-indexed", "preview-action"]
+function isMine(url) { return /example\.com\/videos\/\d+/.test(url || ''); }
+
+function fetchDetails(mediaId, url) {
+  // Same as "Adding information". Write the button here too
+  app.metadata.set(mediaId, 'refresh',
+    '<button type="button" class="ex-refresh" data-action="refresh">'
+    + '<span class="ex-refresh__ja">情報を取り直す</span><span class="ex-refresh__en">Refresh info</span></button>',
+    { isHtml: true });
+}
+
+app.hooks.register('web-bookmark:registered', function (payload) {
+  if (isMine(payload.sourceUrl)) fetchDetails(payload.mediaId, payload.sourceUrl);
+});
+app.hooks.register('media-indexed', function (payload) {
+  if (payload.mediaType !== 'web_bookmark') return;
+  var item = app.media.get(payload.mediaId);
+  if (item && isMine(item.source_url)) fetchDetails(payload.mediaId, item.source_url);
+});
+app.hooks.register('preview-action', function (payload) {
+  if (payload.extensionId !== 'example-video.adapter' || payload.action !== 'refresh') return;
+  var item = app.media.get(payload.mediaId);
+  if (!item || !isMine(item.source_url)) return;
+  fetchDetails(payload.mediaId, item.source_url);
+  app.webBookmark.refetchMeta(payload.mediaId);   // the button also refreshes the title and thumbnail
+});
+```
+
+- The adapter decides what to refresh. The same shape works for a site whose view count changes and for a site where you only want clean title details and a thumbnail.
+- The button is optional. If you add one, put the text in for each language and pick one with CSS `:lang()` (see [Showing it in the right panel](/en/develop/data-storage#right-panel)). Style it in your `panelStyle` CSS.
+- When your hook finishes, the app reloads the right panel, so the new values show up right away.
+- The official youtube.adapter, niconico.adapter, and vimeo.adapter follow this shape.
+
 ## Offering thumbnail candidates
 
 A bookmark's thumbnail normally comes from the page's OGP image. For sites with no OGP image, or one that is too small, return candidate image URLs from the [`web-bookmark:thumbnail-fallback`](/en/reference/hooks#hook-web-bookmark-thumbnail-fallback) hook. The core tries them in order and uses the first one it can download.

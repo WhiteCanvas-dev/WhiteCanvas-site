@@ -120,7 +120,8 @@
       "ai-tagger",
       "archive-zip",
       "sprite-video",
-      "video-contact-sheet"
+      "video-contact-sheet",
+      "youtube.adapter"
     ],
     "app.media.getFilePath": [
       "ai-tagger",
@@ -265,7 +266,8 @@
       "meta-video",
       "sd-launcher",
       "sprite-video",
-      "video-contact-sheet"
+      "video-contact-sheet",
+      "web-bookmark"
     ],
     "app.ui.clearPreviewOverlay": [
       "sprite-video",
@@ -356,7 +358,8 @@
       "archive-zip",
       "meta-image",
       "meta-video",
-      "web-bookmark"
+      "web-bookmark",
+      "youtube.adapter"
     ],
     "media:refresh-meta": [
       "meta-video"
@@ -371,6 +374,9 @@
     "panel-action": [
       "ai-chat",
       "folder-tree"
+    ],
+    "preview-action": [
+      "youtube.adapter"
     ],
     "sd-launcher:open": [
       "sd-launcher"

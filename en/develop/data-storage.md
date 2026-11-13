@@ -74,7 +74,13 @@ app.metadata.set(mediaId, 'summary_panel',
 ```
 
 - The recommended way to style the section is a CSS file declared with the manifest's `panelStyle` ([below](#panel-style)). A `<style>` block inside the HTML also applies only within that section; it doesn't leak into other extensions or the app UI.
-- Clicking an element with a `data-action` attribute fires the `preview-action` hook.
+- Clicking an element with a `data-action` attribute fires the `preview-action` hook. The payload is `{ extensionId, mediaId, action, ... }`, where `mediaId` is the media whose section was clicked. When your hook finishes, the app reloads the right panel, so values you `app.metadata.set` inside the hook show up right away.
+- Saved HTML doesn't change when the user switches the display language. Put the text in for each language and pick one with CSS `:lang()` (the app keeps `<html lang>` in sync with the display language).
+
+```css
+.my-btn__ja:not(:lang(ja)) { display: none; }  /* hide Japanese unless the language is Japanese */
+.my-btn__en:lang(ja) { display: none; }         /* hide English when the language is Japanese */
+```
 - Clicking an element with a `data-copy-text` attribute copies that value to the clipboard.
 - The section carries the extension's current settings as `data-ext-setting-<key>` attributes, so you can switch styles based on settings with CSS attribute selectors instead of regenerating the HTML.
 
