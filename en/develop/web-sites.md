@@ -155,7 +155,7 @@ try {
 }
 ```
 
-- Values you write appear in the right panel as your extension's information.
+- Values you write appear in the right panel as your extension's information. Use English keys (such as `author`) and give them display names with [`metadataLabels`](/en/reference/manifest#metadatalabels) in the manifest (a translation key makes them follow the app's language).
 - To filter by a value, declare a `token` for it in `searchFilters`. If you declare a `token` another extension already uses (for example, youtube.adapter's `author:`), search matches values from both. For values that mean the same thing, such as the uploader, sharing the `token` lets users search all sites with one syntax.
 - The `type:has_video` filter (used by video skins and others) only includes web bookmarks whose video length is known. If you know the length, write it with `app.media.setDuration(mediaId, seconds)` (permission `media:write`).
 - Register text for full-text search with `app.extSearchText.add(mediaId, text)` (permission `search:write`).

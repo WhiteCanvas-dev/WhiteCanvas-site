@@ -32,6 +32,7 @@
 | [`fileTypes`](#filetypes) | `Record<string, string[]>` | — | File extensions to add to scanning and watching |
 | [`searchFilters`](#searchfilters) | object[] | — | Makes metadata searchable as `<token>:<value>` |
 | [`previewOverlay`](#previewoverlay) | `{ label: string, labelKey?: string }` | — | Declares that the extension shows badges in the preview corners |
+| [`metadataLabels`](#metadatalabels) | object | — | Display names for your metadata keys in the right panel |
 | [`panelStyle`](#panelstyle) | string | — | CSS file applied to your section in the right panel and the viewer's detail panel |
 | [`pages`](#pages) | object | — | Declares the extension's page tabs |
 | [`locales`](#locales) | `Record<string, string>` | — | Paths to translation files |
@@ -194,6 +195,21 @@ Declares that the extension shows badges in the preview corners with [`app.ui.se
 ```json
 "previewOverlay": { "label": "Quick Flag", "labelKey": "quickFlag.previewOverlay.label" }
 ```
+
+### `metadataLabels`
+
+Metadata you save with [`app.metadata.set`](/en/reference/api#app-metadata-set) shows up in the right panel and the viewer's detail panel as `key: value`. With `metadataLabels` you can show a display name instead of the key.
+
+```json
+"metadataLabels": {
+  "author":    { "label": "Author", "labelKey": "myExt.metadata.author" },
+  "published": { "label": "Published", "labelKey": "myExt.metadata.published" }
+}
+```
+
+- `labelKey` is a translation key from your extension's `locales`; the translation for the current language is shown (or `label` if there is none)
+- Keys appear in the order you list them. Keys you don't list follow, shown as the raw key
+- Use English keys. Keys are data that search also uses (the `key` in `searchFilters`), so they can't change with the language. Translate the display name here instead
 
 ### `panelStyle`
 

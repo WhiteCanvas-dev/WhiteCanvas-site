@@ -32,6 +32,7 @@
 | [`fileTypes`](#filetypes) | `Record<string, string[]>` | — | スキャン・監視の対象に加える拡張子 |
 | [`searchFilters`](#searchfilters) | object[] | — | メタデータを `<token>:<value>` で検索できるようにする宣言 |
 | [`previewOverlay`](#previewoverlay) | `{ label: string, labelKey?: string }` | — | プレビューの四隅バッジを出す Extension であることの宣言 |
+| [`metadataLabels`](#metadatalabels) | object | — | 右パネルに出すメタデータのキーの表示名 |
 | [`panelStyle`](#panelstyle) | string | — | 右パネル・ビューアーの詳細パネルの、自分のセクションに当てる CSS ファイル |
 | [`pages`](#pages) | object | — | Extension のページタブの宣言 |
 | [`locales`](#locales) | `Record<string, string>` | — | 翻訳ファイルのパス |
@@ -194,6 +195,21 @@ Web サイトのアダプターは、`site:` を `token` `site`・`key` `site`�
 ```json
 "previewOverlay": { "label": "クイック評価", "labelKey": "quickFlag.previewOverlay.label" }
 ```
+
+### `metadataLabels`
+
+[`app.metadata.set`](/reference/api#app-metadata-set) で保存したメタデータは、右パネル・ビューアーの詳細パネルに `キー: 値` の形で出ます。`metadataLabels` を書くと、キーの代わりに表示名を出せます。
+
+```json
+"metadataLabels": {
+  "author":    { "label": "投稿者", "labelKey": "myExt.metadata.author" },
+  "published": { "label": "投稿日", "labelKey": "myExt.metadata.published" }
+}
+```
+
+- `labelKey` はその Extension の `locales` の翻訳キーで、表示言語の訳を出します（訳が無ければ `label`）
+- 書いた順に並びます。書いていないキーは、その後ろにキーのまま出ます
+- キーは英語にしておくのがおすすめです。キーは検索（`searchFilters` の `key`）にも使うデータなので、表示言語で変えられません。表示はここで言語に合わせます
 
 ### `panelStyle`
 

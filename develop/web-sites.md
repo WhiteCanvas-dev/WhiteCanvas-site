@@ -155,7 +155,7 @@ try {
 }
 ```
 
-- 書いた値は、右パネルにその Extension の情報として表示されます。
+- 書いた値は、右パネルにその Extension の情報として表示されます。キーは英語（`author` など）にして、表示名は manifest の [`metadataLabels`](/reference/manifest#metadatalabels) で付けます（翻訳キーで表示言語に合わせられます）。
 - 検索で絞り込みたい値には、`searchFilters` に `token` を宣言します。ほかの Extension がすでに使っている `token`（例: youtube.adapter の `author:`）を宣言すると、検索はどちらの値でも引けます。投稿者のように意味が同じ値なら、同じ `token` にそろえるとユーザーは 1 つの書き方で探せます。
 - 動画の Skin などが使う `type:has_video` の絞り込みには、動画の長さが取れた Web ブックマークだけが入ります。長さが分かるなら `app.media.setDuration(mediaId, 秒数)`（権限 `media:write`）で書きます。
 - 全文検索に載せたいテキストは `app.extSearchText.add(mediaId, text)`（権限 `search:write`）で登録します。
