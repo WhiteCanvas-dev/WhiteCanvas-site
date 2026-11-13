@@ -149,6 +149,7 @@ try {
 
 | ページ | 内容 |
 |-------|------|
+| [開発の準備](/develop/setup) | WhiteCanvas で使っている技術と、手元に用意するもの |
 | [開発者向けの推奨 Extension](/develop/recommended-extensions) | 開発中に入れておくと便利な Extension（DevTools） |
 | [Runtime（JS / Native / Hybrid）](/develop/runtimes) | 3 種類の実行方式と選び方 |
 | [クイックスタート](/develop/quickstart) | 最小の Extension を作って動かす |

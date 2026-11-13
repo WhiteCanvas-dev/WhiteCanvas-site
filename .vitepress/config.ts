@@ -97,6 +97,7 @@ interface SidebarLabels {
   develop: string
   recommended: string
   overview: string
+  setup: string
   runtimes: string
   quickstart: string
   hooks: string
@@ -133,6 +134,7 @@ function sidebar(prefix: string, l: SidebarLabels, headings: HeadingLookup): Def
       text: l.develop,
       items: [
         page(l.overview, `${prefix}/develop/`),
+        page(l.setup, `${prefix}/develop/setup`),
         page(l.recommended, `${prefix}/develop/recommended-extensions`),
         page(l.runtimes, `${prefix}/develop/runtimes`),
         page(l.quickstart, `${prefix}/develop/quickstart`),
@@ -175,6 +177,7 @@ const jaLabels: SidebarLabels = {
   bundled: '同梱 Extension',
   develop: 'Extension 開発',
   overview: '概要',
+  setup: '開発の準備',
   recommended: '推奨 Extension',
   runtimes: 'Runtime（JS / Native / Hybrid）',
   quickstart: 'クイックスタート',
@@ -203,6 +206,7 @@ const enLabels: SidebarLabels = {
   bundled: 'Bundled Extensions',
   develop: 'Extension Development',
   overview: 'Overview',
+  setup: 'Getting Set Up',
   recommended: 'Recommended Extensions',
   runtimes: 'Runtimes (JS / Native / Hybrid)',
   quickstart: 'Quick Start',
