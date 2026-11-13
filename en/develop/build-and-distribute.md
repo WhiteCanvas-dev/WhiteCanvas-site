@@ -54,27 +54,83 @@ The only thing you write into the index is **where your repository is**. The ind
 
 Create one **public GitHub repository** per extension (or skin), with `manifest.json` **at the top level**. The index can't read private repositories.
 
-```text
+What goes in it depends on the kind of extension. Pick the tab that matches what you're making. Each kind has an official repository you can copy.
+
+::: code-group
+
+```text [JS]
 my-extension/
-├── manifest.json            # Required (top level)
-├── plugins/main.js          # Files the manifest refers to
+├── manifest.json            # Required (top level). "entry": "plugins/main.js"
+├── plugins/main.js          # The extension itself (JS)
 ├── locales/ja.json          # Translations (optional)
 ├── locales/en.json
+└── (the files under "All kinds" below)
+```
+
+```text [Skin]
+my-skin/
+├── manifest.json            # Required (top level). "type": "skin"
+├── skin/
+│   ├── layout.html          # The screen's structure (template)
+│   ├── setup/*.js           # Behavior (loaded in file-name order)
+│   └── styles/*.css         # Look
+├── locales/ja.json          # Translations (optional)
+├── locales/en.json
+└── (the files under "All kinds" below)
+```
+
+```text [Native / Hybrid]
+my-native-extension/
+├── manifest.json            # Required (top level). "nativeEntry": { "windows": "bin/windows/plugin.exe" }
+├── bin/windows/plugin.exe   # The built executable (build it yourself and commit it)
+├── native/                  # Source of the executable (for example a Rust Cargo project)
+├── plugins/main.js          # Hybrid only (the JS part). "runtime": "hybrid"
+├── .wceignore               # Contains "native" (keeps the source out of the .wce)
+└── (the files under "All kinds" below)
+```
+
+```text [All kinds]
 ├── README.md                # Your main README (shown in the app's detail view)
 ├── README.ja.md             # Other languages (optional)
 ├── docs/screenshot.webp     # Images for the README (optional)
-├── .gitattributes           # Keeps line endings consistent (recommended)
-├── .gitignore
+├── .gitattributes           # Keeps line endings consistent (added in step 2)
+├── .gitignore               # (added in step 2)
 └── .github/
-    ├── workflows/release.yml
-    └── scripts/pack-wce.mjs
+    ├── workflows/release.yml   # (added in step 2)
+    └── scripts/pack-wce.mjs    # (added in step 2)
 ```
+
+:::
+
+| Kind | Key parts of `manifest.json` | Real example |
+|------|------------------------------|--------------|
+| JS | `"entry": "plugins/main.js"` | [WhiteCanvas-ext-quick-flag](https://github.com/WhiteCanvas-dev/WhiteCanvas-ext-quick-flag) |
+| Skin | `"type": "skin"`. The screen lives in `skin/` ([Building Skins](/en/develop/skins)) | [WhiteCanvas-skin-coverflow](https://github.com/WhiteCanvas-dev/WhiteCanvas-skin-coverflow) |
+| Native | `"runtime": "native"`, `"nativeEntry": { "windows": "bin/windows/plugin.exe" }` | [WhiteCanvas-ext-archive-7z](https://github.com/WhiteCanvas-dev/WhiteCanvas-ext-archive-7z) |
+| Hybrid (JS + Native) | `"runtime": "hybrid"`, `"entry": { "js": "plugins/main.js" }`, `"nativeEntry"` | [WhiteCanvas-ext-wd.tagger](https://github.com/WhiteCanvas-dev/WhiteCanvas-ext-wd.tagger) |
+
+To choose between them, see [Runtimes (JS / Native / Hybrid)](/en/develop/runtimes).
 
 You can name the repository anything you like (official ones use `WhiteCanvas-ext-<id>` for extensions and `WhiteCanvas-skin-<name>` for skins). Set `id` in `manifest.json` to **the repository owner (your GitHub user or organization name) + `.` + a name** (for example `alice.photo-tagger` for the repository `alice/photo-tagger`). GitHub names are unique, so your `id` won't clash with other authors' without you having to search the index. Case doesn't matter ([manifest.json reference](/en/reference/manifest)).
 
 ::: warning Don't change the `id` after you publish
 The `id` decides where the extension is installed and where its settings and saved data are kept, and other extensions refer to it (`dependsOn` and so on). Changing it makes a different extension, and users lose their settings and data.
 :::
+
+#### Native / Hybrid: build the executable yourself and commit it {#native-build}
+
+The release workflow **doesn't compile anything**; it only packs your repository into a `.wce`. Before you release, build the executable on your machine, put it in `bin/`, and commit it. If you forget, or it's out of date, the workflow still creates the Release.
+
+```powershell
+# Rust example: build in native/, then copy the exe to the path in nativeEntry
+cd native
+cargo build --release
+Copy-Item target/release/<package-name>.exe ../bin/windows/plugin.exe
+cd ..
+git add bin/windows/plugin.exe
+```
+
+The `native/` source works fine inside the `.wce`, but it only adds size, so we recommend leaving it out with a `.wceignore` at the top level that contains `native` ([Keeping files out of the `.wce`](#wceignore)). Build output (`target/`) is left out without listing it.
 
 ### 2. Add the release workflow {#workflow}
 
@@ -238,9 +294,9 @@ The README is read from your default branch, so edits show up in the detail view
 
 ### If it includes Native code {#publish-native}
 
-The workflow doesn't compile anything. **Commit your built executables to the repository** (for example `bin/windows/plugin.exe`, the path that `nativeEntry` in `manifest.json` points to).
+The workflow doesn't compile anything. **Commit your built executables to the repository** (for example `bin/windows/plugin.exe`, the path that `nativeEntry` in `manifest.json` points to; see [Native / Hybrid: build the executable yourself and commit it](#native-build)).
 
-- To keep your source (such as `native/`) out of the `.wce`, list it in `.wceignore`. Keeping the source readable in the repository makes it easier for users to trust your extension.
+- Your source (such as `native/`) works fine inside the `.wce` but only adds size, so we recommend leaving it out with `.wceignore`. Keeping the source readable in the repository makes it easier for users to trust your extension.
 - The index lists the OSes in `nativeEntry` as supported platforms. **Browse** and the detail view show an **Includes an executable** badge.
 - Say in your README **that the extension includes Native code, what it does, and where the source is** ([Notes for Native code](#native)).
 
@@ -291,7 +347,7 @@ cd C:/work/my-extension
 tar --format zip -cf ../my-extension.wce *
 ```
 
-Leave out anything you don't want to ship (Native source code, the `target/` build output, notes, and so on) by moving it elsewhere first or not selecting it when you compress.
+Anything not used at run time (Native source code, the `target/` build output, notes, and so on) works fine inside the `.wce` but only adds size. Move it elsewhere first, or don't select it when you compress.
 
 ## Installing
 
@@ -339,7 +395,7 @@ Write them in semver form such as `1.2.0`. Any other format is rejected at insta
 ## Notes for Native code {#native}
 
 - List the executable per OS in the manifest's `nativeEntry` (`{ "windows": "bin/windows/plugin.exe" }`). The app uses the path for the OS it's running on (`windows`, `macos`, or `linux`). Ship an executable for each OS you support.
-- Don't put your Native source (such as `native/`) or build output (`target/`) in the `.wce`. They make the package large and aren't used at run time.
+- Your Native source (such as `native/`) and build output (`target/`) aren't used at run time. They work fine inside the `.wce` but only add size, so we recommend leaving them out (with `.wceignore` when you list your extension; `target/` is left out without listing it).
 - When updating, the app stops a running Native process before replacing its files.
 - Keep persistent data, such as downloaded models, in the `dataDir` passed in `initialize`. The extension's own folder is recreated on every update, while `dataDir` survives updates and uninstalls.
 - A Native executable runs with the user's privileges and the app cannot restrict it. On your download page or README, say **that the extension includes Native code, what it does, and where the source is**, so that users can decide to trust it ([Runtimes](/en/develop/runtimes#native-runtime)).
