@@ -74,7 +74,13 @@ app.metadata.set(mediaId, 'summary_panel',
 ```
 
 - 見た目は manifest の `panelStyle` で CSS ファイルとして持たせるのがおすすめです（[下記](#panel-style)）。HTML の中に `<style>` を書いても、そのセクションの中だけに適用されます（他の Extension やアプリの画面には漏れません）。
-- `data-action` 属性を付けた要素をクリックすると `preview-action` Hook が発火します。
+- `data-action` 属性を付けた要素をクリックすると `preview-action` Hook が発火します。payload は `{ extensionId, mediaId, action, ... }` で、`mediaId` は押された欄のメディアです。Hook の処理が終わるとアプリが右パネルを読み直すので、Hook の中で `app.metadata.set` した値はすぐ表示に出ます。
+- 保存した HTML は、表示言語を切り替えても変わりません。文言は言語ごとに入れておき、CSS の `:lang()` で出し分けます（アプリが `<html lang>` を表示言語にそろえます）。
+
+```css
+.my-btn__ja:not(:lang(ja)) { display: none; }  /* 日本語以外では日本語を隠す */
+.my-btn__en:lang(ja) { display: none; }         /* 日本語では英語を隠す */
+```
 - `data-copy-text` 属性を付けた要素をクリックすると、その値がクリップボードにコピーされます。
 - セクションには、その Extension の現在の設定値が `data-ext-setting-<キー>` 属性として付きます。設定による見た目の切り替えは、HTML を作り直さずに CSS の属性セレクタで書けます。
 

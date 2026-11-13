@@ -160,6 +160,52 @@ try {
 - 動画の Skin などが使う `type:has_video` の絞り込みには、動画の長さが取れた Web ブックマークだけが入ります。長さが分かるなら `app.media.setDuration(mediaId, 秒数)`（権限 `media:write`）で書きます。
 - 全文検索に載せたいテキストは `app.extSearchText.add(mediaId, text)`（権限 `search:write`）で登録します。
 
+## 情報を取り直す {#refresh}
+
+登録したときに取った情報（再生数・作品の情報・サムネイルなど）は、あとから取り直せるようにしておくと親切です。取り直しは次の 3 つから来るので、取る処理を 1 つの関数にまとめて、3 つから呼びます。
+
+| きっかけ | 届く Hook | 備考 |
+|---|---|---|
+| 登録したとき | `web-bookmark:registered` | `payload.sourceUrl` に URL |
+| 右クリック「メタデータを再取得」 | `media-indexed`（`mediaType: 'web_bookmark'`） | タイトル・サムネイルはコアの web-bookmark が取り直す。Web ブックマークではスキャンのときには来ない |
+| 右パネルのボタン（任意） | `preview-action` | 自分の欄に `data-action` の要素を置いたとき。`payload.mediaId` に押された欄のメディア |
+
+`media-indexed` と `preview-action` には URL が載らないので、`app.media.get(mediaId).source_url` で取り、自分のサイトか確かめます（権限 `media:read`）。
+
+```js
+// manifest: "hooks": ["web-bookmark:registered", "media-indexed", "preview-action"]
+function isMine(url) { return /example\.com\/videos\/\d+/.test(url || ''); }
+
+function fetchDetails(mediaId, url) {
+  // 「情報を足す」と同じ処理。ボタンもここで書く
+  app.metadata.set(mediaId, 'refresh',
+    '<button type="button" class="ex-refresh" data-action="refresh">'
+    + '<span class="ex-refresh__ja">情報を取り直す</span><span class="ex-refresh__en">Refresh info</span></button>',
+    { isHtml: true });
+}
+
+app.hooks.register('web-bookmark:registered', function (payload) {
+  if (isMine(payload.sourceUrl)) fetchDetails(payload.mediaId, payload.sourceUrl);
+});
+app.hooks.register('media-indexed', function (payload) {
+  if (payload.mediaType !== 'web_bookmark') return;
+  var item = app.media.get(payload.mediaId);
+  if (item && isMine(item.source_url)) fetchDetails(payload.mediaId, item.source_url);
+});
+app.hooks.register('preview-action', function (payload) {
+  if (payload.extensionId !== 'example-video.adapter' || payload.action !== 'refresh') return;
+  var item = app.media.get(payload.mediaId);
+  if (!item || !isMine(item.source_url)) return;
+  fetchDetails(payload.mediaId, item.source_url);
+  app.webBookmark.refetchMeta(payload.mediaId);   // ボタンではタイトル・サムネイルも取り直す
+});
+```
+
+- 何を取り直すかはアダプターが決めます。再生数のように変わる値があるサイトでも、作品の情報とサムネイルだけを取り直したいサイトでも、同じ形で書けます。
+- ボタンは任意です。置くなら、文言は言語ごとに入れて CSS の `:lang()` で出し分けます（[右パネルに表示する](/develop/data-storage#right-panel)）。見た目は `panelStyle` の CSS に書きます。
+- Hook の処理が終わるとアプリが右パネルを読み直すので、書いた値はすぐ出ます。
+- 公式の youtube.adapter・niconico.adapter・vimeo.adapter がこの形です。
+
 ## サムネイルの候補を出す
 
 ブックマークのサムネイルは、ふつうはページの OGP 画像から作られます。OGP 画像が無い・小さすぎるサイトでは、[`web-bookmark:thumbnail-fallback`](/reference/hooks#hook-web-bookmark-thumbnail-fallback) Hook で画像の URL の候補を返せます。コアは候補を順に試し、最初に取れた画像を使います。
