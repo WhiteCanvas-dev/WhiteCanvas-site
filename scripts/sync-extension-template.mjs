@@ -8,7 +8,9 @@
 //   scripts/pack-wce.mjs                                    → pack-wce.mjs
 //   scripts/ext-repo-template/.gitattributes                → gitattributes（public に . で始まる名前を置かない）
 //   scripts/ext-repo-template/.gitignore                    → gitignore
-//   上の 4 つを、リポジトリに置く形（.github/… と . 付きの名前）で固めた whitecanvas-extension-template.zip
+//   必須の 2 つ（release.yml・pack-wce.mjs）を、リポジトリに置く形（.github/…）で固めた whitecanvas-extension-template.zip
+//   （.gitattributes・.gitignore は作者がすでに持っていることが多く、上書きすると消えるので ZIP に入れない。
+//    入れるかは作者が判断する。ページでは個別のファイルと中身を示す）
 //
 // 本体の ZIP の作り方（pack-wce.mjs の buildZip）を使うので、同じ中身なら同じ ZIP になり、差分が出ない。
 // 本体が見つからない環境（GitHub Actions のデプロイ。本体は非公開で checkout されない）では、
@@ -27,12 +29,12 @@ const WC_DIR = resolve(process.env.WHITECANVAS_DIR || join(SITE_DIR, '..', 'Whit
 const OUT_DIR = join(SITE_DIR, 'public', 'extension-template')
 const ZIP_NAME = 'whitecanvas-extension-template.zip'
 
-// [本体からのパス, public に置く名前, ZIP の中のパス]
+// [本体からのパス, public に置く名前, ZIP の中のパス（null なら ZIP に入れない）]
 const FILES = [
   ['scripts/ext-repo-template/.github/workflows/release.yml', 'release.yml', '.github/workflows/release.yml'],
   ['scripts/pack-wce.mjs', 'pack-wce.mjs', '.github/scripts/pack-wce.mjs'],
-  ['scripts/ext-repo-template/.gitattributes', 'gitattributes', '.gitattributes'],
-  ['scripts/ext-repo-template/.gitignore', 'gitignore', '.gitignore'],
+  ['scripts/ext-repo-template/.gitattributes', 'gitattributes', null],
+  ['scripts/ext-repo-template/.gitignore', 'gitignore', null],
 ]
 
 /** 中身が同じなら書かない（日時だけの差分を作らない）。書いたら true */
@@ -56,7 +58,7 @@ async function main() {
   for (const [from, name, inZip] of FILES) {
     const data = read(from)
     if (writeIfChanged(join(OUT_DIR, name), data)) changed.push(name)
-    entries.push([inZip, data])
+    if (inZip) entries.push([inZip, data])
   }
   const { buildZip } = await import(pathToFileURL(join(WC_DIR, 'scripts', 'pack-wce.mjs')).href)
   entries.sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))
