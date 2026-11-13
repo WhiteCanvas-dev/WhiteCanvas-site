@@ -54,27 +54,83 @@ my-extension.wce
 
 1 つの Extension（Skin）につき 1 つの **GitHub の公開リポジトリ**を作り、**直下**に `manifest.json` を置きます。非公開のリポジトリは一覧から読めません。
 
-```text
+中身は Extension の種類で変わります。作るものに合うタブを見てください。どれも、そのまま真似できる公式のリポジトリがあります。
+
+::: code-group
+
+```text [JS]
 my-extension/
-├── manifest.json            # 必須（直下）
-├── plugins/main.js          # manifest から参照するファイル
+├── manifest.json            # 必須（直下）。"entry": "plugins/main.js"
+├── plugins/main.js          # Extension の本体（JS）
 ├── locales/ja.json          # 翻訳（任意）
 ├── locales/en.json
+└── （下の「どの種類にも共通」のファイル）
+```
+
+```text [Skin]
+my-skin/
+├── manifest.json            # 必須（直下）。"type": "skin"
+├── skin/
+│   ├── layout.html          # 画面の構成（テンプレート）
+│   ├── setup/*.js           # 動き（ファイル名の順に読む）
+│   └── styles/*.css         # 見た目
+├── locales/ja.json          # 翻訳（任意）
+├── locales/en.json
+└── （下の「どの種類にも共通」のファイル）
+```
+
+```text [Native・Hybrid]
+my-native-extension/
+├── manifest.json            # 必須（直下）。"nativeEntry": { "windows": "bin/windows/plugin.exe" }
+├── bin/windows/plugin.exe   # ビルドした実行ファイル（自分でビルドしてコミットする）
+├── native/                  # 実行ファイルのソース（例: Rust の Cargo プロジェクト）
+├── plugins/main.js          # Hybrid のときだけ（JS の部分）。"runtime": "hybrid"
+├── .wceignore               # native と書く（ソースを .wce に入れない）
+└── （下の「どの種類にも共通」のファイル）
+```
+
+```text [どの種類にも共通]
 ├── README.md                # 標準の README（アプリの詳細画面に出る）
 ├── README.ja.md             # ほかの言語（任意）
 ├── docs/screenshot.webp     # README の画像（任意）
-├── .gitattributes           # 改行コードをそろえる（推奨）
-├── .gitignore
+├── .gitattributes           # 改行コードをそろえる（2. で入れる）
+├── .gitignore               # （2. で入れる）
 └── .github/
-    ├── workflows/release.yml
-    └── scripts/pack-wce.mjs
+    ├── workflows/release.yml   # （2. で入れる）
+    └── scripts/pack-wce.mjs    # （2. で入れる）
 ```
+
+:::
+
+| 種類 | `manifest.json` の要点 | 実例 |
+|------|----------------------|------|
+| JS | `"entry": "plugins/main.js"` | [WhiteCanvas-ext-quick-flag](https://github.com/WhiteCanvas-dev/WhiteCanvas-ext-quick-flag) |
+| Skin | `"type": "skin"`。画面は `skin/` の中に置く（[Skin の作り方](/develop/skins)） | [WhiteCanvas-skin-coverflow](https://github.com/WhiteCanvas-dev/WhiteCanvas-skin-coverflow) |
+| Native | `"runtime": "native"`・`"nativeEntry": { "windows": "bin/windows/plugin.exe" }` | [WhiteCanvas-ext-archive-7z](https://github.com/WhiteCanvas-dev/WhiteCanvas-ext-archive-7z) |
+| Hybrid（JS + Native） | `"runtime": "hybrid"`・`"entry": { "js": "plugins/main.js" }`・`"nativeEntry"` | [WhiteCanvas-ext-wd.tagger](https://github.com/WhiteCanvas-dev/WhiteCanvas-ext-wd.tagger) |
+
+どれを選ぶかは [Runtime（JS / Native / Hybrid）](/develop/runtimes) を見てください。
 
 リポジトリの名前は自由です（公式は Extension が `WhiteCanvas-ext-<id>`、Skin が `WhiteCanvas-skin-<名前>`）。`manifest.json` の `id` は、**リポジトリの持ち主（GitHub のユーザー名か組織名）+ `.` + 名前** にします（例: リポジトリが `alice/photo-tagger` なら `alice.photo-tagger`）。GitHub の名前はほかの人と重ならないので、一覧の中を探さなくても、ほかの作者と重ならない `id` になります。大文字と小文字は区別しません（[manifest.json リファレンス](/reference/manifest)）。
 
 ::: warning `id` は公開した後に変えない
 `id` は、インストール先・設定・保存データの置き場所や、ほかの Extension からの参照（`dependsOn` など）に使われます。変えると別の Extension として扱われ、使っている人の設定やデータが引き継がれません。
 :::
+
+#### Native・Hybrid は、実行ファイルを自分でビルドしてコミットする {#native-build}
+
+Release のワークフローは**ビルドをしません**（リポジトリの中身を `.wce` に固めるだけです）。版を出す前に、手元でビルドした実行ファイルを `bin/` に置いてコミットしてください。置き忘れたり古いままだったりしても、ワークフローはそのまま Release を作ってしまいます。
+
+```powershell
+# Rust の例。native/ でビルドし、できた exe を manifest の nativeEntry の場所にコピーする
+cd native
+cargo build --release
+Copy-Item target/release/<パッケージ名>.exe ../bin/windows/plugin.exe
+cd ..
+git add bin/windows/plugin.exe
+```
+
+`native/` のソースは `.wce` に入れても動きますが、容量が無駄に増えるだけなので、直下に `.wceignore` を置いて `native` と書いて外すのを勧めます（[.wce に入れないもの](#wceignore)）。ビルドの産物（`target/`）は書かなくても外れます。
 
 ### 2. Release のワークフローを入れる {#workflow}
 
@@ -236,9 +292,9 @@ README は既定のブランチから読むので、直すだけで詳細画面�
 
 ### Native を含む場合 {#publish-native}
 
-ワークフローはビルドをしません。**ビルド済みの実行ファイルをリポジトリに置いて**ください（例: `bin/windows/plugin.exe`。`manifest.json` の `nativeEntry` から参照するパス）。
+ワークフローはビルドをしません。**ビルド済みの実行ファイルをリポジトリに置いて**ください（例: `bin/windows/plugin.exe`。`manifest.json` の `nativeEntry` から参照するパス。手順は [Native・Hybrid は、実行ファイルを自分でビルドしてコミットする](#native-build)）。
 
-- ソース（`native/` など）を `.wce` に入れたくないときは、`.wceignore` に書きます。ソースはリポジトリで読めるようにしておくと、ユーザーが信頼して入れやすくなります。
+- ソース（`native/` など）は `.wce` に入れても動きますが、容量が無駄に増えるだけなので、`.wceignore` で外すのを勧めます。ソースはリポジトリで読めるようにしておくと、ユーザーが信頼して入れやすくなります。
 - 一覧には、`nativeEntry` に書いた OS が「対応する OS」として載ります。アプリの「探す」と詳細画面には「**実行ファイルを含む**」の印が出ます。
 - README に **Native を含むこと・何をするか・ソースの場所** を書いてください（[Native を含む場合の注意](#native)）。
 
@@ -289,7 +345,7 @@ cd C:/work/my-extension
 tar --format zip -cf ../my-extension.wce *
 ```
 
-配布物に要らないもの（Native のソースやビルド成果物の `target/`、メモなど）は、あらかじめ別の場所に移すか、圧縮するときに選ばないようにします。
+動作に使わないもの（Native のソースやビルド成果物の `target/`、メモなど）は、入れても動きますが容量が増えるだけなので、あらかじめ別の場所に移すか、圧縮するときに選ばないようにすると無駄がありません。
 
 ## インストール方法
 
@@ -337,7 +393,7 @@ Dev Installer は、開発者向けの推奨 Extension「[WhiteCanvas DevTools](
 ## Native を含む場合の注意 {#native}
 
 - 実行ファイルは manifest の `nativeEntry` に OS ごとに書きます（`{ "windows": "bin/windows/plugin.exe" }`）。アプリは実行中の OS のキー（`windows` / `macos` / `linux`）のパスを使います。配布する OS の分だけ実行ファイルを同梱してください。
-- Native のソース（`native/` など）とビルド成果物（`target/`）は、`.wce` に入れないでください。サイズが大きくなるうえ、動作には使われません。
+- Native のソース（`native/` など）とビルド成果物（`target/`）は、動作には使われません。`.wce` に入れても動きますが、容量が無駄に増えるだけなので、外すのを勧めます（一覧に載せる場合は `.wceignore`。`target/` は書かなくても外れます）。
 - 更新時、アプリは起動中の Native プロセスを止めてからファイルを置き換えます。
 - 永続データ（ダウンロードしたモデルなど）は `initialize` で渡される `dataDir` に置いてください。Extension のフォルダは更新のたびに作り直されます。`dataDir` は更新・アンインストールでも消えません。
 - Native の実行ファイルはユーザーの権限で動き、アプリは制限できません。配布ページや README に **Native を含むこと・何をするか・ソースの場所** を書いて、ユーザーが信頼して入れられるようにしてください（[Runtime](/develop/runtimes#native-runtime)）。
