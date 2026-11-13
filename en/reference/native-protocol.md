@@ -412,4 +412,4 @@ try {
 }
 ```
 
-Copy the executable produced by `cargo build --release` to `bin/windows/plugin.exe`, then package the extension. See [Build & Distribute](/en/develop/build-and-distribute) for packaging and installation.
+Copy the executable produced by `cargo build --release` to `bin/windows/plugin.exe`, then package the extension. See [Running Locally](/en/develop/local#native) for packaging and installation.

@@ -422,7 +422,7 @@ If the JS in `setup/` throws, the core shows the error (skin name and exception 
 
 ## Installing and applying
 
-1. Package the skin as a `.wce`, just like an extension (see [Build & Distribute](/en/develop/build-and-distribute)).
+1. Package the skin as a `.wce`, just like an extension (see [Running Locally](/en/develop/local#build)).
 2. Add it from the **Skins** section of the extension manager.
 3. In the tab you want to change, click **Apply** in the Skins section. **Remove** returns to the standard view.
 

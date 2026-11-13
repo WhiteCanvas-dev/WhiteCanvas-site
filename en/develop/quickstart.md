@@ -10,7 +10,7 @@ When you're done:
 - The menu and notification text follow the app's display language (Japanese / English)
 
 ::: tip Before you start
-Install [WhiteCanvas DevTools](/en/develop/recommended-extensions#devtools), one of the recommended extensions for developers. It shows your `console.log` output and errors, and can reinstall your extension straight from its source folder.
+Install [WhiteCanvas DevTools](/en/develop/dev-extensions#devtools), one of the extensions for development. It shows your `console.log` output and errors, and can reinstall your extension straight from its source folder.
 :::
 
 ## 1. Create the folder
@@ -129,7 +129,7 @@ tar --format zip -cf ../my-first-ext.wce *
 # → creates C:/work/my-first-ext.wce
 ```
 
-See [Build & Distribute](/en/develop/build-and-distribute) for more.
+See [Running Locally](/en/develop/local) for more.
 
 ## 6. Install and try it
 
@@ -141,7 +141,7 @@ See [Build & Distribute](/en/develop/build-and-distribute) for more.
 
 ::: tip If something doesn't work
 - If a notification mentions an unknown permission name, check the spelling in `permissions`.
-- If the menu item doesn't show up, check the DevTools console for errors (DevTools is one of the [recommended extensions for developers](/en/develop/recommended-extensions#devtools)). Your `console.log` output appears there too.
+- If the menu item doesn't show up, check the DevTools console for errors (DevTools is one of the [extensions for development](/en/develop/dev-extensions#devtools)). Your `console.log` output appears there too.
 - If installation fails with a search-token error, make sure your `token` doesn't clash with a reserved word (`tag`, `type`, `rating`, ...) or with another extension's token.
 :::
 
@@ -153,7 +153,7 @@ Editing the source doesn't affect the installed extension. After a change, reins
 2. Build the `.wce` again and install it with **Add from file**.
 3. If the behavior doesn't change, disable and re-enable the extension, or restart the app.
 
-The **Dev Installer** in DevTools can reinstall straight from the source folder without zipping (see [Build & Distribute](/en/develop/build-and-distribute)).
+The **Dev Installer** in DevTools can reinstall straight from the source folder without zipping (see [using the Dev Installer](/en/develop/dev-extensions#dev-installer)).
 
 ## Next steps
 
