@@ -149,6 +149,10 @@ curl.exe -fsSL --create-dirs -o .github/workflows/release.yml https://whitecanva
 - 同じ中身なら、いつ・どこで作っても**同じファイル**になります（ファイルの並びは名前順、日時は固定）。一覧はこのファイルの SHA-256 を載せ、アプリはダウンロード後に照合します。
 - 使う Action（`actions/checkout`・`actions/setup-node`）は、タグではなくコミットで固定してあります。上げるときは、公式のリリースのコミットと右のコメントの版を一緒に書き換えます。
 
+::: tip ライセンス
+この 2 つのファイルは [MIT-0](https://opensource.org/license/mit-0) です。書き換え・再配布も自由で、著作権表示を残す必要もありません。あなたの Extension のライセンスは、あなたが決めてリポジトリに `LICENSE` を置いてください（公式の Extension は MIT です）。
+:::
+
 手元で同じ `.wce` を作って試すときは [スクリプトで作る](/develop/local#local-build) を、入れたくないファイルの外し方は [`.wce` に入れないもの](/develop/local#wceignore) を見てください。
 
 #### 任意: `.gitignore`・`.gitattributes` {#optional-files}

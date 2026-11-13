@@ -331,8 +331,8 @@ export default async () => {
       },
 
       footer: {
-        message: 'Released under the MIT License.',
-        copyright: 'Copyright © 2024 WhiteCanvas-dev',
+        message: 'Text and images: CC BY 4.0 / Code: MIT-0',
+        copyright: 'Copyright © 2026 WhiteCanvas-dev',
       },
     },
   })
