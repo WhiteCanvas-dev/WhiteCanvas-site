@@ -211,6 +211,28 @@ Web サイトのアダプターは、`site:` を `token` `site`・`key` `site`�
 - 書いた順に並びます。書いていないキーは、その後ろにキーのまま出ます
 - キーは英語にしておくのがおすすめです。キーは検索（`searchFilters` の `key`）にも使うデータなので、表示言語で変えられません。表示はここで言語に合わせます
 
+数の値は、数字のまま保存して、`format` で出し方を決めます。表示言語の書き方に合わせて整形されます。
+
+```json
+"metadataLabels": {
+  "views": {
+    "label": "再生数", "labelKey": "myExt.metadata.views",
+    "format": { "setting": "views_format" },
+    "value": "{value} 回", "valueKey": "myExt.metadata.viewsValue"
+  }
+}
+```
+
+| `format` | 出し方 |
+|---|---|
+| `"number"` | すべての桁（日本語・英語とも 450,123,456） |
+| `"compactNumber"` | 短い形（日本語 4.5億・英語 450M） |
+| `{ "setting": "<設定のキー>" }` | その Extension の設定（[`settings`](#settings)）の値で選ぶ。値は `"number"` か `"compactNumber"`。保存が無ければ `default` |
+
+- `value` / `valueKey` は値の書き方です。`{value}` が整形した値に置き換わります（例: 日本語 `"{value} 回"`・英語 `"{value} views"`）
+- 数字として読めない値は、そのまま出します
+- 形は保存する値に入れないでください（`"4.5億回"` のように保存しない）。数字で保存しておけば、設定や表示言語を切り替えたときに、保存済みの値を書き直さずに表示が変わります
+
 ### `panelStyle`
 
 `app.metadata.set(..., { isHtml: true })` で右パネル・ビューアーの詳細パネルに出す自分のセクションに当てる CSS ファイルを、Extension 内の相対パスで指定します。
