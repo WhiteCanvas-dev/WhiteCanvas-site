@@ -14,11 +14,26 @@ How to install what you build into your own WhiteCanvas and run it. While develo
 |--------|-------|----------|
 | Dev Installer | In DevTools' **Dev Installer**, pick your **source folder** and install ([how to use it](/en/develop/dev-extensions#dev-installer)) | Development. Reinstall without zipping |
 | Add from file | Icon rail **Extension** icon → **Add from file** in the Extension panel, then pick the `.wce` (skins: from the **Skins** tab) | Trying a `.wce` you built, or installing one someone gave you |
-| Add from URL | Enter the `.wce` file's URL under **Add from URL** in the Extension panel (the URL must end in `.wce`) | Installing a `.wce` placed on the web |
+| Add from GitHub | Enter a repository URL under **Add from GitHub** in the Extension panel ([details](#github)) | Installing an extension kept on GitHub without listing it, or having someone try it |
 | Put it in the profile folder | Place the `.wce` in `<profile>/extensions/` (skins: `<profile>/skins/`) and start the app | Installing or swapping several at once |
 | Install from the index | Press **Install** in **Browse** in the Extension panel | Anything listed in the index (to list yours, see [Distributing](/en/develop/distribute#publish)) |
 
 Installed `.wce` files are copied into the profile's `extensions/` folder (skins: `skins/`). On every startup the app compares the `.wce` files there with what's installed: **if the version differs, it unpacks the file again**, and if a `.wce` has disappeared, it uninstalls that extension.
+
+### Add from GitHub {#github}
+
+You can install extensions that aren't in the index straight from a GitHub repository. Enter the repository URL under **Add from GitHub** in the Extension panel.
+
+| URL | What gets installed |
+|-----|---------------------|
+| `https://github.com/<owner>/<repository>` | The `.wce` attached to the latest release (drafts and pre-releases excluded). If there isn't one, the contents of the default branch |
+| `https://github.com/<owner>/<repository>/tree/<branch>` | The contents of that branch |
+
+Branch contents are packed into a `.wce` with the same rules as [the script](#local-build) (anything in [what to leave out](#wceignore) is skipped). **Nothing is built.** If the extension includes Native code, the executable must be committed to the repository (otherwise you get an error). Only public repositories are supported.
+
+Before installing, the app shows the name, version, source, permissions, and whether it includes an executable. It doesn't go through the official index, so its contents haven't been checked. Check the source repository before you install it.
+
+Extensions installed from GitHub remember where they came from, so the app can check them for updates. For ones installed from a release, **Update** appears when there's a newer release version; for ones installed from a branch, when there's a newer commit (checked once a day at startup, and with the check-for-updates button in the Extension panel).
 
 ## Reinstalling after a change {#reinstall}
 

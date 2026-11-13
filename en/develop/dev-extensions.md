@@ -39,7 +39,7 @@ The easiest way to reinstall while you develop. You don't need to build a `.wce`
 An installed extension runs from a copy unpacked into the profile. Each time you edit your source, press **Install** again.
 :::
 
-For other ways to install (Add from file, Add from URL, and so on), see [Running Locally](/en/develop/local#install).
+For other ways to install (Add from file, Add from GitHub, and so on), see [Running Locally](/en/develop/local#install).
 
 ### Console {#console}
 

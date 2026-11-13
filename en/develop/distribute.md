@@ -14,8 +14,8 @@ There are two ways. **If other people will use your extension, list it in the in
 
 | | [List it in the index](#publish) (recommended) | [Distribute by hand](#manual) |
 |---|---|---|
-| Installing | One click from **Browse** in the app's Extension panel | Download the `.wce`, then **Add from file** or **Add from URL** |
-| Updates | When you release a new version, the app shows **Update** | Users reinstall it themselves |
+| Installing | One click from **Browse** in the app's Extension panel | Download the `.wce` and use **Add from file**, or use **Add from GitHub** with the repository URL |
+| Updates | When you release a new version, the app shows **Update** | Installed from GitHub: the app shows **Update**. Shared as a file: users reinstall it themselves |
 | Safety | The SHA-256 is checked after download. Extensions with Native code are marked | No check |
 | WhiteCanvas versions | The app picks the version that works on the user's WhiteCanvas | Users pick |
 | Your effort | Register once. After that, just push a tag | Build and upload a `.wce` for every version |
@@ -274,14 +274,14 @@ Minimal samples such as `hello-ext`, `native-test`, and `skin-hello` will be pub
 
 ## Distribute by hand {#manual}
 
-To share without listing it (for your own use, or for someone to try), [build a `.wce`](/en/develop/local#build) and hand it over.
+To share without listing it (for your own use, or for someone to try), [build a `.wce`](/en/develop/local#build) and hand it over, or share your GitHub repository.
 
 | How you share it | How users install it |
 |------------------|----------------------|
 | Send the `.wce` file | **Add from file** in the Extension panel |
-| Put it on the web and share the URL (the URL must end in `.wce`) | **Add from URL** in the Extension panel |
+| Share the GitHub repository URL | **Add from GitHub** in the Extension panel ([details](/en/develop/local#github)) |
 
-Extensions shared by hand don't get updates from the app (the **Update** badge only appears for extensions in the index). Share new versions the same way.
+Extensions shared as a file don't get updates from the app. Share new versions the same way. If people installed it from GitHub, publishing a new release (or committing to the branch, if you don't use releases) makes **Update** appear in their app.
 
 ## Related pages
 
