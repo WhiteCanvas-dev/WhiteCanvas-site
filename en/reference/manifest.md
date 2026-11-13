@@ -211,6 +211,28 @@ Metadata you save with [`app.metadata.set`](/en/reference/api#app-metadata-set) 
 - Keys appear in the order you list them. Keys you don't list follow, shown as the raw key
 - Use English keys. Keys are data that search also uses (the `key` in `searchFilters`), so they can't change with the language. Translate the display name here instead
 
+Save numbers as plain digits and choose how they are shown with `format`. They are formatted the way the app's language writes numbers.
+
+```json
+"metadataLabels": {
+  "views": {
+    "label": "Views", "labelKey": "myExt.metadata.views",
+    "format": { "setting": "views_format" },
+    "value": "{value} views", "valueKey": "myExt.metadata.viewsValue"
+  }
+}
+```
+
+| `format` | How it is shown |
+|---|---|
+| `"number"` | All digits (450,123,456 in both English and Japanese) |
+| `"compactNumber"` | Short (450M in English, 4.5億 in Japanese) |
+| `{ "setting": "<setting key>" }` | Chosen by the value of one of your extension's [`settings`](#settings): `"number"` or `"compactNumber"`. Uses its `default` if the user hasn't saved one |
+
+- `value` / `valueKey` is how the value is written. `{value}` is replaced with the formatted number (for example `"{value} views"` in English, `"{value} 回"` in Japanese)
+- Values that aren't numbers are shown as they are
+- Don't save the format into the value (don't save `"450M views"`). If you save digits, switching the setting or the language changes the display without rewriting saved values
+
 ### `panelStyle`
 
 Specifies, as a relative path inside the extension, a CSS file applied to your own section that `app.metadata.set(..., { isHtml: true })` shows in the right panel and the viewer's detail panel.
