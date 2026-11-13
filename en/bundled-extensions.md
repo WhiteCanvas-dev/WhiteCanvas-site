@@ -1,6 +1,6 @@
 # Bundled Extensions
 
-The official extensions bundled with WhiteCanvas. Display names are the names shown in the Extensions list in the app (some are in Japanese).
+The official extensions bundled with WhiteCanvas. All of their source code is on GitHub (core extensions in [WhiteCanvas-extensions](https://github.com/WhiteCanvas-dev/WhiteCanvas-extensions), the others in a repository per extension). Display names are the names shown in the Extensions list in the app (some are in Japanese).
 
 ## Kinds of extensions
 
@@ -42,62 +42,62 @@ See [Choosing a runtime](/en/develop/runtimes) for details.
 
 ## Core extensions
 
-| Display name | ID | Runtime |
-|------|------|------|
-| [Thumb Image](#thumb-image) | `thumb-image` | JS |
-| [Meta Image](#meta-image) | `meta-image` | JS |
-| [Meta Video](#meta-video) | `meta-video` | JS |
-| [Video Contact Sheet](#video-contact-sheet) | `video-contact-sheet` | JS |
-| [Sprite Video](#sprite-video) | `sprite-video` | JS |
-| [ZIP/CBZ アーカイブハンドラ](#archive-zip) (ZIP/CBZ archive handler) | `archive-zip` | Hybrid |
-| [Folder Tree](#folder-tree) | `folder-tree` | JS |
-| [Web ブックマーク登録](#web-bookmark) (Web bookmark registration) | `web-bookmark` | JS |
+| Display name | ID | Runtime | Source |
+|------|------|------|------|
+| [Thumb Image](#thumb-image) | `thumb-image` | JS | [GitHub](https://github.com/WhiteCanvas-dev/WhiteCanvas-extensions/tree/main/core/thumb-image) |
+| [Meta Image](#meta-image) | `meta-image` | JS | [GitHub](https://github.com/WhiteCanvas-dev/WhiteCanvas-extensions/tree/main/core/meta-image) |
+| [Meta Video](#meta-video) | `meta-video` | JS | [GitHub](https://github.com/WhiteCanvas-dev/WhiteCanvas-extensions/tree/main/core/meta-video) |
+| [Video Contact Sheet](#video-contact-sheet) | `video-contact-sheet` | JS | [GitHub](https://github.com/WhiteCanvas-dev/WhiteCanvas-extensions/tree/main/core/video-contact-sheet) |
+| [Sprite Video](#sprite-video) | `sprite-video` | JS | [GitHub](https://github.com/WhiteCanvas-dev/WhiteCanvas-extensions/tree/main/core/sprite-video) |
+| [ZIP/CBZ アーカイブハンドラ](#archive-zip) (ZIP/CBZ archive handler) | `archive-zip` | Hybrid | [GitHub](https://github.com/WhiteCanvas-dev/WhiteCanvas-extensions/tree/main/core/archive-zip) |
+| [Folder Tree](#folder-tree) | `folder-tree` | JS | [GitHub](https://github.com/WhiteCanvas-dev/WhiteCanvas-extensions/tree/main/core/folder-tree) |
+| [Web ブックマーク登録](#web-bookmark) (Web bookmark registration) | `web-bookmark` | JS | [GitHub](https://github.com/WhiteCanvas-dev/WhiteCanvas-extensions/tree/main/core/web-bookmark) |
 
 ### Thumb Image {#thumb-image}
 
-`thumb-image` · JS
+`thumb-image` · JS · [Source](https://github.com/WhiteCanvas-dev/WhiteCanvas-extensions/tree/main/core/thumb-image)
 
 The entry point for thumbnail generation. It queues media that need thumbnails, and the app generates them in parallel in the background. If disabled, no thumbnails are created for new media.
 
 ### Meta Image {#meta-image}
 
-`meta-image` · JS
+`meta-image` · JS · [Source](https://github.com/WhiteCanvas-dev/WhiteCanvas-extensions/tree/main/core/meta-image)
 
 Reads image width, height, format and EXIF data (capture date, camera, exposure, location and so on) so they can be shown in the right panel. Supports JPEG, PNG, WebP, GIF, TIFF and many more formats.
 
 ### Meta Video {#meta-video}
 
-`meta-video` · JS
+`meta-video` · JS · [Source](https://github.com/WhiteCanvas-dev/WhiteCanvas-extensions/tree/main/core/meta-video)
 
 Reads video duration, resolution, codec, frame rate, bitrate and more, and creates a thumbnail from a representative frame. Supports a wide range of formats including MP4, MKV, WebM, AVI, MOV and TS. It uses the ffmpeg / ffprobe binaries bundled with the app.
 
 ### Video Contact Sheet {#video-contact-sheet}
 
-`video-contact-sheet` · JS
+`video-contact-sheet` · JS · [Source](https://github.com/WhiteCanvas-dev/WhiteCanvas-extensions/tree/main/core/video-contact-sheet)
 
 Generates a "contact sheet" — a grid of frames — for each video and shows it in the right panel. Double-click a frame to start playback from that point. Automatic generation on import can be turned on or off under Settings → Performance, and you can regenerate a sheet from the context menu. Items with a generated sheet show a badge (its position is configurable).
 
 ### Sprite Video {#sprite-video}
 
-`sprite-video` · JS
+`sprite-video` · JS · [Source](https://github.com/WhiteCanvas-dev/WhiteCanvas-extensions/tree/main/core/sprite-video)
 
 Generates the preview images (sprites) shown when you hover over the seek bar in the viewer. Automatic generation on import can be turned on or off under Settings → Performance, and sprites can be regenerated from the context menu. Items with generated sprites show a badge.
 
 ### ZIP/CBZ アーカイブハンドラ {#archive-zip}
 
-`archive-zip` · Hybrid
+`archive-zip` · Hybrid · [Source](https://github.com/WhiteCanvas-dev/WhiteCanvas-extensions/tree/main/core/archive-zip)
 
 Virtually expands ZIP and CBZ archives, registering the images and videos inside as individual media. It also handles cover thumbnails, direct reading in the viewer, automatic expansion via source settings, and keeping expanded contents in sync when an archive changes. The Native side does the actual archive reading.
 
 ### Folder Tree {#folder-tree}
 
-`folder-tree` · JS
+`folder-tree` · JS · [Source](https://github.com/WhiteCanvas-dev/WhiteCanvas-extensions/tree/main/core/folder-tree)
 
 Adds a folder button to the icon bar and shows a folder tree for each source in the left panel. Click a folder to filter to it (including subfolders). It also provides `library:` (source) and `folder:` suggestions in the search bar.
 
 ### Web ブックマーク登録 {#web-bookmark}
 
-`web-bookmark` · JS
+`web-bookmark` · JS · [Source](https://github.com/WhiteCanvas-dev/WhiteCanvas-extensions/tree/main/core/web-bookmark)
 
 Registers web pages and videos in your library from a URL entered via the icon bar button. The page title and thumbnail are fetched on registration. Site-specific support, such as for YouTube, is added by the adapter extensions below.
 
@@ -105,34 +105,34 @@ Registers web pages and videos in your library from a URL entered via the icon b
 
 These are installed automatically on first launch. Disable or uninstall them if you don't need them.
 
-| Display name | ID | Runtime |
-|------|------|------|
-| [AI Meta — Stable Diffusion / A1111](#ai-meta-a1111) | `ai-meta-a1111` | JS |
-| [AI Meta — ComfyUI](#ai-meta-comfyui) | `ai-meta-comfyui` | JS |
-| [AI Chat](#ai-chat) | `ai-chat` | JS |
-| [Claude Provider](#claude-provider) | `claude.provider` | JS |
-| [OpenAI Compatible Provider](#openai-provider) | `openai.provider` | JS |
-| [AI Tagger](#ai-tagger) | `ai-tagger` | JS |
-| [WD Tagger v3](#wd-tagger) | `wd.tagger` | Hybrid |
-| [YouTube Adapter](#youtube-adapter) | `youtube.adapter` | JS |
-| [Web Image Adapter](#web-image-adapter) | `web-image.adapter` | JS |
-| [SD Launcher](#sd-launcher) | `sd-launcher` | JS |
+| Display name | ID | Runtime | Source |
+|------|------|------|------|
+| [AI Meta — Stable Diffusion / A1111](#ai-meta-a1111) | `ai-meta-a1111` | JS | [GitHub](https://github.com/WhiteCanvas-dev/WhiteCanvas-ext-ai-meta-a1111) |
+| [AI Meta — ComfyUI](#ai-meta-comfyui) | `ai-meta-comfyui` | JS | [GitHub](https://github.com/WhiteCanvas-dev/WhiteCanvas-ext-ai-meta-comfyui) |
+| [AI Chat](#ai-chat) | `ai-chat` | JS | [GitHub](https://github.com/WhiteCanvas-dev/WhiteCanvas-ext-ai-chat) |
+| [Claude Provider](#claude-provider) | `claude.provider` | JS | [GitHub](https://github.com/WhiteCanvas-dev/WhiteCanvas-ext-claude.provider) |
+| [OpenAI Compatible Provider](#openai-provider) | `openai.provider` | JS | [GitHub](https://github.com/WhiteCanvas-dev/WhiteCanvas-ext-openai.provider) |
+| [AI Tagger](#ai-tagger) | `ai-tagger` | JS | [GitHub](https://github.com/WhiteCanvas-dev/WhiteCanvas-ext-ai-tagger) |
+| [WD Tagger v3](#wd-tagger) | `wd.tagger` | Hybrid | [GitHub](https://github.com/WhiteCanvas-dev/WhiteCanvas-ext-wd.tagger) |
+| [YouTube Adapter](#youtube-adapter) | `youtube.adapter` | JS | [GitHub](https://github.com/WhiteCanvas-dev/WhiteCanvas-ext-youtube.adapter) |
+| [Web Image Adapter](#web-image-adapter) | `web-image.adapter` | JS | [GitHub](https://github.com/WhiteCanvas-dev/WhiteCanvas-ext-web-image.adapter) |
+| [SD Launcher](#sd-launcher) | `sd-launcher` | JS | [GitHub](https://github.com/WhiteCanvas-dev/WhiteCanvas-ext-sd-launcher) |
 
 ### AI Meta — Stable Diffusion / A1111 {#ai-meta-a1111}
 
-`ai-meta-a1111` · JS
+`ai-meta-a1111` · JS · [Source](https://github.com/WhiteCanvas-dev/WhiteCanvas-ext-ai-meta-a1111)
 
 Reads the prompt, negative prompt, model and generation parameters that Stable Diffusion WebUI (A1111) stores in PNG files. They are shown in a structured view in the right panel and the viewer, and are searchable with `prompt:`, `negative:`, `model:` and full-text search. Highlighting of LoRAs and weight syntax, and folding of long prompts, can be toggled in the settings.
 
 ### AI Meta — ComfyUI {#ai-meta-comfyui}
 
-`ai-meta-comfyui` · JS
+`ai-meta-comfyui` · JS · [Source](https://github.com/WhiteCanvas-dev/WhiteCanvas-ext-ai-meta-comfyui)
 
 Reads the prompt, model and generation parameters from the workflow ComfyUI stores in PNG files, following the KSampler node. Display, search and settings are the same as the A1111 version.
 
 ### AI Chat {#ai-chat}
 
-`ai-chat` · JS
+`ai-chat` · JS · [Source](https://github.com/WhiteCanvas-dev/WhiteCanvas-ext-ai-chat)
 
 Adds a chat to the left panel where you can ask, in plain language, to search the library, add tags, set ratings or write memos. You can require confirmation before changes (on by default), append to the system prompt, and allow attaching thumbnails of selected items (attached images are sent to the AI service).
 
@@ -140,7 +140,7 @@ Adds a chat to the left panel where you can ask, in plain language, to search th
 
 ### Claude Provider {#claude-provider}
 
-`claude.provider` · JS
+`claude.provider` · JS · [Source](https://github.com/WhiteCanvas-dev/WhiteCanvas-ext-claude.provider)
 
 Lets AI Chat use Anthropic's Claude (Messages API). Supports streaming, tool use and image input. Once an API key is saved, you can pick a model from the list.
 
@@ -148,7 +148,7 @@ Lets AI Chat use Anthropic's Claude (Messages API). Supports streaming, tool use
 
 ### OpenAI Compatible Provider {#openai-provider}
 
-`openai.provider` · JS
+`openai.provider` · JS · [Source](https://github.com/WhiteCanvas-dev/WhiteCanvas-ext-openai.provider)
 
 Lets AI Chat use OpenAI's Chat Completions API and compatible APIs. By changing the base URL you can connect to services such as OpenRouter, Groq or DeepSeek, or to local runtimes such as LM Studio and ollama. The display name can be changed to match the service.
 
@@ -156,7 +156,7 @@ Lets AI Chat use OpenAI's Chat Completions API and compatible APIs. By changing 
 
 ### AI Tagger {#ai-tagger}
 
-`ai-tagger` · JS
+`ai-tagger` · JS · [Source](https://github.com/WhiteCanvas-dev/WhiteCanvas-ext-ai-tagger)
 
 Suggests and applies Danbooru-style tags to images using AI. "Suggest tags with AI..." in the context menu opens a dialog where you review suggestions by category (general, character, copyright, artist, meta) and apply them. You can configure thresholds (or let MCut pick them automatically), an exclude list, a replacement table and a parent tag per category.
 
@@ -166,7 +166,7 @@ The rating the AI predicts is handled under a display name. By default `explicit
 
 ### WD Tagger v3 {#wd-tagger}
 
-`wd.tagger` · Hybrid
+`wd.tagger` · Hybrid · [Source](https://github.com/WhiteCanvas-dev/WhiteCanvas-ext-wd.tagger)
 
 Runs SmilingWolf's WD v3 taggers (classification models for Danbooru-style tags) locally and provides inference to AI Tagger. It runs on the CPU, so no GPU is needed, and images are never sent anywhere. Choose between ViT (lightweight, default), ConvNeXt, SwinV2 and EVA02-Large (most accurate, largest).
 
@@ -174,18 +174,18 @@ Runs SmilingWolf's WD v3 taggers (classification models for Danbooru-style tags)
 
 ### YouTube Adapter {#youtube-adapter}
 
-`youtube.adapter` · JS
+`youtube.adapter` · JS · [Source](https://github.com/WhiteCanvas-dev/WhiteCanvas-ext-youtube.adapter)
 
 When a YouTube URL is registered as a web bookmark, fetches the uploader, title, description, view count, upload date and more, and adds them to full-text search. Adds the `author:` (uploader) and `site:` (site name) search keys.
 
 ### Web Image Adapter {#web-image-adapter}
 
-`web-image.adapter` · JS
+`web-image.adapter` · JS · [Source](https://github.com/WhiteCanvas-dev/WhiteCanvas-ext-web-image.adapter)
 
 When a direct image URL (`.jpg`, `.png`, `.webp` and so on) is registered as a web bookmark, creates a thumbnail from that image and lets you view it in the viewer.
 
 ### SD Launcher {#sd-launcher}
 
-`sd-launcher` · JS
+`sd-launcher` · JS · [Source](https://github.com/WhiteCanvas-dev/WhiteCanvas-ext-sd-launcher)
 
 Opens a web tool running on your machine (by default Stable Diffusion WebUI at `http://localhost:7860`) in a WhiteCanvas tab. Open it from the context menu or from the suggestions in the tab bar's URL dialog. The URL and tab name are configurable.
