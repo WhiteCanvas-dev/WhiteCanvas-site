@@ -123,7 +123,8 @@ To include a space in a value, write `%20` (e.g. `tag:blue%20sky`).
 | Syntax | Added by | Example |
 |------|------|------|
 | `library:` / `folder:` | Folder Tree (filter by source or folder — easiest to pick from suggestions) | — |
-| `author:` / `site:` | YouTube Adapter (uploader, site name) | `site:YouTube` |
+| `author:` | YouTube Adapter (uploader) | `author:<name>` |
+| `site:` | The YouTube / Niconico / Vimeo adapters (site name, same as the badge) | `site:YouTube` |
 | `airating:` | AI Tagger (rating predicted by the AI, by its display name) | `airating:SFW` |
 
 Search keys added by non-core extensions are grouped under `ext:` in the suggestion list. Pin the ones you use often to keep them at the top level.

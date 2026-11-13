@@ -466,7 +466,7 @@ app.hooks.register('my-ext:open-result', () => app.tabs.openPage('main'))`,
       summary: 'Registers a URL as a web bookmark and returns its mediaId. If it is already registered, returns the existing ID.',
     },
     'app.webBookmark.registerSite({ pattern, name, svgIcon })': {
-      summary: 'Registers a site badge (the logo at the top right of the thumbnail).',
+      summary: 'Registers a site badge (the logo at the top right of the thumbnail). pattern is a string contained in the URL (substring match).',
     },
     'app.webBookmark.refetchMeta(mediaId, opts?)': {
       summary: 'Re-fetches OGP data and updates the title and thumbnail.',

@@ -15,7 +15,8 @@ For details on individual APIs and hooks, see the [JS API](/en/reference/api) an
 | Open your own page that needs a large screen as a tab | `pages` in the manifest + `app.tabs.openPage` ([Page tabs](/en/develop/ui#page-tabs)) |
 | Report the progress and results of your work | `app.notify.post` / `update` / `dismiss` ([Notifications](/en/develop/ui#notifications)) |
 | Read metadata or add tags when media is imported | [Hooks](/en/develop/hooks) such as `media-indexed` and `media-import-tag` |
-| Make your stored values searchable | `searchFilters` in the manifest |
+| Make your stored values searchable | `searchFilters` in the manifest ([Storing Data](/en/develop/data-storage)) |
+| Give bookmarks from a video or image site a badge and `site:` | A site adapter ([Supporting a Website](/en/develop/web-sites)) |
 | Provide a settings screen | `settings` in the manifest (the core generates the UI) |
 | Talk to external web APIs | `app.net.fetch` / `app.net.stream` (requires a permission) |
 | Do heavy work (image processing, inference, reading archives) | The [Native Runtime](/en/develop/runtimes) |
@@ -157,6 +158,7 @@ You can read the source of working extensions here.
 | [Calling Other Extensions](/en/develop/extension-calls) | Exposing functionality to other extensions and calling theirs |
 | [Storing Data](/en/develop/data-storage) | Choosing between metadata, storage, and settings |
 | [Adding to the UI](/en/develop/ui) | Nav items, page tabs, and notifications |
+| [Supporting a Website](/en/develop/web-sites) | Site adapters that add a badge, `site:`, and extra information |
 | [Localization](/en/develop/i18n) | Translation files and `app.i18n` |
 | [Building Skins](/en/develop/skins) | Skins that change the look |
 | [Why Skins Are Built This Way](/en/develop/skin-design) | Why skins run in an iframe and reach the core only through `api` |

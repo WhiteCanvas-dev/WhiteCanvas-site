@@ -85,9 +85,6 @@
       "folder-tree",
       "meta-image",
       "meta-video",
-      "sd-launcher",
-      "sprite-video",
-      "video-contact-sheet",
       "web-bookmark"
     ],
     "app.i18n.t": [
@@ -134,6 +131,9 @@
     "app.media.saveVideoDetail": [
       "meta-video"
     ],
+    "app.media.search": [
+      "youtube.adapter"
+    ],
     "app.media.setDuration": [
       "youtube.adapter"
     ],
@@ -141,7 +141,8 @@
       "youtube.adapter"
     ],
     "app.metadata.remove": [
-      "ai-tagger"
+      "ai-tagger",
+      "youtube.adapter"
     ],
     "app.metadata.set": [
       "ai-meta-a1111",
@@ -210,10 +211,12 @@
       "sprite-video"
     ],
     "app.storage.get": [
-      "ai-chat"
+      "ai-chat",
+      "youtube.adapter"
     ],
     "app.storage.set": [
-      "ai-chat"
+      "ai-chat",
+      "youtube.adapter"
     ],
     "app.tabs.openUrl": [
       "sd-launcher"

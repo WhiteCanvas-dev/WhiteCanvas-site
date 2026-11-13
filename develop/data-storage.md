@@ -55,7 +55,9 @@ manifest の `searchFilters` に宣言すると、保存した値を検索欄の
 app.metadata.set(mediaId, 'evaluation', 'positive');   // → 検索欄で eval:positive
 ```
 
-`token` は英数字・`_`・`-` だけが使えます。コアの検索キーワード（`tag` / `type` / `rating` / `date` / `folder` / `filename` / `ext` など）や、他の Extension がすでに使っているトークンは使えず、インストール時にエラーになります。
+`token` は英数字・`_`・`-` だけが使えます。コアの検索キーワード（`tag` / `type` / `rating` / `date` / `folder` / `filename` / `ext` など）は使えず、インストール時にエラーになります。
+
+他の Extension と同じ `token` を宣言することはできます。そのときは、検索がどの Extension の値でも引きます（候補にも 1 つにまとまって出ます）。Web サイトのアダプターが共有する `site:` の決まりは [Web サイトに対応する](/develop/web-sites#rules) を参照してください。
 
 ### 右パネルに表示する（`isHtml: true`） {#right-panel}
 
@@ -200,7 +202,7 @@ Extension で使える主な `type`:
 | `secret` | マスク入力 | 値は OS のキーストアに保存（下記） |
 | `info` | 読み取り専用の説明文 | 値は持たない。本文は `text` か、翻訳キー `i18nKey` で指定 |
 
-各項目は `type`・`label`・`default` を持ち、`description` で補足説明を付けられます。`default` は設定画面の初期表示に使われますが、`app.settings.get()` はユーザーが一度も保存していない項目に対して `null` を返します。JS 側でも同じ既定値で補ってください。
+各項目は `type`・`label`・`default` を持ち、`description` で補足説明を付けられます。`default` は設定画面の初期表示に使われますが、`app.settings.get()` はユーザーが一度も保存していない項目に対して `null` を返します。JS 側でも同じ既定値で補ってください。`label` などを表示言語に合わせるには、横に `labelKey` などの翻訳キーを書きます（[多言語対応](/develop/i18n#manifest-text)）。
 
 ### 機密情報
 
