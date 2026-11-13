@@ -1,6 +1,6 @@
 # Bundled Extensions
 
-The official extensions bundled with WhiteCanvas. Each one also links to its GitHub page: core extensions live in [WhiteCanvas-extensions](https://github.com/WhiteCanvas-dev/WhiteCanvas-extensions), the others each have their own repository. Display names are the names shown in the Extensions list in the app (some are in Japanese).
+The official extensions bundled with WhiteCanvas. Regular extensions link to their GitHub page (one repository per extension); core extensions link to their source in [WhiteCanvas-extensions](https://github.com/WhiteCanvas-dev/WhiteCanvas-extensions). Display names are the names shown in the Extensions list in the app (some are in Japanese).
 
 ## Kinds of extensions
 
@@ -42,62 +42,62 @@ See [Choosing a runtime](/en/develop/runtimes) for details.
 
 ## Core extensions
 
-| Display name | ID | Runtime | GitHub |
+| Display name | ID | Runtime | Source |
 |------|------|------|------|
-| [Thumb Image](#thumb-image) | `thumb-image` | JS | [GitHub](https://github.com/WhiteCanvas-dev/WhiteCanvas-extensions/tree/main/core/thumb-image) |
-| [Meta Image](#meta-image) | `meta-image` | JS | [GitHub](https://github.com/WhiteCanvas-dev/WhiteCanvas-extensions/tree/main/core/meta-image) |
-| [Meta Video](#meta-video) | `meta-video` | JS | [GitHub](https://github.com/WhiteCanvas-dev/WhiteCanvas-extensions/tree/main/core/meta-video) |
-| [Video Contact Sheet](#video-contact-sheet) | `video-contact-sheet` | JS | [GitHub](https://github.com/WhiteCanvas-dev/WhiteCanvas-extensions/tree/main/core/video-contact-sheet) |
-| [Sprite Video](#sprite-video) | `sprite-video` | JS | [GitHub](https://github.com/WhiteCanvas-dev/WhiteCanvas-extensions/tree/main/core/sprite-video) |
-| [ZIP/CBZ アーカイブハンドラ](#archive-zip) (ZIP/CBZ archive handler) | `archive-zip` | Hybrid | [GitHub](https://github.com/WhiteCanvas-dev/WhiteCanvas-extensions/tree/main/core/archive-zip) |
-| [Folder Tree](#folder-tree) | `folder-tree` | JS | [GitHub](https://github.com/WhiteCanvas-dev/WhiteCanvas-extensions/tree/main/core/folder-tree) |
-| [Web ブックマーク登録](#web-bookmark) (Web bookmark registration) | `web-bookmark` | JS | [GitHub](https://github.com/WhiteCanvas-dev/WhiteCanvas-extensions/tree/main/core/web-bookmark) |
+| [Thumb Image](#thumb-image) | `thumb-image` | JS | [Source](https://github.com/WhiteCanvas-dev/WhiteCanvas-extensions/tree/main/core/thumb-image) |
+| [Meta Image](#meta-image) | `meta-image` | JS | [Source](https://github.com/WhiteCanvas-dev/WhiteCanvas-extensions/tree/main/core/meta-image) |
+| [Meta Video](#meta-video) | `meta-video` | JS | [Source](https://github.com/WhiteCanvas-dev/WhiteCanvas-extensions/tree/main/core/meta-video) |
+| [Video Contact Sheet](#video-contact-sheet) | `video-contact-sheet` | JS | [Source](https://github.com/WhiteCanvas-dev/WhiteCanvas-extensions/tree/main/core/video-contact-sheet) |
+| [Sprite Video](#sprite-video) | `sprite-video` | JS | [Source](https://github.com/WhiteCanvas-dev/WhiteCanvas-extensions/tree/main/core/sprite-video) |
+| [ZIP/CBZ アーカイブハンドラ](#archive-zip) (ZIP/CBZ archive handler) | `archive-zip` | Hybrid | [Source](https://github.com/WhiteCanvas-dev/WhiteCanvas-extensions/tree/main/core/archive-zip) |
+| [Folder Tree](#folder-tree) | `folder-tree` | JS | [Source](https://github.com/WhiteCanvas-dev/WhiteCanvas-extensions/tree/main/core/folder-tree) |
+| [Web ブックマーク登録](#web-bookmark) (Web bookmark registration) | `web-bookmark` | JS | [Source](https://github.com/WhiteCanvas-dev/WhiteCanvas-extensions/tree/main/core/web-bookmark) |
 
 ### Thumb Image {#thumb-image}
 
-`thumb-image` · JS · [GitHub](https://github.com/WhiteCanvas-dev/WhiteCanvas-extensions/tree/main/core/thumb-image)
+`thumb-image` · JS · [Source](https://github.com/WhiteCanvas-dev/WhiteCanvas-extensions/tree/main/core/thumb-image)
 
 The entry point for thumbnail generation. It queues media that need thumbnails, and the app generates them in parallel in the background. If disabled, no thumbnails are created for new media.
 
 ### Meta Image {#meta-image}
 
-`meta-image` · JS · [GitHub](https://github.com/WhiteCanvas-dev/WhiteCanvas-extensions/tree/main/core/meta-image)
+`meta-image` · JS · [Source](https://github.com/WhiteCanvas-dev/WhiteCanvas-extensions/tree/main/core/meta-image)
 
 Reads image width, height, format and EXIF data (capture date, camera, exposure, location and so on) so they can be shown in the right panel. Supports JPEG, PNG, WebP, GIF, TIFF and many more formats.
 
 ### Meta Video {#meta-video}
 
-`meta-video` · JS · [GitHub](https://github.com/WhiteCanvas-dev/WhiteCanvas-extensions/tree/main/core/meta-video)
+`meta-video` · JS · [Source](https://github.com/WhiteCanvas-dev/WhiteCanvas-extensions/tree/main/core/meta-video)
 
 Reads video duration, resolution, codec, frame rate, bitrate and more, and creates a thumbnail from a representative frame. Supports a wide range of formats including MP4, MKV, WebM, AVI, MOV and TS. It uses the ffmpeg / ffprobe binaries bundled with the app.
 
 ### Video Contact Sheet {#video-contact-sheet}
 
-`video-contact-sheet` · JS · [GitHub](https://github.com/WhiteCanvas-dev/WhiteCanvas-extensions/tree/main/core/video-contact-sheet)
+`video-contact-sheet` · JS · [Source](https://github.com/WhiteCanvas-dev/WhiteCanvas-extensions/tree/main/core/video-contact-sheet)
 
 Generates a "contact sheet" — a grid of frames — for each video and shows it in the right panel. Double-click a frame to start playback from that point. Automatic generation on import can be turned on or off under Settings → Performance, and you can regenerate a sheet from the context menu. Items with a generated sheet show a badge (its position is configurable).
 
 ### Sprite Video {#sprite-video}
 
-`sprite-video` · JS · [GitHub](https://github.com/WhiteCanvas-dev/WhiteCanvas-extensions/tree/main/core/sprite-video)
+`sprite-video` · JS · [Source](https://github.com/WhiteCanvas-dev/WhiteCanvas-extensions/tree/main/core/sprite-video)
 
 Generates the preview images (sprites) shown when you hover over the seek bar in the viewer. Automatic generation on import can be turned on or off under Settings → Performance, and sprites can be regenerated from the context menu. Items with generated sprites show a badge.
 
 ### ZIP/CBZ アーカイブハンドラ {#archive-zip}
 
-`archive-zip` · Hybrid · [GitHub](https://github.com/WhiteCanvas-dev/WhiteCanvas-extensions/tree/main/core/archive-zip)
+`archive-zip` · Hybrid · [Source](https://github.com/WhiteCanvas-dev/WhiteCanvas-extensions/tree/main/core/archive-zip)
 
 Virtually expands ZIP and CBZ archives, registering the images and videos inside as individual media. It also handles cover thumbnails, direct reading in the viewer, automatic expansion via source settings, and keeping expanded contents in sync when an archive changes. The Native side does the actual archive reading.
 
 ### Folder Tree {#folder-tree}
 
-`folder-tree` · JS · [GitHub](https://github.com/WhiteCanvas-dev/WhiteCanvas-extensions/tree/main/core/folder-tree)
+`folder-tree` · JS · [Source](https://github.com/WhiteCanvas-dev/WhiteCanvas-extensions/tree/main/core/folder-tree)
 
 Adds a folder button to the icon bar and shows a folder tree for each source in the left panel. Click a folder to filter to it (including subfolders). It also provides `library:` (source) and `folder:` suggestions in the search bar.
 
 ### Web ブックマーク登録 {#web-bookmark}
 
-`web-bookmark` · JS · [GitHub](https://github.com/WhiteCanvas-dev/WhiteCanvas-extensions/tree/main/core/web-bookmark)
+`web-bookmark` · JS · [Source](https://github.com/WhiteCanvas-dev/WhiteCanvas-extensions/tree/main/core/web-bookmark)
 
 Registers web pages and videos in your library from a URL entered via the icon bar button. The page title and thumbnail are fetched on registration. Site-specific support, such as for YouTube, is added by the adapter extensions below.
 

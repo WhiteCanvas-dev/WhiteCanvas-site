@@ -1,6 +1,6 @@
 # 同梱 Extension
 
-WhiteCanvas に同梱されている公式の Extension の一覧です。各 Extension の GitHub のページへのリンクも載せています（コア Extension は [WhiteCanvas-extensions](https://github.com/WhiteCanvas-dev/WhiteCanvas-extensions) の中、それ以外は Extension ごとのリポジトリ）。表示名は Extension 欄に表示される名前です。
+WhiteCanvas に同梱されている公式の Extension の一覧です。通常 Extension には GitHub のページ（Extension ごとのリポジトリ）へのリンクを、コア Extension にはソース（[WhiteCanvas-extensions](https://github.com/WhiteCanvas-dev/WhiteCanvas-extensions) の中）へのリンクを載せています。表示名は Extension 欄に表示される名前です。
 
 ## Extension の種類
 
@@ -42,62 +42,62 @@ Extension は、プログラムが動く環境（Runtime）によって 3 種類
 
 ## コア Extension
 
-| 表示名 | ID | Runtime | GitHub |
+| 表示名 | ID | Runtime | ソース |
 |------|------|------|------|
-| [Thumb Image](#thumb-image) | `thumb-image` | JS | [GitHub](https://github.com/WhiteCanvas-dev/WhiteCanvas-extensions/tree/main/core/thumb-image) |
-| [Meta Image](#meta-image) | `meta-image` | JS | [GitHub](https://github.com/WhiteCanvas-dev/WhiteCanvas-extensions/tree/main/core/meta-image) |
-| [Meta Video](#meta-video) | `meta-video` | JS | [GitHub](https://github.com/WhiteCanvas-dev/WhiteCanvas-extensions/tree/main/core/meta-video) |
-| [Video Contact Sheet](#video-contact-sheet) | `video-contact-sheet` | JS | [GitHub](https://github.com/WhiteCanvas-dev/WhiteCanvas-extensions/tree/main/core/video-contact-sheet) |
-| [Sprite Video](#sprite-video) | `sprite-video` | JS | [GitHub](https://github.com/WhiteCanvas-dev/WhiteCanvas-extensions/tree/main/core/sprite-video) |
-| [ZIP/CBZ アーカイブハンドラ](#archive-zip) | `archive-zip` | Hybrid | [GitHub](https://github.com/WhiteCanvas-dev/WhiteCanvas-extensions/tree/main/core/archive-zip) |
-| [Folder Tree](#folder-tree) | `folder-tree` | JS | [GitHub](https://github.com/WhiteCanvas-dev/WhiteCanvas-extensions/tree/main/core/folder-tree) |
-| [Web ブックマーク登録](#web-bookmark) | `web-bookmark` | JS | [GitHub](https://github.com/WhiteCanvas-dev/WhiteCanvas-extensions/tree/main/core/web-bookmark) |
+| [Thumb Image](#thumb-image) | `thumb-image` | JS | [ソース](https://github.com/WhiteCanvas-dev/WhiteCanvas-extensions/tree/main/core/thumb-image) |
+| [Meta Image](#meta-image) | `meta-image` | JS | [ソース](https://github.com/WhiteCanvas-dev/WhiteCanvas-extensions/tree/main/core/meta-image) |
+| [Meta Video](#meta-video) | `meta-video` | JS | [ソース](https://github.com/WhiteCanvas-dev/WhiteCanvas-extensions/tree/main/core/meta-video) |
+| [Video Contact Sheet](#video-contact-sheet) | `video-contact-sheet` | JS | [ソース](https://github.com/WhiteCanvas-dev/WhiteCanvas-extensions/tree/main/core/video-contact-sheet) |
+| [Sprite Video](#sprite-video) | `sprite-video` | JS | [ソース](https://github.com/WhiteCanvas-dev/WhiteCanvas-extensions/tree/main/core/sprite-video) |
+| [ZIP/CBZ アーカイブハンドラ](#archive-zip) | `archive-zip` | Hybrid | [ソース](https://github.com/WhiteCanvas-dev/WhiteCanvas-extensions/tree/main/core/archive-zip) |
+| [Folder Tree](#folder-tree) | `folder-tree` | JS | [ソース](https://github.com/WhiteCanvas-dev/WhiteCanvas-extensions/tree/main/core/folder-tree) |
+| [Web ブックマーク登録](#web-bookmark) | `web-bookmark` | JS | [ソース](https://github.com/WhiteCanvas-dev/WhiteCanvas-extensions/tree/main/core/web-bookmark) |
 
 ### Thumb Image {#thumb-image}
 
-`thumb-image` · JS · [GitHub](https://github.com/WhiteCanvas-dev/WhiteCanvas-extensions/tree/main/core/thumb-image)
+`thumb-image` · JS · [ソース](https://github.com/WhiteCanvas-dev/WhiteCanvas-extensions/tree/main/core/thumb-image)
 
 サムネイル生成の入り口を受け持ちます。サムネイルが必要なメディアを生成キューに積み、アプリ本体がバックグラウンドで並列に生成します。無効にすると、新しいメディアのサムネイルが作られなくなります。
 
 ### Meta Image {#meta-image}
 
-`meta-image` · JS · [GitHub](https://github.com/WhiteCanvas-dev/WhiteCanvas-extensions/tree/main/core/meta-image)
+`meta-image` · JS · [ソース](https://github.com/WhiteCanvas-dev/WhiteCanvas-extensions/tree/main/core/meta-image)
 
 画像の幅・高さ・フォーマット・EXIF（撮影日時・カメラ・露出・位置情報など）を読み取り、右パネルに表示できるようにします。JPEG・PNG・WebP・GIF・TIFF など多くの形式に対応しています。
 
 ### Meta Video {#meta-video}
 
-`meta-video` · JS · [GitHub](https://github.com/WhiteCanvas-dev/WhiteCanvas-extensions/tree/main/core/meta-video)
+`meta-video` · JS · [ソース](https://github.com/WhiteCanvas-dev/WhiteCanvas-extensions/tree/main/core/meta-video)
 
 動画の再生時間・解像度・コーデック・フレームレート・ビットレートなどを読み取り、代表フレームからサムネイルを作ります。MP4・MKV・WebM・AVI・MOV・TS など幅広い形式に対応しています。処理にはアプリに同梱されている ffmpeg / ffprobe を使います。
 
 ### Video Contact Sheet {#video-contact-sheet}
 
-`video-contact-sheet` · JS · [GitHub](https://github.com/WhiteCanvas-dev/WhiteCanvas-extensions/tree/main/core/video-contact-sheet)
+`video-contact-sheet` · JS · [ソース](https://github.com/WhiteCanvas-dev/WhiteCanvas-extensions/tree/main/core/video-contact-sheet)
 
 動画から複数のフレームを並べた「コンタクトシート」を生成し、右パネルに表示します。フレームをダブルクリックすると、その位置から再生できます。取り込み時の自動生成は設定の「パフォーマンス」でオン / オフでき、右クリックから再生成もできます。生成済みのメディアにはバッジが表示されます（表示位置は設定で変更可能）。
 
 ### Sprite Video {#sprite-video}
 
-`sprite-video` · JS · [GitHub](https://github.com/WhiteCanvas-dev/WhiteCanvas-extensions/tree/main/core/sprite-video)
+`sprite-video` · JS · [ソース](https://github.com/WhiteCanvas-dev/WhiteCanvas-extensions/tree/main/core/sprite-video)
 
 ビューアーのシークバーにカーソルを乗せたときのプレビュー画像（スプライト）を動画ごとに生成します。取り込み時の自動生成は設定の「パフォーマンス」でオン / オフでき、右クリックから再生成もできます。生成済みのメディアにはバッジが表示されます。
 
 ### ZIP/CBZ アーカイブハンドラ {#archive-zip}
 
-`archive-zip` · Hybrid · [GitHub](https://github.com/WhiteCanvas-dev/WhiteCanvas-extensions/tree/main/core/archive-zip)
+`archive-zip` · Hybrid · [ソース](https://github.com/WhiteCanvas-dev/WhiteCanvas-extensions/tree/main/core/archive-zip)
 
 ZIP・CBZ 書庫をバーチャル展開し、中の画像・動画を個別のメディアとして登録します。表紙のサムネイル作成、ビューアーでの直接閲覧、ソース設定による自動展開、書庫が更新されたときの中身の追従にも対応しています。書庫の読み取りは Native 側が担当します。
 
 ### Folder Tree {#folder-tree}
 
-`folder-tree` · JS · [GitHub](https://github.com/WhiteCanvas-dev/WhiteCanvas-extensions/tree/main/core/folder-tree)
+`folder-tree` · JS · [ソース](https://github.com/WhiteCanvas-dev/WhiteCanvas-extensions/tree/main/core/folder-tree)
 
 アイコンパネルにフォルダのボタンを追加し、ソースごとのフォルダツリーを左パネルに表示します。フォルダをクリックすると、そのフォルダ（サブフォルダを含む）に絞り込めます。検索バーで `library:`（ソース）や `folder:`（フォルダ）の候補も表示します。
 
 ### Web ブックマーク登録 {#web-bookmark}
 
-`web-bookmark` · JS · [GitHub](https://github.com/WhiteCanvas-dev/WhiteCanvas-extensions/tree/main/core/web-bookmark)
+`web-bookmark` · JS · [ソース](https://github.com/WhiteCanvas-dev/WhiteCanvas-extensions/tree/main/core/web-bookmark)
 
 アイコンパネルのボタンから URL を入力して、Web ページや動画をライブラリに登録します。ページのタイトルとサムネイルは登録時に取得されます。YouTube などサイトごとの対応はアダプター Extension（下記）が追加します。
 
