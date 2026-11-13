@@ -26,21 +26,22 @@ The app itself is built with Tauri v2 (Rust). Its screens use Vue 3 and TypeScri
 | Tool | JS | Skin | Native / Hybrid | What it's for |
 |------|----|------|-----------------|---------------|
 | WhiteCanvas | Required | Required | Required | Install and run what you build (releases currently target Windows (x64)) |
-| [WhiteCanvas DevTools](/en/develop/recommended-extensions#devtools) | Recommended | Recommended | Recommended | Reinstall from your source folder (Dev Installer), and see `console.log` output and hooks as they fire |
+| [WhiteCanvas DevTools](/en/develop/dev-extensions#devtools) | Recommended | Recommended | Recommended | Reinstall from your source folder (Dev Installer), and see `console.log` output and hooks as they fire |
 | Something to write code with | Any | Any | Any | An editor such as VS Code, or an AI coding tool; either works |
-| Git and a GitHub account | To list it | To list it | To list it | Create a repository and publish Releases ([List it in the index](/en/develop/build-and-distribute#publish)) |
-| Node.js (20.15 / 22.2 or later) | Optional | Optional | Optional | Building a `.wce` on your machine ([Building a `.wce` locally](/en/develop/build-and-distribute#local-build)). Releases for the index are built on GitHub, so you can publish without it |
+| Git and a GitHub account | To list it | To list it | To list it | Create a repository and publish Releases ([List it in the index](/en/develop/distribute#publish)) |
+| Node.js (20.15 / 22.2 or later) | Optional | Optional | Optional | Building a `.wce` on your machine ([Building a `.wce` locally](/en/develop/local#local-build)). Releases for the index are built on GitHub, so you can publish without it |
 | Rust ([rustup](https://rustup.rs/)) and Visual Studio Build Tools (C++) | — | — | If you write it in Rust | Building the executable. Building Rust on Windows needs Microsoft's C++ build tools (install them as rustup instructs) |
 
 - **For JS and skins, something to write code with and WhiteCanvas are all you need.** There is no build step.
-- **For Native and Hybrid, you commit the built executable to your repository yourself** ([Native / Hybrid: build the executable yourself and commit it](/en/develop/build-and-distribute#native-build)).
+- **For Native and Hybrid, you commit the built executable to your repository yourself** ([Native / Hybrid: build the executable yourself and commit it](/en/develop/local#native-build)).
 
 ## Where to go next {#next}
 
 | Page | What it covers |
 |------|----------------|
-| [Recommended extensions for developers](/en/develop/recommended-extensions) | Installing and using DevTools |
+| [Extensions for Development](/en/develop/dev-extensions) | Installing and using DevTools |
 | [Quick Start](/en/develop/quickstart) | Build and run a minimal JS extension |
 | [Runtimes (JS / Native / Hybrid)](/en/develop/runtimes) | The three ways to run code and how to choose |
 | [Building Skins](/en/develop/skins) | Skins that change the look |
-| [Build & Distribute](/en/develop/build-and-distribute) | Building `.wce` files and listing them in the index |
+| [Running Locally](/en/develop/local) | Installing, reinstalling, and building `.wce` files |
+| [Distributing](/en/develop/distribute) | Listing your extension in the index |

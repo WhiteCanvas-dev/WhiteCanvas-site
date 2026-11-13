@@ -78,7 +78,7 @@ A package that adds features to WhiteCanvas. Much of the app — metadata reader
 
 ### `.wce`
 
-The file format extensions are distributed in (WhiteCanvas Extension): a ZIP archive containing `manifest.json` and the extension's code. Install one with "Add from file" or "Add from URL" in the Extensions list. → [Build and distribute](/en/develop/build-and-distribute)
+The file format extensions are distributed in (WhiteCanvas Extension): a ZIP archive containing `manifest.json` and the extension's code. Install one with "Add from file" in the Extensions list (or, from a GitHub repository, "Add from GitHub"). → [Running Locally](/en/develop/local), [Distributing](/en/develop/distribute)
 
 ### Core extension
 

@@ -4,9 +4,9 @@ import { withBase } from 'vitepress'
 const tpl = (name) => withBase(`/extension-template/${name}`)
 </script>
 
-# Build & Distribute
+# Distributing
 
-Extensions, including skins, are installed and distributed as `.wce` files. A `.wce` is **a ZIP archive with a different extension**.
+How to get others using the extensions and skins you build. To run them on your own machine first, see [Running Locally](/en/develop/local).
 
 ## Ways to distribute {#ways}
 
@@ -14,26 +14,13 @@ There are two ways. **If other people will use your extension, list it in the in
 
 | | [List it in the index](#publish) (recommended) | [Distribute by hand](#manual) |
 |---|---|---|
-| Installing | One click from **Browse** in the app's Extension panel | Download the `.wce`, then **Add from file** or **Add from URL** |
-| Updates | When you release a new version, the app shows **Update** | Users reinstall it themselves |
+| Installing | One click from **Browse** in the app's Extension panel | Download the `.wce` and use **Add from file**, or use **Add from GitHub** with the repository URL |
+| Updates | When you release a new version, the app shows **Update** | Installed from GitHub: the app shows **Update**. Shared as a file: users reinstall it themselves |
 | Safety | The SHA-256 is checked after download. Extensions with Native code are marked | No check |
 | WhiteCanvas versions | The app picks the version that works on the user's WhiteCanvas | Users pick |
 | Your effort | Register once. After that, just push a tag | Build and upload a `.wce` for every version |
 
 Distributing by hand suits extensions you don't list: ones for your own use, or builds you want someone to try.
-
-## What's inside a `.wce`
-
-Put `manifest.json` at the **root** of the ZIP, along with the files the manifest refers to, at their relative paths.
-
-```text
-my-extension.wce
-├── manifest.json          # Required (at the ZIP root)
-├── plugins/main.js        # entry
-├── locales/ja.json        # locales
-├── locales/en.json
-└── bin/windows/plugin.exe # nativeEntry (if you ship Native code)
-```
 
 ## List it in the index (recommended) {#publish}
 
@@ -117,20 +104,9 @@ You can name the repository anything you like (official ones use `WhiteCanvas-ex
 The `id` decides where the extension is installed and where its settings and saved data are kept, and other extensions refer to it (`dependsOn` and so on). Changing it makes a different extension, and users lose their settings and data.
 :::
 
-#### Native / Hybrid: build the executable yourself and commit it {#native-build}
-
-The release workflow **doesn't compile anything**; it only packs your repository into a `.wce`. Before you release, build the executable on your machine, put it in `bin/`, and commit it. If you forget, or it's out of date, the workflow still creates the Release.
-
-```powershell
-# Rust example: build in native/, then copy the exe to the path in nativeEntry
-cd native
-cargo build --release
-Copy-Item target/release/<package-name>.exe ../bin/windows/plugin.exe
-cd ..
-git add bin/windows/plugin.exe
-```
-
-The `native/` source works fine inside the `.wce`, but it only adds size, so we recommend leaving it out with a `.wceignore` at the top level that contains `native` ([Keeping files out of the `.wce`](#wceignore)). Build output (`target/`) is left out without listing it.
+::: tip Native / Hybrid
+The release workflow doesn't compile anything. Put the built executable in `bin/` and commit it before you release ([Building the executable](/en/develop/local#native-build)). We recommend leaving the `native/` source out with `.wceignore`.
+:::
 
 ### 2. Add the release workflow {#workflow}
 
@@ -173,6 +149,8 @@ The workflow:
 - Produces **the same file** from the same contents, whenever and wherever it runs (files are sorted by name, and timestamps are fixed). The index lists this file's SHA-256, and the app checks it after downloading.
 - Pins the actions it uses (`actions/checkout`, `actions/setup-node`) to a commit rather than a tag. When you update one, take the commit from the action's official release and change the version comment next to it at the same time.
 
+To build the same `.wce` on your machine and try it, see [With the script](/en/develop/local#local-build). To leave files out, see [Keeping files out of the `.wce`](/en/develop/local#wceignore).
+
 #### Optional: `.gitignore` and `.gitattributes` {#optional-files}
 
 You can release without them. Decide for yourself whether to add them. If you already have these files, don't replace them; add the contents below instead.
@@ -193,30 +171,6 @@ You can release without them. Decide for yourself whether to add them. If you al
 <<< @/public/extension-template/gitattributes{txt}
 
 :::
-
-#### Keeping files out of the `.wce` {#wceignore}
-
-These never go into the `.wce`, at any depth:
-
-- `target`, `node_modules`, `.git`, `.github`, `.gitattributes`, `.gitignore`, `.wceignore`
-- `*.wce` (earlier builds)
-
-To leave out anything else, put a `.wceignore` at the top level with one name per line (`#` starts a comment). Any folder or file with a matching name, at any depth, is left out.
-
-```text
-# Not needed at run time
-native
-notes.md
-```
-
-#### Building a `.wce` locally {#local-build}
-
-The workflow's script works on your machine too (Node 20.15 / 22.2 or later).
-
-```bash
-# Writes <id>-<version>.wce into dist/ and prints its SHA-256
-node .github/scripts/pack-wce.mjs . --out dist
-```
 
 ### 3. Create your first Release {#release}
 
@@ -267,7 +221,7 @@ You don't need to bump the version every time you change something during develo
 
 | When | How | Bump the version? |
 |------|-----|-------------------|
-| Trying it yourself while developing | Pick your source folder in DevTools' **Dev Installer** ([Dev Installer](#dev-installer)) | No. It reinstalls without looking at the version |
+| Trying it yourself while developing | Pick your source folder in DevTools' **Dev Installer** ([Dev Installer](/en/develop/dev-extensions#dev-installer)) | No. It reinstalls without looking at the version |
 | Trying a `.wce` yourself | **Add from file** | No. An extension with the same `id` is replaced |
 | Having someone else try it | Bump the version, push the tag, and mark the Release as a **pre-release** on GitHub | Yes |
 | Publishing | Bump the version and push the tag | Yes |
@@ -288,11 +242,11 @@ The README is read from your default branch, so edits show up in the detail view
 
 ### If it includes Native code {#publish-native}
 
-The workflow doesn't compile anything. **Commit your built executables to the repository** (for example `bin/windows/plugin.exe`, the path that `nativeEntry` in `manifest.json` points to; see [Native / Hybrid: build the executable yourself and commit it](#native-build)).
+The workflow doesn't compile anything. **Commit your built executables to the repository** (for example `bin/windows/plugin.exe`, the path that `nativeEntry` in `manifest.json` points to; see [Building the executable](/en/develop/local#native-build)).
 
 - Your source (such as `native/`) works fine inside the `.wce` but only adds size, so we recommend leaving it out with `.wceignore`. Keeping the source readable in the repository makes it easier for users to trust your extension.
 - The index lists the OSes in `nativeEntry` as supported platforms. **Browse** and the detail view show an **Includes an executable** badge.
-- Say in your README **that the extension includes Native code, what it does, and where the source is** ([Notes for Native code](#native)).
+- Say in your README **that the extension includes Native code, what it does, and where the source is** ([Notes for Native code](/en/develop/local#native-notes)).
 
 ### Troubleshooting {#troubleshooting}
 
@@ -320,84 +274,17 @@ Minimal samples such as `hello-ext`, `native-test`, and `skin-hello` will be pub
 
 ## Distribute by hand {#manual}
 
-To distribute without listing, or to try something out, build the `.wce` yourself and hand it over. (When you list your extension, the [release workflow](#workflow) builds it for you.)
+To share without listing it (for your own use, or for someone to try), [build a `.wce`](/en/develop/local#build) and hand it over, or share your GitHub repository.
 
-### Building a `.wce` {#manual-build}
+| How you share it | How users install it |
+|------------------|----------------------|
+| Send the `.wce` file | **Add from file** in the Extension panel |
+| Share the GitHub repository URL | **Add from GitHub** in the Extension panel ([details](/en/develop/local#github)) |
 
-No special tools are needed: zip the **contents** of the folder and change the extension to `.wce`.
-
-**With File Explorer (Windows)**
-
-1. Open your extension folder and select everything inside it (`manifest.json`, `plugins`, and so on). Don't select the folder itself.
-2. Right-click → "Compress to ZIP file" (on Windows 10: "Send to" → "Compressed (zipped) folder").
-3. Rename the resulting `.zip` to something like `my-extension.wce`.
-
-**From the command line**
-
-The `tar` command that ships with Windows 10 and later can write a ZIP-format `.wce` directly. Run it inside your extension folder.
-
-```bash
-# Pack the folder's contents (manifest.json and so on) into my-extension.wce one level up
-cd C:/work/my-extension
-tar --format zip -cf ../my-extension.wce *
-```
-
-Anything not used at run time (Native source code, the `target/` build output, notes, and so on) works fine inside the `.wce` but only adds size. Move it elsewhere first, or don't select it when you compress.
-
-## Installing
-
-| Method | Steps | Best for |
-|--------|-------|----------|
-| Install from the index | Icon rail **Extension** icon → **Browse** in the Extension panel, then press **Install** on the one you want | Extensions and skins in the index (to list yours, see [List it in the index](#publish)) |
-| Add from file | Icon rail **Extension** icon → **Add from file** in the extension manager, then pick the `.wce`. Add skins from the manager's **Skins** section | Normal installs |
-| Add from URL | Enter the `.wce` file's URL under **Add from URL** in the extension manager (the URL must end in `.wce`) | Extensions published on the web |
-| Put it in the profile folder | Place the `.wce` in `<profile>/extensions/` (skins: `<profile>/skins/`) and start the app | Installing or swapping several at once |
-| Dev Installer | DevTools → **Dev Installer**, then choose the **source folder** | Testing during development |
-
-Installed `.wce` files are copied into the profile's `extensions/` folder (skins: `skins/`). On every startup the app compares the `.wce` files there with what's installed: **if the version differs, it unpacks the file again**, and if a `.wce` has disappeared, it uninstalls that extension.
-
-### Dev Installer
-
-The Dev Installer reinstalls an extension straight from its source folder, without zipping. After installing, it reloads the JS, or re-applies the skin. The path stays in the input box, so after editing your source you just press the button again.
-
-The Dev Installer is part of [WhiteCanvas DevTools](/en/develop/recommended-extensions#devtools), one of the recommended extensions for developers. Once DevTools is installed, it opens from a button in the tab bar. It also has a console showing your extension's `console.log` output and a hook log that records hooks as they fire.
-
-## Updating
-
-::: warning Editing the source isn't enough
-An installed extension runs from a copy unpacked into the profile. Editing the source folder doesn't change the installed extension. Always **rebuild, then reinstall** (with the Dev Installer, just pick the folder again).
-:::
-
-1. If you're distributing it, bump `version` in the manifest (not needed just to try it yourself; see [Bump the version only when you distribute](#when-to-bump)).
-2. Rebuild the `.wce`.
-3. Reinstall it with **Add from file** (an extension with the same ID is replaced).
-4. If the behavior doesn't change, disable and re-enable the extension, or restart the app.
-
-Only the profile-folder method treats a file with the same `version` as "the same version" and doesn't unpack it again. To reinstall that way, bump the version, or use **Add from file** or the Dev Installer instead.
-
-Uninstalling deletes the extension's metadata, settings, and secrets (keystore values). To update, install over the existing version instead of uninstalling first.
-
-## Versions
-
-| Field | Details |
-|-------|---------|
-| `version` | The extension's own version (semver, e.g. `1.2.0`) |
-| `minAppVersion` | The oldest WhiteCanvas version it works with (semver). Installation fails on older apps |
-| `maxAppVersion` | The newest version it's guaranteed to work with (optional). Installation fails on newer apps |
-
-Write them in semver form such as `1.2.0`. Any other format is rejected at install time.
-
-## Notes for Native code {#native}
-
-- List the executable per OS in the manifest's `nativeEntry` (`{ "windows": "bin/windows/plugin.exe" }`). The app uses the path for the OS it's running on (`windows`, `macos`, or `linux`). Ship an executable for each OS you support.
-- Your Native source (such as `native/`) and build output (`target/`) aren't used at run time. They work fine inside the `.wce` but only add size, so we recommend leaving them out (with `.wceignore` when you list your extension; `target/` is left out without listing it).
-- When updating, the app stops a running Native process before replacing its files.
-- Keep persistent data, such as downloaded models, in the `dataDir` passed in `initialize`. The extension's own folder is recreated on every update, while `dataDir` survives updates and uninstalls.
-- A Native executable runs with the user's privileges and the app cannot restrict it. On your download page or README, say **that the extension includes Native code, what it does, and where the source is**, so that users can decide to trust it ([Runtimes](/en/develop/runtimes#native-runtime)).
+Extensions shared as a file don't get updates from the app. Share new versions the same way. If people installed it from GitHub, publishing a new release (or committing to the branch, if you don't use releases) makes **Update** appear in their app.
 
 ## Related pages
 
+- [Running Locally](/en/develop/local): installing, reinstalling, and building a `.wce`
 - [manifest.json reference](/en/reference/manifest)
 - [Index format (WhiteCanvas-registry)](https://github.com/WhiteCanvas-dev/WhiteCanvas-registry#readme)
-- [Quick Start](/en/develop/quickstart): the whole flow from writing to running
-- [Runtimes (JS / Native / Hybrid)](/en/develop/runtimes)

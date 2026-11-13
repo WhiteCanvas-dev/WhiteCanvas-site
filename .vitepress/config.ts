@@ -94,8 +94,8 @@ interface SidebarLabels {
   screens: string
   glossary: string
   bundled: string
+  extensions: string
   develop: string
-  recommended: string
   overview: string
   setup: string
   runtimes: string
@@ -107,7 +107,9 @@ interface SidebarLabels {
   i18n: string
   skins: string
   skinDesign: string
-  build: string
+  devExtensions: string
+  local: string
+  distribute: string
   reference: string
   api: string
   hookList: string
@@ -126,6 +128,7 @@ function sidebar(prefix: string, l: SidebarLabels, headings: HeadingLookup): Def
         page(l.whatIs, `${prefix}/guide/what-is-whitecanvas`),
         page(l.screens, `${prefix}/guide/screens`),
         page(l.features, `${prefix}/guide/features`),
+        page(l.extensions, `${prefix}/guide/extensions`),
         page(l.glossary, `${prefix}/guide/glossary`),
         page(l.bundled, `${prefix}/bundled-extensions`),
       ],
@@ -135,7 +138,7 @@ function sidebar(prefix: string, l: SidebarLabels, headings: HeadingLookup): Def
       items: [
         page(l.overview, `${prefix}/develop/`),
         page(l.setup, `${prefix}/develop/setup`),
-        page(l.recommended, `${prefix}/develop/recommended-extensions`),
+        page(l.devExtensions, `${prefix}/develop/dev-extensions`),
         page(l.runtimes, `${prefix}/develop/runtimes`),
         page(l.quickstart, `${prefix}/develop/quickstart`),
         page(l.hooks, `${prefix}/develop/hooks`),
@@ -145,7 +148,8 @@ function sidebar(prefix: string, l: SidebarLabels, headings: HeadingLookup): Def
         page(l.i18n, `${prefix}/develop/i18n`),
         page(l.skins, `${prefix}/develop/skins`),
         page(l.skinDesign, `${prefix}/develop/skin-design`),
-        page(l.build, `${prefix}/develop/build-and-distribute`),
+        page(l.local, `${prefix}/develop/local`),
+        page(l.distribute, `${prefix}/develop/distribute`),
       ],
     },
     {
@@ -175,10 +179,10 @@ const jaLabels: SidebarLabels = {
   screens: '各画面の説明',
   glossary: '用語集',
   bundled: '同梱 Extension',
+  extensions: 'Extension を入れる',
   develop: 'Extension 開発',
   overview: '概要',
   setup: '開発の準備',
-  recommended: '推奨 Extension',
   runtimes: 'Runtime（JS / Native / Hybrid）',
   quickstart: 'クイックスタート',
   hooks: 'Hook の仕組み',
@@ -188,7 +192,9 @@ const jaLabels: SidebarLabels = {
   i18n: '多言語対応',
   skins: 'Skin の作り方',
   skinDesign: 'Skin はなぜこういう作りなのか',
-  build: 'ビルドと配布',
+  devExtensions: '開発用 Extension',
+  local: '手元で動かす',
+  distribute: '配布する',
   reference: 'リファレンス',
   api: 'JS API 一覧',
   hookList: 'Hook 一覧',
@@ -204,10 +210,10 @@ const enLabels: SidebarLabels = {
   screens: 'Screen Guide',
   glossary: 'Glossary',
   bundled: 'Bundled Extensions',
+  extensions: 'Installing Extensions',
   develop: 'Extension Development',
   overview: 'Overview',
   setup: 'Getting Set Up',
-  recommended: 'Recommended Extensions',
   runtimes: 'Runtimes (JS / Native / Hybrid)',
   quickstart: 'Quick Start',
   hooks: 'How Hooks Work',
@@ -217,7 +223,9 @@ const enLabels: SidebarLabels = {
   i18n: 'Localization',
   skins: 'Building Skins',
   skinDesign: 'Why Skins Are Built This Way',
-  build: 'Build & Distribute',
+  devExtensions: 'Extensions for Development',
+  local: 'Running Locally',
+  distribute: 'Distributing',
   reference: 'Reference',
   api: 'JS API',
   hookList: 'Hooks',

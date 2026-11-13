@@ -1,6 +1,6 @@
 # 同梱 Extension
 
-WhiteCanvas に同梱されている公式の Extension の一覧です。表示名は Extension 欄に表示される名前です。
+WhiteCanvas に同梱されている公式の Extension の一覧です。通常 Extension には GitHub のページ（Extension ごとのリポジトリ）へのリンクを、コア Extension にはソース（[WhiteCanvas-extensions](https://github.com/WhiteCanvas-dev/WhiteCanvas-extensions) の中）へのリンクを載せています。表示名は Extension 欄に表示される名前です。
 
 ## Extension の種類
 
@@ -42,62 +42,62 @@ Extension は、プログラムが動く環境（Runtime）によって 3 種類
 
 ## コア Extension
 
-| 表示名 | ID | Runtime |
-|------|------|------|
-| [Thumb Image](#thumb-image) | `thumb-image` | JS |
-| [Meta Image](#meta-image) | `meta-image` | JS |
-| [Meta Video](#meta-video) | `meta-video` | JS |
-| [Video Contact Sheet](#video-contact-sheet) | `video-contact-sheet` | JS |
-| [Sprite Video](#sprite-video) | `sprite-video` | JS |
-| [ZIP/CBZ アーカイブハンドラ](#archive-zip) | `archive-zip` | Hybrid |
-| [Folder Tree](#folder-tree) | `folder-tree` | JS |
-| [Web ブックマーク登録](#web-bookmark) | `web-bookmark` | JS |
+| 表示名 | ID | Runtime | ソース |
+|------|------|------|------|
+| [Thumb Image](#thumb-image) | `thumb-image` | JS | [ソース](https://github.com/WhiteCanvas-dev/WhiteCanvas-extensions/tree/main/core/thumb-image) |
+| [Meta Image](#meta-image) | `meta-image` | JS | [ソース](https://github.com/WhiteCanvas-dev/WhiteCanvas-extensions/tree/main/core/meta-image) |
+| [Meta Video](#meta-video) | `meta-video` | JS | [ソース](https://github.com/WhiteCanvas-dev/WhiteCanvas-extensions/tree/main/core/meta-video) |
+| [Video Contact Sheet](#video-contact-sheet) | `video-contact-sheet` | JS | [ソース](https://github.com/WhiteCanvas-dev/WhiteCanvas-extensions/tree/main/core/video-contact-sheet) |
+| [Sprite Video](#sprite-video) | `sprite-video` | JS | [ソース](https://github.com/WhiteCanvas-dev/WhiteCanvas-extensions/tree/main/core/sprite-video) |
+| [ZIP/CBZ アーカイブハンドラ](#archive-zip) | `archive-zip` | Hybrid | [ソース](https://github.com/WhiteCanvas-dev/WhiteCanvas-extensions/tree/main/core/archive-zip) |
+| [Folder Tree](#folder-tree) | `folder-tree` | JS | [ソース](https://github.com/WhiteCanvas-dev/WhiteCanvas-extensions/tree/main/core/folder-tree) |
+| [Web ブックマーク登録](#web-bookmark) | `web-bookmark` | JS | [ソース](https://github.com/WhiteCanvas-dev/WhiteCanvas-extensions/tree/main/core/web-bookmark) |
 
 ### Thumb Image {#thumb-image}
 
-`thumb-image` · JS
+`thumb-image` · JS · [ソース](https://github.com/WhiteCanvas-dev/WhiteCanvas-extensions/tree/main/core/thumb-image)
 
 サムネイル生成の入り口を受け持ちます。サムネイルが必要なメディアを生成キューに積み、アプリ本体がバックグラウンドで並列に生成します。無効にすると、新しいメディアのサムネイルが作られなくなります。
 
 ### Meta Image {#meta-image}
 
-`meta-image` · JS
+`meta-image` · JS · [ソース](https://github.com/WhiteCanvas-dev/WhiteCanvas-extensions/tree/main/core/meta-image)
 
 画像の幅・高さ・フォーマット・EXIF（撮影日時・カメラ・露出・位置情報など）を読み取り、右パネルに表示できるようにします。JPEG・PNG・WebP・GIF・TIFF など多くの形式に対応しています。
 
 ### Meta Video {#meta-video}
 
-`meta-video` · JS
+`meta-video` · JS · [ソース](https://github.com/WhiteCanvas-dev/WhiteCanvas-extensions/tree/main/core/meta-video)
 
 動画の再生時間・解像度・コーデック・フレームレート・ビットレートなどを読み取り、代表フレームからサムネイルを作ります。MP4・MKV・WebM・AVI・MOV・TS など幅広い形式に対応しています。処理にはアプリに同梱されている ffmpeg / ffprobe を使います。
 
 ### Video Contact Sheet {#video-contact-sheet}
 
-`video-contact-sheet` · JS
+`video-contact-sheet` · JS · [ソース](https://github.com/WhiteCanvas-dev/WhiteCanvas-extensions/tree/main/core/video-contact-sheet)
 
 動画から複数のフレームを並べた「コンタクトシート」を生成し、右パネルに表示します。フレームをダブルクリックすると、その位置から再生できます。取り込み時の自動生成は設定の「パフォーマンス」でオン / オフでき、右クリックから再生成もできます。生成済みのメディアにはバッジが表示されます（表示位置は設定で変更可能）。
 
 ### Sprite Video {#sprite-video}
 
-`sprite-video` · JS
+`sprite-video` · JS · [ソース](https://github.com/WhiteCanvas-dev/WhiteCanvas-extensions/tree/main/core/sprite-video)
 
 ビューアーのシークバーにカーソルを乗せたときのプレビュー画像（スプライト）を動画ごとに生成します。取り込み時の自動生成は設定の「パフォーマンス」でオン / オフでき、右クリックから再生成もできます。生成済みのメディアにはバッジが表示されます。
 
 ### ZIP/CBZ アーカイブハンドラ {#archive-zip}
 
-`archive-zip` · Hybrid
+`archive-zip` · Hybrid · [ソース](https://github.com/WhiteCanvas-dev/WhiteCanvas-extensions/tree/main/core/archive-zip)
 
 ZIP・CBZ 書庫をバーチャル展開し、中の画像・動画を個別のメディアとして登録します。表紙のサムネイル作成、ビューアーでの直接閲覧、ソース設定による自動展開、書庫が更新されたときの中身の追従にも対応しています。書庫の読み取りは Native 側が担当します。
 
 ### Folder Tree {#folder-tree}
 
-`folder-tree` · JS
+`folder-tree` · JS · [ソース](https://github.com/WhiteCanvas-dev/WhiteCanvas-extensions/tree/main/core/folder-tree)
 
 アイコンパネルにフォルダのボタンを追加し、ソースごとのフォルダツリーを左パネルに表示します。フォルダをクリックすると、そのフォルダ（サブフォルダを含む）に絞り込めます。検索バーで `library:`（ソース）や `folder:`（フォルダ）の候補も表示します。
 
 ### Web ブックマーク登録 {#web-bookmark}
 
-`web-bookmark` · JS
+`web-bookmark` · JS · [ソース](https://github.com/WhiteCanvas-dev/WhiteCanvas-extensions/tree/main/core/web-bookmark)
 
 アイコンパネルのボタンから URL を入力して、Web ページや動画をライブラリに登録します。ページのタイトルとサムネイルは登録時に取得されます。YouTube などサイトごとの対応はアダプター Extension（下記）が追加します。
 
@@ -105,34 +105,34 @@ ZIP・CBZ 書庫をバーチャル展開し、中の画像・動画を個別の�
 
 初回起動時に自動でインストールされる Extension です。使わない場合は無効化・アンインストールできます。
 
-| 表示名 | ID | Runtime |
-|------|------|------|
-| [AI Meta — Stable Diffusion / A1111](#ai-meta-a1111) | `ai-meta-a1111` | JS |
-| [AI Meta — ComfyUI](#ai-meta-comfyui) | `ai-meta-comfyui` | JS |
-| [AI Chat](#ai-chat) | `ai-chat` | JS |
-| [Claude Provider](#claude-provider) | `claude.provider` | JS |
-| [OpenAI Compatible Provider](#openai-provider) | `openai.provider` | JS |
-| [AI Tagger](#ai-tagger) | `ai-tagger` | JS |
-| [WD Tagger v3](#wd-tagger) | `wd.tagger` | Hybrid |
-| [YouTube Adapter](#youtube-adapter) | `youtube.adapter` | JS |
-| [Web Image Adapter](#web-image-adapter) | `web-image.adapter` | JS |
-| [SD Launcher](#sd-launcher) | `sd-launcher` | JS |
+| 表示名 | ID | Runtime | GitHub |
+|------|------|------|------|
+| [AI Meta — Stable Diffusion / A1111](#ai-meta-a1111) | `ai-meta-a1111` | JS | [GitHub](https://github.com/WhiteCanvas-dev/WhiteCanvas-ext-ai-meta-a1111) |
+| [AI Meta — ComfyUI](#ai-meta-comfyui) | `ai-meta-comfyui` | JS | [GitHub](https://github.com/WhiteCanvas-dev/WhiteCanvas-ext-ai-meta-comfyui) |
+| [AI Chat](#ai-chat) | `ai-chat` | JS | [GitHub](https://github.com/WhiteCanvas-dev/WhiteCanvas-ext-ai-chat) |
+| [Claude Provider](#claude-provider) | `claude.provider` | JS | [GitHub](https://github.com/WhiteCanvas-dev/WhiteCanvas-ext-claude.provider) |
+| [OpenAI Compatible Provider](#openai-provider) | `openai.provider` | JS | [GitHub](https://github.com/WhiteCanvas-dev/WhiteCanvas-ext-openai.provider) |
+| [AI Tagger](#ai-tagger) | `ai-tagger` | JS | [GitHub](https://github.com/WhiteCanvas-dev/WhiteCanvas-ext-ai-tagger) |
+| [WD Tagger v3](#wd-tagger) | `wd.tagger` | Hybrid | [GitHub](https://github.com/WhiteCanvas-dev/WhiteCanvas-ext-wd.tagger) |
+| [YouTube Adapter](#youtube-adapter) | `youtube.adapter` | JS | [GitHub](https://github.com/WhiteCanvas-dev/WhiteCanvas-ext-youtube.adapter) |
+| [Web Image Adapter](#web-image-adapter) | `web-image.adapter` | JS | [GitHub](https://github.com/WhiteCanvas-dev/WhiteCanvas-ext-web-image.adapter) |
+| [SD Launcher](#sd-launcher) | `sd-launcher` | JS | [GitHub](https://github.com/WhiteCanvas-dev/WhiteCanvas-ext-sd-launcher) |
 
 ### AI Meta — Stable Diffusion / A1111 {#ai-meta-a1111}
 
-`ai-meta-a1111` · JS
+`ai-meta-a1111` · JS · [GitHub](https://github.com/WhiteCanvas-dev/WhiteCanvas-ext-ai-meta-a1111)
 
 Stable Diffusion WebUI（A1111）形式で PNG に保存されたプロンプト・ネガティブプロンプト・モデル・生成パラメータを読み取ります。読み取った内容は右パネルとビューアーに整理して表示され、`prompt:` `negative:` `model:` や全文検索で探せます。LoRA や重み付け構文の強調表示、長いプロンプトの折りたたみは設定で切り替えられます。
 
 ### AI Meta — ComfyUI {#ai-meta-comfyui}
 
-`ai-meta-comfyui` · JS
+`ai-meta-comfyui` · JS · [GitHub](https://github.com/WhiteCanvas-dev/WhiteCanvas-ext-ai-meta-comfyui)
 
 ComfyUI が PNG に保存したワークフローから、KSampler ノードにつながるプロンプト・モデル・生成パラメータを読み取ります。表示・検索・設定項目は A1111 版と同じです。
 
 ### AI Chat {#ai-chat}
 
-`ai-chat` · JS
+`ai-chat` · JS · [GitHub](https://github.com/WhiteCanvas-dev/WhiteCanvas-ext-ai-chat)
 
 左パネルにチャットを追加し、自然な言葉でライブラリの検索・タグ付け・評価・メモの設定を頼めます。書き込みの前に確認する設定（既定でオン）、システムプロンプトの追記、選択中のサムネイルの添付（添付した画像は AI サービスに送られます）を設定できます。
 
@@ -140,7 +140,7 @@ ComfyUI が PNG に保存したワークフローから、KSampler ノードに�
 
 ### Claude Provider {#claude-provider}
 
-`claude.provider` · JS
+`claude.provider` · JS · [GitHub](https://github.com/WhiteCanvas-dev/WhiteCanvas-ext-claude.provider)
 
 AI Chat の接続先として、Anthropic の Claude（Messages API）を使えるようにします。ストリーミング表示・ツール呼び出し・画像入力に対応しています。モデルは API キーを保存すると一覧から選べます。
 
@@ -148,7 +148,7 @@ AI Chat の接続先として、Anthropic の Claude（Messages API）を使え�
 
 ### OpenAI Compatible Provider {#openai-provider}
 
-`openai.provider` · JS
+`openai.provider` · JS · [GitHub](https://github.com/WhiteCanvas-dev/WhiteCanvas-ext-openai.provider)
 
 AI Chat の接続先として、OpenAI の Chat Completions API と、その互換 API を使えるようにします。ベース URL を変えれば、OpenRouter・Groq・DeepSeek などのサービスや、LM Studio・ollama などのローカル実行環境にも接続できます。表示名は接続先に合わせて変更できます。
 
@@ -156,7 +156,7 @@ AI Chat の接続先として、OpenAI の Chat Completions API と、その互�
 
 ### AI Tagger {#ai-tagger}
 
-`ai-tagger` · JS
+`ai-tagger` · JS · [GitHub](https://github.com/WhiteCanvas-dev/WhiteCanvas-ext-ai-tagger)
 
 画像に Danbooru 形式のタグを AI で提案・付与します。右クリックの「AI でタグを提案...」で候補ダイアログを開き、カテゴリ（一般・キャラクター・作品・絵師・メタ）ごとに確認して付与します。しきい値（自動判定の MCut も可）、除外リスト、置換表、カテゴリごとの親タグなどを設定できます。
 
@@ -166,7 +166,7 @@ AI が判定したレーティングは、表示名に置き換えて扱いま�
 
 ### WD Tagger v3 {#wd-tagger}
 
-`wd.tagger` · Hybrid
+`wd.tagger` · Hybrid · [GitHub](https://github.com/WhiteCanvas-dev/WhiteCanvas-ext-wd.tagger)
 
 SmilingWolf 氏の WD v3 系タガー（Danbooru 形式タグの分類モデル）をパソコンの中で動かし、AI Tagger に推論機能を提供します。CPU で動くため GPU は不要で、画像を外部に送ることもありません。モデルは ViT（軽量・既定）・ConvNeXt・SwinV2・EVA02-Large（高精度・大きい）から選べます。
 
@@ -174,18 +174,18 @@ SmilingWolf 氏の WD v3 系タガー（Danbooru 形式タグの分類モデル�
 
 ### YouTube Adapter {#youtube-adapter}
 
-`youtube.adapter` · JS
+`youtube.adapter` · JS · [GitHub](https://github.com/WhiteCanvas-dev/WhiteCanvas-ext-youtube.adapter)
 
 YouTube の URL を Web ブックマークとして登録したときに、投稿者・タイトル・概要・再生数・投稿日などを取得し、全文検索の対象にします。`author:`（投稿者）と `site:`（サイト名）で検索できるようになります。
 
 ### Web Image Adapter {#web-image-adapter}
 
-`web-image.adapter` · JS
+`web-image.adapter` · JS · [GitHub](https://github.com/WhiteCanvas-dev/WhiteCanvas-ext-web-image.adapter)
 
 画像の直リンク URL（`.jpg` `.png` `.webp` など）を Web ブックマークとして登録したときに、その画像からサムネイルを作り、ビューアーで表示できるようにします。
 
 ### SD Launcher {#sd-launcher}
 
-`sd-launcher` · JS
+`sd-launcher` · JS · [GitHub](https://github.com/WhiteCanvas-dev/WhiteCanvas-ext-sd-launcher)
 
 パソコンの中で動いている Web ツール（既定は `http://localhost:7860` の Stable Diffusion WebUI）を、WhiteCanvas のタブの中に開きます。右クリックメニューと、タブバーの URL 入力の候補から開けます。URL とタブ名は設定で変更できます。

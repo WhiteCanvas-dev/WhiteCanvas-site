@@ -48,7 +48,7 @@ my-extension.wce   (ZIP)
     └── en.json
 ```
 
-See [Build & Distribute](/en/develop/build-and-distribute) for how to create one.
+See [Running Locally](/en/develop/local#build) for how to create one.
 
 ## Folder layout
 
@@ -131,7 +131,7 @@ try {
 }
 ```
 
-Output from `console.log` and friends shows up in the DevTools console (DevTools is one of the [recommended extensions for developers](/en/develop/recommended-extensions#devtools)).
+Output from `console.log` and friends shows up in the DevTools console (DevTools is one of the [extensions for development](/en/develop/dev-extensions#devtools)).
 
 APIs that need a permission can only be called if that permission is declared in the manifest's `permissions`. See [Permissions](/en/reference/permissions) for which API needs which permission.
 
@@ -150,7 +150,7 @@ You can read the source of working extensions here.
 | Page | What it covers |
 |------|----------------|
 | [Getting Set Up](/en/develop/setup) | What WhiteCanvas uses, and what to have on your machine |
-| [Recommended extensions for developers](/en/develop/recommended-extensions) | Extensions worth installing while you develop (DevTools) |
+| [Extensions for Development](/en/develop/dev-extensions) | Using DevTools and the Dev Installer |
 | [Runtimes (JS / Native / Hybrid)](/en/develop/runtimes) | The three ways to run code and how to choose |
 | [Quick Start](/en/develop/quickstart) | Build and run a minimal extension |
 | [How Hooks Work](/en/develop/hooks) | Receiving events and intercepting them with return values |
@@ -160,4 +160,5 @@ You can read the source of working extensions here.
 | [Localization](/en/develop/i18n) | Translation files and `app.i18n` |
 | [Building Skins](/en/develop/skins) | Skins that change the look |
 | [Why Skins Are Built This Way](/en/develop/skin-design) | Why skins run in an iframe and reach the core only through `api` |
-| [Build & Distribute](/en/develop/build-and-distribute) | Listing in the index so your extension appears in the app's Browse (recommended), building `.wce` files, and installing them |
+| [Running Locally](/en/develop/local) | Installing, reinstalling, and building `.wce` files |
+| [Distributing](/en/develop/distribute) | Listing in the index so your extension appears in the app's Browse (recommended), and sharing by hand |

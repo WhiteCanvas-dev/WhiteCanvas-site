@@ -10,7 +10,7 @@
 - メニューと通知の文言は、アプリの表示言語（日本語 / 英語）で切り替わる
 
 ::: tip 始める前に
-開発者向けの推奨 Extension「[WhiteCanvas DevTools](/develop/recommended-extensions#devtools)」を入れておくと、`console.log` の出力やエラーを確認でき、ソースのフォルダから直接入れ直せます。
+開発用 Extension「[WhiteCanvas DevTools](/develop/dev-extensions#devtools)」を入れておくと、`console.log` の出力やエラーを確認でき、ソースのフォルダから直接入れ直せます。
 :::
 
 ## 1. フォルダを作る
@@ -129,7 +129,7 @@ tar --format zip -cf ../my-first-ext.wce *
 # → C:/work/my-first-ext.wce ができる
 ```
 
-詳しくは [ビルドと配布](/develop/build-and-distribute) を参照してください。
+詳しくは [手元で動かす](/develop/local) を参照してください。
 
 ## 6. インストールして確認する
 
@@ -141,7 +141,7 @@ tar --format zip -cf ../my-first-ext.wce *
 
 ::: tip うまく動かないとき
 - 通知に「未知の権限名」と出る場合は、`permissions` の綴りを確認してください。
-- メニューが出ない場合は、DevTools のコンソールでエラーを確認します（DevTools は[開発者向けの推奨 Extension](/develop/recommended-extensions#devtools)です）。`console.log` の出力もここに出ます。
+- メニューが出ない場合は、DevTools のコンソールでエラーを確認します（DevTools は[開発用 Extension](/develop/dev-extensions#devtools)です）。`console.log` の出力もここに出ます。
 - インストール時に検索トークンのエラーが出る場合は、`token` が予約語（`tag` / `type` / `rating` など）や他の Extension のトークンと重なっていないか確認してください。
 :::
 
@@ -153,7 +153,7 @@ tar --format zip -cf ../my-first-ext.wce *
 2. もう一度 `.wce` を作り、**ファイルから追加** でインストールします。
 3. 動作が変わらないときは、Extension を一度無効化してから有効化するか、アプリを再起動します。
 
-DevTools の **Dev Installer** を使うと、ZIP にしなくてもソースのフォルダから直接入れ直せます（[ビルドと配布](/develop/build-and-distribute)）。
+DevTools の **Dev Installer** を使うと、ZIP にしなくてもソースのフォルダから直接入れ直せます（[Dev Installer の使い方](/develop/dev-extensions#dev-installer)）。
 
 ## 次のステップ
 

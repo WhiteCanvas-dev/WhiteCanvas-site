@@ -420,7 +420,7 @@ Skin の配色は、Skin の外側にコアが描くタブバー・アイコン�
 
 ## インストールと適用
 
-1. Skin も Extension と同じく `.wce` にします（[ビルドと配布](/develop/build-and-distribute)）。
+1. Skin も Extension と同じく `.wce` にします（[手元で動かす](/develop/local#build)）。
 2. Extension 管理欄の **スキン** 欄から追加します。
 3. 適用したいタブで、スキン欄の **適用** を押します。**解除** で標準の表示に戻ります。
 

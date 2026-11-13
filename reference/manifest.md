@@ -6,7 +6,7 @@
 
 - キー名は **camelCase** で書きます（`minAppVersion`、`fileTypes`、`dependsOn`、`nativeEntry` など）。`min_app_version` のような snake_case は認識されず、書いていないのと同じ扱いになります
 - 下の表に無いキーは、書いても動作に影響しません
-- manifest を変更したら `version` を上げてください。同じバージョンのままでは、更新として扱われない場合があります（[ビルドと配布](/develop/build-and-distribute)）
+- 人に配るときは `version` を上げてください。同じバージョンのままでは、すでに入れた人に更新として届きません。開発中に自分で入れ直すだけなら上げなくて構いません（[版を上げるのは、配るときだけ](/develop/distribute#when-to-bump)）
 
 ## フィールド一覧
 

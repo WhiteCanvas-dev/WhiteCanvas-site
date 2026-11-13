@@ -412,4 +412,4 @@ try {
 }
 ```
 
-`cargo build --release` でできた実行ファイルを `bin/windows/plugin.exe` にコピーしてから、Extension をパッケージします。パッケージとインストールの手順は [ビルドと配布](/develop/build-and-distribute) を参照してください。
+`cargo build --release` でできた実行ファイルを `bin/windows/plugin.exe` にコピーしてから、Extension をパッケージします。パッケージとインストールの手順は [手元で動かす](/develop/local#native) を参照してください。

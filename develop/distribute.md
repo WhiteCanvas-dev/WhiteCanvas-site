@@ -4,9 +4,9 @@ import { withBase } from 'vitepress'
 const tpl = (name) => withBase(`/extension-template/${name}`)
 </script>
 
-# ビルドと配布
+# 配布する
 
-Extension（Skin を含む）は `.wce` ファイルにしてインストール・配布します。`.wce` は **ZIP の拡張子を変えたもの**です。
+作った Extension・Skin を、ほかの人に使ってもらう方法です。手元で動かすまでは [手元で動かす](/develop/local) を見てください。
 
 ## 配り方 {#ways}
 
@@ -14,26 +14,13 @@ Extension（Skin を含む）は `.wce` ファイルにしてインストール�
 
 | | [一覧に載せる](#publish)（推奨） | [手で配る](#manual) |
 |---|---|---|
-| 入れ方 | アプリの Extension 欄 →「**探す**」から、ボタン 1 つで入る | `.wce` をダウンロードして **ファイルから追加**、または **URL から追加** |
-| 更新 | 新しい版を出すと、アプリに「**更新あり**」が出る | 使う人が自分で入れ直す |
+| 入れ方 | アプリの Extension 欄 →「**探す**」から、ボタン 1 つで入る | `.wce` をダウンロードして **ファイルから追加**、またはリポジトリの URL で **GitHub から追加** |
+| 更新 | 新しい版を出すと、アプリに「**更新あり**」が出る | GitHub から入れたものは「**更新あり**」が出る。ファイルで渡したものは使う人が入れ直す |
 | 安全性 | ダウンロード後に SHA-256 を照合する。Native を含むものには印が出る | 照合しない |
 | 対応する WhiteCanvas | 使う人の WhiteCanvas で動く版を、アプリが選ぶ | 使う人が選ぶ |
 | あなたの手間 | 最初に 1 回だけ登録する。以後はタグを push するだけ | 版ごとに `.wce` を作って置く |
 
 手で配る方法は、一覧に載せないもの（自分だけで使う・試してもらう）に向いています。
-
-## `.wce` の中身
-
-ZIP の**直下**に `manifest.json` を置き、manifest から参照するファイルを相対パスで入れます。
-
-```text
-my-extension.wce
-├── manifest.json          # 必須（ZIP の直下）
-├── plugins/main.js        # entry
-├── locales/ja.json        # locales
-├── locales/en.json
-└── bin/windows/plugin.exe # nativeEntry（Native を含む場合）
-```
 
 ## 一覧に載せる（推奨） {#publish}
 
@@ -117,20 +104,9 @@ my-native-extension/
 `id` は、インストール先・設定・保存データの置き場所や、ほかの Extension からの参照（`dependsOn` など）に使われます。変えると別の Extension として扱われ、使っている人の設定やデータが引き継がれません。
 :::
 
-#### Native・Hybrid は、実行ファイルを自分でビルドしてコミットする {#native-build}
-
-Release のワークフローは**ビルドをしません**（リポジトリの中身を `.wce` に固めるだけです）。版を出す前に、手元でビルドした実行ファイルを `bin/` に置いてコミットしてください。置き忘れたり古いままだったりしても、ワークフローはそのまま Release を作ってしまいます。
-
-```powershell
-# Rust の例。native/ でビルドし、できた exe を manifest の nativeEntry の場所にコピーする
-cd native
-cargo build --release
-Copy-Item target/release/<パッケージ名>.exe ../bin/windows/plugin.exe
-cd ..
-git add bin/windows/plugin.exe
-```
-
-`native/` のソースは `.wce` に入れても動きますが、容量が無駄に増えるだけなので、直下に `.wceignore` を置いて `native` と書いて外すのを勧めます（[.wce に入れないもの](#wceignore)）。ビルドの産物（`target/`）は書かなくても外れます。
+::: tip Native・Hybrid の場合
+Release のワークフローはビルドをしません。ビルドした実行ファイルを `bin/` に置いてコミットしてから版を出します（[実行ファイルをビルドする](/develop/local#native-build)）。`native/` のソースは `.wceignore` で外すのを勧めます。
+:::
 
 ### 2. Release のワークフローを入れる {#workflow}
 
@@ -173,6 +149,8 @@ curl.exe -fsSL --create-dirs -o .github/workflows/release.yml https://whitecanva
 - 同じ中身なら、いつ・どこで作っても**同じファイル**になります（ファイルの並びは名前順、日時は固定）。一覧はこのファイルの SHA-256 を載せ、アプリはダウンロード後に照合します。
 - 使う Action（`actions/checkout`・`actions/setup-node`）は、タグではなくコミットで固定してあります。上げるときは、公式のリリースのコミットと右のコメントの版を一緒に書き換えます。
 
+手元で同じ `.wce` を作って試すときは [スクリプトで作る](/develop/local#local-build) を、入れたくないファイルの外し方は [`.wce` に入れないもの](/develop/local#wceignore) を見てください。
+
 #### 任意: `.gitignore`・`.gitattributes` {#optional-files}
 
 無くても Release は作れます。入れるかどうかは、それぞれ判断してください。すでに持っているときは、ファイルを置き換えずに、下の中身を足してください。
@@ -193,30 +171,6 @@ curl.exe -fsSL --create-dirs -o .github/workflows/release.yml https://whitecanva
 <<< @/public/extension-template/gitattributes{txt}
 
 :::
-
-#### `.wce` に入れないもの {#wceignore}
-
-次のものは、どの階層にあっても `.wce` に入りません。
-
-- `target`・`node_modules`・`.git`・`.github`・`.gitattributes`・`.gitignore`・`.wceignore`
-- `*.wce`（前に作ったもの）
-
-ほかに外したいものは、直下に `.wceignore` を置いて 1 行に 1 つ書きます（`#` でコメント）。フォルダ名・ファイル名がどの階層でも一致すれば外れます。
-
-```text
-# 動作に使わないもの
-native
-notes.md
-```
-
-#### 手元で `.wce` を作る {#local-build}
-
-ワークフローと同じスクリプトで、手元でも作れます（Node 20.15 / 22.2 以降）。
-
-```bash
-# <id>-<version>.wce を dist/ に作る。最後に SHA-256 が出る
-node .github/scripts/pack-wce.mjs . --out dist
-```
 
 ### 3. 最初の Release を作る {#release}
 
@@ -265,7 +219,7 @@ git push origin v1.0.0
 
 | 場面 | やり方 | 版を上げる |
 |------|-------|-----------|
-| 開発中に自分で試す | DevTools の **Dev Installer** でソースのフォルダを選ぶ（[Dev Installer](#dev-installer)） | 不要。版を見ずに入れ直す |
+| 開発中に自分で試す | DevTools の **Dev Installer** でソースのフォルダを選ぶ（[Dev Installer](/develop/dev-extensions#dev-installer)） | 不要。版を見ずに入れ直す |
 | `.wce` にして自分で試す | **ファイルから追加** | 不要。同じ `id` なら置き換わる |
 | 人に試してもらう | 版を上げてタグを push し、できた Release を GitHub で**プレリリース**にする | 要る |
 | 公開する | 版を上げてタグを push する | 要る |
@@ -286,11 +240,11 @@ README は既定のブランチから読むので、直すだけで詳細画面�
 
 ### Native を含む場合 {#publish-native}
 
-ワークフローはビルドをしません。**ビルド済みの実行ファイルをリポジトリに置いて**ください（例: `bin/windows/plugin.exe`。`manifest.json` の `nativeEntry` から参照するパス。手順は [Native・Hybrid は、実行ファイルを自分でビルドしてコミットする](#native-build)）。
+ワークフローはビルドをしません。**ビルド済みの実行ファイルをリポジトリに置いて**ください（例: `bin/windows/plugin.exe`。`manifest.json` の `nativeEntry` から参照するパス。手順は [実行ファイルをビルドする](/develop/local#native-build)）。
 
 - ソース（`native/` など）は `.wce` に入れても動きますが、容量が無駄に増えるだけなので、`.wceignore` で外すのを勧めます。ソースはリポジトリで読めるようにしておくと、ユーザーが信頼して入れやすくなります。
 - 一覧には、`nativeEntry` に書いた OS が「対応する OS」として載ります。アプリの「探す」と詳細画面には「**実行ファイルを含む**」の印が出ます。
-- README に **Native を含むこと・何をするか・ソースの場所** を書いてください（[Native を含む場合の注意](#native)）。
+- README に **Native を含むこと・何をするか・ソースの場所** を書いてください（[Native を含む場合の注意](/develop/local#native-notes)）。
 
 ### うまくいかないとき {#troubleshooting}
 
@@ -318,84 +272,17 @@ README は既定のブランチから読むので、直すだけで詳細画面�
 
 ## 手で配る {#manual}
 
-一覧に載せずに配るとき・試すときは、`.wce` を自分で作って渡します（一覧に載せる場合は、[Release のワークフロー](#workflow)が作るので要りません）。
+一覧に載せずに配るとき（自分だけで使う・試してもらう）は、[`.wce` を作って](/develop/local#build)渡すか、GitHub のリポジトリを伝えます。
 
-### `.wce` を作る {#manual-build}
+| 渡し方 | 使う人の入れ方 |
+|-------|--------------|
+| `.wce` のファイルを渡す | Extension 欄の **ファイルから追加** |
+| GitHub のリポジトリの URL を伝える | Extension 欄の **GitHub から追加**（[詳しく](/develop/local#github)） |
 
-特別なツールは要りません。フォルダの**中身**を ZIP にして、拡張子を `.wce` に変えます。
-
-**エクスプローラーで作る（Windows）**
-
-1. Extension のフォルダを開き、中のファイルとフォルダ（`manifest.json`・`plugins` など）をすべて選びます。フォルダそのものは選びません。
-2. 右クリック →「ZIP ファイルに圧縮する」（Windows 10 では「送る」→「圧縮 (zip 形式) フォルダー」）を選びます。
-3. できた `.zip` の名前を `my-extension.wce` のように変えます。
-
-**コマンドで作る**
-
-Windows 10 以降に標準で入っている `tar` で、ZIP 形式の `.wce` を直接作れます。Extension のフォルダの中で実行します。
-
-```bash
-# フォルダの中身（manifest.json など）を、1 つ上の階層に my-extension.wce として固める
-cd C:/work/my-extension
-tar --format zip -cf ../my-extension.wce *
-```
-
-動作に使わないもの（Native のソースやビルド成果物の `target/`、メモなど）は、入れても動きますが容量が増えるだけなので、あらかじめ別の場所に移すか、圧縮するときに選ばないようにすると無駄がありません。
-
-## インストール方法
-
-| 方法 | 手順 | 向いている場面 |
-|------|------|-------------|
-| 一覧から入れる | アイコンパネルの **Extension** アイコン → Extension 欄の **探す** で、入れたいものの **インストール** を押す | 一覧に載っている Extension・Skin（載せ方は[一覧に載せる](#publish)） |
-| ファイルから追加 | アイコンパネルの **Extension** アイコン → Extension 管理欄の **ファイルから追加** で `.wce` を選ぶ。Skin は管理欄の **スキン** 欄から追加する | 通常のインストール |
-| URL から追加 | Extension 管理欄の **URL から追加** に `.wce` ファイルの URL を入れる（URL は `.wce` で終わる必要があります） | Web で配布されている Extension |
-| プロファイルのフォルダに置く | `<プロファイル>/extensions/`（Skin は `<プロファイル>/skins/`）に `.wce` を置いて、アプリを起動する | まとめて入れる・入れ替える |
-| Dev Installer | DevTools → **Dev Installer** で、**ソースのフォルダ**を選んでインストール | 開発中の動作確認 |
-
-インストールした `.wce` は、プロファイルの `extensions/`（Skin は `skins/`）にコピーされます。アプリは起動のたびにこのフォルダの `.wce` とインストール済みの内容を照らし合わせ、**バージョンが違えば展開し直し**、`.wce` が無くなっていればアンインストールします。
-
-### Dev Installer
-
-Dev Installer は、ZIP にしなくてもソースのフォルダからそのまま入れ直せる開発用の機能です。インストール後に JS を読み込み直し、Skin なら適用し直します。入力欄のパスは残るので、ソースを直したらボタンを押し直すだけで反映できます。
-
-Dev Installer は、開発者向けの推奨 Extension「[WhiteCanvas DevTools](/develop/recommended-extensions#devtools)」の機能です。DevTools をインストールすると、タブバーのボタンから開けます。DevTools には、ほかに Extension の `console.log` を見るコンソールや、Hook の発火を記録する Hook ログもあります。
-
-## 更新するとき
-
-::: warning ソースを直しただけでは反映されない
-インストール済みの Extension は、プロファイル内に展開されたコピーで動いています。ソースのフォルダを編集しても、インストール済みの Extension は変わりません。必ず **再ビルド → 再インストール** してください（Dev Installer ならフォルダを選び直すだけです）。
-:::
-
-1. 人に配るなら、manifest の `version` を上げます（自分で試すだけなら要りません。[版を上げるのは、配るときだけ](#when-to-bump)）。
-2. `.wce` を作り直します。
-3. **ファイルから追加** でインストールし直します（同じ ID ならインストール済みのものが置き換わります）。
-4. 動作が変わらないときは、Extension を一度無効化して有効化し直すか、アプリを再起動します。
-
-プロファイルのフォルダに置く方法だけは、`version` が同じだと「同じバージョン」とみなされて展開し直されません。この方法で入れ直すときは版を上げるか、**ファイルから追加**・Dev Installer を使ってください。
-
-アンインストールすると、その Extension のメタデータ・設定・機密情報（キーストアの値）も削除されます。更新はアンインストールせずに上書きインストールしてください。
-
-## バージョン
-
-| フィールド | 内容 |
-|-----------|------|
-| `version` | Extension 自身のバージョン（semver。例: `1.2.0`） |
-| `minAppVersion` | 動作に必要な WhiteCanvas の最低バージョン（semver）。アプリがこれより古いとインストールできません |
-| `maxAppVersion` | 動作を保証する上限（任意）。アプリがこれより新しいとインストールできません |
-
-どちらも `1.2.0` のような semver 形式で書きます。形式が違うとインストール時にエラーになります。
-
-## Native を含む場合の注意 {#native}
-
-- 実行ファイルは manifest の `nativeEntry` に OS ごとに書きます（`{ "windows": "bin/windows/plugin.exe" }`）。アプリは実行中の OS のキー（`windows` / `macos` / `linux`）のパスを使います。配布する OS の分だけ実行ファイルを同梱してください。
-- Native のソース（`native/` など）とビルド成果物（`target/`）は、動作には使われません。`.wce` に入れても動きますが、容量が無駄に増えるだけなので、外すのを勧めます（一覧に載せる場合は `.wceignore`。`target/` は書かなくても外れます）。
-- 更新時、アプリは起動中の Native プロセスを止めてからファイルを置き換えます。
-- 永続データ（ダウンロードしたモデルなど）は `initialize` で渡される `dataDir` に置いてください。Extension のフォルダは更新のたびに作り直されます。`dataDir` は更新・アンインストールでも消えません。
-- Native の実行ファイルはユーザーの権限で動き、アプリは制限できません。配布ページや README に **Native を含むこと・何をするか・ソースの場所** を書いて、ユーザーが信頼して入れられるようにしてください（[Runtime](/develop/runtimes#native-runtime)）。
+ファイルで渡した Extension には、アプリから更新が届きません。新しい版は、また同じ方法で渡します。GitHub から入れてもらった場合は、新しい Release を出す（Release を使わないならブランチにコミットする）と、使う人のアプリに「更新あり」が出ます。
 
 ## 関連ページ
 
+- [手元で動かす](/develop/local) — 入れ方・入れ直し方・`.wce` の作り方
 - [manifest.json リファレンス](/reference/manifest)
 - [一覧の形式（WhiteCanvas-registry）](https://github.com/WhiteCanvas-dev/WhiteCanvas-registry/blob/main/README.ja.md)
-- [クイックスタート](/develop/quickstart) — 作ってから動かすまでの流れ
-- [Runtime（JS / Native / Hybrid）](/develop/runtimes)

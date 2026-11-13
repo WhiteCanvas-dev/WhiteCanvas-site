@@ -78,7 +78,7 @@ WhiteCanvas に機能を追加する拡張パッケージです。メタデー�
 
 ### `.wce`
 
-Extension の配布ファイルの形式です（WhiteCanvas Extension）。中身は `manifest.json` とプログラムなどを ZIP 圧縮したもので、Extension 欄の「ファイルから追加」「URL から追加」でインストールします。→ [ビルドと配布](/develop/build-and-distribute)
+Extension の配布ファイルの形式です（WhiteCanvas Extension）。中身は `manifest.json` とプログラムなどを ZIP 圧縮したもので、Extension 欄の「ファイルから追加」でインストールします（GitHub のリポジトリからは「GitHub から追加」）。→ [手元で動かす](/develop/local)・[配布する](/develop/distribute)
 
 ### コア Extension
 

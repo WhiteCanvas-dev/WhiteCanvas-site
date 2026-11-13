@@ -48,7 +48,7 @@ my-extension.wce   （ZIP）
     └── en.json
 ```
 
-作り方は [ビルドと配布](/develop/build-and-distribute) を参照してください。
+作り方は [手元で動かす](/develop/local#build) を参照してください。
 
 ## フォルダ構成
 
@@ -131,7 +131,7 @@ try {
 }
 ```
 
-`console.log` などの出力は DevTools のコンソールに表示されます（DevTools は [開発者向けの推奨 Extension](/develop/recommended-extensions#devtools) です）。
+`console.log` などの出力は DevTools のコンソールに表示されます（DevTools は [開発用 Extension](/develop/dev-extensions#devtools) です）。
 
 権限が必要な API は、manifest の `permissions` に宣言しないと呼べません。どの API にどの権限が要るかは [権限一覧](/reference/permissions) を参照してください。
 
@@ -150,7 +150,7 @@ try {
 | ページ | 内容 |
 |-------|------|
 | [開発の準備](/develop/setup) | WhiteCanvas で使っている技術と、手元に用意するもの |
-| [開発者向けの推奨 Extension](/develop/recommended-extensions) | 開発中に入れておくと便利な Extension（DevTools） |
+| [開発用 Extension](/develop/dev-extensions) | DevTools と Dev Installer の使い方 |
 | [Runtime（JS / Native / Hybrid）](/develop/runtimes) | 3 種類の実行方式と選び方 |
 | [クイックスタート](/develop/quickstart) | 最小の Extension を作って動かす |
 | [Hook の仕組み](/develop/hooks) | イベントの受け取り方と戻り値による割り込み |
@@ -160,4 +160,5 @@ try {
 | [多言語対応](/develop/i18n) | 翻訳ファイルと `app.i18n` |
 | [Skin の作り方](/develop/skins) | 見た目を変える Skin |
 | [Skin はなぜこういう作りなのか](/develop/skin-design) | Skin が iframe の中で動き、`api` だけでコアに触れる理由 |
-| [ビルドと配布](/develop/build-and-distribute) | 一覧に載せてアプリの「探す」に出す方法（推奨）・`.wce` の作り方・インストール方法 |
+| [手元で動かす](/develop/local) | 入れ方・入れ直し方・`.wce` の作り方 |
+| [配布する](/develop/distribute) | 一覧に載せてアプリの「探す」に出す方法（推奨）と、手で配る方法 |

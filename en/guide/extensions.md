@@ -1,0 +1,101 @@
+# Installing Extensions
+
+You can add features to WhiteCanvas by installing extensions. Skins (which change how a tab looks) are a kind of extension and are installed the same way. This page explains how to install, update and manage them.
+
+[[toc]]
+
+## Kinds of extensions {#kinds}
+
+| Kind | How it gets installed | Can you remove it? |
+|------|------|------|
+| **Core extensions** | Bundled with the app and always installed (thumbnails, metadata, archives, folder tree and so on) | No (you can disable them) |
+| **Bundled extensions** | Bundled with the app and installed automatically on first launch (AI metadata, AI tagging, AI chat and so on) | Yes |
+| **Additional extensions and skins** | You install them yourself (the methods on this page) | Yes |
+
+For the list of core and bundled extensions, see [Bundled Extensions](/en/bundled-extensions).
+
+## The Extension panel {#panel}
+
+You manage extensions in the Extension panel, which opens in the left panel when you click the **Extension** icon in the icon bar.
+
+- **Installed** and **Browse** at the top switch between what you've installed and the official index.
+- The tabs below switch between **Extensions** and **Skins**.
+- The buttons to the right of the heading are **Add from file** and **Add from GitHub**.
+
+## Installing {#install}
+
+| Method | When to use it |
+|------|------|
+| [Install from the index](#browse) (recommended) | The extension is in the official index |
+| [Add from GitHub](#github) | The extension isn't in the index, but its author keeps it in a GitHub repository |
+| [Add from file](#file) | Someone gave you a `.wce` file |
+
+### Install from the index (recommended) {#browse}
+
+1. Click **Browse** in the Extension panel.
+2. Choose the **Extensions** or **Skins** tab. You can filter by name or description.
+3. Click a row to open its details: the description (README), its versions, and any extensions it needs.
+4. Click **Install**.
+
+When you install from the index, the app checks that the downloaded file matches the index before installing it, and picks the version that works on your WhiteCanvas. Rows can carry these badges:
+
+| Badge | Meaning |
+|------|------|
+| Official | An official WhiteCanvas extension |
+| Third-party | Made by someone else. Its author is responsible for how it behaves and whether it's safe |
+| Includes an executable | Runs part of its work in an executable (see [Safety](#safety)) |
+
+### Add from GitHub {#github}
+
+Extensions that aren't in the index can still be installed if the author keeps them on GitHub.
+
+1. Click **Add from GitHub** (the chain-link icon) to the right of the Extension panel heading.
+2. Enter the repository URL (`https://github.com/<owner>/<repository>`) and click **Add**.
+3. The app shows the name, version, source, permissions, and whether it includes an executable. Use the source link to open the GitHub page and check it.
+4. Click **Install**.
+
+If the repository's latest release has a `.wce`, that's what gets installed; otherwise the repository's contents are installed. This doesn't go through the official index, so **its contents haven't been checked**. Only install extensions from authors you trust.
+
+### Add from file {#file}
+
+If someone gave you a `.wce` file, click **Add from file** (the up-arrow icon) to the right of the Extension panel heading and pick the file. This doesn't go through the index, so its contents haven't been checked.
+
+## Updates {#update}
+
+| Installed from | How to update |
+|------|------|
+| The index | When a new version comes out, you get a notification and an **Update** badge. Update from the row in **Browse**, or with **Update all** |
+| GitHub | The app checks at startup (once a day) and when you click the check-for-updates button to the right of the Extension panel heading. If there's a new version (or commit), you get a notification and a badge; update with the button, after confirming |
+| A file | Add the new `.wce` from file again |
+| Core and bundled extensions | They're updated along with the app |
+
+## Managing extensions {#manage}
+
+Each row under **Installed** has these controls:
+
+- **Enable / disable**: The switch on the right. Disabling keeps the extension's settings and data. Disabling a core extension stops related features, so the app asks first.
+- **Settings**: The gear button opens the extension's settings. You can also open them from the **Extension** page in Settings.
+- **Uninstall**: The trash button removes the extension, along with the data it saved. Core extensions can't be uninstalled.
+- **Groups**: Related extensions are shown together. See [How the Extensions list is organized](/en/bundled-extensions#how-the-extensions-list-is-organized).
+
+## Using skins {#skins}
+
+Apply a skin to change the look and layout of a tab. WhiteCanvas doesn't bundle any skins, so install the ones you want using the methods above (for example the **Skins** tab in **Browse**).
+
+- **Apply**: In the **Skins** tab of the Extension panel, click **Apply** on a skin to use it in the tab you have open. Each tab can use a different skin.
+- **Remove**: Click **Remove** on the skin in use to go back to the default view.
+- **Settings**: Each skin has its own color and display settings. Open them with the gear button, or from Settings → Skin.
+
+<Shots dir="/screenshots/features/" :items="[{ src: 'skin-coverflow.webp', label: 'CoverFlow' }, { src: 'skin-cinema.webp', label: 'Cinema' }, { src: 'skin-archive.webp', label: 'Archive Shelf' }]" />
+
+## Safety {#safety}
+
+- **From the official index**: The app checks that the downloaded file matches the index. Extensions with the **Third-party** badge were made by someone else.
+- **From GitHub or a file**: The contents haven't been checked. Check where it came from before installing it.
+- **Extensions that include an executable**: The executable runs with your privileges on this PC, and WhiteCanvas can't restrict what it does. Only install ones whose author and source you trust.
+
+## Related pages
+
+- [Bundled Extensions](/en/bundled-extensions): the extensions that ship with the app
+- [Features](./features): what WhiteCanvas can do
+- If you build extensions, see [Extension Development](/en/develop/)

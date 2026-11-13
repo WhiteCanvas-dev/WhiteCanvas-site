@@ -6,7 +6,7 @@
 
 - Write keys in **camelCase** (`minAppVersion`, `fileTypes`, `dependsOn`, `nativeEntry`, ...). snake_case keys such as `min_app_version` are not recognized and behave as if they were missing
 - Keys that are not listed below have no effect
-- Bump `version` whenever you change the manifest. If the version stays the same, the change may not be treated as an update ([Build & Distribute](/en/develop/build-and-distribute))
+- Bump `version` when you distribute. If the version stays the same, people who already installed it won't get the update. You don't need to bump it just to reinstall it yourself during development ([Bump the version only when you distribute](/en/develop/distribute#when-to-bump))
 
 ## Field list
 
