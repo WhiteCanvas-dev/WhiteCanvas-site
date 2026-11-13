@@ -144,31 +144,11 @@ ZIP をダウンロードして、リポジトリの**直下**に展開します
 
 **コマンドで入れる**
 
-リポジトリの直下で実行します（PowerShell と Git Bash のどちらでも）。
+リポジトリの直下で、次の 1 行を実行します。PowerShell でも Git Bash でも同じです（Windows 10 以降に入っている `curl.exe` を使います。PowerShell では `curl` が別のコマンドの別名なので、`.exe` まで書きます）。
 
-::: code-group
-
-```powershell [PowerShell]
-# リポジトリの直下で実行する
-$base = 'https://whitecanvas-dev.github.io/WhiteCanvas-site/extension-template'
-New-Item -ItemType Directory -Force .github/workflows, .github/scripts | Out-Null
-Invoke-WebRequest "$base/release.yml"   -OutFile .github/workflows/release.yml -UseBasicParsing
-Invoke-WebRequest "$base/pack-wce.mjs"  -OutFile .github/scripts/pack-wce.mjs -UseBasicParsing
-Invoke-WebRequest "$base/gitattributes" -OutFile .gitattributes -UseBasicParsing
-Invoke-WebRequest "$base/gitignore"     -OutFile .gitignore -UseBasicParsing
+```bash
+curl.exe -fsSL --create-dirs -o .github/workflows/release.yml https://whitecanvas-dev.github.io/WhiteCanvas-site/extension-template/release.yml -o .github/scripts/pack-wce.mjs https://whitecanvas-dev.github.io/WhiteCanvas-site/extension-template/pack-wce.mjs -o .gitattributes https://whitecanvas-dev.github.io/WhiteCanvas-site/extension-template/gitattributes -o .gitignore https://whitecanvas-dev.github.io/WhiteCanvas-site/extension-template/gitignore
 ```
-
-```bash [Git Bash]
-# リポジトリの直下で実行する
-BASE=https://whitecanvas-dev.github.io/WhiteCanvas-site/extension-template
-mkdir -p .github/workflows .github/scripts
-curl -fsSL -o .github/workflows/release.yml $BASE/release.yml
-curl -fsSL -o .github/scripts/pack-wce.mjs  $BASE/pack-wce.mjs
-curl -fsSL -o .gitattributes                $BASE/gitattributes
-curl -fsSL -o .gitignore                    $BASE/gitignore
-```
-
-:::
 
 | ファイル | 置く場所 | 役割 |
 |---|---|---|

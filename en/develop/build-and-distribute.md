@@ -144,31 +144,11 @@ Download the ZIP and extract it at the **top level** of your repository. You get
 
 **Add them with a command**
 
-Run this at the top level of your repository (in PowerShell or Git Bash).
+Run this one line at the top level of your repository. It works the same in PowerShell and Git Bash (it uses `curl.exe`, which ships with Windows 10 and later; in PowerShell, `curl` is an alias for another command, so write `.exe`).
 
-::: code-group
-
-```powershell [PowerShell]
-# Run at the top level of your repository
-$base = 'https://whitecanvas-dev.github.io/WhiteCanvas-site/extension-template'
-New-Item -ItemType Directory -Force .github/workflows, .github/scripts | Out-Null
-Invoke-WebRequest "$base/release.yml"   -OutFile .github/workflows/release.yml -UseBasicParsing
-Invoke-WebRequest "$base/pack-wce.mjs"  -OutFile .github/scripts/pack-wce.mjs -UseBasicParsing
-Invoke-WebRequest "$base/gitattributes" -OutFile .gitattributes -UseBasicParsing
-Invoke-WebRequest "$base/gitignore"     -OutFile .gitignore -UseBasicParsing
+```bash
+curl.exe -fsSL --create-dirs -o .github/workflows/release.yml https://whitecanvas-dev.github.io/WhiteCanvas-site/extension-template/release.yml -o .github/scripts/pack-wce.mjs https://whitecanvas-dev.github.io/WhiteCanvas-site/extension-template/pack-wce.mjs -o .gitattributes https://whitecanvas-dev.github.io/WhiteCanvas-site/extension-template/gitattributes -o .gitignore https://whitecanvas-dev.github.io/WhiteCanvas-site/extension-template/gitignore
 ```
-
-```bash [Git Bash]
-# Run at the top level of your repository
-BASE=https://whitecanvas-dev.github.io/WhiteCanvas-site/extension-template
-mkdir -p .github/workflows .github/scripts
-curl -fsSL -o .github/workflows/release.yml $BASE/release.yml
-curl -fsSL -o .github/scripts/pack-wce.mjs  $BASE/pack-wce.mjs
-curl -fsSL -o .gitattributes                $BASE/gitattributes
-curl -fsSL -o .gitignore                    $BASE/gitignore
-```
-
-:::
 
 | File | Put it at | What it does |
 |---|---|---|
