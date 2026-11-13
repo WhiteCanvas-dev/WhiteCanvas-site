@@ -94,6 +94,7 @@ interface SidebarLabels {
   screens: string
   glossary: string
   bundled: string
+  extensions: string
   develop: string
   overview: string
   setup: string
@@ -127,6 +128,7 @@ function sidebar(prefix: string, l: SidebarLabels, headings: HeadingLookup): Def
         page(l.whatIs, `${prefix}/guide/what-is-whitecanvas`),
         page(l.screens, `${prefix}/guide/screens`),
         page(l.features, `${prefix}/guide/features`),
+        page(l.extensions, `${prefix}/guide/extensions`),
         page(l.glossary, `${prefix}/guide/glossary`),
         page(l.bundled, `${prefix}/bundled-extensions`),
       ],
@@ -177,6 +179,7 @@ const jaLabels: SidebarLabels = {
   screens: '各画面の説明',
   glossary: '用語集',
   bundled: '同梱 Extension',
+  extensions: 'Extension を入れる',
   develop: 'Extension 開発',
   overview: '概要',
   setup: '開発の準備',
@@ -207,6 +210,7 @@ const enLabels: SidebarLabels = {
   screens: 'Screen Guide',
   glossary: 'Glossary',
   bundled: 'Bundled Extensions',
+  extensions: 'Installing Extensions',
   develop: 'Extension Development',
   overview: 'Overview',
   setup: 'Getting Set Up',

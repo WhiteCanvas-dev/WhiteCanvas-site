@@ -1,6 +1,6 @@
 # できること
 
-WhiteCanvas の主な機能を紹介します。「Extension」と書いてある機能は、その Extension が入っているときに使えます（詳しくは [同梱 Extension](/bundled-extensions)）。画面のどこに何があるかは [各画面の説明](./screens) にまとめています。
+WhiteCanvas の主な機能を紹介します。後半の「[同梱 Extension の機能](#bundled-extension-features)」は、アプリに同梱している Extension の機能です（初回起動時に自動で入り、外すこともできます）。Extension を足す方法は [Extension を入れる](./extensions) を見てください。画面のどこに何があるかは [各画面の説明](./screens) にまとめています。
 
 [[toc]]
 
@@ -178,40 +178,6 @@ photos.zip                       ライブラリ（データベース）
 書庫ファイルを移動・削除すると、展開したメディアには「親ファイルが存在しません」と表示されます。書庫を元の場所に戻すと、また表示できます。
 :::
 
-## AI メタデータ {#ai-metadata}
-
-AI Meta Extension（A1111 用・ComfyUI 用）が、PNG に埋め込まれたプロンプト・ネガティブプロンプト・モデル・生成パラメータを取り込みます。
-
-- 右パネルとビューアーに、プロンプトを整理した表示（Structured Data）と元のテキスト（Source Text）を切り替えて表示します。LoRA や重み付け構文は強調表示されます。
-- `prompt:` `negative:` `model:` で検索できるほか、普通の全文検索の対象にもなります。
-
-<Shots dir="/screenshots/features/" :items="[{ src: '/screenshots/home/ai-images.webp', label: 'プロンプトの表示', mark: [67.5, 52, 32, 39.5] }]" />
-
-## AI タグ付け
-
-AI Tagger と WD Tagger v3 の 2 つの Extension を入れると、画像に Danbooru 形式のタグを AI で提案・付与できます。推論はパソコンの中（CPU）で行い、画像を外部に送ることはありません。
-
-- 右クリックの「AI でタグを提案...」で候補ダイアログが開き、カテゴリ別にチェックして付与します。しきい値はその場で調整できます。
-- 除外リスト・置換表・アンダースコアの空白化・カテゴリごとの親タグ（例：キャラクターは `キャラ/` の下）など、付け方を細かく設定できます。
-- 複数選択してまとめて処理することもできます。
-- AI が判定したレーティングは、表示名（既定は NSFW / SFW。設定で変えられます）で右パネルに表示され、`airating:` で検索できます。設定でタグとして付けることもできます（既定ではオフ）。
-
-<Shots dir="/screenshots/features/" :items="[{ src: 'ai-tagger.webp', label: '候補ダイアログ', mark: [30.3, 30.2, 39.5, 39.4] }]" />
-
-::: info 初回のダウンロード
-WD Tagger v3 は、初めて使うときにモデル（約 380 MB〜1.3 GB）と ONNX Runtime（約 80 MB）をダウンロードします。
-:::
-
-## AI チャット {#ai-chat}
-
-AI Chat Extension を使うと、左パネルのチャットから自然な言葉でライブラリを操作できます（例：「先月取り込んだ夕焼けの画像を探して、`風景` タグを付けて」）。
-
-- 検索・タグ付け・評価・メモの設定ができます。書き込みの前に確認を挟む設定（既定でオン）もあります。
-- AI への接続はプロバイダー Extension が担当します。Claude（Anthropic）用と、OpenAI 互換 API 用（OpenAI のほか、互換エンドポイントを持つサービスや LM Studio・ollama などのローカル実行環境）があります。
-- 利用するには、各サービスの API キー（ローカル実行環境ならその URL）を設定する必要があります。API キーは OS の資格情報ストアに保存されます。
-
-<Shots dir="/screenshots/features/" :items="[{ src: '/screenshots/home/ai-chat.webp', label: 'AI チャット', mark: [3.5, 12.5, 19.5, 85], focus: [0, 6, 48, 80] }]" />
-
 ## MCP サーバー {#mcp-server}
 
 WhiteCanvas のライブラリを MCP（Model Context Protocol）サーバーとして公開し、Claude Code・Claude Desktop・Cursor・VS Code などの AI クライアントから使えます。
@@ -237,22 +203,9 @@ YouTube などの動画や Web ページの URL を、ローカルのファイ�
 - **ゴミ箱**：削除したファイルは、まずアプリ内のゴミ箱に入ります（OS のごみ箱は使いません）。ゴミ箱から復元・完全削除でき、既定では 30 日後に自動で完全削除されます（日数は設定で変更でき、0 にすると自動削除しません）。
 - **その他**：エクスプローラーで表示・パスのコピー・サムネイルの再作成・再スキャンも右クリックから使えます。
 
-## 重複ファイルの検出 {#duplicate-finder}
-
-Duplicate Finder Extension（アプリには同梱していません）を入れると、中身が同じファイルを探して整理できます。ファイル名は見ず、中身（ハッシュ）が一致するものを同じ組にします。
-
-- アイコンパネルの「重複ファイル」のボタンで専用のタブが開き、1 組が横 1 行に並びます。対象のソースを選んで検索できます。
-- 残すものを選んで、ほかをゴミ箱へ移すか、完全に削除できます（完全に削除するときは確認があります）。
-- カードをクリックすると右パネルにそのファイルの情報が出て、ダブルクリックでビューアーが開きます。
-- 検索結果は保存されるので、次に開いたときはすぐに表示されます。新しく増えたファイルは自動では調べないので、必要なときに「再検索」を押します。
-
-<Shots dir="/screenshots/features/" :items="[{ src: 'dup-finder.webp', label: '重複ファイルのタブ', mark: [1.2, 4.5, 96.5, 34] }]" />
-
 ## Skin {#skins}
 
-Skin を適用すると、タブごとに見た目やレイアウトを変えられます。配色や表示の設定は Skin ごとに用意されています。たとえば Cinema（動画向けの横スクロールの棚）、Archive Shelf（書庫・漫画向けの本棚）、CoverFlow（中央のアイテムを大きく、左右を 3D で奥へ傾けて並べる表示）といった Skin があります。これらはアプリには同梱されていないので、`.wce` ファイルを入手してインストールします（配布の案内は準備中です）。
-
-<Shots dir="/screenshots/features/" :items="[{ src: 'skin-coverflow.webp', label: 'CoverFlow' }, { src: 'skin-cinema.webp', label: 'Cinema' }, { src: 'skin-archive.webp', label: 'Archive Shelf' }]" />
+Skin を適用すると、タブごとに見た目やレイアウトを変えられます。Skin はアプリに同梱していないので、使うときは一覧などから入れます。入れ方・適用のしかたは [Extension を入れる](./extensions#skins) を見てください。
 
 ## バックアップと設定の移行
 
@@ -297,3 +250,45 @@ Skin を適用すると、タブごとに見た目やレイアウトを変えら
 ## 言語
 
 画面は日本語と英語に対応しています。初回は OS の言語に合わせて選ばれ、設定からいつでも切り替えられます。
+
+## 同梱 Extension の機能 {#bundled-extension-features}
+
+ここからは、アプリに同梱している Extension の機能です。初回起動時に自動で入り、使わなければ無効にしたり外したりできます。一覧は [同梱 Extension](/bundled-extensions) を見てください。
+
+### AI メタデータ {#ai-metadata}
+
+AI Meta Extension（A1111 用・ComfyUI 用）が、PNG に埋め込まれたプロンプト・ネガティブプロンプト・モデル・生成パラメータを取り込みます。
+
+- 右パネルとビューアーに、プロンプトを整理した表示（Structured Data）と元のテキスト（Source Text）を切り替えて表示します。LoRA や重み付け構文は強調表示されます。
+- `prompt:` `negative:` `model:` で検索できるほか、普通の全文検索の対象にもなります。
+
+<Shots dir="/screenshots/features/" :items="[{ src: '/screenshots/home/ai-images.webp', label: 'プロンプトの表示', mark: [67.5, 52, 32, 39.5] }]" />
+
+### AI タグ付け
+
+AI Tagger と WD Tagger v3 の 2 つの Extension で、画像に Danbooru 形式のタグを AI で提案・付与できます。推論はパソコンの中（CPU）で行い、画像を外部に送ることはありません。
+
+- 右クリックの「AI でタグを提案...」で候補ダイアログが開き、カテゴリ別にチェックして付与します。しきい値はその場で調整できます。
+- 除外リスト・置換表・アンダースコアの空白化・カテゴリごとの親タグ（例：キャラクターは `キャラ/` の下）など、付け方を細かく設定できます。
+- 複数選択してまとめて処理することもできます。
+- AI が判定したレーティングは、表示名（既定は NSFW / SFW。設定で変えられます）で右パネルに表示され、`airating:` で検索できます。設定でタグとして付けることもできます（既定ではオフ）。
+
+<Shots dir="/screenshots/features/" :items="[{ src: 'ai-tagger.webp', label: '候補ダイアログ', mark: [30.3, 30.2, 39.5, 39.4] }]" />
+
+::: info 初回のダウンロード
+WD Tagger v3 は、初めて使うときにモデル（約 380 MB〜1.3 GB）と ONNX Runtime（約 80 MB）をダウンロードします。
+:::
+
+### AI チャット {#ai-chat}
+
+AI Chat Extension を使うと、左パネルのチャットから自然な言葉でライブラリを操作できます（例：「先月取り込んだ夕焼けの画像を探して、`風景` タグを付けて」）。
+
+- 検索・タグ付け・評価・メモの設定ができます。書き込みの前に確認を挟む設定（既定でオン）もあります。
+- AI への接続はプロバイダー Extension が担当します。Claude（Anthropic）用と、OpenAI 互換 API 用（OpenAI のほか、互換エンドポイントを持つサービスや LM Studio・ollama などのローカル実行環境）があります。
+- 利用するには、各サービスの API キー（ローカル実行環境ならその URL）を設定する必要があります。API キーは OS の資格情報ストアに保存されます。
+
+<Shots dir="/screenshots/features/" :items="[{ src: '/screenshots/home/ai-chat.webp', label: 'AI チャット', mark: [3.5, 12.5, 19.5, 85], focus: [0, 6, 48, 80] }]" />
+
+## Extension で機能を足す {#add-extensions}
+
+公式の一覧や GitHub から Extension・Skin を入れて、機能を足せます（重複ファイルの検出、Skin など）。入れ方・更新・管理は [Extension を入れる](./extensions) を見てください。

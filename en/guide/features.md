@@ -1,6 +1,6 @@
 # Features
 
-This page walks through what WhiteCanvas can do. Features marked as provided by an extension are available while that extension is installed (see [Bundled Extensions](/en/bundled-extensions)). For where everything is on screen, see the [Screen Guide](./screens).
+This page walks through what WhiteCanvas can do. The features under "[Bundled extension features](#bundled-extension-features)" near the end come from extensions bundled with the app (installed automatically on first launch, and removable). To add more, see [Installing Extensions](./extensions). For where everything is on screen, see the [Screen Guide](./screens).
 
 [[toc]]
 
@@ -178,40 +178,6 @@ So files inside archives get tags, ratings and search like any other media, whil
 If you move or delete the archive, its expanded media show "Parent file missing". Move the archive back and they display again.
 :::
 
-## AI metadata {#ai-metadata}
-
-The AI Meta extensions (one for A1111, one for ComfyUI) import the prompt, negative prompt, model and generation parameters embedded in PNG files.
-
-- The right panel and the viewer show the prompt either as a structured view (Structured Data) or as the raw text (Source Text). LoRAs and weight syntax are highlighted.
-- Search them with `prompt:`, `negative:` and `model:`; they are also part of the regular full-text search.
-
-<Shots dir="/screenshots/features/" :items="[{ src: '/screenshots/home/ai-images.webp', label: 'Prompt display', mark: [67.5, 52, 32, 39.5] }]" />
-
-## AI tagging
-
-With the AI Tagger and WD Tagger v3 extensions installed, WhiteCanvas can suggest and apply Danbooru-style tags for your images. Inference runs locally on your CPU, and images are never sent anywhere.
-
-- "Suggest tags with AI..." in the context menu opens a dialog of suggestions grouped by category; check the ones you want and apply them. Thresholds can be adjusted on the spot.
-- Fine-tune how tags are applied with an exclude list, a replacement table, underscore-to-space conversion, and a parent tag per category (for example, character tags under `characters/`).
-- Multiple images can be processed in one go.
-- The rating predicted by the AI is shown in the right panel under a display name (NSFW / SFW by default; configurable) and can be searched with `airating:`. It can also be added as a tag if you turn that on in the settings (off by default).
-
-<Shots dir="/screenshots/features/" :items="[{ src: 'ai-tagger.webp', label: 'Suggestions dialog', mark: [30.3, 30.2, 39.5, 39.4] }]" />
-
-::: info First-time download
-WD Tagger v3 downloads a model (about 380 MB to 1.3 GB) and ONNX Runtime (about 80 MB) the first time it is used.
-:::
-
-## AI chat {#ai-chat}
-
-The AI Chat extension adds a chat to the left panel where you can work with your library in plain language (e.g. "Find the sunset photos I imported last month and tag them `landscape`").
-
-- It can search, add tags, set ratings and write memos. By default it asks for confirmation before making changes.
-- Connections to AI services are handled by provider extensions: one for Claude (Anthropic), and one for OpenAI-compatible APIs (OpenAI itself, services with compatible endpoints, and local runtimes such as LM Studio or ollama).
-- You need an API key for the service you use (or the URL of your local runtime). API keys are stored in the operating system's credential store.
-
-<Shots dir="/screenshots/features/" :items="[{ src: '/screenshots/home/ai-chat.webp', label: 'AI chat', mark: [3.5, 12.5, 19.5, 85], focus: [0, 6, 48, 80] }]" />
-
 ## MCP server
 
 WhiteCanvas can expose your library as an MCP (Model Context Protocol) server for AI clients such as Claude Code, Claude Desktop, Cursor and VS Code.
@@ -237,22 +203,9 @@ Register URLs of videos and web pages, from YouTube and other sites, in your lib
 - **Trash**: Deleted files go to WhiteCanvas's own trash first (the OS recycle bin is not used). Restore or permanently delete them from there; by default they are permanently deleted after 30 days (configurable; 0 disables automatic deletion).
 - **More**: Show in Explorer, copy path, regenerate thumbnail and rescan are also in the context menu.
 
-## Finding duplicate files {#duplicate-finder}
-
-With the Duplicate Finder extension (not bundled with the app), you can find and clean up files with identical contents. File names are ignored — files whose contents (hashes) match are put in the same group.
-
-- The "Duplicate files" button on the icon bar opens a dedicated tab with one group per row. You can choose which sources to search.
-- Pick the file to keep and move the others to the trash, or delete them permanently (you are asked to confirm a permanent delete).
-- Click a card to show that file in the right panel; double-click it to open the viewer.
-- Results are saved, so they appear right away the next time you open the tab. New files are not checked automatically — press "Search again" when you need to.
-
-<Shots dir="/screenshots/features/" :items="[{ src: 'dup-finder.webp', label: 'Duplicate files tab', mark: [1.2, 4.5, 96.5, 34] }]" />
-
 ## Skins {#skins}
 
-Apply a skin to change the look and layout of a tab. Each skin has its own color and display settings. Examples include Cinema (horizontal shelves for video collections), Archive Shelf (a bookshelf for archives and manga) and CoverFlow (the current item large in the center, with the others tilted back in 3D on either side). None of them ships with the app: you install them from a `.wce` file (distribution details are being prepared).
-
-<Shots dir="/screenshots/features/" :items="[{ src: 'skin-coverflow.webp', label: 'CoverFlow' }, { src: 'skin-cinema.webp', label: 'Cinema' }, { src: 'skin-archive.webp', label: 'Archive Shelf' }]" />
+Apply a skin to change the look and layout of a tab. Skins aren't bundled with the app, so install the ones you want first. For how to install and apply them, see [Installing Extensions](./extensions#skins).
 
 ## Backup and moving settings
 
@@ -297,3 +250,45 @@ In the viewer:
 ## Language
 
 The interface is available in Japanese and English. On first launch it follows your OS language, and you can switch at any time in Settings.
+
+## Bundled extension features {#bundled-extension-features}
+
+The features below come from extensions bundled with the app. They're installed automatically on first launch, and you can disable or remove them if you don't use them. For the full list, see [Bundled Extensions](/en/bundled-extensions).
+
+### AI metadata {#ai-metadata}
+
+The AI Meta extensions (one for A1111, one for ComfyUI) import the prompt, negative prompt, model and generation parameters embedded in PNG files.
+
+- The right panel and the viewer show the prompt either as a structured view (Structured Data) or as the raw text (Source Text). LoRAs and weight syntax are highlighted.
+- Search them with `prompt:`, `negative:` and `model:`; they are also part of the regular full-text search.
+
+<Shots dir="/screenshots/features/" :items="[{ src: '/screenshots/home/ai-images.webp', label: 'Prompt display', mark: [67.5, 52, 32, 39.5] }]" />
+
+### AI tagging
+
+With the AI Tagger and WD Tagger v3 extensions, WhiteCanvas can suggest and apply Danbooru-style tags for your images. Inference runs locally on your CPU, and images are never sent anywhere.
+
+- "Suggest tags with AI..." in the context menu opens a dialog of suggestions grouped by category; check the ones you want and apply them. Thresholds can be adjusted on the spot.
+- Fine-tune how tags are applied with an exclude list, a replacement table, underscore-to-space conversion, and a parent tag per category (for example, character tags under `characters/`).
+- Multiple images can be processed in one go.
+- The rating predicted by the AI is shown in the right panel under a display name (NSFW / SFW by default; configurable) and can be searched with `airating:`. It can also be added as a tag if you turn that on in the settings (off by default).
+
+<Shots dir="/screenshots/features/" :items="[{ src: 'ai-tagger.webp', label: 'Suggestions dialog', mark: [30.3, 30.2, 39.5, 39.4] }]" />
+
+::: info First-time download
+WD Tagger v3 downloads a model (about 380 MB to 1.3 GB) and ONNX Runtime (about 80 MB) the first time it is used.
+:::
+
+### AI chat {#ai-chat}
+
+The AI Chat extension adds a chat to the left panel where you can work with your library in plain language (e.g. "Find the sunset photos I imported last month and tag them `landscape`").
+
+- It can search, add tags, set ratings and write memos. By default it asks for confirmation before making changes.
+- Connections to AI services are handled by provider extensions: one for Claude (Anthropic), and one for OpenAI-compatible APIs (OpenAI itself, services with compatible endpoints, and local runtimes such as LM Studio or ollama).
+- You need an API key for the service you use (or the URL of your local runtime). API keys are stored in the operating system's credential store.
+
+<Shots dir="/screenshots/features/" :items="[{ src: '/screenshots/home/ai-chat.webp', label: 'AI chat', mark: [3.5, 12.5, 19.5, 85], focus: [0, 6, 48, 80] }]" />
+
+## Adding features with extensions {#add-extensions}
+
+You can add features by installing extensions and skins from the official index or from GitHub (finding duplicate files, skins and more). For installing, updating and managing them, see [Installing Extensions](./extensions).
