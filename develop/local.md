@@ -148,7 +148,7 @@ git add bin/windows/plugin.exe
 | `minAppVersion` | 動作に必要な WhiteCanvas の最低バージョン（semver）。アプリがこれより古いとインストールできません |
 | `maxAppVersion` | 動作を保証する上限（任意）。アプリがこれより新しいとインストールできません |
 
-`minAppVersion`・`maxAppVersion` は `1.2.0` のような semver 形式で書きます。形式が違うとインストール時にエラーになります。
+`version`・`minAppVersion`・`maxAppVersion` は `1.2.0` のような semver 形式で書きます（試験版は `1.2.0-beta.1`）。形式が違うとインストール時にエラーになります。
 
 ## 関連ページ
 

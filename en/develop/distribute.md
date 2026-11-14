@@ -232,7 +232,7 @@ You don't need to bump the version every time you change something during develo
 
 - **A version's `.wce` can't be replaced once it is published.** The release workflow refuses to overwrite a Release that already has a `.wce`. If the contents changed under the same version, people who already installed it would keep the old contents while new installs get the new ones. After a fix, bump the version, for example `1.0.1` → `1.0.2`.
 - **Draft and pre-release Releases are not picked up by the index.** Publish test builds as pre-releases to share them without listing them.
-- **Don't use pre-release version numbers such as `1.1.0-beta.1`.** WhiteCanvas currently compares versions as numbers split on `.`, so it would treat `1.1.0-beta.1` as newer than the final `1.1.0`. Bump test builds normally too, like `1.0.1` and `1.0.2`.
+- **Pre-release version numbers such as `1.1.0-beta.1` work too.** WhiteCanvas compares versions in semver order, so `1.1.0-beta.1` comes before the final `1.1.0` (`1.1.0-beta.1` < `1.1.0-rc.1` < `1.1.0` < `1.1.1`). A pre-release version in a normal Release is listed in the index and reaches people as an update, so if you only want testers to try it, publish it as a pre-release.
 
 ### README and images {#readme}
 
