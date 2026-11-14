@@ -80,7 +80,7 @@ node scripts/screenshots/drive.mjs eval scripts/screenshots/recipes/tags-setup.j
 
 ```bash
 node scripts/screenshots/drive.mjs eval scripts/screenshots/recipes/library-state.json --vars '{"__wcShot":{"theme":"ペーパー","view":1,"panel":true,"scrollTo":2600,"pickWide":true}}'
-node scripts/screenshots/drive.mjs shot light-paper.jpg --to "D:/WhiteCanvas/site-screenshots-src/hero"
+node scripts/screenshots/drive.mjs shot light-paper.jpg --to "screenshots-src/hero"
 ```
 
 撮り終わったら元に戻す（ダーク（標準）・グリッド・先頭・パネル閉）:
@@ -125,8 +125,8 @@ node scripts/screenshots/drive.mjs eval scripts/screenshots/recipes/library-stat
 
 ```bash
 node scripts/screenshots/drive.mjs eval scripts/screenshots/recipes/open-viewer.json --vars '{"__wcCellIdx":6}'
-node scripts/screenshots/cdp-shot.mjs 9333 viewer "D:/WhiteCanvas/site-screenshots-src/features/viewer-image.jpg" scripts/screenshots/recipes/viewer/wait-image.js
-node scripts/screenshots/cdp-shot.mjs 9333 viewer "D:/WhiteCanvas/site-screenshots-src/features/viewer-detail.jpg" scripts/screenshots/recipes/viewer/detail-panel.js
+node scripts/screenshots/cdp-shot.mjs 9333 viewer "screenshots-src/features/viewer-image.jpg" scripts/screenshots/recipes/viewer/wait-image.js
+node scripts/screenshots/cdp-shot.mjs 9333 viewer "screenshots-src/features/viewer-detail.jpg" scripts/screenshots/recipes/viewer/detail-panel.js
 ```
 
 ビューアーは最大化して撮ってもよい。以前ここに「最大化すると画像が描画されないことがあるので 1280×800 のまま撮る」と書いていたが、原因は最大化ではなかった（本体の T169 / PR #356 で修正済み）:
@@ -147,13 +147,13 @@ Skin タブの中は `"frame":"skin"` を付けた `/eval` で触る。ステー
 
 ## 3. WebP にしてサイトへ
 
-原本は `D:\WhiteCanvas\site-screenshots-src\{home,features,hero}\` に置く（Git には入れない）。
+原本はリポジトリの直下の `screenshots-src/{home,features,hero,screens}/` に置く（`.gitignore` で Git には入れない。clone し直したときは付いてこないので、PC を移すときは手で写す）。
 
 ```bash
 # features / home: 幅 1920・q84。変換後の原本は第 2 引数のフォルダへ退避される
-python scripts/screenshots/towebp.py "D:/WhiteCanvas/site-screenshots-src/features" "D:/WhiteCanvas/site-screenshots-src/_originals/features"
+python scripts/screenshots/towebp.py "screenshots-src/features" "screenshots-src/_originals/features"
 # hero（カバーフロー）: 幅 1280・q80
-python scripts/screenshots/mkhero.py "D:/WhiteCanvas/site-screenshots-src/hero" public/screenshots/hero hero skin-coverflow light-paper
+python scripts/screenshots/mkhero.py "screenshots-src/hero" public/screenshots/hero hero skin-coverflow light-paper
 ```
 
 できた `.webp` を `public/screenshots/{home,features,hero,screens}/` に置く。「各画面の説明」（`guide/screens.md`）の番号の位置は、ページの `<ScreenGuide :pins>` に画像に対する % で書く（レシピが返す各部品の位置から決める）。機能一覧への差し込みは `insert-shots.mjs` の `SPECS` に 1 行足して実行する（既存の `<Shots>` 行は消して入れ直すので、何度流してもよい）。

@@ -7,3 +7,6 @@ node_modules/
 
 # 撮影用タガーのビルド産物（scripts/screenshots/README.md）
 scripts/screenshots/*.wce
+
+# 撮影したスクリーンショットの原本（scripts/screenshots/README.md）。サイトに載せるのは public/screenshots/ の WebP
+screenshots-src/
