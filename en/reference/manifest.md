@@ -51,7 +51,7 @@ The ID is also used for data locations and event names. Characters not allowed i
 
 | Field | Validation |
 |-------|------------|
-| `version` | Must not be empty. We recommend semver (`1.2.3`) |
+| `version` | Must parse as semver (`1.2.3`, or `1.2.3-beta.1` for a pre-release). Versions are compared in semver order (`1.2.3-beta.1` < `1.2.3` < `1.2.4`) |
 | `minAppVersion` | Must not be empty and must parse as semver. Installation fails if the app is older than this |
 | `maxAppVersion` | If present, must parse as semver. Installation fails if the app is newer than this |
 
@@ -416,7 +416,7 @@ A skin's manifest has `"type": "skin"`. The skin's JS, CSS, and templates are no
 | When | Check | Result |
 |------|-------|--------|
 | Install | `id` / `name` / `version` / `minAppVersion` are not empty | Installation fails if not |
-| Install | `minAppVersion` / `maxAppVersion` are semver and the app version is within range | Installation fails if not |
+| Install | `version` / `minAppVersion` / `maxAppVersion` are semver and the app version is within range | Installation fails if not |
 | Install | Constraints on `searchFilters` `token` / `key` ([`searchFilters`](#searchfilters)) | Installation fails if not |
 | Install, startup, enable | `permissions` contains no unknown permission names | Warning (log; also the notification center at startup and on enable). Installation proceeds, and unknown permissions grant nothing |
 | JS load | No Hook outside `hooks` is registered (only when `hooks` is declared) | Warning (log) |

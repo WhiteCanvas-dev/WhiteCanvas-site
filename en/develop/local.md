@@ -148,7 +148,7 @@ The `native/` source works fine inside the `.wce`, but it only adds size, so we 
 | `minAppVersion` | The oldest WhiteCanvas version it works with (semver). Installation fails on older apps |
 | `maxAppVersion` | The newest version it's guaranteed to work with (optional). Installation fails on newer apps |
 
-Write `minAppVersion` and `maxAppVersion` in semver form such as `1.2.0`. Any other format is rejected at install time.
+Write `version`, `minAppVersion`, and `maxAppVersion` in semver form such as `1.2.0` (`1.2.0-beta.1` for a pre-release). Any other format is rejected at install time.
 
 ## Related pages
 
