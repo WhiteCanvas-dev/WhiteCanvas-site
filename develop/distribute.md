@@ -215,7 +215,7 @@ git push origin v1.0.0
 2. タグ `v<version>` を push します。
 3. 一覧が 6 時間以内に取り込みます。アプリの Extension 欄に「更新あり」が出ます。
 
-一覧には、新しい順に 3 版と、`minAppVersion` ごとに最後の版を載せます。最新版が新しい WhiteCanvas を要求するようになっても、古い WhiteCanvas で入れられる版が残ります。**本体の新しい API を使い始めたら、`minAppVersion` をその API が入ったバージョンに上げてください**（上げ忘れると、古い WhiteCanvas に動かない版が入ります）。
+一覧には、新しい順に 3 版と、`minAppVersion` ごとに最後の版を載せます。最新版が新しい WhiteCanvas を要求するようになっても、古い WhiteCanvas で入れられる版が残ります。**本体の新しい API を使い始めたら、`minAppVersion` をその API が入ったバージョンに上げてください**（上げ忘れると、古い WhiteCanvas に動かない版が入ります）。「GitHub から追加」も、同じように使っている WhiteCanvas で入れられる一番新しい Release を選びます。
 
 #### 版を上げるのは、配るときだけ {#when-to-bump}
 

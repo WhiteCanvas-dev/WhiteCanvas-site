@@ -26,7 +26,7 @@ You can install extensions that aren't in the index straight from a GitHub repos
 
 | URL | What gets installed |
 |-----|---------------------|
-| `https://github.com/<owner>/<repository>` | The `.wce` attached to the latest release (drafts and pre-releases excluded). If there isn't one, the contents of the default branch |
+| `https://github.com/<owner>/<repository>` | The `.wce` from the newest release (drafts and pre-releases excluded) that works with the user's WhiteCanvas (releases whose `minAppVersion` / `maxAppVersion` don't match are skipped). If there are no releases, the contents of the default branch |
 | `https://github.com/<owner>/<repository>/tree/<branch>` | The contents of that branch |
 
 Branch contents are packed into a `.wce` with the same rules as [the script](#local-build) (anything in [what to leave out](#wceignore) is skipped). **Nothing is built.** If the extension includes Native code, the executable must be committed to the repository (otherwise you get an error). Only public repositories are supported.
