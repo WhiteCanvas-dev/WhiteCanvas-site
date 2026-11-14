@@ -67,7 +67,8 @@ If someone gave you a `.wce` file, click **Add from file** (the up-arrow icon) t
 | The index | When a new version comes out, you get a notification and an **Update** badge. Update from the row in **Browse**, or with **Update all** |
 | GitHub | The app checks at startup (once a day) and when you click the check-for-updates button to the right of the Extension panel heading. If there's a new version (or commit), you get a notification and a badge; update with the button, after confirming |
 | A file | Add the new `.wce` from file again |
-| Core and bundled extensions | They're updated along with the app |
+| Core extensions | They're updated along with the app. They always run the version that ships with the app, and can't be installed from the index, GitHub, or a file |
+| Bundled extensions | They're updated along with the app (if you already installed a newer version from the index, that version stays). Ones you uninstalled aren't reinstalled when the app updates |
 
 ## Managing extensions {#manage}
 
