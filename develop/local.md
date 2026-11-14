@@ -26,7 +26,7 @@ const tpl = (name) => withBase(`/extension-template/${name}`)
 
 | URL | 入るもの |
 |-----|---------|
-| `https://github.com/<持ち主>/<リポジトリ>` | 最新の Release（下書き・プレリリースを除く）に `.wce` が付いていればそれ。無ければ既定のブランチの中身 |
+| `https://github.com/<持ち主>/<リポジトリ>` | Release（下書き・プレリリースを除く）に `.wce` が付いていれば、使っている WhiteCanvas で入れられる一番新しいもの（`minAppVersion` / `maxAppVersion` が合わない版は飛ばす）。Release が無ければ既定のブランチの中身 |
 | `https://github.com/<持ち主>/<リポジトリ>/tree/<ブランチ>` | そのブランチの中身 |
 
 ブランチの中身は、[スクリプトで作る](#local-build) ときと同じ決まり（[`.wce` に入れないもの](#wceignore) を外す）で `.wce` に固めて入れます。**ビルドはしません。** Native を含むものは、実行ファイルをリポジトリにコミットしておく必要があります（無ければエラーになります）。入れられるのは公開リポジトリだけです。

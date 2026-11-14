@@ -54,7 +54,7 @@ Extensions that aren't in the index can still be installed if the author keeps t
 3. The app shows the name, version, source, permissions, and whether it includes an executable. Use the source link to open the GitHub page and check it.
 4. Click **Install**.
 
-If the repository's latest release has a `.wce`, that's what gets installed; otherwise the repository's contents are installed. This doesn't go through the official index, so **its contents haven't been checked**. Only install extensions from authors you trust.
+If the repository's releases have a `.wce`, the newest one that works with your WhiteCanvas is installed; if there are no releases, the repository's contents are installed. This doesn't go through the official index, so **its contents haven't been checked**. Only install extensions from authors you trust.
 
 ### Add from file {#file}
 

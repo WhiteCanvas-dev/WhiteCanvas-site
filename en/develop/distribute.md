@@ -217,7 +217,7 @@ You register only once, so there's no need to send another issue.
 2. Push a `v<version>` tag.
 3. The index picks it up within 6 hours, and the app's Extension panel shows **Update**.
 
-The index lists the 3 newest versions plus the last version for each `minAppVersion`. That way, even after your latest version starts requiring a newer WhiteCanvas, there's still a version that installs on older ones. **When you start using a new API, raise `minAppVersion` to the WhiteCanvas version that added it.** If you forget, older WhiteCanvas versions will install a version that doesn't work on them.
+The index lists the 3 newest versions plus the last version for each `minAppVersion`. That way, even after your latest version starts requiring a newer WhiteCanvas, there's still a version that installs on older ones. **When you start using a new API, raise `minAppVersion` to the WhiteCanvas version that added it.** If you forget, older WhiteCanvas versions will install a version that doesn't work on them. "Add from GitHub" works the same way: it picks the newest release that works with the user's WhiteCanvas.
 
 #### Bump the version only when you distribute {#when-to-bump}
 
