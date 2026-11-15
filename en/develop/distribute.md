@@ -274,7 +274,7 @@ Every official extension and skin is published in the form this page describes. 
 | [WhiteCanvas-ext-archive-7z](https://github.com/WhiteCanvas-dev/WhiteCanvas-ext-archive-7z) | Native extension | Where to put built executables (`bin/`) and source (`native/`) |
 | [WhiteCanvas-skin-coverflow](https://github.com/WhiteCanvas-dev/WhiteCanvas-skin-coverflow) | Skin | An English and Japanese README with images |
 
-Minimal samples such as `hello-ext`, `native-test`, and `skin-hello` will be published separately as a sample collection (coming soon).
+Minimal samples (`hello-ext`, `hello-native`, `skin-hello`) are in [WhiteCanvas-samples](https://github.com/WhiteCanvas-dev/WhiteCanvas-samples). It keeps several samples in one repository for reading and is not in the index. An extension you list in the index needs a repository of its own, like the official ones above.
 
 ## Distribute by hand {#manual}
 

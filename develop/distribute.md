@@ -272,7 +272,7 @@ README は既定のブランチから読むので、直すだけで詳細画面�
 | [WhiteCanvas-ext-archive-7z](https://github.com/WhiteCanvas-dev/WhiteCanvas-ext-archive-7z) | Native の Extension | ビルド済みの実行ファイル（`bin/`）とソース（`native/`）の置き方 |
 | [WhiteCanvas-skin-coverflow](https://github.com/WhiteCanvas-dev/WhiteCanvas-skin-coverflow) | Skin | 英語・日本語の README と画像 |
 
-`hello-ext`・`native-test`・`skin-hello` などの最小のサンプルは、サンプル集として別に公開する予定です（準備中）。
+最小のサンプル（`hello-ext`・`hello-native`・`skin-hello`）は [WhiteCanvas-samples](https://github.com/WhiteCanvas-dev/WhiteCanvas-samples) にあります。1 つのリポジトリに複数のサンプルをまとめた読むための場所で、一覧には載せていません。一覧に載せる Extension は、上の公式のリポジトリのように 1 つにつき 1 つのリポジトリにします。
 
 ## 手で配る {#manual}
 

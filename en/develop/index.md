@@ -144,7 +144,7 @@ You can read the source of working extensions here.
 |------|-------|
 | Official extensions and skins | Each one is published in its own GitHub repository. See [WhiteCanvas-extensions](https://github.com/WhiteCanvas-dev/WhiteCanvas-extensions#readme) for the list (core extensions' source lives there too) |
 | Installed extensions and skins | Once installed, they are unpacked into `<profile>/ext-cache/<ID>/`. A `.wce` is a ZIP archive, so you can also just unzip it |
-| Samples (`hello-ext`, `native-test`, `skin-hello`, and others) | To be published separately as a sample collection (coming soon) |
+| Samples (`hello-ext`, `hello-native`, `skin-hello`) | [WhiteCanvas-samples](https://github.com/WhiteCanvas-dev/WhiteCanvas-samples#readme): minimal examples of a JS extension, a hybrid (JS + Native) extension, and a skin. The README explains how to build the `.wce` |
 
 ## Where to go next
 

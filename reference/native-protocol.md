@@ -229,7 +229,7 @@ var r = app.native.call('wd/tag', { imagePath: path, threads: 0 }, { timeoutMs: 
 `provides` については次の点に注意してください。
 
 - `provides` に宣言した API は、JS 側で [`app.ext.provide`](/reference/api#app-ext-provide) すると **JS のハンドラが優先** されます。JS で設定を読んでから `app.native.call` で Native に渡す、という構成（wd.tagger）がこれにあたります
-- JS で `provide` しない名前は、Native に `method` = API 名で届きます（native-test の `app.nativeTest.echo`）
+- JS で `provide` しない名前は、Native に `method` = API 名で届きます（`app.nativeTest.echo` を公開すれば、`method` も `app.nativeTest.echo`）
 - Native はストリーミング（`app.ext.call` の `onChunk`）に対応していません。チャンクは流れず、通常の呼び出しとして 1 回で結果を返します
 
 Extension 間の呼び出しの全体像は [Extension 間の呼び出し](/develop/extension-calls) を参照してください。

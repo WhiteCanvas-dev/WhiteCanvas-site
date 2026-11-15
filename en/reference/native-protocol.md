@@ -229,7 +229,7 @@ var r = app.native.call('wd/tag', { imagePath: path, threads: 0 }, { timeoutMs: 
 Keep the following in mind for `provides`:
 
 - If the JS side registers an API declared in `provides` with [`app.ext.provide`](/en/reference/api#app-ext-provide), **the JS handler takes precedence**. This is the pattern where JS reads settings and then forwards the request with `app.native.call` (wd.tagger)
-- Names the JS side does not `provide` reach the native process with `method` = API name (`app.nativeTest.echo` in native-test)
+- Names the JS side does not `provide` reach the native process with `method` = API name (if you offer `app.nativeTest.echo`, the `method` is `app.nativeTest.echo` too)
 - The native side does not support streaming (`onChunk` of `app.ext.call`). No chunks are sent; the call returns its result once, like a regular call
 
 For the big picture of cross-extension calls, see [Calling Other Extensions](/en/develop/extension-calls).

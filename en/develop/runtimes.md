@@ -151,4 +151,4 @@ If the same API name is provided both from JS (`app.ext.provide`) and from Nativ
 | `archive-zip` | Hybrid | JS handles the context menu and auto-expansion on `media-indexed`; Native reads ZIP contents (`fileTypes.archive`) |
 | `wd.tagger` | Hybrid | JS `provide`s `tagger:wd.*` and reads settings, then calls Native ONNX inference through `app.native.call`. Models are downloaded into `dataDir` |
 
-Once installed, the source of a bundled extension can be read in `<profile>/ext-cache/<ID>/`. The minimal samples `hello-ext` (JS) and `native-test` (Native) will be published in the sample collection (see [Reading the source](/en/develop/#reading-sources)).
+Once installed, the source of a bundled extension can be read in `<profile>/ext-cache/<ID>/`. The minimal samples `hello-ext` (JS) and `hello-native` (hybrid: JS handles the context menu and the notification, and Native code written in Rust does the file work) are in the [samples](https://github.com/WhiteCanvas-dev/WhiteCanvas-samples).

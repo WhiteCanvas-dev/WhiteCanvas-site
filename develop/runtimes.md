@@ -151,4 +151,4 @@ app.hooks.register('my-hybrid:analyze', function (payload) {
 | `archive-zip` | Hybrid | JS が右クリックメニューと `media-indexed` での自動展開を担当し、Native が ZIP の中身を読む（`fileTypes.archive`） |
 | `wd.tagger` | Hybrid | JS が `tagger:wd.*` を `provide` して設定を読み、`app.native.call` で Native の ONNX 推論を呼ぶ。モデルは `dataDir` にダウンロード |
 
-同梱 Extension のソースは、インストール後に `<プロファイル>/ext-cache/<ID>/` で読めます。最小構成のサンプル `hello-ext`（JS）と `native-test`（Native）は、サンプル集として公開する予定です（[ソースを読む](/develop/#reading-sources)）。
+同梱 Extension のソースは、インストール後に `<プロファイル>/ext-cache/<ID>/` で読めます。最小構成のサンプル `hello-ext`（JS）と `hello-native`（Hybrid。JS が右クリックのメニューと通知、Rust で書いた Native がファイルの処理）は、[サンプル集](https://github.com/WhiteCanvas-dev/WhiteCanvas-samples) で読めます。

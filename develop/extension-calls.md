@@ -194,7 +194,7 @@ AI チャット（`ai-chat`）の接続先です。`ai-chat` は `app.ext.list('
 - `chat` の引数は共通形式（`model`・`system`・`messages`・`tools`・`maxTokens`）です。これを各 AI サービスの API の形に変換し、応答のツール呼び出しを `toolCalls`（`[{ id, name, args }]`）に戻します。
 - ツールを実行するループや、書き込み系ツールの確認は `ai-chat` 側が行います。プロバイダーは 1 回の往復だけを担当します。
 - API キーは設定の `type: "secret"` に置きます（[データの保存](/develop/data-storage#機密情報)）。
-- 参考実装: 同梱の `claude.provider`・`openai.provider`。サンプル集（準備中）のモック `mock-ai.provider` も参考になります（[ソースを読む](/develop/#reading-sources)）。
+- 参考実装: 同梱の `claude.provider`・`openai.provider`（[ソースを読む](/develop/#reading-sources)）。
 
 ### タガー（`tagger:<id>.*`）
 
@@ -211,7 +211,7 @@ AI タグ付け（`ai-tagger`）の推論エンジンです。しきい値での
 - `confidence` は 0〜1、`category` は `general` / `character` / `copyright` / `artist` / `meta` / `rating` のいずれかです。
 - タガー側は何も保存しません。保存は `ai-tagger` が行います。
 - 推論が重い場合は Native（または Hybrid）で実装します。`imagePath` は絶対パスなので Native がそのまま読めます。
-- 参考実装: 同梱の `wd.tagger`（Hybrid）。サンプル集（準備中）のモック `mock.tagger` も参考になります（[ソースを読む](/develop/#reading-sources)）。
+- 参考実装: 同梱の `wd.tagger`（Hybrid。[ソースを読む](/develop/#reading-sources)）。
 
 契約の引数・戻り値の詳しい形は、参考実装のソースをあわせて確認してください。
 
