@@ -14,10 +14,12 @@
 |-----------|----|:----:|------|
 | [`id`](#id) | string | ✅ | Extension の一意な ID |
 | `name` | string | ✅ | 表示名。Extension 一覧、右パネルの Extension セクションの見出し、通知の出どころに使われる |
+| `nameKey` | string | — | `name` の翻訳キー。`locales` の翻訳ファイルから表示言語の名前を引く（[多言語対応](/develop/i18n#manifest-text)） |
 | [`version`](#version-minappversion-maxappversion) | string | ✅ | この Extension のバージョン |
 | [`minAppVersion`](#version-minappversion-maxappversion) | string（semver） | ✅ | 動作に必要な WhiteCanvas の最低バージョン |
 | [`maxAppVersion`](#version-minappversion-maxappversion) | string（semver） | — | 動作を保証する WhiteCanvas の上限バージョン |
 | `description` | string | — | 説明文。Extension の設定画面などに表示される |
+| `descriptionKey` | string | — | `description` の翻訳キー。アプリの「探す」の一覧は、インストール前で翻訳ファイルを読めないので `description` のまま出る |
 | `author` | string | — | 作者名。Extension 一覧に表示される |
 | [`icon`](#icon) | string | — | インライン SVG の文字列、または Extension 内の `.svg` / `.png` ファイルの相対パス。Extension 一覧と通知の出どころに出るアイコン |
 | [`type`](#type) | string | — | `"skin"` なら Skin。それ以外（`"extension"` / `"plugin"` / 省略）は通常の Extension |

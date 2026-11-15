@@ -14,10 +14,12 @@
 |-------|------|:--------:|-------------|
 | [`id`](#id) | string | ✅ | Unique ID of the extension |
 | `name` | string | ✅ | Display name. Used in the extension list, as the heading of the extension's section in the right panel, and as the source of its notifications |
+| `nameKey` | string | — | Translation key for `name`. The name in the display language is looked up in the translation files under `locales` (see [Localization](/en/develop/i18n#manifest-text)) |
 | [`version`](#version-minappversion-maxappversion) | string | ✅ | Version of this extension |
 | [`minAppVersion`](#version-minappversion-maxappversion) | string (semver) | ✅ | Minimum WhiteCanvas version required |
 | [`maxAppVersion`](#version-minappversion-maxappversion) | string (semver) | — | Highest WhiteCanvas version the extension supports |
 | `description` | string | — | Description shown on the extension settings screen and elsewhere |
+| `descriptionKey` | string | — | Translation key for `description`. The **Browse** list in the app shows `description` as is, because it can't read translation files before the extension is installed |
 | `author` | string | — | Author name, shown in the extension list |
 | [`icon`](#icon) | string | — | Inline SVG string, or a relative path to a `.svg` / `.png` file inside the extension. Icon shown in the extension list and as the source of notifications |
 | [`type`](#type) | string | — | `"skin"` for a skin. Anything else (`"extension"` / `"plugin"` / omitted) is a regular extension |
