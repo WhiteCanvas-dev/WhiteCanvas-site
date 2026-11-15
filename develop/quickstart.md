@@ -1,6 +1,6 @@
 # クイックスタート
 
-右クリックメニューから「マーク」を付けられ、付けたメディアを検索で絞り込める、最小の JS Extension を作ります。サンプル集（[公開準備中](/develop/#reading-sources)）の `hello-ext` を簡単にしたものです。
+右クリックメニューから「マーク」を付けられ、付けたメディアを検索で絞り込める、最小の JS Extension を作ります。[サンプル集](https://github.com/WhiteCanvas-dev/WhiteCanvas-samples) の `hello-ext` を簡単にしたものです。
 
 完成するとこうなります。
 
@@ -161,4 +161,4 @@ DevTools の **Dev Installer** を使うと、ZIP にしなくてもソースの
 - 右パネルに独自の欄を出したい → `app.metadata.set(..., { isHtml: true })`（[データの保存](/develop/data-storage)）
 - 設定画面を付けたい → manifest の `settings`（[データの保存](/develop/data-storage#設定)）
 - イベントへの反応や割り込みを詳しく知りたい → [Hook の仕組み](/develop/hooks)
-- もう少し大きな例を見たい → サンプル集（[公開準備中](/develop/#reading-sources)）の `hello-ext`（バッジ表示・設定・公開 API まで含むサンプル）
+- もう少し大きな例を見たい → [サンプル集](https://github.com/WhiteCanvas-dev/WhiteCanvas-samples) の `hello-ext`（バッジ表示・設定・公開 API まで含むサンプル）

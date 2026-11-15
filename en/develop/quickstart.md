@@ -1,6 +1,6 @@
 # Quick Start
 
-In this guide you'll build a minimal JS extension that adds a "mark" action to the right-click menu and lets you filter marked media from the search bar. It is a simplified version of `hello-ext` from the sample collection ([coming soon](/en/develop/#reading-sources)).
+In this guide you'll build a minimal JS extension that adds a "mark" action to the right-click menu and lets you filter marked media from the search bar. It is a simplified version of `hello-ext` from the [samples](https://github.com/WhiteCanvas-dev/WhiteCanvas-samples).
 
 When you're done:
 
@@ -161,4 +161,4 @@ The **Dev Installer** in DevTools can reinstall straight from the source folder 
 - Show your own section in the right panel → `app.metadata.set(..., { isHtml: true })` ([Storing Data](/en/develop/data-storage))
 - Add a settings screen → `settings` in the manifest ([Storing Data](/en/develop/data-storage#settings))
 - Learn more about reacting to and intercepting events → [How Hooks Work](/en/develop/hooks)
-- See a larger example → `hello-ext` from the sample collection ([coming soon](/en/develop/#reading-sources)) (badges, settings, and a public API)
+- See a larger example → `hello-ext` from the [samples](https://github.com/WhiteCanvas-dev/WhiteCanvas-samples) (badges, settings, and a public API)

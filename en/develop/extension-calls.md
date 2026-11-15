@@ -194,7 +194,7 @@ Key points:
 - `chat` receives a common format (`model`, `system`, `messages`, `tools`, `maxTokens`). Convert it to the AI service's own API format, and map tool calls in the response back to `toolCalls` (`[{ id, name, args }]`).
 - `ai-chat` runs the tool-execution loop and asks for confirmation before write operations. A provider handles a single round trip.
 - Keep the API key in a `type: "secret"` setting (see [Storing Data](/en/develop/data-storage#secrets)).
-- Reference implementations: the bundled `claude.provider` and `openai.provider`, plus the mock `mock-ai.provider` in the sample collection (coming soon; see [Reading the source](/en/develop/#reading-sources)).
+- Reference implementations: the bundled `claude.provider` and `openai.provider` (see [Reading the source](/en/develop/#reading-sources)).
 
 ### Taggers (`tagger:<id>.*`)
 
@@ -211,7 +211,7 @@ Key points:
 - `confidence` is between 0 and 1, and `category` is one of `general`, `character`, `copyright`, `artist`, `meta`, or `rating`.
 - The tagger doesn't save anything; `ai-tagger` does.
 - If inference is heavy, implement it in Native (or as a hybrid). `imagePath` is an absolute path that Native code can read directly.
-- Reference implementations: the bundled `wd.tagger` (hybrid), plus the mock `mock.tagger` in the sample collection (coming soon; see [Reading the source](/en/develop/#reading-sources)).
+- Reference implementation: the bundled `wd.tagger` (hybrid; see [Reading the source](/en/develop/#reading-sources)).
 
 Check the reference implementations' sources for the exact argument and return shapes.
 

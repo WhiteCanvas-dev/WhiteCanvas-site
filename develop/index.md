@@ -144,7 +144,7 @@ try {
 |------|-----------|
 | 公式の Extension・Skin | 1 つにつき 1 つの GitHub のリポジトリで公開しています。一覧は [WhiteCanvas-extensions](https://github.com/WhiteCanvas-dev/WhiteCanvas-extensions#readme)（コア Extension のソースもここにあります） |
 | インストール済みの Extension・Skin | インストールすると `<プロファイル>/ext-cache/<ID>/` に展開されます。`.wce` は ZIP なので、展開しても中身を見られます |
-| サンプル（`hello-ext`・`native-test`・`skin-hello` など） | サンプル集として別に公開する予定です（準備中） |
+| サンプル（`hello-ext`・`hello-native`・`skin-hello`） | [WhiteCanvas-samples](https://github.com/WhiteCanvas-dev/WhiteCanvas-samples#readme)。JS の Extension・Hybrid（JS + Native）の Extension・Skin の最小の見本です。`.wce` の作り方も README にあります |
 
 ## 次に読むページ
 
