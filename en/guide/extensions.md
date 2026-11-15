@@ -86,6 +86,7 @@ Apply a skin to change the look and layout of a tab. WhiteCanvas doesn't bundle 
 - **Apply**: In the **Skins** tab of the Extension panel, click **Apply** on a skin to use it in the tab you have open. Each tab can use a different skin.
 - **Remove**: Click **Remove** on the skin in use to go back to the default view.
 - **Settings**: Each skin has its own color and display settings. Open them with the gear button, or from Settings → Skin.
+- **Icon bar**: Some skins don't show the icon bar on the left edge and open it with a button (three lines) instead, for example at the skin's top left. Under "Icon panel" in Settings → Skin, you can choose "Always show" or "Menu button" for each skin ("Skin default" is what the skin chose). For a skin without that button, the icon bar stays on the left edge even if you choose "Menu button".
 
 <Shots dir="/screenshots/features/" :items="[{ src: 'skin-coverflow.webp', label: 'CoverFlow' }, { src: 'skin-cinema.webp', label: 'Cinema' }, { src: 'skin-archive.webp', label: 'Archive Shelf' }]" />
 

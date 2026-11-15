@@ -78,9 +78,9 @@ This is not a paper design. We verified it: calling `__TAURI_INTERNALS__.invoke`
 
 - The icon bar, left panel, and right panel are **drawn by the core outside the iframe**. Declare their initial visibility with `layout` in the manifest and switch them with `api.layout.set / toggle`. Choose what the right panel shows with `api.panel.setMedia`
 - The context menu is drawn by the core outside the iframe too, when you call `api.ui.showContextMenu`
-- `<media-provider>`, `<media-grid>`, `<tool-bar>`, `<search-bar>`, `<type-filter>`, `<sort-button>`, and `<filter-panel>` are provided by the runtime inside the iframe, with the same look as the core. Since they live in the same iframe, your skin's CSS can restyle them
+- `<media-provider>`, `<media-grid>`, `<tool-bar>`, `<search-bar>`, `<type-filter>`, `<sort-button>`, `<filter-panel>`, and `<icon-rail-toggle>` are provided by the runtime inside the iframe, with the same look as the core. Since they live in the same iframe, your skin's CSS can restyle them
 
-**Clicks inside the skin count as "outside clicks" for the core.** That is what closes the side panel and the settings sub-panel. A click whose handler calls `api.layout.*` is not forwarded as an outside click, so a burger button is just `@click="toggleIconRail()"`: one click opens, one click closes.
+**Clicks inside the skin count as "outside clicks" for the core.** That is what closes the side panel and the settings sub-panel. A click whose handler calls `api.layout.*` is not forwarded as an outside click, so a burger button is just `@click="toggleIconRail()"`: one click opens, one click closes. (The core's `<icon-rail-toggle>` component does exactly this, so you only need to place it.)
 
 **Some things are fine.** `v-html` and `eval` / `new Function` stay inside the iframe, so they are allowed. CSS applies only inside your own iframe, so you simply write normal CSS without worrying about the rest of the app.
 

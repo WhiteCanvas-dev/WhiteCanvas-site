@@ -404,7 +404,7 @@ Skin の manifest は `"type": "skin"` を付けます。Skin の JS・CSS・テ
 | `settings` | Skin の設定スキーマ（[Skin で使える `type`](#type-values-for-skins)） |
 | `mediaFilter` | Skin のタブに自動で適用する絞り込み。`{ "mediaType": ... }` の形で、値は種別の文字列か配列（配列は OR）。特別な値 `"has_video"` は、ローカル動画と、動画の長さが取れた Web ブックマークを対象にする（`api.media.search()` でも同じ結果になる） |
 | `dependsOn` | 依存する Extension。未インストールまたは無効なものがあると、Skin を読み込んだときに通知センターに警告が出る |
-| `layout` | コアが Skin の外側に描くアイコンパネル・左パネル・右パネルの初期表示。`{ "iconRail": bool, "leftPanel": bool, "rightPanel": bool }`。省略時は `iconRail: true, leftPanel: true, rightPanel: false`。実行時は `api.layout` で切り替える。`rightPanel: false` だと右パネル自体が置かれず、`api.panel.setMedia` を呼んでも何も出ない（右パネルを使う Skin は `true` にする。中身が無いうちは閉じている） |
+| `layout` | コアが Skin の外側に描くアイコンパネル・左パネル・右パネルの初期表示。`{ "iconRail": bool, "leftPanel": bool, "rightPanel": bool }`。省略時は `iconRail: true, leftPanel: true, rightPanel: false`。実行時は `api.layout` で切り替える。`iconRail` は利用者が設定 → スキン で Skin ごとに選び直せる（[アイコンパネルの出し方](/develop/skins#アイコンパネルの出し方)）。`rightPanel: false` だと右パネル自体が置かれず、`api.panel.setMedia` を呼んでも何も出ない（右パネルを使う Skin は `true` にする。中身が無いうちは閉じている） |
 | `locales` | Skin の UI 文字列の翻訳ファイル（書き方は [`locales`](#locales) と同じ）。表示言語のファイルが Skin に渡され、`layout.html` の `t()` と `setup.js` の `api.i18n.t()` で引ける |
 
 ```json

@@ -78,9 +78,9 @@ Skin がコアに届く経路は、iframe の中のランタイムが `postMessa
 
 - アイコンパネル・左パネル・右パネルは **コアが iframe の外側に描きます**。manifest の `layout` で初期表示を宣言し、`api.layout.set / toggle` で切り替えます。右パネルに出すメディアは `api.panel.setMedia` で指定します
 - 右クリックメニューも、`api.ui.showContextMenu` を呼ぶとコアが iframe の外側に描きます
-- `<media-provider>` `<media-grid>` `<tool-bar>` `<search-bar>` `<type-filter>` `<sort-button>` `<filter-panel>` は、ランタイムが iframe の中に用意しています。見た目はコアと同じで、同じ iframe にあるので Skin の CSS で上書きもできます
+- `<media-provider>` `<media-grid>` `<tool-bar>` `<search-bar>` `<type-filter>` `<sort-button>` `<filter-panel>` `<icon-rail-toggle>` は、ランタイムが iframe の中に用意しています。見た目はコアと同じで、同じ iframe にあるので Skin の CSS で上書きもできます
 
-**Skin の画面内のクリックは、コアにとっての「外クリック」として扱われます。** サイドパネルや設定サブパネルはそれで閉じます。ただし `api.layout.*` を呼んだクリックは外クリックにならないので、バーガーボタンは `@click="toggleIconRail()"` と書くだけで、1 回で開き・1 回で閉じます。
+**Skin の画面内のクリックは、コアにとっての「外クリック」として扱われます。** サイドパネルや設定サブパネルはそれで閉じます。ただし `api.layout.*` を呼んだクリックは外クリックにならないので、バーガーボタンは `@click="toggleIconRail()"` と書くだけで、1 回で開き・1 回で閉じます（コアの部品 `<icon-rail-toggle>` は、これを置くだけで済むようにしたものです）。
 
 **使えること**もあります。`v-html` と `eval` / `new Function` は iframe の中で完結するので使えます。CSS は自分の iframe の中だけに効くので、他の画面への影響を気にせず普通に書けます。
 

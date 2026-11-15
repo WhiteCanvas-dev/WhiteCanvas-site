@@ -66,7 +66,7 @@ Files inside `setup/`, `styles/`, and `skin/` are concatenated in **lexical orde
 |-------|---------|
 | `type` | Set it to `"skin"`; without it the package isn't treated as a skin |
 | `mediaFilter` | A filter applied automatically to tabs using this skin (for example, `{ "mediaType": "video" }` shows only videos). `"has_video"` means local videos plus web bookmarks whose video length is known (it means the same thing in the `<media-provider>` list and in `api.media.search`) |
-| `layout` | Initial visibility of the icon bar, left panel, and right panel, which the core draws outside the skin. Defaults to `{ "iconRail": true, "leftPanel": true, "rightPanel": false }`. Switch them at runtime with `api.layout`. **With `rightPanel` set to `false`, the right panel isn't placed at all, and `api.panel.setMedia` shows nothing.** Skins that use the right panel set it to `true` (it stays closed until it has something to show) |
+| `layout` | Initial visibility of the icon bar, left panel, and right panel, which the core draws outside the skin. Defaults to `{ "iconRail": true, "leftPanel": true, "rightPanel": false }`. Switch them at runtime with `api.layout`. Users can override `iconRail` in Settings → Skin (see [How the icon bar is shown](#how-the-icon-bar-is-shown)). **With `rightPanel` set to `false`, the right panel isn't placed at all, and `api.panel.setMedia` shows nothing.** Skins that use the right panel set it to `true` (it stays closed until it has something to show) |
 | `locales` | Translation files for the skin's UI strings (for example, `{ "ja": "locales/ja.json", "en": "locales/en.json" }`). See [Translating your skin](#translating-your-skin) |
 | `settings` | Setting entries. Skins can also use `theme` (switches a set of CSS variables), `color` with `css_var` (applied to a CSS variable immediately), and `select_or_input` |
 
@@ -77,6 +77,10 @@ Place components provided by the skin runtime using kebab-case tags. Components 
 ```html
 <div class="hs-root">
   <tool-bar>
+    <template v-slot:start>
+      <!-- Menu button that shows the icon bar. It hides itself while the icon bar is pinned -->
+      <icon-rail-toggle />
+    </template>
     <template v-slot:center>
       <search-bar />
     </template>
@@ -113,6 +117,7 @@ Main components:
 | `<media-provider>` | Supplies the media matching the current tab's search (`items`, `totalCount`, `loading`, `error`, `requestItemRange(start, end)`). The skin does the rendering. It refetches on its own when the library changes, and its count appears in the status bar automatically (see [Item count in the status bar](#item-count-in-the-status-bar)) |
 | `<media-grid>` | A virtual-scrolling thumbnail grid (includes rendering). A right-click is passed to the skin as a `contextmenu` event (`item, event`); see [Context menu](#context-menu) |
 | `<tool-bar>` | Toolbar (`start` / `center` / `end` slots) |
+| `<icon-rail-toggle>` | Menu button that shows the icon bar (see [How the icon bar is shown](#how-the-icon-bar-is-shown)) |
 | `<search-bar>` | Search box (bound to the tab's search; `standalone` makes it a skin-private box) |
 | `<type-filter>` | Type filter (All / Images / Videos / Archives / Virtual / Web bookmarks / Other) |
 | `<sort-button>` | Sort order (import date / path / file name / modified date / file size) and ascending / descending |
@@ -130,12 +135,39 @@ From the template you can reference:
 | `skinFilters` | Current filters |
 | `skinTextQuery` | Current search text |
 | `iconRailOpen` / `toggleIconRail()` | Whether the icon bar is shown, and a function that opens and closes the icon bar together with the side panel |
+| `iconRailDocked` | Whether the icon bar is pinned to the left edge (see [How the icon bar is shown](#how-the-icon-bar-is-shown)) |
 | `layoutState` | Visibility of the icon bar, left panel, and right panel |
 | `t(key, params?)` | The skin's own translations (see [Translating your skin](#translating-your-skin)). Core translations use `$t` |
 
+### How the icon bar is shown
+
+There are two ways to show the icon bar.
+
+| Style | What users see | What the skin does |
+|-------|----------------|--------------------|
+| Pinned | Always shown on the left edge, like the default view | Set `"iconRail": true` in the manifest's `layout` (also the default) |
+| Menu button | Clicking it shows the icon bar and the side panel on top of the skin (the skin's width doesn't change). Clicking it again, or clicking the skin's view, hides them | Set `"iconRail": false` and place `<icon-rail-toggle>` anywhere in layout.html |
+
+The core draws the icon bar itself outside the skin, so it can't go in layout.html. What the skin places is only the menu button that shows it.
+
 ```html
-<!-- Burger button: one click opens, one click closes. Clicking the skin's view closes it too -->
-<button :class="{ open: iconRailOpen }" @click="toggleIconRail()">☰</button>
+<tool-bar>
+  <template v-slot:start>
+    <icon-rail-toggle />
+  </template>
+</tool-bar>
+```
+
+- **Users can change it**: In Settings → Skin, users can choose "Skin default", "Always show", or "Menu button" for each skin. The manifest's `layout.iconRail` is the "Skin default"
+- **It hides while pinned**: `<icon-rail-toggle>` isn't drawn while the icon bar is pinned. You can leave it in place so the skin works with either choice
+- **Users can't get stuck**: If a user picks "Menu button" for a skin that has none, the icon bar stays pinned (the settings screen says so)
+- **Look**: By default it shows a three-line icon, and its label (tooltip and screen reader text) is "Side panel". Replace the icon by putting your own element inside it, and change its size and colors with CSS (see [Restyling core components with CSS](#restyling-core-components-with-css))
+
+You can also write your own button. To hide it while the icon bar is pinned, check `iconRailDocked`.
+
+```html
+<!-- One click opens, one click closes. Clicking the skin's view closes it too -->
+<button v-if="!iconRailDocked" :class="{ open: iconRailOpen }" @click="toggleIconRail()">☰</button>
 ```
 
 Show thumbnails with `http://thumb.localhost/media/{mediaId}` (add `?size=l` for a larger size, or `?size=full` for the original file; see [Opening videos, images, and archives inside a skin](#opening-videos-images-and-archives-inside-a-skin)).
@@ -362,6 +394,8 @@ These are the classes and attributes you may override. Other classes and the ele
 
 | Component | Classes / attributes | Details |
 |-----------|---------------------|---------|
+| `<icon-rail-toggle>` | `.icon-rail-toggle` / `.icon-rail-toggle--open` | The menu button, and the button while the icon bar is shown (32px square by default) |
+| | `.icon-rail-toggle__icon`, the button's `data-label` / `aria-label` | The three-line icon (you can override `width` / `height`) and the label "Side panel" |
 | `<type-filter>` | `.type-filter` / `.type-filter__btn` / `.type-filter__btn--active` | The row of type buttons, each button, and the selected button |
 | | `.type-filter__label`, and the button's `data-label` / `aria-label` | The type's name |
 | | The `svg` inside the button | The type's icon (`width` / `height` can be overridden) |
