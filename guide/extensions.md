@@ -86,6 +86,7 @@ Skin を適用すると、タブごとに見た目やレイアウトを変えら
 - **適用**：Extension 欄の **スキン** のタブで、使いたい Skin の「**適用**」を押すと、いま開いているタブに適用されます。タブごとに別の Skin を使えます。
 - **解除**：適用中の Skin の「**解除**」を押すと、デフォルト表示に戻ります。
 - **設定**：配色や表示の設定は Skin ごとに用意されています。歯車のボタンか、設定 → スキン で変えます。
+- **アイコンパネル**：Skin によっては、アイコンパネルが左端に出ず、Skin の左上などのボタン（3 本線）で出すようになっています。設定 → スキン の「アイコンパネル」で、Skin ごとに「常に出す」か「バーガーで出す」を選び直せます（「スキンの既定」は Skin が決めた形）。ボタンの無い Skin では、「バーガーで出す」を選んでも左端に出たままです。
 
 <Shots dir="/screenshots/features/" :items="[{ src: 'skin-coverflow.webp', label: 'CoverFlow' }, { src: 'skin-cinema.webp', label: 'Cinema' }, { src: 'skin-archive.webp', label: 'Archive Shelf' }]" />
 

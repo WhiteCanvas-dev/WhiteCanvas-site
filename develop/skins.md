@@ -64,7 +64,7 @@ my-skin/
 |-----------|------|
 | `type` | `"skin"` にします（省略すると Skin として扱われません） |
 | `mediaFilter` | この Skin を適用したタブに自動でかける絞り込み（例: `{ "mediaType": "video" }` で動画だけ）。`"has_video"` はローカルの動画と、動画の長さが取れた Web ブックマークです（`<media-provider>` の一覧でも `api.media.search` でも同じ意味） |
-| `layout` | コアが Skin の外側に描くアイコンパネル・左パネル・右パネルの初期表示。省略時は `{ "iconRail": true, "leftPanel": true, "rightPanel": false }`。実行時は `api.layout` で切り替えられます。**`rightPanel` を `false` にすると右パネル自体が置かれず、`api.panel.setMedia` を呼んでも何も出ません**。右パネルを使う Skin は `true` にします（中身が無いうちは閉じています） |
+| `layout` | コアが Skin の外側に描くアイコンパネル・左パネル・右パネルの初期表示。省略時は `{ "iconRail": true, "leftPanel": true, "rightPanel": false }`。実行時は `api.layout` で切り替えられます。`iconRail` は利用者が設定 → スキン で選び直せます（[アイコンパネルの出し方](#アイコンパネルの出し方)）。**`rightPanel` を `false` にすると右パネル自体が置かれず、`api.panel.setMedia` を呼んでも何も出ません**。右パネルを使う Skin は `true` にします（中身が無いうちは閉じています） |
 | `locales` | Skin の UI 文字列の翻訳ファイル（例: `{ "ja": "locales/ja.json", "en": "locales/en.json" }`）。[Skin 自身の翻訳](#skin-自身の翻訳) |
 | `settings` | 設定項目。Skin では `theme`（CSS 変数のセットを切り替え）、`css_var` 付きの `color`（CSS 変数に即時反映）、`select_or_input` も使えます |
 
@@ -75,6 +75,10 @@ Skin ランタイムが用意したコンポーネントを、ケバブケース
 ```html
 <div class="hs-root">
   <tool-bar>
+    <template v-slot:start>
+      <!-- アイコンパネルを出すバーガー。固定で出ているときは自分で消える -->
+      <icon-rail-toggle />
+    </template>
     <template v-slot:center>
       <search-bar />
     </template>
@@ -111,6 +115,7 @@ Skin ランタイムが用意したコンポーネントを、ケバブケース
 | `<media-provider>` | 現在のタブの検索条件に合うメディアを渡す（`items` / `totalCount` / `loading` / `error` / `requestItemRange(start, end)`）。描画は Skin が行う。ライブラリが変わると自分で取り直し、件数はステータスバーに自動で出る（[ステータスバーの件数](#ステータスバーの件数)） |
 | `<media-grid>` | 仮想スクロール付きのサムネイル一覧（描画まで含む）。右クリックは `contextmenu` イベント（`item, event`）で Skin に渡す（[右クリックメニュー](#右クリックメニュー)） |
 | `<tool-bar>` | ツールバー（`start` / `center` / `end` のスロット） |
+| `<icon-rail-toggle>` | アイコンパネルを出すバーガー（[アイコンパネルの出し方](#アイコンパネルの出し方)） |
 | `<search-bar>` | 検索欄（タブの検索条件に連動。`standalone` で Skin 独自の検索欄にも使える） |
 | `<type-filter>` | 種別の絞り込み（すべて / 画像 / 動画 / 書庫 / 仮想 / Web ブックマーク / その他） |
 | `<sort-button>` | 並び替え（インポート日時 / パス / ファイル名 / 更新日時 / ファイルサイズ）と昇順 / 降順 |
@@ -128,12 +133,39 @@ Skin ランタイムが用意したコンポーネントを、ケバブケース
 | `skinFilters` | 現在の絞り込み |
 | `skinTextQuery` | 現在の検索文字列 |
 | `iconRailOpen` / `toggleIconRail()` | アイコンパネルの表示状態と、アイコンパネルとサイドパネルをまとめて開閉する関数 |
+| `iconRailDocked` | アイコンパネルが左端に固定で出ているか（[アイコンパネルの出し方](#アイコンパネルの出し方)） |
 | `layoutState` | アイコンパネル・左パネル・右パネルの表示状態 |
 | `t(key, params?)` | Skin 自身の翻訳（[Skin 自身の翻訳](#skin-自身の翻訳)）。コアの翻訳は `$t` |
 
+### アイコンパネルの出し方
+
+アイコンパネルの出し方は 2 種類です。
+
+| 形 | 見え方 | Skin がすること |
+|----|--------|----------------|
+| 固定で出す | デフォルト表示と同じく、左端に常に出ます | manifest の `layout` で `"iconRail": true` にします（省略時も `true`） |
+| バーガーで出す | 押すとアイコンパネルとサイドパネルが Skin の上に重なって出ます（Skin の幅は変わりません）。もう一度押すか、Skin の画面をクリックすると引っ込みます | `"iconRail": false` にして、layout.html の好きな場所に `<icon-rail-toggle>` を置きます |
+
+アイコンパネル自体はコアが Skin の外側に描くので、layout.html には置けません。Skin が置けるのは、アイコンパネルを出すバーガーだけです。
+
 ```html
-<!-- バーガーボタン: 1 回で開き、1 回で閉じる。Skin の画面をクリックしても閉じる -->
-<button :class="{ open: iconRailOpen }" @click="toggleIconRail()">☰</button>
+<tool-bar>
+  <template v-slot:start>
+    <icon-rail-toggle />
+  </template>
+</tool-bar>
+```
+
+- **利用者が選び直せます**: 設定 → スキン で、Skin ごとに「スキンの既定 / 常に出す / バーガーで出す」を選べます。manifest の `layout.iconRail` は「スキンの既定」の値です
+- **固定のときは消えます**: `<icon-rail-toggle>` は、アイコンパネルが固定で出ているときは描かれません。どちらの形を選ばれても困らないように、Skin は置いたままにしておけます
+- **開けなくなることはありません**: Skin にバーガーが無いのに利用者が「バーガーで出す」を選んだときは、固定で出します（設定画面にもそう出ます）
+- **見た目**: 既定は 3 本線のアイコンで、文言（マウスを乗せたときの名前・読み上げ）は「サイドパネル」です。アイコンは中に書いた要素で差し替えられ、大きさや色は CSS で変えられます（[コアの部品の見た目を CSS で変える](#コアの部品の見た目を-css-で変える)）
+
+自前のボタンで書くこともできます。固定で出ているときに消すには `iconRailDocked` を見ます。
+
+```html
+<!-- 1 回で開き、1 回で閉じる。Skin の画面をクリックしても閉じる -->
+<button v-if="!iconRailDocked" :class="{ open: iconRailOpen }" @click="toggleIconRail()">☰</button>
 ```
 
 サムネイルは `http://thumb.localhost/media/{mediaId}` で表示できます（`?size=l` で大きいサイズ、`?size=full` で元のファイル。[Skin の中で動画・画像・書庫を開く](#skin-の中で動画・画像・書庫を開く)）。
@@ -360,6 +392,8 @@ Skin の配色は、Skin の外側にコアが描くタブバー・アイコン�
 
 | 部品 | クラス名・属性 | 内容 |
 |------|---------------|------|
+| `<icon-rail-toggle>` | `.icon-rail-toggle` / `.icon-rail-toggle--open` | バーガーのボタンと、アイコンパネルを出しているときのボタン（既定は 32px 角） |
+| | `.icon-rail-toggle__icon`、ボタンの `data-label` / `aria-label` | 3 本線のアイコン（`width` / `height` を上書きできる）と文言「サイドパネル」 |
 | `<type-filter>` | `.type-filter` / `.type-filter__btn` / `.type-filter__btn--active` | 種別ボタンの並び・ボタン・選択中のボタン |
 | | `.type-filter__label`、ボタンの `data-label` / `aria-label` | 種別の名前 |
 | | ボタンの中の `svg` | 種別のアイコン（`width` / `height` を上書きできる） |
