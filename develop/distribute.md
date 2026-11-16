@@ -20,13 +20,22 @@ const tpl = (name) => withBase(`/extension-template/${name}`)
 | 対応する WhiteCanvas | 使う人の WhiteCanvas で動く版を、アプリが選ぶ | 使う人が選ぶ |
 | あなたの手間 | 最初に 1 回だけ登録する。以後はタグを push するだけ | 版ごとに `.wce` を作って置く |
 
-手で配る方法は、一覧に載せないもの（自分だけで使う・試してもらう）に向いています。
+手で配る方法は、一覧に載せないもの（自分だけで使う・試してもらう・売る）に向いています。
 
 ## 一覧に載せる（推奨） {#publish}
 
 作った Extension・Skin を、WhiteCanvas の Extension 欄 →「**探す**」に出す方法です。一覧（[WhiteCanvas-registry](https://github.com/WhiteCanvas-dev/WhiteCanvas-registry)）に**自分のリポジトリを 1 回だけ登録**すると、それからは自分のリポジトリで Release を作るだけで、新しい版が一覧に入ります。
 
 公式の Extension も、すべて同じ手順で載せています（[実例](#examples)）。
+
+### 載せられるもの {#publish-free}
+
+一覧に載せるのは、**誰でも無料で入れて使える** Extension・Skin だけです。Release の `.wce` が、購入・ライセンスキー・定期の支払いなしで使えることが条件です。
+
+- **よいもの**: 寄付・支援の案内、有料のサポート、外部のサービス（AI のサービスなど）を利用者自身のアカウントや API キーで使う機能
+- **載せないもの**: 売っている Extension、作者からの購入が無いと動かない Extension
+
+Extension・Skin を売ること自体は、[利用規約](/terms)で認めています。売るものは[手で配って](#manual)ください。
 
 ### 全体の流れ {#publish-flow}
 
@@ -276,7 +285,7 @@ README は既定のブランチから読むので、直すだけで詳細画面�
 
 ## 手で配る {#manual}
 
-一覧に載せずに配るとき（自分だけで使う・試してもらう）は、[`.wce` を作って](/develop/local#build)渡すか、GitHub のリポジトリを伝えます。
+一覧に載せずに配るとき（自分だけで使う・試してもらう・売る）は、[`.wce` を作って](/develop/local#build)渡すか、GitHub のリポジトリを伝えます。
 
 | 渡し方 | 使う人の入れ方 |
 |-------|--------------|
