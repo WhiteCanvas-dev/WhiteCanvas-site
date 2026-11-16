@@ -31,21 +31,21 @@ You manage extensions in the Extension panel, which opens in the left panel when
 | [Add from file](#file) | Someone gave you a `.wce` file |
 | [Add another list](#lists) | You want to browse a list published by someone other than WhiteCanvas |
 
-When you add from GitHub, add from a file, or install from a list you added, a [confirmation dialog](#confirm) appears before installing.
+When you add from GitHub, add from a file, or install from a list you added (or an item marked Third-party in the index), a [confirmation dialog](#confirm) appears before installing.
 
 ### Install from the index (recommended) {#browse}
 
 1. Click **Browse** in the Extension panel.
 2. Choose the **Extensions** or **Skins** tab. You can filter by name or description.
 3. Click a row to open its details: the description (README), its versions, any extensions it needs, and the **permissions** it requests.
-4. Click **Install**. Extensions from the official index are installed right away, without the confirmation dialog.
+4. Click **Install**. Items marked Official are installed right away, without the confirmation dialog.
 
 When you install from the index, the app checks that the downloaded file matches the index before installing it, and picks the version that works on your WhiteCanvas. Rows can carry these badges:
 
 | Badge | Meaning |
 |------|------|
 | Official | An official WhiteCanvas extension |
-| Third-party | Made by someone else. Its author is responsible for how it behaves and whether it's safe |
+| Third-party | Made by someone else. Its author is responsible for how it behaves and whether it's safe. A [confirmation dialog](#confirm) appears before installing |
 | Includes an executable | Runs part of its work in an executable (see [Safety](#safety)) |
 | The list's name | From a [list you added](#lists), not the official index |
 
@@ -81,7 +81,7 @@ Extensions in lists you add are not reviewed by WhiteCanvas. Only add lists you 
 
 ### The confirmation before installing {#confirm}
 
-When you add from GitHub, add from a file, or install from a list you added, a confirmation dialog appears first. It shows:
+When you add from GitHub, add from a file, install from a list you added, or install an item marked Third-party, a confirmation dialog appears first. It shows:
 
 - The name, version (for an update, "current version → new version"), source, author, and ID
 - **Permissions**: what the extension is allowed to use. **Powerful permissions**, such as deleting files or communicating over the network, are marked and listed first. For an update, permissions the installed version didn't have are marked **New**
