@@ -18,6 +18,8 @@ How to install what you build into your own WhiteCanvas and run it. While develo
 | Put it in the profile folder | Place the `.wce` in `<profile>/extensions/` (skins: `<profile>/skins/`) and start the app | Installing or swapping several at once |
 | Install from the index | Press **Install** in **Browse** in the Extension panel | Anything listed in the index (to list yours, see [Distributing](/en/develop/distribute#publish)) |
 
+With **Add from file** and **Add from GitHub**, a [confirmation dialog](/en/guide/extensions#confirm) appears before installing. It shows the user the `permissions` in your manifest and whether the extension contains executables. Dev Installer and putting it in the profile folder don't show it.
+
 Installed `.wce` files are copied into the profile's `extensions/` folder (skins: `skins/`). On every startup the app compares the `.wce` files there with what's installed: **if the version differs, it unpacks the file again**, and if a `.wce` has disappeared, it uninstalls that extension.
 
 ### Add from GitHub {#github}
@@ -31,7 +33,7 @@ You can install extensions that aren't in the index straight from a GitHub repos
 
 Branch contents are packed into a `.wce` with the same rules as [the script](#local-build) (anything in [what to leave out](#wceignore) is skipped). **Nothing is built.** If the extension includes Native code, the executable must be committed to the repository (otherwise you get an error). Only public repositories are supported.
 
-Before installing, the app shows the name, version, source, permissions, and whether it includes an executable. It doesn't go through the official index, so its contents haven't been checked. Check the source repository before you install it.
+Before installing, the app shows a [confirmation](/en/guide/extensions#confirm) with the name, version, source, requested permissions, and whether it includes an executable. It doesn't go through the official index, so its contents haven't been checked. Check the source repository before you install it.
 
 Extensions installed from GitHub remember where they came from, so the app can check them for updates. For ones installed from a release, **Update** appears when there's a newer release version; for ones installed from a branch, when there's a newer commit (checked once a day at startup, and with the check-for-updates button in the Extension panel).
 

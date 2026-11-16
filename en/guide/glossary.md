@@ -118,7 +118,7 @@ A manifest field declaring other extensions this one builds on. In the Extension
 
 ### Permissions
 
-The kinds of APIs an extension uses, declared in the manifest's `permissions` (e.g. `media:read`, `tags:write`, `net:fetch`). Calling an API that requires a permission without declaring it results in an error. Currently, declared permissions are granted as-is when the extension is installed. → [Permission list](/en/reference/permissions)
+The kinds of APIs an extension uses, declared in the manifest's `permissions` (e.g. `media:read`, `tags:write`, `net:fetch`). Calling an API that requires a permission without declaring it results in an error. When installing from anywhere other than the official index, the user sees the permissions first ([the confirmation before installing](/en/guide/extensions#confirm)); once installed, the declared permissions are granted as-is. → [Permission list](/en/reference/permissions)
 
 ### MCP server
 

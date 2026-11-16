@@ -16,7 +16,7 @@ There are two ways. **If other people will use your extension, list it in the in
 |---|---|---|
 | Installing | One click from **Browse** in the app's Extension panel | Download the `.wce` and use **Add from file**, or use **Add from GitHub** with the repository URL |
 | Updates | When you release a new version, the app shows **Update** | Installed from GitHub: the app shows **Update**. Shared as a file: users reinstall it themselves |
-| Safety | The SHA-256 is checked after download. Extensions with Native code are marked | No check |
+| Safety | The SHA-256 is checked after download. Extensions with Native code are marked | No check. Before installing, users see the requested permissions and whether it contains Native code |
 | WhiteCanvas versions | The app picks the version that works on the user's WhiteCanvas | Users pick |
 | Your effort | Register once. After that, just push a tag | Build and upload a `.wce` for every version |
 
@@ -284,6 +284,11 @@ To share without listing it (for your own use, or for someone to try), [build a 
 |------------------|----------------------|
 | Send the `.wce` file | **Add from file** in the Extension panel |
 | Share the GitHub repository URL | **Add from GitHub** in the Extension panel ([details](/en/develop/local#github)) |
+| Publish your own list (`index.json`) and share its URL | Add the URL under Settings → Extension → **Extension lists**, then install from **Browse** ([details](/en/guide/extensions#lists)) |
+
+Whichever way you share it, users see a [confirmation dialog](/en/guide/extensions#confirm) before installing, showing the `permissions` in your manifest and whether it contains Native code.
+
+A list uses the same format as the [WhiteCanvas-registry README](https://github.com/WhiteCanvas-dev/WhiteCanvas-registry/blob/main/README.md). WhiteCanvas doesn't promote unofficial lists; whoever publishes a list is responsible for its contents and for keeping it running.
 
 Extensions shared as a file don't get updates from the app. Share new versions the same way. If people installed it from GitHub, publishing a new release (or committing to the branch, if you don't use releases) makes **Update** appear in their app.
 

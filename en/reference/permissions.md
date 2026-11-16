@@ -19,7 +19,9 @@ List permission names as strings in the manifest's `permissions`.
 }
 ```
 
-- Permissions are granted at install time exactly as declared in the manifest (there is currently no confirmation dialog at install)
+- Permissions are granted at install time exactly as declared in the manifest
+- When installing with Add from file, Add from GitHub, or from an unofficial list, users see the permissions first ([the confirmation before installing](/en/guide/extensions#confirm)). `media:delete`, `net:fetch`, `net:fetch:<host>`, `http:get`, `keychain:read`, `keychain:write`, `mcp:call`, and `ffmpeg:exec` are highlighted as powerful permissions. Declare only the permissions you need
+- For extensions in the official index, the permissions are shown on the details screen (no confirmation when installing)
 - Names are matched exactly (case-sensitive). Wildcards are only available in the host part of `net:fetch:<host>`
 - When you add or remove a permission, bump `version` and reinstall. Granted permissions are fixed at install time
 

@@ -16,7 +16,7 @@ const tpl = (name) => withBase(`/extension-template/${name}`)
 |---|---|---|
 | 入れ方 | アプリの Extension 欄 →「**探す**」から、ボタン 1 つで入る | `.wce` をダウンロードして **ファイルから追加**、またはリポジトリの URL で **GitHub から追加** |
 | 更新 | 新しい版を出すと、アプリに「**更新あり**」が出る | GitHub から入れたものは「**更新あり**」が出る。ファイルで渡したものは使う人が入れ直す |
-| 安全性 | ダウンロード後に SHA-256 を照合する。Native を含むものには印が出る | 照合しない |
+| 安全性 | ダウンロード後に SHA-256 を照合する。Native を含むものには印が出る | 照合しない。入れる前に、求める権限と Native を含むかの確認が出る |
 | 対応する WhiteCanvas | 使う人の WhiteCanvas で動く版を、アプリが選ぶ | 使う人が選ぶ |
 | あなたの手間 | 最初に 1 回だけ登録する。以後はタグを push するだけ | 版ごとに `.wce` を作って置く |
 
@@ -282,6 +282,11 @@ README は既定のブランチから読むので、直すだけで詳細画面�
 |-------|--------------|
 | `.wce` のファイルを渡す | Extension 欄の **ファイルから追加** |
 | GitHub のリポジトリの URL を伝える | Extension 欄の **GitHub から追加**（[詳しく](/develop/local#github)） |
+| 自分で一覧（`index.json`）を作って URL を伝える | 設定 → Extension →「**Extension の一覧**」で URL を足し、「探す」から入れる（[詳しく](/guide/extensions#lists)） |
+
+どの渡し方でも、使う人には入れる前に[確認のダイアログ](/guide/extensions#confirm)が出て、manifest の `permissions` と、Native を含むかどうかが見えます。
+
+一覧の形は [WhiteCanvas-registry の README](https://github.com/WhiteCanvas-dev/WhiteCanvas-registry/blob/main/README.ja.md) と同じです。WhiteCanvas は、公式以外の一覧を紹介しません。一覧の内容と続けるかどうかは、一覧を作った人の責任です。
 
 ファイルで渡した Extension には、アプリから更新が届きません。新しい版は、また同じ方法で渡します。GitHub から入れてもらった場合は、新しい Release を出す（Release を使わないならブランチにコミットする）と、使う人のアプリに「更新あり」が出ます。
 
