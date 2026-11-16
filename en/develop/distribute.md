@@ -20,13 +20,22 @@ There are two ways. **If other people will use your extension, list it in the in
 | WhiteCanvas versions | The app picks the version that works on the user's WhiteCanvas | Users pick |
 | Your effort | Register once. After that, just push a tag | Build and upload a `.wce` for every version |
 
-Distributing by hand suits extensions you don't list: ones for your own use, or builds you want someone to try.
+Distributing by hand suits extensions you don't list: ones for your own use, builds you want someone to try, or ones you sell.
 
 ## List it in the index (recommended) {#publish}
 
 This section shows how to get your extension or skin into **Browse** in WhiteCanvas's Extension panel. You **register your repository once** with the index ([WhiteCanvas-registry](https://github.com/WhiteCanvas-dev/WhiteCanvas-registry)). After that, every Release you create in your own repository shows up in the index as a new version.
 
 All official extensions are listed the same way ([real examples](#examples)).
+
+### What can be listed {#publish-free}
+
+The index lists only extensions and skins that **anyone can install and use for free**. The `.wce` in your Release must work without a purchase, a license key, or a subscription to unlock it.
+
+- **Fine**: a link for donations or sponsorship, paid support, and features that use the user's own account or API key for an outside service (such as an AI provider)
+- **Not listed**: extensions that are sold, or that need a purchase from you to work
+
+Selling extensions and skins is allowed by the [Terms of Use](/en/terms). Distribute the ones you sell [by hand](#manual).
 
 ### How it works {#publish-flow}
 
@@ -278,7 +287,7 @@ Minimal samples (`hello-ext`, `hello-native`, `skin-hello`) are in [WhiteCanvas-
 
 ## Distribute by hand {#manual}
 
-To share without listing it (for your own use, or for someone to try), [build a `.wce`](/en/develop/local#build) and hand it over, or share your GitHub repository.
+To share without listing it (for your own use, for someone to try, or to sell it), [build a `.wce`](/en/develop/local#build) and hand it over, or share your GitHub repository.
 
 | How you share it | How users install it |
 |------------------|----------------------|
