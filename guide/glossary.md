@@ -118,7 +118,7 @@ Extension が、ほかの Extension から呼び出せる API を公開する仕
 
 ### 権限
 
-Extension が使う API の種類を manifest の `permissions` で宣言したものです（例：`media:read`、`tags:write`、`net:fetch`）。権限が必要な API を、宣言せずに呼ぶとエラーになります。現在は、インストールした時点で宣言どおりの権限が与えられます。→ [権限一覧](/reference/permissions)
+Extension が使う API の種類を manifest の `permissions` で宣言したものです（例：`media:read`、`tags:write`、`net:fetch`）。権限が必要な API を、宣言せずに呼ぶとエラーになります。公式の一覧以外から入れるときは、入れる前に権限の一覧を見せて確かめてもらい（[入れる前の確認](/guide/extensions#confirm)）、入れると宣言どおりの権限が与えられます。→ [権限一覧](/reference/permissions)
 
 ### MCP サーバー
 

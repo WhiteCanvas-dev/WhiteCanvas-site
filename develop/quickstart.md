@@ -53,7 +53,7 @@ my-first-ext/
 | `id` | Extension の一意な ID。メタデータの保存先や Hook 名の名前空間にも使われます |
 | `version` | この Extension のバージョン。変更したら上げます |
 | `minAppVersion` | 動作に必要な WhiteCanvas の最低バージョン |
-| `permissions` | 使う API に必要な権限。`app.metadata.set` には `metadata:write` が要ります |
+| `permissions` | 使う API に必要な権限。`app.metadata.set` には `metadata:write` が要ります。入れる前の確認で利用者に見せます |
 | `hooks` | 購読する Hook の宣言（情報用。宣言していない Hook を登録すると警告が出ます） |
 | `locales` | 翻訳ファイル。JS より先に読み込まれます |
 | `searchFilters` | `app.metadata.set` で保存した値を `<token>:<値>` で検索できるようにする宣言 |
@@ -134,7 +134,7 @@ tar --format zip -cf ../my-first-ext.wce *
 ## 6. インストールして確認する
 
 1. アプリ左端のアイコンパネルで **Extension** のアイコンを押し、Extension 管理欄を開きます。
-2. **ファイルから追加** を押し、作った `my-first-ext.wce` を選びます。
+2. **ファイルから追加** を押し、作った `my-first-ext.wce` を選びます。確認のダイアログに名前・版・求める権限（`metadata:write`）が出るので、「**入れる**」を押します。
 3. 一覧に「My First Extension」が出れば、インストールと読み込みは完了です。
 4. グリッドのメディアを右クリックし、**My First: マークする** を選びます。通知センターに「マークしました」が出ます。
 5. 検索欄に `myfirst:yes` と入力すると、マークしたメディアだけが表示されます。

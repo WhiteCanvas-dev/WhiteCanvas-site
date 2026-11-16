@@ -53,7 +53,7 @@ my-first-ext/
 | `id` | The extension's unique ID. Also used to scope its metadata and hook names |
 | `version` | The extension's own version. Bump it whenever you change something |
 | `minAppVersion` | The oldest WhiteCanvas version it works with |
-| `permissions` | Permissions required by the APIs you use. `app.metadata.set` needs `metadata:write` |
+| `permissions` | Permissions required by the APIs you use. `app.metadata.set` needs `metadata:write`. Users see them in the confirmation before installing |
 | `hooks` | The hooks you subscribe to (informational; registering an undeclared hook logs a warning) |
 | `locales` | Translation files, loaded before your JS runs |
 | `searchFilters` | Makes values saved with `app.metadata.set` searchable as `<token>:<value>` |
@@ -134,7 +134,7 @@ See [Running Locally](/en/develop/local) for more.
 ## 6. Install and try it
 
 1. In the icon bar on the far left, click the **Extension** icon to open the extension manager.
-2. Click **Add from file** and choose `my-first-ext.wce`.
+2. Click **Add from file** and choose `my-first-ext.wce`. A confirmation dialog shows the name, version, and requested permissions (`metadata:write`); click **Install**.
 3. Once "My First Extension" appears in the list, it is installed and loaded.
 4. Right-click a media item in the grid and choose **My First: Mark**. A "Marked" notice appears in the notification center.
 5. Type `myfirst:yes` in the search bar to see only the marked media.

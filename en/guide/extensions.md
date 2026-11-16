@@ -29,21 +29,25 @@ You manage extensions in the Extension panel, which opens in the left panel when
 | [Install from the index](#browse) (recommended) | The extension is in the official index |
 | [Add from GitHub](#github) | The extension isn't in the index, but its author keeps it in a GitHub repository |
 | [Add from file](#file) | Someone gave you a `.wce` file |
+| [Add another list](#lists) | You want to browse a list published by someone other than WhiteCanvas |
+
+When you add from GitHub, add from a file, or install from a list you added (or an item marked Third-party in the index), a [confirmation dialog](#confirm) appears before installing.
 
 ### Install from the index (recommended) {#browse}
 
 1. Click **Browse** in the Extension panel.
 2. Choose the **Extensions** or **Skins** tab. You can filter by name or description.
-3. Click a row to open its details: the description (README), its versions, and any extensions it needs.
-4. Click **Install**.
+3. Click a row to open its details: the description (README), its versions, any extensions it needs, and the **permissions** it requests.
+4. Click **Install**. Items marked Official are installed right away, without the confirmation dialog.
 
 When you install from the index, the app checks that the downloaded file matches the index before installing it, and picks the version that works on your WhiteCanvas. Rows can carry these badges:
 
 | Badge | Meaning |
 |------|------|
 | Official | An official WhiteCanvas extension |
-| Third-party | Made by someone else. Its author is responsible for how it behaves and whether it's safe |
+| Third-party | Made by someone else. Its author is responsible for how it behaves and whether it's safe. A [confirmation dialog](#confirm) appears before installing |
 | Includes an executable | Runs part of its work in an executable (see [Safety](#safety)) |
+| The list's name | From a [list you added](#lists), not the official index |
 
 ### Add from GitHub {#github}
 
@@ -51,14 +55,39 @@ Extensions that aren't in the index can still be installed if the author keeps t
 
 1. Click **Add from GitHub** (the chain-link icon) to the right of the Extension panel heading.
 2. Enter the repository URL (`https://github.com/<owner>/<repository>`) and click **Add**.
-3. The app shows the name, version, source, permissions, and whether it includes an executable. Use the source link to open the GitHub page and check it.
+3. A [confirmation dialog](#confirm) appears. Use the source link to open the GitHub page and check it.
 4. Click **Install**.
 
 If the repository's releases have a `.wce`, the newest one that works with your WhiteCanvas is installed; if there are no releases, the repository's contents are installed. This doesn't go through the official index, so **its contents haven't been checked**. Only install extensions from authors you trust.
 
 ### Add from file {#file}
 
-If someone gave you a `.wce` file, click **Add from file** (the up-arrow icon) to the right of the Extension panel heading and pick the file. This doesn't go through the index, so its contents haven't been checked.
+If someone gave you a `.wce` file, click **Add from file** (the up-arrow icon) to the right of the Extension panel heading and pick the file. A [confirmation dialog](#confirm) appears; check it and click **Install**. This doesn't go through the index, so its contents haven't been checked.
+
+### Add another list {#lists}
+
+Besides the official index, you can add the URL of a list (`index.json`) that an author publishes. Its extensions then appear in **Browse** too.
+
+1. Open Settings → **Extension** and choose **Extension lists** at the top of the left column.
+2. Enter the list's URL (starting with `https://`) and, optionally, a name, then click **Add**.
+3. In **Browse**, the list's extensions appear after the official ones. Their rows carry the list's name as a badge.
+
+- Installing or updating from a list you added shows the [confirmation dialog](#confirm). **Update all** only updates extensions from the official index.
+- If an ID is also in the official index, only the official one is shown.
+- If a list can't be loaded, only that list is skipped, and **Browse** shows "Could not load the list "name"" at the top.
+- To stop using a list, click **Remove** on the same page. Extensions you installed from it stay installed.
+
+Extensions in lists you add are not reviewed by WhiteCanvas. Only add lists you trust.
+
+### The confirmation before installing {#confirm}
+
+When you add from GitHub, add from a file, install from a list you added, or install an item marked Third-party, a confirmation dialog appears first. It shows:
+
+- The name, version (for an update, "current version → new version"), source, author, and ID
+- **Permissions**: what the extension is allowed to use. **Powerful permissions**, such as deleting files or communicating over the network, are marked and listed first. For an update, permissions the installed version didn't have are marked **New**
+- **Contains executables**: a warning, shown only when it does (see [Safety](#safety))
+
+Check it and click **Install** (or **Update**) to install, or **Cancel** to stop. You can't install an extension with only some of its permissions. If you're not comfortable with what it requests, don't install it.
 
 ## Updates {#update}
 
@@ -93,7 +122,7 @@ Apply a skin to change the look and layout of a tab. WhiteCanvas doesn't bundle 
 ## Safety {#safety}
 
 - **From the official index**: The app checks that the downloaded file matches the index. Extensions with the **Third-party** badge were made by someone else.
-- **From GitHub or a file**: The contents haven't been checked. Check where it came from before installing it.
+- **From GitHub, a file, or a list you added**: The contents haven't been checked. Use the confirmation dialog to check where it came from and what permissions it requests before installing it.
 - **Extensions that include an executable**: The executable runs with your privileges on this PC, and WhiteCanvas can't restrict what it does. Only install ones whose author and source you trust.
 
 ## Related pages

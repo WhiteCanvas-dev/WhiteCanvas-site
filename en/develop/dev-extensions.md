@@ -1,6 +1,6 @@
 # Extensions for Development
 
-Extensions to install while you build extensions and skins. They aren't bundled with the app, so only people who build things need them.
+Extensions to install while you build extensions and skins. They aren't bundled with the app, so only people who build things need them (development builds install them automatically).
 
 ## WhiteCanvas DevTools {#devtools}
 
@@ -10,7 +10,7 @@ Developer tools for reinstalling what you build and looking at logs and the data
 
 ### Installing and opening it {#devtools-open}
 
-1. Like any other extension, install its `.wce` with **Add from file** (the distribution page is coming soon).
+1. In the Extension panel, open **Browse**, find `WhiteCanvas DevTools`, and click **Install** (it's in the official index).
 2. Once installed, a **DevTools** button (a circle with "!") appears in the tab bar. Press it to open DevTools in its own window.
 
 The DevTools window has these tabs:
@@ -38,6 +38,8 @@ The easiest way to reinstall while you develop. You don't need to build a `.wce`
 ::: tip Editing the source isn't enough
 An installed extension runs from a copy unpacked into the profile. Each time you edit your source, press **Install** again.
 :::
+
+Dev Installer doesn't show the [confirmation before installing](/en/guide/extensions#confirm) that other ways of installing show. Use it only for source folders you trust, such as your own.
 
 For other ways to install (Add from file, Add from GitHub, and so on), see [Running Locally](/en/develop/local#install).
 
