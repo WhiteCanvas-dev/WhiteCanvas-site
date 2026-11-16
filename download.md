@@ -8,11 +8,31 @@
 
 | プラットフォーム | ファイル |
 |----------------|--------|
-| Windows (x64) | `WhiteCanvas_x.x.x_x64-setup.exe` |
+| Windows 10 / 11（x64） | `WhiteCanvas-<版>-portable.zip` |
 
-## フォルダごと持ち運んで使う（ポータブルモード）
+WhiteCanvas は無料で使えます。仕事・商用でも使えます。使う前に [利用規約](/terms) をお読みください。
 
-1. `WhiteCanvas.exe` と同じフォルダに、空の `profiles` フォルダを作る
-2. `WhiteCanvas.exe` を起動する
+## インストール
 
-`profiles` フォルダがあると、ライブラリ（`.wclibrary`）・サムネイル・設定・Extension をすべてその中に保存します。フォルダごと USB ドライブや別の PC に移せます。`profiles` フォルダが無い場合は、OS のアプリデータ用フォルダに保存します。
+インストーラーはありません。ZIP を展開したフォルダが、そのまま WhiteCanvas です。
+
+1. `WhiteCanvas-<版>-portable.zip` を好きな場所に展開します。`WhiteCanvas` フォルダが 1 つできます。
+2. `WhiteCanvas` フォルダの中の `white-canvas.exe` を起動します。
+
+WebView2 ランタイムが入っていない PC では、起動時に案内が出ます（Windows 11 と、更新している Windows 10 には入っています）。
+
+## フォルダごと持ち運ぶ（ポータブル）
+
+展開したフォルダには `profiles` フォルダがあり、ライブラリ（`.wclibrary`）・サムネイル・設定・Extension をすべてその中に保存します。フォルダごと USB ドライブや別の PC に移せます。
+
+## 配布物に入っているもの
+
+| ファイル | 内容 |
+|---|---|
+| `white-canvas.exe` | WhiteCanvas 本体 |
+| `ffmpeg.exe` / `ffprobe.exe` | 動画の情報を読み、サムネイルを作るためのプログラム（FFmpeg。LGPL 2.1 以降）。WhiteCanvas とは別のプログラムで、`licenses/ffmpeg/` にライセンスとソースの入手先があります |
+| `TERMS.ja.md` / `TERMS.md` | [利用規約](/terms)（日本語 / 英語） |
+| `THIRD-PARTY-NOTICES.txt` | 本体が使っているライブラリの著作権表示とライセンス |
+| `profiles/` | データの置き場所 |
+
+同梱の ffmpeg は、WhiteCanvas に必要な機能だけでビルドしたものです。ビルドに使ったソースとスクリプトは [WhiteCanvas-ffmpeg](https://github.com/WhiteCanvas-dev/WhiteCanvas-ffmpeg/releases) の Release にあります。
