@@ -4,7 +4,7 @@
 
 ## Latest version
 
-Download it from [GitHub Releases](https://github.com/WhiteCanvas-dev/WhiteCanvas/releases).
+Download it from [GitHub Releases](https://github.com/WhiteCanvas-dev/WhiteCanvas-site/releases/latest).
 
 | Platform | File |
 |----------|------|
@@ -21,6 +21,27 @@ There is no installer. The folder you get by extracting the ZIP is WhiteCanvas i
 
 If the WebView2 Runtime is not installed, a message appears when you start it (Windows 11 and an up-to-date Windows 10 already have it).
 
+## Updating {#update}
+
+When it starts (once a day), WhiteCanvas checks for a new version and shows a notification if one is out.
+
+1. Choose **Open update** in the notification, or open **Settings → General** and go to **Updates**. The release notes are shown
+2. Press **Download**. WhiteCanvas checks that the downloaded file is genuine (signature) and not damaged (sha256)
+3. Press **Restart and update**. WhiteCanvas closes and starts again with the new version
+
+Your library, settings, thumbnails, and extensions (the `profiles` folder) stay as they are. If replacing the files fails, the previous version is restored. To stop the checks, turn off **Check for updates on startup** in the same place (**Check now** always works).
+
+### Updating by hand {#manual-update}
+
+If WhiteCanvas is in a folder it cannot write to, such as inside `C:\Program Files`, it cannot replace itself. Update by hand:
+
+1. Close WhiteCanvas (including viewer and other windows)
+2. Extract the new ZIP and copy the **contents** of its `WhiteCanvas` folder over your current `WhiteCanvas` folder
+
+::: warning Don't delete the folder and put a new one in its place
+Deleting your current `WhiteCanvas` folder also deletes the `profiles` folder inside it (your library, settings, and thumbnails). Always copy over it. The `profiles` folder in the ZIP is empty, so copying over doesn't remove your data.
+:::
+
 ## Carry it with you (portable)
 
 The extracted folder has a `profiles` folder, where WhiteCanvas keeps your library (`.wclibrary`), thumbnails, settings, and extensions. You can move the whole folder to a USB drive or another PC.
@@ -33,6 +54,7 @@ The extracted folder has a `profiles` folder, where WhiteCanvas keeps your libra
 | `ffmpeg.exe` / `ffprobe.exe` | Programs that read video information and make thumbnails (FFmpeg, LGPL 2.1 or later). They are separate from WhiteCanvas; their licenses and where to get their source are in `licenses/ffmpeg/` |
 | `TERMS.md` / `TERMS.ja.md` | The [Terms of Use](/en/terms) (English / Japanese) |
 | `THIRD-PARTY-NOTICES.txt` | Copyright notices and licenses of the libraries WhiteCanvas uses |
+| `dist.json` | The version and the list of files in the download (used when updating) |
 | `profiles/` | Where your data is kept |
 
 The bundled ffmpeg is built with only what WhiteCanvas needs. The sources and scripts used to build it are in the releases of [WhiteCanvas-ffmpeg](https://github.com/WhiteCanvas-dev/WhiteCanvas-ffmpeg/releases).
