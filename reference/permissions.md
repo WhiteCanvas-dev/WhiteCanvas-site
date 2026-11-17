@@ -29,11 +29,11 @@ manifest の `permissions` に権限名を文字列で並べます。
 
 | 権限 | 許可される API | 説明 |
 |------|---------------|------|
-| `media:read` | `app.media.list` / `search` / `get` / `getFilePath` / `groupBy` / `computeHash`、`app.thumb.getStatus`、`app.image.readExif`、`app.aiMeta.readChunk`、`app.meta.extractImage` / `extractVideo`（非推奨） | メディアの一覧・検索・取得、ファイルパスや EXIF・PNG チャンクの読み取り |
+| `media:read` | `app.media.list` / `search` / `get` / `getFilePath` / `groupBy` / `computeHash`、`app.thumb.getStatus`、`app.image.readExif`、`app.aiMeta.readChunk` / `get`、`app.meta.extractImage` / `extractVideo`（非推奨） | メディアの一覧・検索・取得、ファイルパスや EXIF・PNG チャンクの読み取り |
 | `media:write` | `app.media.setRating` / `setMemo` / `setDuration` / `saveVideoDetail`、`app.image.saveDetail`、`app.aiMeta.save`、`app.search.setPrompt`、`app.webBookmark.register` / `refetchMeta` | メディアの属性・詳細情報・AI プロンプトの書き込み、Web ブックマークの登録 |
 | `media:delete` | `app.media.delete` | メディアの削除（アプリ内のゴミ箱への移動、または実ファイルごとの完全な削除） |
 | `tags:write` | `app.tags.add` / `remove` | タグの付与・解除 |
-| `metadata:write` | `app.metadata.set` / `remove` | メタデータ（キーと値）の書き込み・削除。読み取りの `app.metadata.get` は権限不要 |
+| `metadata:write` | `app.metadata.set` / `remove` / `removeAll` | メタデータ（キーと値）の書き込み・削除。読み取りの `app.metadata.get` は権限不要 |
 | `thumb:write` | `app.thumb.generate` / `generatePending` / `generateCore` / `generateFromUrl` / `forceRegenerate` / `deleteFrames` / `getFrameDir` / `writeFile` / `fileExists` / `readFile`、`app.spriteQueue.add`、`app.contactSheetQueue.add` | サムネイルの生成・再生成、フレームキャッシュの読み書き、生成キューへの追加 |
 | `ffmpeg:exec` | `app.ffmpeg.exec`、`app.ffmpeg.extractFrames`（非推奨） | アプリ同梱の ffmpeg / ffprobe の実行 |
 | `http:get` | `app.http.get`、`app.thumb.generateFromUrl`（`thumb:write` も必要） | 外部への HTTP GET |

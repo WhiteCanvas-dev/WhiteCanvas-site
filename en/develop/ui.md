@@ -11,7 +11,7 @@ For the arguments and return values of each API, see [JS API](/en/reference/api)
 | Context menu | Actions on the selected media | [`app.ui.addContextMenuItem`](/en/reference/api#app-ui-addcontextmenuitem) |
 | Left side panel | Small UI that stays next to the list (trees, chat, etc.) | [Nav item](#nav-items) + [`app.ui.registerSidePanel`](/en/reference/api#app-ui-registersidepanel) / `setSidePanelHtml` |
 | Modal | Asking for confirmation or input on the spot | [`app.ui.showModal`](/en/reference/api#app-ui-showmodal) |
-| Right panel / viewer detail panel | Per-media information | `app.metadata.set(..., { isHtml: true })` ([Storing Data](/en/develop/data-storage#right-panel)) |
+| Right panel / viewer detail panel | Per-media information | Return it from the `metadata-panel` hook; save small HTML with `app.metadata.set(..., { isHtml: true })` ([Storing Data](/en/develop/data-storage#right-panel)) |
 | Preview corners | Badges that show a state | [`app.ui.setPreviewOverlay`](/en/reference/api#app-ui-setpreviewoverlay) |
 | Page tab | Screens that need width and height (comparing items side by side, viewing results as a table, etc.) | [Page tabs](#page-tabs) |
 | Notification center | Progress and results of long-running work | [Notifications](#notifications) |

@@ -158,7 +158,7 @@ DevTools の **Dev Installer** を使うと、ZIP にしなくてもソースの
 ## 次のステップ
 
 - 複数選択したときに 1 回だけ処理したい → `addContextMenuItem` の `batchActionHook`（[JS API 一覧](/reference/api#app-ui-addcontextmenuitem)）
-- 右パネルに独自の欄を出したい → `app.metadata.set(..., { isHtml: true })`（[データの保存](/develop/data-storage)）
+- 右パネルに独自の欄を出したい → `metadata-panel` Hook（小さな HTML は `app.metadata.set(..., { isHtml: true })`。[データの保存](/develop/data-storage#right-panel)）
 - 設定画面を付けたい → manifest の `settings`（[データの保存](/develop/data-storage#設定)）
 - イベントへの反応や割り込みを詳しく知りたい → [Hook の仕組み](/develop/hooks)
 - もう少し大きな例を見たい → [サンプル集](https://github.com/WhiteCanvas-dev/WhiteCanvas-samples) の `hello-ext`（バッジ表示・設定・公開 API まで含むサンプル）

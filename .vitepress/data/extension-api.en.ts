@@ -34,7 +34,7 @@ export const en: CatalogTranslation = {
 
   namespaces: {
     media: { summary: 'Search and retrieve media, and write attributes such as rating and memo' },
-    metadata: { summary: 'Extension-scoped key-value metadata, also used to render HTML in the right panel' },
+    metadata: { summary: 'Extension-scoped key-value metadata, also used to render small pieces of HTML in the right panel' },
     tags: { summary: 'List, assign, and remove tags' },
     search: { summary: 'Control the search bar, filter pills, and suggestions' },
     extSearchText: { summary: 'Add extension-provided text to full-text search' },
@@ -54,7 +54,7 @@ export const en: CatalogTranslation = {
     queue: { summary: 'Generation queues for sprites and contact sheets' },
     ffmpeg: { summary: 'Run the bundled ffmpeg / ffprobe' },
     image: { summary: 'Image EXIF and dimensions' },
-    aiMeta: { summary: 'Metadata for AI-generated images (reading PNG chunks and saving in a unified schema)' },
+    aiMeta: { summary: 'Metadata for AI-generated images (reading PNG chunks; saving to and reading back from a unified schema)' },
     archive: { summary: 'Archive (ZIP / 7Z / RAR) entries and virtual expansion' },
     webBookmark: { summary: 'Web bookmarks (register URLs as media)' },
     source: { summary: 'Read sources (watched folders) and core settings' },
@@ -116,7 +116,7 @@ app.media.delete(ids, { permanent: true })  // Delete permanently`,
 
     // app.metadata
     'app.metadata.set(mediaId, key, value, opts?)': {
-      summary: 'Writes a key-value pair to a media item. The `ext:<id>` namespace is added automatically. With `isHtml: true`, the value is rendered as an HTML section in the right panel and the viewer.',
+      summary: 'Writes a key-value pair to a media item. The `ext:<id>` namespace is added automatically. With `isHtml: true`, the value is rendered as an HTML section in the right panel and the viewer. Large HTML that can be rebuilt from saved data should not be saved; return it from the `metadata-panel` hook instead.',
       example: `app.metadata.set(mediaId, 'views', '12,345')
 
 // Show as HTML in the right panel
@@ -127,6 +127,15 @@ app.metadata.set(mediaId, 'panel', '<div class="info">12,345 views</div>', { isH
     },
     'app.metadata.remove(mediaId, key)': {
       summary: 'Deletes a key-value pair, returning it to the unset state.',
+    },
+    'app.metadata.removeAll(key)': {
+      summary: 'Deletes the rows for that key in your own namespace from every media item. It returns right away and the core deletes them in the background, a few at a time (continuing on the next launch if the app is closed midway), so asking once is enough. Use it to clean up a key you no longer save.',
+      example: `// Clean up, once, the panel HTML an earlier version saved per media item
+app.hooks.register('app-started', () => {
+  if (app.storage.get('legacy_panel_removed') === '1') return
+  app.metadata.removeAll('panel')
+  app.storage.set('legacy_panel_removed', '1')
+})`,
     },
 
     // app.tags
@@ -446,6 +455,14 @@ app.hooks.register('my-ext:open-result', () => app.tabs.openPage('main'))`,
     'app.aiMeta.save(mediaId, data, generator?)': {
       summary: 'Saves prompts, model, and generation parameters in a unified schema. Used by searches such as `model:`.',
     },
+    'app.aiMeta.get(mediaId)': {
+      summary: 'Returns what `app.aiMeta.save` saved: the object you passed to `save` (missing values are null) plus `generator`. The store is shared by AI metadata extensions, so check `generator` to see whether the data is yours. Use it to build right-panel HTML in the `metadata-panel` hook instead of saving the HTML.',
+      example: `app.hooks.register('metadata-panel', p => {
+  const meta = app.aiMeta.get(p.mediaId)
+  if (!meta || meta.generator !== 'a1111') return null // show only what you saved
+  return { html: buildPanelHtml(meta) }
+})`,
+    },
 
     // app.archive
     'app.archive.listEntries(mediaId)': {
@@ -530,6 +547,7 @@ app.hooks.register('my-ext:open-result', () => app.tabs.openPage('main'))`,
     'tag-list-filter': { summary: 'Modifies the list of tag candidates.', returns: 'Return { candidates } to replace the candidates' },
     'selection-changed': { summary: 'When the selection in the list changes.' },
     'media-focused': { summary: 'When focus moves to a single item in the right panel or the viewer. The starting point for drawing preview overlays.' },
+    'metadata-panel': { summary: 'Fires every time the right panel or the detail panel of the viewer fetches the information of a media item (also for `api.media.getMetadata` in a skin). Build views that can be recreated from saved data here and return them, instead of saving them per media item with `app.metadata.set`. Sent to all subscribed extensions at once; the core waits up to 3 seconds in total. It runs on every open, so do not read files or make network requests.', returns: 'Return { html } or { fields: [{ key, value, isHtml? }] } to show it in your section; null if there is nothing to show' },
     'panel-action': { summary: 'Interaction with `[data-action]` in side panel HTML.' },
     'preview-action': { summary: 'Interaction with `[data-action]` in right panel HTML (setPreview / ext_panels).' },
     'modal-action': { summary: 'Interaction with `[data-action]` in modal HTML.' },

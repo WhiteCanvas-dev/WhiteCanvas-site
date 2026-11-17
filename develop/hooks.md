@@ -53,7 +53,7 @@ app.settings.onChange(function () {
 | 種類 | 実行のされ方 | 戻り値 | 主な Hook |
 |------|------------|--------|----------|
 | **通知型** | 購読している全 Extension に同時に届く | 無視される | `media-indexed`・`media-deleted`・`app-started`・`media-focused`・`panel-action` など |
-| **収集型** | 1 つずつ順に呼び、戻り値を集める | コアが集めて使う | `media-import-tag`（`{ tags }`）・`web-bookmark:thumbnail-fallback`（`{ candidates }`） |
+| **収集型** | 1 つずつ順に呼び、戻り値を集める（`metadata-panel` だけは全 Extension に同時に送る） | コアが集めて使う | `media-import-tag`（`{ tags }`）・`web-bookmark:thumbnail-fallback`（`{ candidates }`）・`metadata-panel`（`{ html }` / `{ fields }`） |
 | **割り込み型** | 1 つずつ順に呼ぶ。どれかが `false` を返すとそこで中断 | `false` で処理を止める | `tag-assign-pre`（タグの付与を拒否）・`viewer-open`（内蔵ビューアーを開かせない） |
 | **パイプライン型** | 1 つずつ順に呼び、戻り値を次のハンドラに渡す | 次の入力になる | `tag-list-filter`（タグ候補の絞り込み） |
 | **自分宛て** | 対象の Extension にだけ届く | 無視される | `settings-changed` |
@@ -65,6 +65,7 @@ app.settings.onChange(function () {
 - 各 Extension は自分専用のスレッドで動きます。**同じ Extension のハンドラは 1 つずつ順に**実行されます。
 - 通知型は、購読しているすべての Extension に同時に送られます。Extension 同士の実行順は決まっていません。
 - 収集型・割り込み型・パイプライン型は、購読している Extension を 1 つずつ順に呼びます。
+- 収集型のうち `metadata-panel` は例外で、画面を開くたびに呼ぶため、購読しているすべての Extension に同時に送ります。
 
 ::: warning Extension 間の順序に依存しない
 manifest の `dependsOn` は、依存先が無効・未インストールのときに警告を出すための宣言です。現在の実装では、`dependsOn` によって Hook の実行順は変わりません。「別の Extension が先に保存したデータを読む」ような処理を Hook の順番に頼って組まないでください。データを受け渡したいときは、相手が公開した API を `app.ext.call` で呼びます（[Extension 間の呼び出し](/develop/extension-calls)）。
@@ -76,6 +77,7 @@ manifest の `dependsOn` は、依存先が無効・未インストールのと�
 
 | Hook | 待ち時間の目安 |
 |------|-------------|
+| `metadata-panel` | 全体で 3 秒（Extension ごとではなく、全員の応答をまとめて待つ時間） |
 | `app-started`・`app-quit`・`settings-changed`・`locale-changed`・`tag-assign-pre`・`tag-list-filter`・`viewer-open` | 5 秒 |
 | 画面の操作から発火するもの（`selection-changed`・`media-focused`・`panel-action`・`preview-action`・`modal-action` など） | 10 秒 |
 | `media-indexed`・`media-import-tag` などメディア系 | 30〜60 秒 |
@@ -120,6 +122,20 @@ app.hooks.register('media-import-tag', function (p) {
 ::: tip
 `media-import-tag` はフルスキャン（起動時のスキャンを含む）で取り込んだときに発火します。フォルダ監視で取り込んだときや、書庫のバーチャル展開では発火しません。どの経路でも処理したいときは `media-indexed` を使い、ハンドラ内で `app.tags.add` を呼びます。
 :::
+
+### 右パネルの表示を開かれたときに作る（収集型） {#metadata-panel}
+
+`metadata-panel` は、右パネルやビューアーの詳細パネルがメディアの情報を取るたびに `{ mediaId, mediaType }` で呼ばれます。`{ html }` か `{ fields: [{ key, value, isHtml? }] }` を返すと、自分のセクションに出ます。保存済みのデータから作り直せる表示は、`app.metadata.set(..., { isHtml: true })` で 1 枚ごとに保存せず、ここで返します（保存すると DB が膨らみます）。
+
+```js
+app.hooks.register('metadata-panel', function (p) {
+  var score = app.metadata.get(p.mediaId, 'score');    // 取り込みのときに保存しておいた値
+  if (score == null) return null;                      // 出すものが無いメディアには null
+  return { html: '<div class="my-score">スコア <b>' + score + '</b></div>' };
+});
+```
+
+開くたびに呼ばれ、待ってもらえるのは全体で 3 秒までです。ファイルの読み取りや通信はせず、保存済みのデータを読んで組み立てるだけにします。戻り値の形と使い分けは [データの保存](/develop/data-storage#metadata-panel) を参照してください。
 
 ### タグ候補を絞り込む（パイプライン型）
 

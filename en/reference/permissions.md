@@ -29,11 +29,11 @@ List permission names as strings in the manifest's `permissions`.
 
 | Permission | APIs it unlocks | Description |
 |------------|-----------------|-------------|
-| `media:read` | `app.media.list` / `search` / `get` / `getFilePath` / `groupBy` / `computeHash`, `app.thumb.getStatus`, `app.image.readExif`, `app.aiMeta.readChunk`, `app.meta.extractImage` / `extractVideo` (deprecated) | Listing, searching, and fetching media; reading file paths, EXIF, and PNG chunks |
+| `media:read` | `app.media.list` / `search` / `get` / `getFilePath` / `groupBy` / `computeHash`, `app.thumb.getStatus`, `app.image.readExif`, `app.aiMeta.readChunk` / `get`, `app.meta.extractImage` / `extractVideo` (deprecated) | Listing, searching, and fetching media; reading file paths, EXIF, and PNG chunks |
 | `media:write` | `app.media.setRating` / `setMemo` / `setDuration` / `saveVideoDetail`, `app.image.saveDetail`, `app.aiMeta.save`, `app.search.setPrompt`, `app.webBookmark.register` / `refetchMeta` | Writing media attributes, details, and AI prompts; registering web bookmarks |
 | `media:delete` | `app.media.delete` | Deleting media (moving it to the in-app trash, or permanently deleting the actual files) |
 | `tags:write` | `app.tags.add` / `remove` | Adding and removing tags |
-| `metadata:write` | `app.metadata.set` / `remove` | Writing and deleting key-value metadata. Reading with `app.metadata.get` needs no permission |
+| `metadata:write` | `app.metadata.set` / `remove` / `removeAll` | Writing and deleting key-value metadata. Reading with `app.metadata.get` needs no permission |
 | `thumb:write` | `app.thumb.generate` / `generatePending` / `generateCore` / `generateFromUrl` / `forceRegenerate` / `deleteFrames` / `getFrameDir` / `writeFile` / `fileExists` / `readFile`, `app.spriteQueue.add`, `app.contactSheetQueue.add` | Generating and regenerating thumbnails, reading and writing the frame cache, adding to generation queues |
 | `ffmpeg:exec` | `app.ffmpeg.exec`, `app.ffmpeg.extractFrames` (deprecated) | Running the ffmpeg / ffprobe bundled with the app |
 | `http:get` | `app.http.get`, `app.thumb.generateFromUrl` (also needs `thumb:write`) | External HTTP GET |

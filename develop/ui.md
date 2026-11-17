@@ -11,7 +11,7 @@ Extension はコアの画面に、メニュー・パネル・タブ・通知な�
 | 右クリックメニュー | 選んだメディアに対する操作 | [`app.ui.addContextMenuItem`](/reference/api#app-ui-addcontextmenuitem) |
 | 左のサイドパネル | 一覧の横に常に出しておく小さな UI（ツリー・チャットなど） | [ナビ項目](#nav-items) + [`app.ui.registerSidePanel`](/reference/api#app-ui-registersidepanel) / `setSidePanelHtml` |
 | モーダル | 確認・入力をその場で受け取る | [`app.ui.showModal`](/reference/api#app-ui-showmodal) |
-| 右パネル・ビューアーの詳細パネル | メディアごとの情報を出す | `app.metadata.set(..., { isHtml: true })`（[データの保存](/develop/data-storage#right-panel)） |
+| 右パネル・ビューアーの詳細パネル | メディアごとの情報を出す | `metadata-panel` Hook で返す。小さな HTML は `app.metadata.set(..., { isHtml: true })` で保存（[データの保存](/develop/data-storage#right-panel)） |
 | プレビューの四隅 | 状態を表すバッジ | [`app.ui.setPreviewOverlay`](/reference/api#app-ui-setpreviewoverlay) |
 | ページタブ | 幅と高さが要る画面（一覧を並べて見比べる・結果を表で見る など） | [ページタブ](#page-tabs) |
 | 通知センター | 時間のかかる処理の進み具合と結果 | [通知](#notifications) |

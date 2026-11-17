@@ -4,7 +4,7 @@ Extension がデータを保存する場所は、用途によって分かれて�
 
 | 保存先 | 単位 | 主な用途 | 権限 |
 |-------|------|---------|------|
-| [メタデータ](#メタデータ)（`app.metadata`） | メディアごとのキーと値 | 処理済みフラグ・評価・右パネルに出す HTML | 書き込みに `metadata:write`（読み取りは不要） |
+| [メタデータ](#メタデータ)（`app.metadata`） | メディアごとのキーと値 | 処理済みフラグ・評価・右パネルに出す小さな HTML | 書き込みに `metadata:write`（読み取りは不要） |
 | [ストレージ](#ストレージ)（`app.storage`） | Extension ごとのキーと値 | 最後に使った状態・キャッシュ・内部の管理情報 | 不要 |
 | [設定](#設定)（manifest の `settings`） | Extension ごとの設定値 | ユーザーが設定画面で変える値 | 不要 |
 | [機密情報](#機密情報)（`type: "secret"` / `app.keychain`） | Extension ごとの値 | API キー・トークン | `app.keychain` を直接使うときのみ必要 |
@@ -18,7 +18,9 @@ Extension がデータを保存する場所は、用途によって分かれて�
 メディア 1 件ごとに持つ値？
   ├─ YES → メタデータ（app.metadata）
   │         検索で絞り込みたい → manifest の searchFilters も宣言
-  │         右パネルに表示したい → isHtml: true で保存
+  │         右パネルに表示したい
+  │           保存済みのデータから作り直せる表示 → 保存しない（metadata-panel Hook で返す）
+  │           ボタンなどの小さな HTML → isHtml: true で保存
   └─ NO  → Extension 全体で 1 つの値 → ストレージ（app.storage）
 大きなファイル（モデル・バイナリ）？
   └─ YES → Native Runtime の dataDir
@@ -33,11 +35,29 @@ Extension がデータを保存する場所は、用途によって分かれて�
 app.metadata.set(mediaId, 'ocr_done', '1');    // 書き込み（値は文字列になる）
 app.metadata.get(mediaId, 'ocr_done');         // → '1'。無ければ null（権限不要）
 app.metadata.remove(mediaId, 'ocr_done');      // 行ごと削除して「未設定」に戻す
+app.metadata.removeAll('ocr_done');            // このキーの行を、すべてのメディアから消す（下記）
 ```
 
 - 値は文字列で保存されます。数値や真偽値も文字列になります。
 - キーは `snake_case` を推奨します。
 - Extension をアンインストールすると、その Extension のメタデータはすべて削除されます。
+
+### キーをまとめて消す（`removeAll`） {#remove-all}
+
+`app.metadata.removeAll(key)` は、自分のそのキーの行を**すべてのメディアから**消します（権限 `metadata:write`）。保存をやめたキーの片付けに使います。
+
+```js
+// 前の版が 1 枚ごとに保存していたパネルの HTML を、1 回だけ片付ける
+app.hooks.register('app-started', function () {
+  if (app.storage.get('legacy_panel_removed') === '1') return;
+  app.metadata.removeAll('panel');
+  app.storage.set('legacy_panel_removed', '1');   // 済みの印。次の起動からは頼まない
+});
+```
+
+- 呼び出しはすぐ返り、アプリが裏で少しずつ消します。消している間もアプリは使えます。
+- 途中でアプリを閉じても、次の起動で続きから消します。**頼むのは 1 回で十分**なので、上のように `app.storage` に済みの印を置きます。
+- 大きな値の行は、HDD に置いた DB では 1 行に 20ms 前後かかります。数万行あると、終わるまでに数十分かかります。
 
 ### 検索できるようにする（`searchFilters`）
 
@@ -59,23 +79,92 @@ app.metadata.set(mediaId, 'evaluation', 'positive');   // → 検索欄で eval:
 
 他の Extension と同じ `token` を宣言することはできます。そのときは、検索がどの Extension の値でも引きます（候補にも 1 つにまとまって出ます）。Web サイトのアダプターが共有する `site:` の決まりは [Web サイトに対応する](/develop/web-sites#rules) を参照してください。
 
-### 右パネルに表示する（`isHtml: true`） {#right-panel}
+### 右パネルに表示する {#right-panel}
 
-::: tip
-ここで保存した HTML は表示前に無害化されます（`<script>` やイベント属性は落ち、`<style>` と `data-*` は残る）。クリックは `preview-action` Hook で受け取ります。
+右パネルとビューアーの詳細パネルには、Extension ごとのセクションを HTML で出せます。セクションの見出しは manifest の `name` です。出し方は 2 つあり、中身で使い分けます。
+
+| 中身 | 出し方 |
+|------|--------|
+| 保存済みのデータから作り直せる表示（一覧・表・バッジなど。大きくなりやすい） | **保存しない**。[`metadata-panel` Hook](#metadata-panel) で、開かれたときに組み立てて返す |
+| ボタンや一言の注記のような小さな HTML（1KB 程度まで）・作り直す元が無いもの | [`app.metadata.set(..., { isHtml: true })`](#is-html) で保存する |
+
+::: warning 大きな HTML は保存しない
+保存した値は、メディア 1 件ごとに DB に残ります。同梱の `ai-meta-a1111` は、以前はプロンプトのパネルの HTML を 1 枚ごとに保存していて、1 枚あたり約 36KB（元のプロンプトの約 19 倍）ありました。16 万枚のライブラリでは 10GB を超える計算です。いまは元のデータだけを保存し、HTML は開かれたときに作っています。
 :::
 
-`{ isHtml: true }` を付けて保存した値は、右パネルとビューアーの詳細パネルに、Extension ごとのセクションとして HTML で表示されます。セクションの見出しは manifest の `name` です。
+::: tip
+どちらの HTML も、表示前に無害化されます（`<script>` やイベント属性は落ち、`<style>` と `data-*` は残る）。クリックは `preview-action` Hook で受け取ります。
+:::
+
+#### 開かれたときに作る（`metadata-panel` Hook） {#metadata-panel}
+
+`metadata-panel` は、右パネルやビューアーの詳細パネルがメディアの情報を取るたびに呼ばれる Hook です。`{ html }` か `{ fields: [...] }` を返すと、自分のセクションに出ます。取り込みのときは元のデータだけを保存しておき、ここで HTML にします。
 
 ```js
-app.metadata.set(mediaId, 'summary_panel',
-  '<div class="my-panel"><p>解析済み</p></div>',
+// manifest: "hooks": ["media-indexed", "metadata-panel"], "permissions": ["metadata:write"]
+
+// 取り込みのとき: 元の値だけを保存する（小さい）
+app.hooks.register('media-indexed', function (p) {
+  var colors = extractPalette(p.mediaId);              // 自分の解析。例: ['#aa3311', '#224466']
+  app.metadata.set(p.mediaId, 'palette', JSON.stringify(colors));
+});
+
+// 開かれたとき: 保存済みの値から HTML を組み立てて返す（保存しない）
+app.hooks.register('metadata-panel', function (p) {    // p: { mediaId, mediaType }
+  var saved = app.metadata.get(p.mediaId, 'palette');
+  if (!saved) return null;                             // 出すものが無いメディアには null
+  var chips = JSON.parse(saved).map(function (c) {
+    return '<span class="my-chip" style="background:' + c + '"></span>';
+  }).join('');
+  // 保存済みの値と同じキーで返すと、その値（JSON の文字列）の代わりにこの HTML が出る
+  return { fields: [{ key: 'palette', value: '<div class="my-palette">' + chips + '</div>', isHtml: true }] };
+});
+```
+
+| 戻り値 | 出るもの |
+|--------|---------|
+| `{ html: '...' }` | HTML 1 つ（キー `panel` として扱われる） |
+| `{ fields: [{ key, value, isHtml? }] }` | キーごとの値。`isHtml: true` のものは HTML、それ以外は文字として出る |
+| `null`（または何も返さない） | 何も出さない |
+
+- **同じキーの保存済みの値は、返した値で置き換えて表示されます**（DB の値は変わりません）。保存する方式から移るとき、古い行が残っていても二重には出ません。
+- 保存済みの値が 1 つも無いメディアでも、値を返せばセクションが出ます。
+- どのメディアが開かれても呼ばれます。自分の対象でないメディアには、すぐ `null` を返してください。
+- 購読している Extension すべてに同時に送られ、アプリが待つのは全体で 3 秒までです。間に合わなかった Extension のセクションは、その回は出ません。**開くたびに呼ばれるので、ファイルの読み取りや通信はせず**、保存済みのデータを読んで組み立てるだけにします。
+- 表示のたびに作るので、HTML の作りや文言を直した版をインストールするだけで、取り込み済みのメディアの表示も変わります。`app.i18n.t()` の文言を入れれば、開いたときの表示言語になります。
+- Skin が `api.media.getMetadata` でメディアの情報を取ったときにも呼ばれます。
+
+AI 生成画像のメタデータを `app.aiMeta.save` で保存している Extension は、`app.aiMeta.get(mediaId)`（権限 `media:read`）で読み戻して作ります。保存先は AI メタの Extension で共用なので、`generator` で自分が保存したものかを確かめます（参考実装: 同梱の `ai-meta-a1111` / `ai-meta-comfyui`）。
+
+```js
+app.hooks.register('metadata-panel', function (p) {
+  if (p.mediaType !== 'image') return null;
+  var meta = app.aiMeta.get(p.mediaId);                  // save に渡した形 + generator。無ければ null
+  if (!meta || meta.generator !== 'a1111') return null;  // 自分が保存したものだけを出す
+  return { html: buildPromptHtml(meta) };                // meta.positivePrompt / meta.modelName / meta.seed など
+});
+```
+
+以前の版で HTML を保存していた Extension は、古い行を [`app.metadata.removeAll`](#remove-all) で片付けます。
+
+#### 保存して出す（`isHtml: true`） {#is-html}
+
+`{ isHtml: true }` を付けて保存した値も、同じセクションに HTML で表示されます。ボタンのような小さなものに使います。
+
+```js
+app.metadata.set(mediaId, 'refetch_button',
+  '<button type="button" class="my-btn" data-action="refetch">'
+  + '<span class="my-btn__ja">情報を取り直す</span><span class="my-btn__en">Refresh info</span></button>',
   { isHtml: true });
 ```
 
+#### セクションの中で使えるもの {#panel-features}
+
+次の決まりは、どちらの出し方の HTML にも同じように効きます。
+
 - 見た目は manifest の `panelStyle` で CSS ファイルとして持たせるのがおすすめです（[下記](#panel-style)）。HTML の中に `<style>` を書いても、そのセクションの中だけに適用されます（他の Extension やアプリの画面には漏れません）。
 - `data-action` 属性を付けた要素をクリックすると `preview-action` Hook が発火します。payload は `{ extensionId, mediaId, action, ... }` で、`mediaId` は押された欄のメディアです。Hook の処理が終わるとアプリが右パネルを読み直すので、Hook の中で `app.metadata.set` した値はすぐ表示に出ます。
-- 保存した HTML は、表示言語を切り替えても変わりません。文言は言語ごとに入れておき、CSS の `:lang()` で出し分けます（アプリが `<html lang>` を表示言語にそろえます）。
+- 保存した HTML は、表示言語を切り替えても変わりません。文言は言語ごとに入れておき、CSS の `:lang()` で出し分けます（アプリが `<html lang>` を表示言語にそろえます）。`metadata-panel` で返す HTML は開かれたときに作るので、`app.i18n.t()` の文言をそのまま入れられます。
 
 ```css
 .my-btn__ja:not(:lang(ja)) { display: none; }  /* 日本語以外では日本語を隠す */

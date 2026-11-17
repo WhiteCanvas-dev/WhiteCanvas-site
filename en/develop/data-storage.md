@@ -4,7 +4,7 @@ Where an extension should store data depends on what the data is for.
 
 | Store | Scope | Typical use | Permission |
 |-------|-------|-------------|------------|
-| [Metadata](#metadata) (`app.metadata`) | Key/value per media item | Processed flags, ratings, HTML shown in the right panel | `metadata:write` for writes (reads need none) |
+| [Metadata](#metadata) (`app.metadata`) | Key/value per media item | Processed flags, ratings, small pieces of HTML shown in the right panel | `metadata:write` for writes (reads need none) |
 | [Storage](#storage) (`app.storage`) | Key/value per extension | Last-used state, caches, internal bookkeeping | None |
 | [Settings](#settings) (manifest `settings`) | Setting values per extension | Values users change on the settings screen | None |
 | [Secrets](#secrets) (`type: "secret"` / `app.keychain`) | Values per extension | API keys and tokens | Only when using `app.keychain` directly |
@@ -18,7 +18,9 @@ Is it a value users change on the settings screen?
 Is it a value per media item?
   ├─ YES → metadata (app.metadata)
   │         Want to filter by it in search → also declare searchFilters in the manifest
-  │         Want to show it in the right panel → save it with isHtml: true
+  │         Want to show it in the right panel
+  │           A view that can be rebuilt from saved data → don't save it (return it from the metadata-panel hook)
+  │           Small HTML such as a button → save it with isHtml: true
   └─ NO  → one value for the whole extension → storage (app.storage)
 Is it a large file (model, binary)?
   └─ YES → the Native Runtime's dataDir
@@ -33,11 +35,29 @@ Is it a large file (model, binary)?
 app.metadata.set(mediaId, 'ocr_done', '1');    // Write (values are stored as strings)
 app.metadata.get(mediaId, 'ocr_done');         // → '1', or null if unset (no permission needed)
 app.metadata.remove(mediaId, 'ocr_done');      // Delete the entry, returning it to "unset"
+app.metadata.removeAll('ocr_done');            // Delete this key's rows from every media item (see below)
 ```
 
 - Values are stored as strings; numbers and booleans become strings too.
 - `snake_case` keys are recommended.
 - Uninstalling an extension deletes all of its metadata.
+
+### Deleting a key everywhere (`removeAll`) {#remove-all}
+
+`app.metadata.removeAll(key)` deletes your rows for that key from **every media item** (permission `metadata:write`). Use it to clean up a key you no longer save.
+
+```js
+// Clean up, once, the panel HTML an earlier version saved per media item
+app.hooks.register('app-started', function () {
+  if (app.storage.get('legacy_panel_removed') === '1') return;
+  app.metadata.removeAll('panel');
+  app.storage.set('legacy_panel_removed', '1');   // Done marker; later launches don't ask again
+});
+```
+
+- The call returns right away and the app deletes the rows in the background, a few at a time. The app stays usable meanwhile.
+- If the app is closed midway, it continues on the next launch. **Asking once is enough**, so leave a done marker in `app.storage` as above.
+- Rows with large values take around 20 ms each when the database is on an HDD. With tens of thousands of rows, it takes tens of minutes to finish.
 
 ### Making values searchable (`searchFilters`)
 
@@ -59,23 +79,92 @@ A `token` may contain only letters, digits, `_`, and `-`. Core search keywords (
 
 You may declare the same `token` as another extension. Search then matches values from all of them (and the suggestions show it once). For the `site:` filter shared by website adapters, see [Supporting a Website](/en/develop/web-sites#rules).
 
-### Showing it in the right panel (`isHtml: true`) {#right-panel}
+### Showing it in the right panel {#right-panel}
 
-::: tip
-HTML saved this way is sanitized before display (`<script>` and event attributes are dropped; `<style>` and `data-*` stay). Clicks reach you through the `preview-action` hook.
+The right panel and the viewer's detail panel can show an HTML section per extension. The section heading is the manifest's `name`. There are two ways to fill it; pick one by what you show.
+
+| Content | How |
+|---------|-----|
+| A view that can be rebuilt from saved data (lists, tables, badges; these tend to get large) | **Don't save it.** Build it when the panel opens and return it from the [`metadata-panel` hook](#metadata-panel) |
+| Small HTML such as a button or a one-line note (up to about 1 KB), or something with no source to rebuild it from | Save it with [`app.metadata.set(..., { isHtml: true })`](#is-html) |
+
+::: warning Don't save large HTML
+A saved value stays in the database for every media item. The bundled `ai-meta-a1111` used to save its prompt panel's HTML per image: about 36 KB each, roughly 19 times the original prompt. For a library of 160,000 images that works out to more than 10 GB. It now saves only the source data and builds the HTML when the panel opens.
 :::
 
-Values saved with `{ isHtml: true }` are rendered as HTML in the right panel and the viewer's detail panel, in a section per extension. The section heading is the manifest's `name`.
+::: tip
+Either kind of HTML is sanitized before display (`<script>` and event attributes are dropped; `<style>` and `data-*` stay). Clicks reach you through the `preview-action` hook.
+:::
+
+#### Building it when the panel opens (`metadata-panel` hook) {#metadata-panel}
+
+`metadata-panel` is a hook called every time the right panel or the viewer's detail panel fetches a media item's information. Return `{ html }` or `{ fields: [...] }` and it appears in your section. At import time, save only the source data; turn it into HTML here.
 
 ```js
-app.metadata.set(mediaId, 'summary_panel',
-  '<div class="my-panel"><p>Analyzed</p></div>',
+// manifest: "hooks": ["media-indexed", "metadata-panel"], "permissions": ["metadata:write"]
+
+// At import time: save only the source value (small)
+app.hooks.register('media-indexed', function (p) {
+  var colors = extractPalette(p.mediaId);              // Your own analysis, e.g. ['#aa3311', '#224466']
+  app.metadata.set(p.mediaId, 'palette', JSON.stringify(colors));
+});
+
+// When the panel opens: build the HTML from the saved value and return it (nothing is saved)
+app.hooks.register('metadata-panel', function (p) {    // p: { mediaId, mediaType }
+  var saved = app.metadata.get(p.mediaId, 'palette');
+  if (!saved) return null;                             // null for media you have nothing to show for
+  var chips = JSON.parse(saved).map(function (c) {
+    return '<span class="my-chip" style="background:' + c + '"></span>';
+  }).join('');
+  // Returning the same key as a saved value shows this HTML in place of that value (the JSON string)
+  return { fields: [{ key: 'palette', value: '<div class="my-palette">' + chips + '</div>', isHtml: true }] };
+});
+```
+
+| Return value | What is shown |
+|--------------|---------------|
+| `{ html: '...' }` | One piece of HTML (treated as the key `panel`) |
+| `{ fields: [{ key, value, isHtml? }] }` | A value per key. Those with `isHtml: true` are rendered as HTML, the rest as text |
+| `null` (or nothing) | Nothing |
+
+- **A saved value with the same key is replaced in the display by the value you return** (the database isn't changed). When you move away from saving, leftover rows don't show up twice.
+- Your section appears whenever you return a value, even for media with no saved values at all.
+- The hook is called no matter which media item is opened. Return `null` right away for media that isn't yours.
+- It is sent to all subscribed extensions at once, and the app waits up to 3 seconds in total. An extension that doesn't answer in time has no section that time. **It runs on every open, so don't read files or make network requests**; just read your saved data and build the HTML.
+- Because the HTML is built on every display, installing a version with a new layout or wording changes how already-imported media looks. Use `app.i18n.t()` for the text and it follows the display language at the time the panel opens.
+- It is also called when a skin fetches a media item's information with `api.media.getMetadata`.
+
+An extension that saves AI image metadata with `app.aiMeta.save` reads it back with `app.aiMeta.get(mediaId)` (permission `media:read`). The store is shared by AI metadata extensions, so check `generator` to see whether the data is yours (reference implementations: the bundled `ai-meta-a1111` / `ai-meta-comfyui`).
+
+```js
+app.hooks.register('metadata-panel', function (p) {
+  if (p.mediaType !== 'image') return null;
+  var meta = app.aiMeta.get(p.mediaId);                  // What you passed to save, plus generator; null if nothing is saved
+  if (!meta || meta.generator !== 'a1111') return null;  // Show only what you saved
+  return { html: buildPromptHtml(meta) };                // meta.positivePrompt / meta.modelName / meta.seed, ...
+});
+```
+
+If an earlier version of your extension saved the HTML, clean up the old rows with [`app.metadata.removeAll`](#remove-all).
+
+#### Saving it (`isHtml: true`) {#is-html}
+
+Values saved with `{ isHtml: true }` are rendered as HTML in the same section. Use this for small things such as a button.
+
+```js
+app.metadata.set(mediaId, 'refetch_button',
+  '<button type="button" class="my-btn" data-action="refetch">'
+  + '<span class="my-btn__ja">情報を取り直す</span><span class="my-btn__en">Refresh info</span></button>',
   { isHtml: true });
 ```
 
+#### What you can use inside the section {#panel-features}
+
+The following applies to the HTML of both approaches.
+
 - The recommended way to style the section is a CSS file declared with the manifest's `panelStyle` ([below](#panel-style)). A `<style>` block inside the HTML also applies only within that section; it doesn't leak into other extensions or the app UI.
 - Clicking an element with a `data-action` attribute fires the `preview-action` hook. The payload is `{ extensionId, mediaId, action, ... }`, where `mediaId` is the media whose section was clicked. When your hook finishes, the app reloads the right panel, so values you `app.metadata.set` inside the hook show up right away.
-- Saved HTML doesn't change when the user switches the display language. Put the text in for each language and pick one with CSS `:lang()` (the app keeps `<html lang>` in sync with the display language).
+- Saved HTML doesn't change when the user switches the display language. Put the text in for each language and pick one with CSS `:lang()` (the app keeps `<html lang>` in sync with the display language). HTML returned from `metadata-panel` is built when the panel opens, so you can put `app.i18n.t()` text straight into it.
 
 ```css
 .my-btn__ja:not(:lang(ja)) { display: none; }  /* hide Japanese unless the language is Japanese */
