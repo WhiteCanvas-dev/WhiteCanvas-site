@@ -208,18 +208,21 @@ Register URLs of videos and web pages, from YouTube and other sites, in your lib
 
 Files you delete with "Move to trash" in the context menu or the `Delete` key are not removed right away; they go to WhiteCanvas's own trash first. Open "Trash" in the icon bar to see what is in it.
 
-- **Where files go**: A file is moved to the `.wc_trash` folder at the root of the drive it is on (for example `D:\Pictures\a.png` → `D:\.wc_trash\<ID>\a.png`). Files on a NAS go to the root of the shared folder (`\\NAS\share\.wc_trash\`). Because the file only moves within the same drive, even large videos are moved instantly.
+- **Where files go**: A file is moved into a per-profile folder inside the `.wc_trash` folder at the root of the drive it is on (for example `D:\Pictures\a.png` → `D:\.wc_trash\default_1a2b3c4d\<ID>\a.png`, where `default_1a2b3c4d` is the profile name followed by an 8-character ID). Files on a NAS go to the root of the shared folder (`\\NAS\share\.wc_trash\`). Because the file only moves within the same drive, even large videos are moved instantly.
 - **Free space**: Moving a file to the trash does not delete it, so the drive does not gain free space. Space is freed when the file is permanently deleted.
 - **Tags and other information**: While a file is in the trash, its tags, rating and metadata are kept. "Restore" puts the file back where it was, with all of its information.
 - **Automatic deletion**: Files are permanently deleted 30 days after they were moved to the trash (checked at startup and every 24 hours while the app is running). Change the number of days with "Auto-delete after days" in Settings → File management. Set it to 0 to turn automatic deletion off.
 - **Deleting right away**: Use "Delete permanently" or "Empty trash" in the trash view. Pressing `Shift` + `Delete` in the list deletes files immediately without going through the trash (you are always asked first).
 - **Archives and web bookmarks**: Images inside an archive (virtual media) go to the trash together with the archive. Web bookmarks have no file, so only the entry goes to the trash.
+- **When a drive is not connected**: If you start the app without an external drive or NAS connected, the trash for that drive is left as it is. While the drive is disconnected, its files can't be restored or permanently deleted (a notification tells you why), and automatic deletion skips them. Everything works again once the drive is reconnected.
+- **When a file with the same name exists at the original location**: The trashed file is not restored and nothing is overwritten. Rename or move one of the two files first.
 
 ::: warning About the `.wc_trash` folder
-- If you delete a folder inside `.wc_trash` in Explorer, the app treats that file as permanently deleted the next time it starts (it can no longer be restored).
+- If you delete a folder or file inside `.wc_trash` in Explorer, the app treats that file as permanently deleted the next time it starts (it can no longer be restored).
 - `.wc_trash` is never imported or watched. Even if a source is the root of a drive, the contents of the trash do not appear in the list.
-- On the same drive, files deleted in other profiles go to the same `.wc_trash`. Each profile's trash shows only the files deleted in that profile.
-- Before deleting a profile, empty the trash in that profile first. After the profile is gone, the files it deleted stay in `.wc_trash` and are not deleted automatically.
+- On the same drive, all profiles share the same `.wc_trash`, which is split into one folder per profile (the profile name followed by an 8-character ID). Each profile's trash shows only the files deleted in that profile.
+- When you delete a profile that still has files in its trash, the confirmation shows how many there are and an "Also delete the files in the trash" checkbox. Leave it checked and the profile's folder is deleted with the profile. If you clear the checkbox, or a drive was not connected at the time, the files stay in `.wc_trash`.
+- Folders left behind do not appear in any profile's trash and are not deleted automatically. The folder name tells you which profile they belonged to; delete them in Explorer if you no longer need them.
 :::
 
 ## Skins {#skins}
