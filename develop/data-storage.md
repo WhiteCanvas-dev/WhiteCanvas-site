@@ -153,7 +153,8 @@ app.hooks.register('metadata-panel', function (p) {
 
 ```js
 app.metadata.set(mediaId, 'refetch_button',
-  '<button class="my-btn" data-action="refetch">情報を取り直す</button>',
+  '<button type="button" class="my-btn" data-action="refetch">'
+  + '<span class="my-btn__ja">情報を取り直す</span><span class="my-btn__en">Refresh info</span></button>',
   { isHtml: true });
 ```
 
