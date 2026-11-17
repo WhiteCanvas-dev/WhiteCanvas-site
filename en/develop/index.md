@@ -9,7 +9,7 @@ For details on individual APIs and hooks, see the [JS API](/en/reference/api) an
 | Goal | Mechanism |
 |------|-----------|
 | Add items to the right-click menu | [`app.ui.addContextMenuItem`](/en/reference/api#app-ui-addcontextmenuitem) |
-| Show your own section in the right panel and the viewer's detail panel | `app.metadata.set(..., { isHtml: true })` ([Storing Data](/en/develop/data-storage)) |
+| Show your own section in the right panel and the viewer's detail panel | Return it from the `metadata-panel` hook; save small HTML with `app.metadata.set(..., { isHtml: true })` ([Storing Data](/en/develop/data-storage#right-panel)) |
 | Overlay a badge on a corner of the preview | [`app.ui.setPreviewOverlay`](/en/reference/api#app-ui-setpreviewoverlay) |
 | Add your own panel to the left side | `app.ui.registerNavItem` + `app.ui.registerSidePanel` ([Adding to the UI](/en/develop/ui#nav-items)) |
 | Open your own page that needs a large screen as a tab | `pages` in the manifest + `app.tabs.openPage` ([Page tabs](/en/develop/ui#page-tabs)) |
@@ -119,7 +119,7 @@ JS extensions run in QuickJS, a lightweight JavaScript engine that is completely
 | Direct file access | Purpose-specific APIs (such as `app.media.getFilePath`) or the [Native Runtime](/en/develop/runtimes) |
 | `import` / `require` | Not available. Keep your code in one file |
 
-HTML / SVG you hand over through `app.ui.*` or `isHtml: true` is sanitized before it enters the app's page. Elements such as `<script>` / `<iframe>` / `<form>`, event attributes like `onclick`, and `javascript:` URLs are dropped; presentational elements, form controls, `class` / `style` / `data-*`, `<style>`, and SVG shapes stay. Anything dropped is reported in the app's DevTools console as `[sanitizeExtHtml]`. Interaction is always delivered through hooks (`panel-action` / `modal-action` / `preview-action`), so there is never a reason to put scripts in your HTML.
+HTML / SVG you hand over through `app.ui.*`, `isHtml: true`, or the `metadata-panel` hook is sanitized before it enters the app's page. Elements such as `<script>` / `<iframe>` / `<form>`, event attributes like `onclick`, and `javascript:` URLs are dropped; presentational elements, form controls, `class` / `style` / `data-*`, `<style>`, and SVG shapes stay. Anything dropped is reported in the app's DevTools console as `[sanitizeExtHtml]`. Interaction is always delivered through hooks (`panel-action` / `modal-action` / `preview-action`), so there is never a reason to put scripts in your HTML.
 
 Every `app.*` call is **synchronous**. It returns the value directly rather than a Promise, so there is no need for `await`. On failure it throws an `Error`. There is no error-code property; check `e.message` if you need to tell errors apart.
 

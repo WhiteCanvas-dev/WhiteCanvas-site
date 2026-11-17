@@ -237,7 +237,7 @@ Save numbers as plain digits and choose how they are shown with `format`. They a
 
 ### `panelStyle`
 
-Specifies, as a relative path inside the extension, a CSS file applied to your own section that `app.metadata.set(..., { isHtml: true })` shows in the right panel and the viewer's detail panel.
+Specifies, as a relative path inside the extension, a CSS file applied to your own section in the right panel and the viewer's detail panel (both HTML returned from the `metadata-panel` hook and HTML saved with `app.metadata.set(..., { isHtml: true })`).
 
 ```json
 "panelStyle": "panel.css"

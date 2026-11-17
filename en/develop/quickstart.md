@@ -158,7 +158,7 @@ The **Dev Installer** in DevTools can reinstall straight from the source folder 
 ## Next steps
 
 - Handle a multi-selection in one call → `batchActionHook` on `addContextMenuItem` ([JS API](/en/reference/api#app-ui-addcontextmenuitem))
-- Show your own section in the right panel → `app.metadata.set(..., { isHtml: true })` ([Storing Data](/en/develop/data-storage))
+- Show your own section in the right panel → the `metadata-panel` hook (`app.metadata.set(..., { isHtml: true })` for small HTML; [Storing Data](/en/develop/data-storage#right-panel))
 - Add a settings screen → `settings` in the manifest ([Storing Data](/en/develop/data-storage#settings))
 - Learn more about reacting to and intercepting events → [How Hooks Work](/en/develop/hooks)
 - See a larger example → `hello-ext` from the [samples](https://github.com/WhiteCanvas-dev/WhiteCanvas-samples) (badges, settings, and a public API)

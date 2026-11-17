@@ -309,11 +309,11 @@ for (const key of [...apiUsage.keys()].sort()) {
 
 // ── Hook ─────────────────────────────────────────────────────
 
-// コアの Hook 発火は hook.rs の fire_notification / fire_scoped / fire_fanout_collect / fire_interceptor /
-// fire_pipeline のいずれかを通る（第 2 引数が Hook 名）。フロントエンド起点の Hook（selection-changed・
+// コアの Hook 発火は hook.rs の fire_notification / fire_scoped / fire_fanout_collect / fire_collect_by_extension /
+// fire_interceptor / fire_pipeline のいずれかを通る（第 2 引数が Hook 名）。フロントエンド起点の Hook（selection-changed・
 // media-focused・*-action）は Tauri コマンド fire_hook 経由で、Hook 名は呼び出し側の hookName にある。
 // 右クリックメニューの actionHook は Hook 名が変数なので文字列リテラルの抽出には掛からない
-const RUST_FIRE_RE = /\bfire_(?:notification|scoped|fanout_collect|interceptor|pipeline)\s*\(\s*[^,()]+,\s*"([^"]+)"/g
+const RUST_FIRE_RE = /\bfire_(?:notification|scoped|fanout_collect|collect_by_extension|interceptor|pipeline)\s*\(\s*[^,()]+,\s*"([^"]+)"/g
 const FRONT_FIRE_RE = /invoke\s*(?:<[^>]*>)?\s*\(\s*['"]fire_hook['"]\s*,\s*\{\s*hookName\s*:\s*['"`]([^'"`]+)['"`]/g
 
 const coreHooks = new Map() // Hook 名 → 発火箇所（相対パス）

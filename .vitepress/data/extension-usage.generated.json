@@ -1,5 +1,9 @@
 {
   "api": {
+    "app.aiMeta.get": [
+      "ai-meta-a1111",
+      "ai-meta-comfyui"
+    ],
     "app.aiMeta.readChunk": [
       "ai-meta-a1111",
       "ai-meta-comfyui"
@@ -103,6 +107,8 @@
       "web-bookmark"
     ],
     "app.image.readExif": [
+      "ai-meta-a1111",
+      "ai-meta-comfyui",
       "meta-image"
     ],
     "app.image.saveDetail": [
@@ -145,9 +151,11 @@
       "ai-tagger",
       "youtube.adapter"
     ],
-    "app.metadata.set": [
+    "app.metadata.removeAll": [
       "ai-meta-a1111",
-      "ai-meta-comfyui",
+      "ai-meta-comfyui"
+    ],
+    "app.metadata.set": [
       "ai-tagger",
       "web-image.adapter",
       "youtube.adapter"
@@ -213,10 +221,14 @@
     ],
     "app.storage.get": [
       "ai-chat",
+      "ai-meta-a1111",
+      "ai-meta-comfyui",
       "youtube.adapter"
     ],
     "app.storage.set": [
       "ai-chat",
+      "ai-meta-a1111",
+      "ai-meta-comfyui",
       "youtube.adapter"
     ],
     "app.tabs.openUrl": [
@@ -316,6 +328,8 @@
     ],
     "app-started": [
       "ai-chat",
+      "ai-meta-a1111",
+      "ai-meta-comfyui",
       "ai-tagger",
       "archive-zip",
       "folder-tree",
@@ -367,6 +381,10 @@
     "media:reindex": [
       "meta-video",
       "sprite-video"
+    ],
+    "metadata-panel": [
+      "ai-meta-a1111",
+      "ai-meta-comfyui"
     ],
     "modal-action": [
       "ai-tagger"

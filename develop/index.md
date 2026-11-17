@@ -9,7 +9,7 @@ WhiteCanvas は「コアは小さく、機能は Extension で足す」という
 | やりたいこと | 使う仕組み |
 |------------|-----------|
 | 右クリックメニューに項目を足す | [`app.ui.addContextMenuItem`](/reference/api#app-ui-addcontextmenuitem) |
-| 右パネル・ビューアーの詳細パネルに独自の欄を出す | `app.metadata.set(..., { isHtml: true })`（[データの保存](/develop/data-storage)） |
+| 右パネル・ビューアーの詳細パネルに独自の欄を出す | `metadata-panel` Hook で返す。小さな HTML は `app.metadata.set(..., { isHtml: true })` で保存（[データの保存](/develop/data-storage#right-panel)） |
 | プレビューの四隅にバッジを重ねる | [`app.ui.setPreviewOverlay`](/reference/api#app-ui-setpreviewoverlay) |
 | 左パネルに独自のパネルを置く | `app.ui.registerNavItem` + `app.ui.registerSidePanel`（[画面に機能を足す](/develop/ui#nav-items)） |
 | 広い画面が要る独自のページをタブで開く | manifest の `pages` + `app.tabs.openPage`（[ページタブ](/develop/ui#page-tabs)） |
@@ -119,7 +119,7 @@ JS の Extension は、アプリの画面とは切り離された QuickJS（軽�
 | ファイルの直接読み書き | 用途ごとの API（`app.media.getFilePath` など）、または [Native Runtime](/develop/runtimes) |
 | `import` / `require` | ありません。1 ファイルにまとめます |
 
-`app.ui.*` や `isHtml: true` で渡した HTML / SVG は、アプリの画面に入る前に無害化されます。`<script>` / `<iframe>` / `<form>` などの要素、`onclick` のようなイベント属性、`javascript:` の URL は落とされ、見た目に要る要素・フォーム部品・`class` / `style` / `data-*`・`<style>`・SVG の図形は残ります。落とされたものはアプリの DevTools の Console に `[sanitizeExtHtml]` として出ます。動きはすべて Hook（`panel-action` / `modal-action` / `preview-action`）で受け取る設計なので、HTML にスクリプトを書く必要はありません。
+`app.ui.*`・`isHtml: true`・`metadata-panel` Hook で渡した HTML / SVG は、アプリの画面に入る前に無害化されます。`<script>` / `<iframe>` / `<form>` などの要素、`onclick` のようなイベント属性、`javascript:` の URL は落とされ、見た目に要る要素・フォーム部品・`class` / `style` / `data-*`・`<style>`・SVG の図形は残ります。落とされたものはアプリの DevTools の Console に `[sanitizeExtHtml]` として出ます。動きはすべて Hook（`panel-action` / `modal-action` / `preview-action`）で受け取る設計なので、HTML にスクリプトを書く必要はありません。
 
 `app.*` はすべて**同期呼び出し**です。戻り値はそのまま値として返り、Promise ではありません（`await` は不要です）。失敗すると `Error` が投げられます。エラーコードのプロパティは無いので、必要なら `e.message` を見ます。
 

@@ -237,7 +237,7 @@ Web サイトのアダプターは、`site:` を `token` `site`・`key` `site`�
 
 ### `panelStyle`
 
-`app.metadata.set(..., { isHtml: true })` で右パネル・ビューアーの詳細パネルに出す自分のセクションに当てる CSS ファイルを、Extension 内の相対パスで指定します。
+右パネル・ビューアーの詳細パネルに出す自分のセクション（`metadata-panel` Hook で返した HTML と、`app.metadata.set(..., { isHtml: true })` で保存した HTML）に当てる CSS ファイルを、Extension 内の相対パスで指定します。
 
 ```json
 "panelStyle": "panel.css"

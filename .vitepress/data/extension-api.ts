@@ -195,12 +195,12 @@ app.media.delete(ids, { permanent: true })  // 完全に削除`,
   {
     id: 'metadata',
     name: 'app.metadata',
-    summary: 'Extension 専用の KV メタデータ。右パネルへの HTML 表示にも使う',
+    summary: 'Extension 専用の KV メタデータ。右パネルへの小さな HTML の表示にも使う',
     methods: [
       {
         signature: 'app.metadata.set(mediaId, key, value, opts?)',
         permission: 'metadata:write',
-        summary: 'メディアに KV を書き込む。名前空間 `ext:<id>` は自動で付く。`isHtml: true` で右パネル・ビューアーに HTML セクションとして描画される。',
+        summary: 'メディアに KV を書き込む。名前空間 `ext:<id>` は自動で付く。`isHtml: true` で右パネル・ビューアーに HTML セクションとして描画される。保存済みのデータから作り直せる大きな HTML は保存せず、`metadata-panel` Hook で返す。',
         returns: null,
         example: `app.metadata.set(mediaId, 'views', '12,345')
 
@@ -223,6 +223,19 @@ app.metadata.set(mediaId, 'panel', '<div class="info">再生数 12,345</div>', {
         returns: null,
         example: `app.metadata.remove(mediaId, 'flag')`,
         status: 'stable', since: 'T86',
+      },
+      {
+        signature: 'app.metadata.removeAll(key)',
+        permission: 'metadata:write',
+        summary: '自分の名前空間のそのキーの行を、すべてのメディアから消す。すぐ返り、コアが裏で少しずつ消す（途中でアプリを閉じても次の起動で続ける）ので、頼むのは 1 回でよい。保存をやめたキーの片付けに使う。',
+        returns: null,
+        example: `// 前の版が 1 枚ごとに保存していたパネルの HTML を、1 回だけ片付ける
+app.hooks.register('app-started', () => {
+  if (app.storage.get('legacy_panel_removed') === '1') return
+  app.metadata.removeAll('panel')
+  app.storage.set('legacy_panel_removed', '1')
+})`,
+        status: 'stable', since: 'T206',
       },
     ],
   },
@@ -1013,7 +1026,7 @@ const info = JSON.parse(r.stdout)`,
   {
     id: 'aiMeta',
     name: 'app.aiMeta',
-    summary: 'AI 生成画像のメタデータ（PNG チャンク読み取り・統一スキーマ保存）',
+    summary: 'AI 生成画像のメタデータ（PNG チャンク読み取り・統一スキーマでの保存と読み戻し）',
     methods: [
       {
         signature: 'app.aiMeta.readChunk(mediaId, keyword)',
@@ -1030,9 +1043,21 @@ const workflow = app.aiMeta.readChunk(mediaId, 'prompt')   // ComfyUI`,
         summary: 'プロンプト・モデル・生成パラメータを統一スキーマで保存する。`model:` 検索などに使われる。',
         returns: null,
         example: `app.aiMeta.save(mediaId, {
-  prompt, negativePrompt, model: 'animagine-xl', steps: 28, cfg: 7, seed,
+  positivePrompt, negativePrompt, modelName: 'animagine-xl', steps: 28, cfgScale: 7, seed,
 }, 'a1111')`,
         status: 'stable', since: null,
+      },
+      {
+        signature: 'app.aiMeta.get(mediaId)',
+        permission: 'media:read',
+        summary: '`app.aiMeta.save` で保存した内容を返す。`save` に渡した形（無い値は null）に `generator` を足したもの。保存先は AI メタの Extension で共用なので、`generator` で自分が保存したものかを確かめる。右パネルの HTML を保存せず、`metadata-panel` Hook で組み立てるために使う。',
+        returns: '{ generator, positivePrompt, negativePrompt, modelName, modelHash, seed, steps, cfgScale, sampler, loraList, embeddingList, clipSkip, width, height, hiresUpscale, hiresSteps, hiresUpscaler, hiresDenoising } | null',
+        example: `app.hooks.register('metadata-panel', p => {
+  const meta = app.aiMeta.get(p.mediaId)
+  if (!meta || meta.generator !== 'a1111') return null // 自分が保存したものだけを出す
+  return { html: buildPanelHtml(meta) }
+})`,
+        status: 'stable', since: 'T206',
       },
     ],
   },
@@ -1212,6 +1237,7 @@ const hookSources: HookEntrySource[] = [
   { name: 'tag-list-filter', category: 'タグ', payload: '{ candidates }', returns: '{ candidates } で候補を差し替え', summary: 'タグ候補一覧を加工する。' },
   { name: 'selection-changed', category: 'UI', payload: '{ mediaIds }', returns: null, summary: '一覧での選択が変わったとき。' },
   { name: 'media-focused', category: 'UI', payload: "{ mediaId, source?: 'panel' | 'viewer' }", returns: null, summary: '右パネル・ビューアーで 1 件に注目が移ったとき。プレビューオーバーレイの描画起点。' },
+  { name: 'metadata-panel', category: 'UI', payload: '{ mediaId, mediaType }', returns: '{ html } か { fields: [{ key, value, isHtml? }] } を返すと自分の欄に出る。出すものが無ければ null', summary: '右パネル・ビューアーの詳細パネルがメディアの情報を取るたびに発火（Skin の `api.media.getMetadata` でも）。保存済みのデータから作り直せる表示は、`app.metadata.set` で 1 枚ごとに保存せず、ここで組み立てて返す。購読している Extension すべてに同時に送り、待つのは全体で 3 秒まで。開くたびに呼ばれるので、ファイルの読み取りや通信はしない。' },
   { name: 'panel-action', category: 'UI', payload: '{ panelId, action, nodeId, filterValue, label, inputs }', returns: null, summary: 'サイドパネル HTML の `[data-action]` 操作。' },
   { name: 'preview-action', category: 'UI', payload: '{ extensionId, action, nodeId, filterValue, label }', returns: null, summary: '右パネル HTML（setPreview / ext_panels）の `[data-action]` 操作。' },
   { name: 'modal-action', category: 'UI', payload: '{ extensionId, action, nodeId, inputs }', returns: null, summary: 'モーダル HTML の `[data-action]` 操作。' },
