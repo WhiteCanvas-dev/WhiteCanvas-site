@@ -201,8 +201,26 @@ Register URLs of videos and web pages, from YouTube and other sites, in your lib
 ## File operations and trash
 
 - **Move and rename**: Move or rename files from the context menu. Moving to another source keeps tags and ratings (moving to a folder outside all sources discards the file's tags and other information).
-- **Trash**: Deleted files go to WhiteCanvas's own trash first (the OS recycle bin is not used). Restore or permanently delete them from there; by default they are permanently deleted after 30 days (configurable; 0 disables automatic deletion).
+- **Trash**: Deleted files go to WhiteCanvas's own trash first (the OS recycle bin is not used). Restore or permanently delete them from there; by default they are permanently deleted after 30 days ([Trash](#trash)).
 - **More**: Show in Explorer, copy path, regenerate thumbnail and rescan are also in the context menu.
+
+### Trash {#trash}
+
+Files you delete with "Move to trash" in the context menu or the `Delete` key are not removed right away; they go to WhiteCanvas's own trash first. Open "Trash" in the icon bar to see what is in it.
+
+- **Where files go**: A file is moved to the `.wc_trash` folder at the root of the drive it is on (for example `D:\Pictures\a.png` → `D:\.wc_trash\<ID>\a.png`). Files on a NAS go to the root of the shared folder (`\\NAS\share\.wc_trash\`). Because the file only moves within the same drive, even large videos are moved instantly.
+- **Free space**: Moving a file to the trash does not delete it, so the drive does not gain free space. Space is freed when the file is permanently deleted.
+- **Tags and other information**: While a file is in the trash, its tags, rating and metadata are kept. "Restore" puts the file back where it was, with all of its information.
+- **Automatic deletion**: Files are permanently deleted 30 days after they were moved to the trash (checked at startup and every 24 hours while the app is running). Change the number of days with "Auto-delete after days" in Settings → File management. Set it to 0 to turn automatic deletion off.
+- **Deleting right away**: Use "Delete permanently" or "Empty trash" in the trash view. Pressing `Shift` + `Delete` in the list deletes files immediately without going through the trash (you are always asked first).
+- **Archives and web bookmarks**: Images inside an archive (virtual media) go to the trash together with the archive. Web bookmarks have no file, so only the entry goes to the trash.
+
+::: warning About the `.wc_trash` folder
+- If you delete a folder inside `.wc_trash` in Explorer, the app treats that file as permanently deleted the next time it starts (it can no longer be restored).
+- `.wc_trash` is never imported or watched. Even if a source is the root of a drive, the contents of the trash do not appear in the list.
+- On the same drive, files deleted in other profiles go to the same `.wc_trash`. Each profile's trash shows only the files deleted in that profile.
+- Before deleting a profile, empty the trash in that profile first. After the profile is gone, the files it deleted stay in `.wc_trash` and are not deleted automatically.
+:::
 
 ## Skins {#skins}
 

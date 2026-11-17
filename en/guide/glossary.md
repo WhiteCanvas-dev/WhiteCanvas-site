@@ -30,7 +30,7 @@ A library item whose file can't be found — typically because it was deleted or
 
 ### Trash
 
-WhiteCanvas's own trash. Deleted files are moved here first and stay until you restore them or they expire (30 days by default), at which point they are permanently deleted. The OS recycle bin is not used.
+WhiteCanvas's own trash. Deleted files are moved here first and stay until you restore them or they expire (30 days by default), at which point they are permanently deleted. The OS recycle bin is not used. Files are moved to the `.wc_trash` folder at the root of the drive they are on. → [Trash](/en/guide/features#trash)
 
 ### Web bookmark
 
