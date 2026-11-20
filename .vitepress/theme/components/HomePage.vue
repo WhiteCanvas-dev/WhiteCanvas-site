@@ -80,6 +80,15 @@ const POINT_IMAGES: Record<string, PointShot[]> = {
 /** 複数枚のポイントは、タブではなくこの間隔のスライドショーにする */
 const SLIDESHOW_MS = 4000
 
+/**
+ * 各項目の見出しの色（項目ごとに違う色にする）。上の「WhiteCanvas」の文字のグラデーションの 5 色
+ * （アンバー・グリーン・ブルー・パープル・ピンク）に、同じ系統の 4 色（ライム・ティール・ペリウィンクル・ゴールド）を足し、
+ * 隣どうしが似ないように並べている（並べ方は下の配列の上のコメント）。コーラルはリンクの色（--vp-c-brand-1）と見分けにくいので使わない。項目が 9 個を超えたら頭から繰り返す
+ */
+// 色相の順（アンバー → ゴールド → ライム → グリーン → ティール → ブルー → ペリウィンクル → パープル → ピンク）から 4 つおきに取り、
+// 隣どうしの色相が 120 度以上離れるように並べる（似た色が隣に来ない）。最初をティールにして、アンバー（リンクのコーラルに近い）を最後にする
+const POINT_COLORS = ['#3fb8c4', '#e06090', '#6bbf8a', '#9b7ec8', '#9fc54a', '#7a8fe8', '#d4b44a', '#4a90e2', '#f0a857']
+
 const ja: Copy = {
   eyebrow: 'WhiteCanvas',
   title: 'すべての画像・動画を、\n1 枚のキャンバスに。',
@@ -248,7 +257,7 @@ function renderInline(text: string): string {
       <HeroFlow :items="heroItems" />
     </header>
 
-    <section v-for="p in points" :id="p.id" :key="p.id" class="point">
+    <section v-for="(p, i) in points" :id="p.id" :key="p.id" class="point" :style="{ '--point-color': POINT_COLORS[i % POINT_COLORS.length] }">
       <div class="point-text">
         <h2 class="point-title">{{ p.title }}</h2>
         <p class="point-body" v-html="renderInline(p.body)" />
@@ -277,7 +286,13 @@ function renderInline(text: string): string {
  * 字間はわずかに詰め、説明文は見出しと同じ大きさで色だけを薄くする
  */
 .wc-home {
-  --home-font: 'Zen Kaku Gothic New', var(--vp-font-family-base);
+  /* 見出しは Zen Kaku Gothic New の太字、本文（リード文・各項目の本文）はしっぽり明朝 B1、ボタンやリンクなどは Noto Sans JP。
+     書体を部分ごとに変えて、単調に見えないようにする */
+  --home-font: 'Noto Sans JP', var(--vp-font-family-base);
+  --home-heading-font: 'Zen Kaku Gothic New', var(--vp-font-family-base);
+  --home-body-font: 'Shippori Mincho B1', 'Noto Serif JP', serif;
+  /* 本文の色。VitePress の薄い文字の色（--vp-c-text-2）を見出しの色に少しだけ寄せて、読みやすくする（ライト・ダークどちらでも） */
+  --home-body-color: color-mix(in srgb, var(--vp-c-text-1) 85%, var(--vp-c-text-2));
   --home-max: 1440px;
   max-width: var(--home-max);
   margin: 0 auto;
@@ -328,7 +343,8 @@ function renderInline(text: string): string {
   max-width: 20em;
   font-size: clamp(32px, 4.4vw, 52px);
   line-height: 1.25;
-  font-weight: 500;
+  font-family: var(--home-heading-font);
+  font-weight: 700;
   letter-spacing: -0.02em;
   white-space: pre-line;
   word-break: auto-phrase;
@@ -339,9 +355,10 @@ function renderInline(text: string): string {
   max-width: 36em;
   font-size: clamp(16px, 1.6vw, 19px);
   line-height: 1.8;
+  font-family: var(--home-body-font);
   font-weight: 500;
   letter-spacing: 0.01em;
-  color: var(--vp-c-text-2);
+  color: var(--home-body-color);
   white-space: pre-line;
   word-break: auto-phrase;
 }
@@ -437,7 +454,7 @@ function renderInline(text: string): string {
 .point-title,
 .point-body {
   margin: 0;
-  font-size: clamp(17px, 1.8vw, 22px);
+  font-size: clamp(15px, 1.5vw, 19px);
   line-height: 1.6;
   font-weight: 500;
   letter-spacing: -0.005em;
@@ -445,15 +462,30 @@ function renderInline(text: string): string {
 }
 
 .point-title {
-  color: var(--vp-c-text-1);
+  /* 見出しは本文より大きく（本文は .point-body で一段小さくしている） */
+  font-size: clamp(17px, 1.75vw, 22px);
+  font-family: var(--home-heading-font);
+  font-weight: 700;
+  /* 項目ごとの色（POINT_COLORS）。ライトではそのまま、ダークでは少し白に寄せて、暗い背景でも読めるようにする */
+  color: var(--point-color, var(--vp-c-text-1));
   /* .vp-doc の見出しの装飾を受けないよう、ここで打ち消す */
   border: 0;
   padding: 0;
 }
 
+/* セレクタ全体を :global で包む（:global(.dark) .point-title と書くと、Vue は .dark だけを残して後ろを捨てる） */
+:global(html.dark .wc-home .point-title) {
+  color: color-mix(in srgb, var(--point-color, var(--vp-c-text-1)) 82%, white);
+}
+
 .point-body {
-  margin-top: 4px;
-  color: var(--vp-c-text-2);
+  /* 見出しとの間 */
+  margin-top: 10px;
+  /* 本文は見出しより一段小さく */
+  font-size: clamp(14px, 1.25vw, 16px);
+  font-family: var(--home-body-font);
+  font-weight: 500;
+  color: var(--home-body-color);
 }
 
 .point-body :deep(code) {
@@ -516,7 +548,8 @@ function renderInline(text: string): string {
 .news-title {
   margin: 0;
   font-size: clamp(24px, 2.4vw, 32px);
-  font-weight: 500;
+  font-family: var(--home-heading-font);
+  font-weight: 700;
   letter-spacing: -0.02em;
   border: 0;
   padding: 0;

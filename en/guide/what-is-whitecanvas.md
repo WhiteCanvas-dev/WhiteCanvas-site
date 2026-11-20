@@ -4,7 +4,7 @@ WhiteCanvas is a desktop app for organizing, searching and viewing the images, v
 
 ## What it's for
 
-- **A successor to WhiteBrowser**: WhiteBrowser was the go-to video manager for years. WhiteCanvas rebuilds its philosophy — lightweight, extensible, local-first — on a modern stack, including video-collector features such as contact sheets and seek-bar previews.
+- **A successor to WhiteBrowser**: WhiteCanvas rebuilds the philosophy of the video management app WhiteBrowser — lightweight, extensible, local-first — on a modern stack, including video-collector features such as contact sheets and seek-bar previews.
 - **Built for AI-generated images**: WhiteCanvas reads the prompts, models and generation parameters that Stable Diffusion WebUI (A1111) and ComfyUI embed in PNG files, so you can search with `prompt:` or `model:`. It can also suggest Danbooru-style tags using AI.
 - **Hundreds of thousands of files, NAS included**: SQLite indexes, full-text search, virtual scrolling and background thumbnail generation keep large libraries responsive. Folders on a NAS can be registered as sources just like local ones.
 - **Images, videos and archives in one place**: Images, videos, ZIP archives and web bookmarks (YouTube and others) all live in the same grid.

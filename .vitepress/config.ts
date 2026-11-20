@@ -265,7 +265,7 @@ export default async () => {
         'link',
         {
           rel: 'stylesheet',
-          href: 'https://fonts.googleapis.com/css2?family=Outfit:wght@600;700;800&family=Zen+Kaku+Gothic+New:wght@500;700;900&display=swap',
+          href: 'https://fonts.googleapis.com/css2?family=Outfit:wght@600;700;800&family=Zen+Kaku+Gothic+New:wght@700&family=Shippori+Mincho+B1:wght@500&family=Noto+Sans+JP:wght@400;500&display=swap',
         },
       ],
     ],
