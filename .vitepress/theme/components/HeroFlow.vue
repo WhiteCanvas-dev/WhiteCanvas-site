@@ -1,10 +1,10 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, onMounted, onUnmounted, ref } from 'vue'
 import { withBase } from 'vitepress'
 
 // トップページ冒頭のカバーフロー。複数のスクリーンショットを 3D で横に並べ、中央の 1 枚を正面に、
-// 左右は奥へ傾けて重ねる。自動では動かず、掴んで左右に引く（マウス・タッチ）か、横の 1 枚・下の点・
-// ← → キーで送る。見た目だけの部品なので、画像は 16:10 にそろえておく
+// 左右は奥へ傾けて重ねる。AUTO_MS ごとに自動で次へ送り、掴んで左右に引く（マウス・タッチ）か、横の 1 枚・下の点・
+// ← → キーでも送れる。見た目だけの部品なので、画像は 16:10 にそろえておく
 
 interface Item {
   /** public/ からのパス */
@@ -54,12 +54,46 @@ const cards = computed(() =>
 )
 const current = computed(() => props.items[idx.value])
 
-function select(i: number): void {
+/** manual: 人が送ったとき。自動の送りの時計を測り直して、送った直後に勝手に動かないようにする */
+function select(i: number, manual = true): void {
   idx.value = ((i % n.value) + n.value) % n.value
   pos.value = idx.value
+  if (manual) startAuto()
 }
 const prev = () => select(idx.value - 1)
 const next = () => select(idx.value + 1)
+
+// ── 自動の送り ──
+// マウスが上にある・掴んでいる・キーで操作している（フォーカスがある）・タブが見えていない間は送らない。
+// OS の「動きを減らす」設定のときは自動では送らない
+const AUTO_MS = 5000
+const hovering = ref(false)
+const focused = ref(false)
+let timer: ReturnType<typeof setInterval> | null = null
+let reducedMotion = false
+function stopAuto(): void {
+  if (timer) {
+    clearInterval(timer)
+    timer = null
+  }
+}
+function startAuto(): void {
+  stopAuto()
+  if (reducedMotion || n.value < 2) return
+  timer = setInterval(() => {
+    if (hovering.value || dragging.value || focused.value || document.hidden) return
+    select(idx.value + 1, false)
+  }, AUTO_MS)
+}
+onMounted(() => {
+  reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  startAuto()
+})
+onUnmounted(stopAuto)
+/** キーで操作しているとき（:focus-visible）だけ止める。クリックでも focus が付くので、それでは止めない */
+function onFocusIn(e: FocusEvent): void {
+  focused.value = (e.target as HTMLElement).matches(':focus-visible')
+}
 
 // ── ドラッグ ──
 // 押した位置からの横移動を「カード何枚ぶん」に換算して pos を動かし、離したら一番近い番号に吸着する。
@@ -114,7 +148,7 @@ function onKey(e: KeyboardEvent): void {
 </script>
 
 <template>
-  <div class="hero-flow">
+  <div class="hero-flow" @pointerenter="hovering = true" @pointerleave="hovering = false">
     <div
       ref="stage"
       class="stage"
@@ -127,6 +161,8 @@ function onKey(e: KeyboardEvent): void {
       @pointerup="onUp"
       @pointercancel="onUp"
       @keydown="onKey"
+      @focusin="onFocusIn"
+      @focusout="focused = false"
     >
       <div
         v-for="(c, i) in cards"
