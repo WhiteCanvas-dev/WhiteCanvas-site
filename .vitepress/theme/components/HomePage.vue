@@ -179,8 +179,8 @@ const ja: Copy = {
     {
       id: 'local',
       title: 'データは、\nすべて手元に',
-      checks: ['クラウドのアカウントは不要', 'ライブラリ・サムネイル・設定はパソコンの中', 'フォルダごと持ち運べる'],
-      body: 'クラウドのアカウントは不要で、ライブラリ・サムネイル・設定はパソコンの中に保存されます。profiles フォルダを置けば、フォルダごと持ち運べます。',
+      checks: ['サインイン不要', '情報はどこにも送らない', 'フォルダごと持ち運べる'],
+      body: 'アカウントも、クラウドも要りません。ライブラリ・タグ・サムネイル・設定は、すべてアプリのフォルダの中に。アプリのフォルダを写せば、別の PC でもそのまま。',
       link: { text: 'ダウンロード', href: '/download' },
     },
   ],
@@ -255,8 +255,8 @@ const en: Copy = {
     {
       id: 'local',
       title: 'Your data stays with you',
-      checks: ['No cloud account needed', 'Library, thumbnails and settings stay on your PC', 'Carry the whole folder anywhere'],
-      body: 'No cloud account needed — your library, thumbnails and settings live on your machine. Add a profiles folder and you can carry the whole thing around.',
+      checks: ['No sign-in', 'Your information goes nowhere', 'Carry the whole folder anywhere'],
+      body: 'No account, no cloud. Your library, tags, thumbnails and settings all live inside the app folder. Copy that folder, and it works the same on another PC.',
       link: { text: 'Download', href: '/en/download' },
     },
   ],
