@@ -139,7 +139,7 @@ const ja: Copy = {
     {
       id: 'ai-images',
       title: 'AI 生成画像のために',
-      checks: ['生成の設定を自動で読み取り', 'プロンプト・モデルで絞り込み', 'ローカルの AI で自動タグ付け'],
+      checks: ['生成の設定を自動で読み取り', 'プロンプト・モデルで絞り込み', 'LoRA や重みも見やすく表示'],
       body: 'プロンプトまで、検索できる。A1111・ComfyUI で作った画像から、プロンプトやモデルを自動で読み取ります。`prompt:` や `model:` で、あの日の 1 枚にすぐたどり着けます。',
       link: { text: 'AI メタデータ', href: '/guide/features#ai-metadata' },
     },
@@ -217,7 +217,7 @@ const en: Copy = {
     {
       id: 'ai-images',
       title: 'Made for AI-generated images',
-      checks: ['Generation settings read automatically', 'Filter by prompt or model', 'Automatic tagging with local AI'],
+      checks: ['Generation settings read automatically', 'Filter by prompt or model', 'LoRAs and weights shown clearly'],
       body: 'Search all the way down to the prompt. Prompts and models are read automatically from images made with A1111 and ComfyUI. Use `prompt:` and `model:` to get straight to that one image.',
       link: { text: 'AI metadata', href: '/en/guide/features#ai-metadata' },
     },
