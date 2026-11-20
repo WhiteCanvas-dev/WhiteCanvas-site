@@ -292,7 +292,7 @@ function renderInline(text: string): string {
   --home-heading-font: 'Zen Kaku Gothic New', var(--vp-font-family-base);
   --home-body-font: 'Shippori Mincho B1', 'Noto Serif JP', serif;
   /* 本文の色。VitePress の薄い文字の色（--vp-c-text-2）を見出しの色に少しだけ寄せて、読みやすくする（ライト・ダークどちらでも） */
-  --home-body-color: color-mix(in srgb, var(--vp-c-text-1) 55%, var(--vp-c-text-2));
+  --home-body-color: color-mix(in srgb, var(--vp-c-text-1) 85%, var(--vp-c-text-2));
   --home-max: 1440px;
   max-width: var(--home-max);
   margin: 0 auto;
@@ -462,6 +462,8 @@ function renderInline(text: string): string {
 }
 
 .point-title {
+  /* 見出しは本文より大きく（本文は .point-body で一段小さくしている） */
+  font-size: clamp(17px, 1.75vw, 22px);
   font-family: var(--home-heading-font);
   font-weight: 700;
   /* 項目ごとの色（POINT_COLORS）。ライトではそのまま、ダークでは少し白に寄せて、暗い背景でも読めるようにする */
