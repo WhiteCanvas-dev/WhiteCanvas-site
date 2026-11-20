@@ -66,7 +66,7 @@ const next = () => select(idx.value + 1)
 // ── 自動の送り ──
 // マウスが上にある・掴んでいる・キーで操作している（フォーカスがある）・タブが見えていない間は送らない。
 // OS の「動きを減らす」設定のときは自動では送らない
-const AUTO_MS = 5000
+const AUTO_MS = 3000
 const hovering = ref(false)
 const focused = ref(false)
 let timer: ReturnType<typeof setInterval> | null = null
