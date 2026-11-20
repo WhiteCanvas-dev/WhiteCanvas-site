@@ -15,6 +15,8 @@ interface Point {
   body: string
   /** 本文の下に並べる 3 つの要点（チェック付き） */
   checks: string[]
+  /** 要点の下に小さく添える注（例外を書く。無ければ出さない） */
+  note?: string
   link: { text: string; href: string }
   /** public/ からのパス（例: '/screenshots/home/search.webp'）。無ければ POINT_IMAGES、それも無ければ枠だけを出す */
   image?: string
@@ -180,6 +182,7 @@ const ja: Copy = {
       id: 'local',
       title: 'データは、\nすべて手元に',
       checks: ['サインイン不要', '情報はどこにも送らない', 'フォルダごと持ち運べる'],
+      note: '※ Extension によっては外部と通信します（クラウドの AI を使う AI チャットなど）。',
       body: 'アカウントも、クラウドも要りません。ライブラリ・タグ・サムネイル・設定は、すべてアプリのフォルダの中に。アプリのフォルダを写せば、別の PC でもそのまま。',
       link: { text: 'ダウンロード', href: '/download' },
     },
@@ -256,6 +259,7 @@ const en: Copy = {
       id: 'local',
       title: 'Your data stays with you',
       checks: ['No sign-in', 'Your information goes nowhere', 'Carry the whole folder anywhere'],
+      note: '* Some extensions connect to outside services (for example, AI chat with a cloud AI).',
       body: 'No account, no cloud. Your library, tags, thumbnails and settings all live inside the app folder. Copy that folder, and it works the same on another PC.',
       link: { text: 'Download', href: '/en/download' },
     },
@@ -330,6 +334,7 @@ function renderInline(text: string): string {
         <ul class="point-checks">
           <li v-for="c in p.checks" :key="c" v-html="renderInline(c)" />
         </ul>
+        <p v-if="p.note" class="point-note">{{ p.note }}</p>
         <a class="point-link" :href="withBase(p.link.href)">{{ p.link.text }} →</a>
       </div>
       <Shots v-if="p.shots" class="point-shot" :items="p.shots" :auto="SLIDESHOW_MS" />
@@ -655,6 +660,14 @@ function renderInline(text: string): string {
   border-left: 2px solid var(--vp-c-brand-1);
   border-bottom: 2px solid var(--vp-c-brand-1);
   transform: rotate(-45deg);
+}
+
+/* 要点の下の小さな注（例外の書き添え） */
+.point-note {
+  margin: 12px 0 0;
+  font-size: 12px;
+  line-height: 1.6;
+  color: var(--vp-c-text-2);
 }
 
 .point-checks :deep(code) {
