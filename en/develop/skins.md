@@ -285,8 +285,8 @@ The `api` passed to a skin is a **fixed list** defined by the core. Unlike an ex
 
 | API | Details |
 |-----|---------|
-| `api.media.search(params)` | Media search (up to 500 items; meant for shelf-style lists). The manifest's `mediaFilter` is merged in automatically. `mediaType: "has_video"` means local videos plus web bookmarks whose video length is known |
-| `api.media.searchPaged(params)` | Paged search with a query string plus `limit` / `offset` (for virtual scrolling over large libraries) |
+| `api.media.search(params)` | Media search (up to 500 items; meant for shelf-style lists). The manifest's `mediaFilter` is merged in automatically. `mediaType: "has_video"` means local videos plus web bookmarks whose video length is known. Passing `filterGroups` (an array of filter sets) fetches everything that matches any of the sets in one call, sorts them together and cuts them at `limit` (for a shelf row with several conditions). Specify the source with `source` or `libraryId` |
+| `api.media.searchPaged(params)` | Paged search with a query string plus `limit` / `offset` (for virtual scrolling over large libraries). `sortKey` is `imported_at` / `path` / `filename` / `mtime` / `size` / `view_count` / `last_viewed` / `rating` (unrated items last) / `random:<seed>` (the order is fixed by the seed, so splitting into pages causes no duplicates or gaps). For only the files directly in a folder, put `dir:<source ID>:<path>` in the query |
 | `api.media.count({ query })` | Get just the count (the argument is an object) |
 | `api.media.open(mediaId)` / `api.media.openViewer(...)` | Open media (`open` follows Settings → Open with, the same as double-clicking in the default view) |
 | `api.media.getMetadata(mediaId)` / `api.media.getByIds(ids)` | Get details |
@@ -296,8 +296,10 @@ The `api` passed to a skin is a **fixed list** defined by the core. Unlike an ex
 | `api.archive.listPages(mediaId)` / `api.archive.readPage(mediaId, entryPath)` | List an archive's image pages (in path order) / read one page's image (a data URL) |
 | `api.viewer.getSettings()` / `api.viewer.saveVolume(volume)` | Get the core viewer's settings (volume, seek step, reading direction, spread, and so on) / save the "last volume" shared with the viewer (the settings themselves are not changed) |
 | `api.thumb.regenerateSingle(mediaId)` | Regenerate one thumbnail |
-| `api.tags.list()` / `api.source.list()` / `api.source.folderList(libraryId?)` | List tags, sources, and folders |
+| `api.tags.list()` / `api.source.list()` / `api.source.folderList(libraryId?)` | List tags, sources, and folders. A source's `relative_root` is the part of a folder's `storagePath` above the source (use it for breadcrumbs and the like). `folderList` reads every file in the source, so call it only once, when building the whole tree |
+| `api.source.childFolders(libraryId, storagePath?)` | Only the folders directly inside a folder (directly inside the source if `storagePath` is omitted). It is fast regardless of how much is underneath, so screens that browse folders should use it on every move |
 | `api.search.availableFilters()` / `api.search.clear()` | List search tokens added by extensions / clear this tab's search |
+| `api.search.addFilter({ label, value })` / `api.search.removeFilter(id)` | Add / remove a filter for this tab (a pill in the search bar). Use the same value the folder tree uses (`folder:…` / `library:…`) so that moving around inside the skin and the folder tree stay in step |
 | `api.search.setSort({ sortKey?, sortDir? })` | Change this tab's sort order. `sortKey` is `imported_at` / `path` / `filename` / `mtime` / `size`; `sortDir` is `asc` / `desc` (the same as `<sort-button>`) |
 | `api.storage.get(key)` / `api.storage.set(key, value)` | Storage private to this skin (strings) |
 | `api.hooks.notifyMediaFocused(mediaId)` | Tell extensions the focused media changed (the `media-focused` hook) |
@@ -365,6 +367,7 @@ These patterns that do not work are detected when a skin is installed and when i
 | The app's DOM and stores | `api.layout` for the icon bar and panels, `api.panel.setMedia` for the right panel, `api.ui.showContextMenu` for the context menu |
 | `localStorage` | `api.storage` |
 | `<script>` in layout.html | Put JS in `setup/` or `skin/` |
+| The app's tooltips (`data-tooltip` and so on) | The app's tooltip layer does not reach inside the iframe. Use the `title` attribute or the skin's own CSS |
 
 The reasoning is laid out in [Why Skins Are Built This Way](/en/develop/skin-design).
 

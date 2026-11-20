@@ -81,7 +81,7 @@ Generates a "contact sheet" — a grid of frames — for each video and shows it
 
 `sprite-video` · JS · [Source](https://github.com/WhiteCanvas-dev/WhiteCanvas-extensions/tree/main/core/sprite-video)
 
-Generates the preview images (sprites) shown when you hover over the seek bar in the viewer. Automatic generation on import can be turned on or off under Settings → Performance, and sprites can be regenerated from the context menu. Items with generated sprites show a badge.
+Generates the preview images (sprites) shown when you hover over the seek bar in the viewer. Automatic generation on import can be turned on or off under Settings → Performance (off by default), and you can create sprites at any time with "Regenerate Sprite" in the context menu. Items with generated sprites show a badge. The "Frame density" setting lets you choose how many frames to use: Fine, Normal (default) or Coarse. Normal uses half as many frames as Fine and Coarse a quarter, so they are faster to create (existing sprites change when you regenerate them).
 
 ### ZIP/CBZ アーカイブハンドラ {#archive-zip}
 
@@ -93,7 +93,7 @@ Virtually expands ZIP and CBZ archives, registering the images and videos inside
 
 `folder-tree` · JS · [Source](https://github.com/WhiteCanvas-dev/WhiteCanvas-extensions/tree/main/core/folder-tree)
 
-Adds a folder button to the icon bar and shows a folder tree for each source in the left panel. Click a folder to filter to it (including subfolders). It also provides `library:` (source) and `folder:` suggestions in the search bar.
+Adds a folder button to the icon bar and shows a folder tree for each source in the left panel. Click a folder to filter to it (including subfolders). Use the ▶ at the left of a row to expand or collapse it, and "Show All" to clear the filter (clicking the same row again does not clear it). Sources appear in the order you arranged them in Settings → Sources. Right-click a row to choose "Rescan this folder" or "Rescan this source". While the folder list is loading, the panel says so. It also provides `library:` (source) and `folder:` suggestions in the search bar.
 
 ### Web ブックマーク登録 {#web-bookmark}
 

@@ -213,6 +213,9 @@
       "archive-zip",
       "folder-tree"
     ],
+    "app.source.scan": [
+      "folder-tree"
+    ],
     "app.spriteQueue.add": [
       "sprite-video"
     ],
