@@ -282,6 +282,8 @@ function renderInline(text: string): string {
   --home-font: 'Noto Sans JP', var(--vp-font-family-base);
   --home-heading-font: 'Zen Kaku Gothic New', var(--vp-font-family-base);
   --home-body-font: 'Shippori Mincho B1', 'Noto Serif JP', serif;
+  /* 本文の色。VitePress の薄い文字の色（--vp-c-text-2）を見出しの色に少しだけ寄せて、読みやすくする（ライト・ダークどちらでも） */
+  --home-body-color: color-mix(in srgb, var(--vp-c-text-1) 30%, var(--vp-c-text-2));
   --home-max: 1440px;
   max-width: var(--home-max);
   margin: 0 auto;
@@ -347,7 +349,7 @@ function renderInline(text: string): string {
   font-family: var(--home-body-font);
   font-weight: 500;
   letter-spacing: 0.01em;
-  color: var(--vp-c-text-2);
+  color: var(--home-body-color);
   white-space: pre-line;
   word-break: auto-phrase;
 }
@@ -465,7 +467,7 @@ function renderInline(text: string): string {
   font-size: clamp(14px, 1.25vw, 16px);
   font-family: var(--home-body-font);
   font-weight: 500;
-  color: var(--vp-c-text-2);
+  color: var(--home-body-color);
 }
 
 .point-body :deep(code) {
