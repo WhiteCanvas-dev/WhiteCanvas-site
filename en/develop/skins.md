@@ -470,8 +470,8 @@ The source of these skins is worth reading (see [Reading the source](/en/develop
 | Skin | Location | Details |
 |------|----------|---------|
 | `skin-hello` | [WhiteCanvas-samples](https://github.com/WhiteCanvas-dev/WhiteCanvas-samples/tree/main/skin-hello) | A minimal sample. Renders `<media-provider>` in its own grid, shows a count, opens the viewer, and uses `api.storage` and the core's context menu |
-| `skin-cinema` | [WhiteCanvas-skin-cinema](https://github.com/WhiteCanvas-dev/WhiteCanvas-skin-cinema) | A video-oriented skin with horizontally scrolling shelves, virtual scrolling, and its own detail modal |
-| `skin-archive` | [WhiteCanvas-skin-archive](https://github.com/WhiteCanvas-dev/WhiteCanvas-skin-archive) | A bookshelf-style skin for archives (comics and the like). Shows only archives via `mediaFilter` |
+| `skin-cinema` | [WhiteCanvas-skin-cinema](https://github.com/WhiteCanvas-dev/WhiteCanvas-skin-cinema) | A video-oriented skin with horizontally scrolling shelves, virtual scrolling, and its own detail modal. Fetches the filters of every shelf in one call with `filterGroups`, and lets you sort its lists |
+| `skin-archive` | [WhiteCanvas-skin-archive](https://github.com/WhiteCanvas-dev/WhiteCanvas-skin-archive) | A bookshelf-style skin for archives (manga and so on) and images. Walks folders by fetching only what is directly inside with `api.source.childFolders` and `dir:`; keeps its filter in step with the folder tree through `api.search.addFilter`; favorites saved with `api.storage` (manual order and groups); drag and drop with pointer events |
 | `skin-coverflow` | [WhiteCanvas-skin-coverflow](https://github.com/WhiteCanvas-dev/WhiteCanvas-skin-coverflow) | A cover flow that scrolls sideways in 3D. The reference implementation for fetching and drawing only the items around the center, the skin's own translations, restyling core components (type, sort, filter), and a skin's own player |
 
 `skin-cinema`, `skin-archive`, and `skin-coverflow` don't ship with the app, but you can install them from **Browse** in the Extension panel. For `skin-hello`, build its `.wce` as described in the samples' README and install it.

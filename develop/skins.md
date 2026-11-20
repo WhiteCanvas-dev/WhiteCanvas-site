@@ -468,8 +468,8 @@ Skin の配色は、Skin の外側にコアが描くタブバー・アイコン�
 | Skin | 場所 | 内容 |
 |------|------|------|
 | `skin-hello` | [WhiteCanvas-samples](https://github.com/WhiteCanvas-dev/WhiteCanvas-samples/tree/main/skin-hello) | 最小構成のサンプル。`<media-provider>` を自前のグリッドで描画し、件数表示・ビューアー起動・`api.storage`・コアの右クリックメニューを使う |
-| `skin-cinema` | [WhiteCanvas-skin-cinema](https://github.com/WhiteCanvas-dev/WhiteCanvas-skin-cinema) | 動画向けの Skin。横スクロールの棚・仮想スクロール・独自の詳細モーダル |
-| `skin-archive` | [WhiteCanvas-skin-archive](https://github.com/WhiteCanvas-dev/WhiteCanvas-skin-archive) | 書庫（漫画など）向けの本棚風 Skin。`mediaFilter` で書庫だけを表示 |
+| `skin-cinema` | [WhiteCanvas-skin-cinema](https://github.com/WhiteCanvas-dev/WhiteCanvas-skin-cinema) | 動画向けの Skin。横スクロールの棚・仮想スクロール・独自の詳細モーダル。棚ごとの絞り込みを `filterGroups` でまとめて 1 回で引く・並び替え |
+| `skin-archive` | [WhiteCanvas-skin-archive](https://github.com/WhiteCanvas-dev/WhiteCanvas-skin-archive) | 書庫（漫画など）と画像向けの本棚風 Skin。`api.source.childFolders` と `dir:` でフォルダの直下だけを引いて辿る・`api.search.addFilter` でフォルダツリーと同じ絞り込みにそろえる・`api.storage` に保存するお気に入り（手動の並び・まとめ）・ポインターのイベントでのドラッグ & ドロップ |
 | `skin-coverflow` | [WhiteCanvas-skin-coverflow](https://github.com/WhiteCanvas-dev/WhiteCanvas-skin-coverflow) | 3D で横に流れるカバーフロー。中央の前後だけを取得・描画する作り、Skin 自身の翻訳、コアの部品（種別・並び替え・フィルター）の見た目の上書き、Skin 独自のプレーヤーの参照実装 |
 
 `skin-cinema`・`skin-archive`・`skin-coverflow` はアプリに同梱されていませんが、Extension 欄の **探す** から入れられます。`skin-hello` は、サンプル集の README の手順で `.wce` を作ってインストールします。

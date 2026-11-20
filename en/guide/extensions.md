@@ -117,6 +117,14 @@ Apply a skin to change the look and layout of a tab. WhiteCanvas doesn't bundle 
 - **Settings**: Each skin has its own color and display settings. Open them with the gear button, or from Settings → Skin.
 - **Icon bar**: Some skins don't show the icon bar on the left edge and open it with a button (three lines) instead, for example at the skin's top left. Under "Icon panel" in Settings → Skin, you can choose "Always show" or "Menu button" for each skin ("Skin default" is what the skin chose). For a skin without that button, the icon bar stays on the left edge even if you choose "Menu button".
 
+The official list has these skins:
+
+| Skin | Best for | What it does |
+|------|------|------|
+| CoverFlow | Browsing images and videos one at a time | A 3D view that flows sideways. Move with drag, the wheel or the scrubber; double-click opens the skin's own player. Choose the item size (S / M / L); wide items are shown wider |
+| Cinema | Videos | A large hero and shelves that scroll sideways. Each shelf can be filtered by tags, folders and type, with its own order. "See all" and search results can be sorted (date added, play count, last played, file name, rating, random) |
+| Archive Shelf | Manga and other archives, and images | Walk through it like a bookshelf: source → folder → archives and images, with a breadcrumb at the top. Sorting and name search (partial match). Favorites are colored stars you can put on folders, archives and images, and filter by color. On the Favorites tab you can reorder them by drag and drop and stack them into groups. The background image can be turned off in favor of black, white or a color of your choice |
+
 <Shots dir="/screenshots/features/" :items="[{ src: 'skin-coverflow.webp', label: 'CoverFlow' }, { src: 'skin-cinema.webp', label: 'Cinema' }, { src: 'skin-archive.webp', label: 'Archive Shelf' }]" />
 
 ## Safety {#safety}
