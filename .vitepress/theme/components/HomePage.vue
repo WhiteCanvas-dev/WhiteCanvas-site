@@ -458,7 +458,9 @@ function renderInline(text: string): string {
   --home-body-font: 'Shippori Mincho B1', 'Noto Serif JP', serif;
   /* 本文の色。VitePress の薄い文字の色（--vp-c-text-2）を見出しの色に少しだけ寄せて、読みやすくする（ライト・ダークどちらでも） */
   --home-body-color: color-mix(in srgb, var(--vp-c-text-1) 85%, var(--vp-c-text-2));
-  --home-max: 1440px;
+  /* 中身の最大幅と左右の余白。Showcase+ のサイトにそろえた（中身は最大 1450px、余白は画面の 6%・24〜110px） */
+  --home-max: 1450px;
+  --home-gutter: clamp(24px, 6vw, 110px);
   /* 帯の背景（1 つおき）。ライトはほんのり暖かい灰色、ダークは地より一段明るく */
   --home-band: var(--vp-c-bg-mute);
   padding: 0 0 96px;
@@ -469,10 +471,11 @@ function renderInline(text: string): string {
 
 /* 中央の幅（冒頭・各まとまりの中・最新情報） */
 .home-inner {
+  box-sizing: content-box;
   max-width: var(--home-max);
   margin: 0 auto;
-  padding-left: 24px;
-  padding-right: 24px;
+  padding-left: var(--home-gutter);
+  padding-right: var(--home-gutter);
 }
 
 .hero {
@@ -498,7 +501,6 @@ function renderInline(text: string): string {
   align-items: baseline;
   gap: 14px;
   margin: 0 0 8px;
-  padding: 0 40px;
 }
 
 .band-eyebrow {
@@ -650,8 +652,8 @@ function renderInline(text: string): string {
   grid-template-columns: minmax(0, 5fr) minmax(0, 8fr);
   gap: 56px;
   align-items: center;
-  /* 項目はカードにせず、まとまりの帯の上に直接置く（帯の背景で区切る） */
-  padding: 40px;
+  /* 項目はカードにせず、まとまりの帯の上に直接置く（帯の背景で区切る）。左右の余白は .home-inner が持つ */
+  padding: 40px 0;
   /* #skins などで飛んできたとき、固定ヘッダーの下に隠れないようにする */
   scroll-margin-top: calc(var(--vp-nav-height) + 24px);
 }
@@ -815,15 +817,10 @@ function renderInline(text: string): string {
     padding: 48px 0;
   }
 
-  /* 項目の左右の余白（24px）にそろえる */
-  .band-head {
-    padding: 0 24px;
-  }
-
   .point {
     grid-template-columns: 1fr;
     gap: 24px;
-    padding: 24px;
+    padding: 24px 0;
   }
 
   .point-text {
@@ -847,7 +844,6 @@ function renderInline(text: string): string {
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 16px;
   margin-top: 24px;
-  padding: 0 40px;
 }
 
 .mini {
@@ -898,23 +894,9 @@ a.mini:hover {
   font-family: 'Outfit', var(--home-font);
 }
 
-.reqs-link {
-  margin-left: 40px;
-}
-
 @media (max-width: 1100px) {
   .mini-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-
-@media (max-width: 860px) {
-  .mini-grid {
-    padding: 0 24px;
-  }
-
-  .reqs-link {
-    margin-left: 24px;
   }
 }
 
