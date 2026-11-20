@@ -43,6 +43,8 @@ interface Copy {
   newsAll: string
   points: Point[]
   /** 大見出しにしない機能の短い紹介（カードの一覧。押すと「できること」の該当の節へ） */
+  /** 大見出しにするほどではないが前に出したい売り（整理の土台と AI のあいだに置く一列） */
+  highlights: { title: string; items: { icon: string; title: string; body: string; href: string }[] }
   more: { title: string; items: { title: string; body: string; href: string }[]; link: { text: string; href: string } }
   /** 導入前に確認（動く環境・入れ方・同梱物・料金） */
   reqs: { title: string; items: { title: string; body: string }[]; link: { text: string; href: string } }
@@ -104,6 +106,14 @@ const GROUPS: { key: string; eyebrow: string; ja: string; en: string; ids: strin
   { key: 'privacy', eyebrow: 'Privacy', ja: '手元で完結', en: 'Stays on your machine', ids: ['local'] },
 ]
 
+/** 「ここも便利」のアイコン（Lucide の線画。ISC ライセンス）。中身は固定の文字列なので v-html で描く */
+const HIGHLIGHT_ICONS: Record<string, string> = {
+  tabs: '<rect x="2" y="4" width="20" height="16" rx="2"/><path d="M2 8h20"/><path d="M6 4v4"/><path d="M10 4v4"/>',
+  profiles: '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>',
+  drive: '<path d="M22 12H2"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/><path d="M6 16h.01"/><path d="M10 16h.01"/>',
+  tree: '<path d="M20 10a1 1 0 0 0 1-1V6a1 1 0 0 0-1-1h-2.5a1 1 0 0 1-.8-.4l-.9-1.2A1 1 0 0 0 15 3h-2a1 1 0 0 0-1 1v5a1 1 0 0 0 1 1Z"/><path d="M20 21a1 1 0 0 0 1-1v-3a1 1 0 0 0-1-1h-2.9a1 1 0 0 1-.88-.55l-.42-.85a1 1 0 0 0-.92-.6H13a1 1 0 0 0-1 1v5a1 1 0 0 0 1 1Z"/><path d="M3 5a2 2 0 0 0 2 2h3"/><path d="M3 3v13a2 2 0 0 0 2 2h3"/>',
+}
+
 const POINT_EYEBROWS: Record<string, string> = {
   'files-stay': 'Files in place',
   fast: 'Speed at scale',
@@ -125,6 +135,15 @@ const ja: Copy = {
   placeholder: 'スクリーンショット',
   newsTitle: '最新情報',
   newsAll: 'すべての更新情報',
+  highlights: {
+    title: 'ここも便利',
+    items: [
+      { icon: 'tabs', title: 'タブで並べて行き来', body: '検索もフォルダも、タブで開いて切り替え。タブごとに別の Skin も。', href: '/guide/features#一覧表示とタブ' },
+      { icon: 'profiles', title: '用途ごとにライブラリを分ける', body: '仕事用と趣味用を丸ごと分けて。別ウィンドウで同時に開けます。', href: '/guide/features#library-and-sources' },
+      { icon: 'drive', title: '外しても、記録は消えない', body: '外付けドライブや NAS を外しても、タグも評価もそのまま。つなげば元どおり。', href: '/guide/features#取り込みとファイル監視' },
+      { icon: 'tree', title: 'いつものフォルダの形で', body: '元のフォルダの並びのまま、ツリーから辿って絞り込み。', href: '/guide/features#library-and-sources' },
+    ],
+  },
   more: {
     title: 'そのほかの機能',
     link: { text: 'さらに詳しく', href: '/guide/features' },
@@ -227,6 +246,15 @@ const en: Copy = {
   placeholder: 'Screenshot',
   newsTitle: 'Latest updates',
   newsAll: 'All updates',
+  highlights: {
+    title: 'Also handy',
+    items: [
+      { icon: 'tabs', title: 'Side by side in tabs', body: 'Open searches and folders in tabs and switch between them. Each tab can use its own skin.', href: '/en/guide/features#browsing-and-tabs' },
+      { icon: 'profiles', title: 'A library for each purpose', body: 'Keep work and hobby completely apart, and open both at once in separate windows.', href: '/en/guide/features#library-and-sources' },
+      { icon: 'drive', title: 'Unplug without losing anything', body: 'Disconnect an external drive or NAS and your tags and ratings stay. Plug it back in and all is as before.', href: '/en/guide/features#importing-and-file-watching' },
+      { icon: 'tree', title: 'Your folders, as they are', body: 'Browse and filter from a tree that follows your own folder layout.', href: '/en/guide/features#library-and-sources' },
+    ],
+  },
   more: {
     title: 'More features',
     link: { text: 'Learn more', href: '/en/guide/features' },
@@ -334,6 +362,9 @@ const points = computed(() =>
     return { ...p, shots: shots?.map((s) => ({ ...s, alt: s.label ? `${plain}: ${s.label}` : plain })) }
   }),
 )
+/** 帯の通し番号（背景を 1 つおきに変えるため）。最初のまとまりのあとに「ここも便利」の帯が 1 本入るので、2 つ目以降は 1 つずれる */
+const bandIndex = (gi: number): number => (gi === 0 ? 0 : gi + 1)
+
 /** まとまりごとの項目。番号（num）と、画面を左右どちらに置くか（reverse）は、まとまりをまたいで通しで数える */
 const groups = computed(() => {
   let n = 0
@@ -371,7 +402,8 @@ function renderInline(text: string): string {
       <HeroFlow :items="heroItems" />
     </header>
 
-    <div v-for="(g, gi) in groups" :key="g.key" class="band" :class="{ tinted: gi % 2 === 0 }">
+    <template v-for="(g, gi) in groups" :key="g.key">
+    <div class="band" :class="{ tinted: bandIndex(gi) % 2 === 0 }">
       <div class="home-inner">
         <p class="band-head">
           <span class="band-eyebrow">{{ g.eyebrow }}</span>
@@ -399,8 +431,26 @@ function renderInline(text: string): string {
       </div>
     </div>
 
+    <!-- ここも便利（大見出しにするほどではないが前に出したい売り）。整理の土台のすぐあと、AI の前 -->
+    <div v-if="gi === 0" class="band">
+      <div class="home-inner">
+        <p class="band-head">
+          <span class="band-eyebrow">Highlights</span>
+          <span class="band-title">{{ copy.highlights.title }}</span>
+        </p>
+        <div class="hl-grid">
+          <a v-for="h in copy.highlights.items" :key="h.title" class="hl" :href="withBase(h.href)">
+            <svg class="hl-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" v-html="HIGHLIGHT_ICONS[h.icon]" />
+            <span class="hl-title">{{ h.title }}</span>
+            <span class="hl-body">{{ h.body }}</span>
+          </a>
+        </div>
+      </div>
+    </div>
+    </template>
+
     <!-- そのほかの機能（大見出しにしない機能の短い紹介。押すと「できること」の該当の節へ） -->
-    <div class="band" :class="{ tinted: groups.length % 2 === 0 }">
+    <div class="band" :class="{ tinted: bandIndex(groups.length) % 2 === 0 }">
       <div class="home-inner">
         <p class="band-head">
           <span class="band-eyebrow">More</span>
@@ -417,7 +467,7 @@ function renderInline(text: string): string {
     </div>
 
     <!-- 導入前に確認（動く環境・入れ方・同梱物・料金） -->
-    <div class="band" :class="{ tinted: groups.length % 2 === 1 }">
+    <div class="band" :class="{ tinted: bandIndex(groups.length + 1) % 2 === 0 }">
       <div class="home-inner">
         <p class="band-head">
           <span class="band-eyebrow">Before you start</span>
@@ -834,6 +884,69 @@ function renderInline(text: string): string {
   .point.reverse .point-text {
     order: 0;
     padding-right: 0;
+  }
+}
+
+/* ここも便利: カードにせず、アイコン + 見出し + 一言を横に 4 つ。押すと「できること」の該当の節へ */
+.hl-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 40px;
+  margin-top: 32px;
+}
+
+.hl {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  color: var(--vp-c-text-1);
+  text-decoration: none;
+}
+
+.hl-icon {
+  width: 40px;
+  height: 40px;
+  padding: 9px;
+  border-radius: 12px;
+  color: var(--vp-c-brand-1);
+  background: var(--vp-c-brand-soft);
+  transition: transform 0.2s;
+}
+
+.hl:hover .hl-icon {
+  transform: translateY(-2px);
+}
+
+.hl:hover .hl-title {
+  color: var(--vp-c-brand-1);
+}
+
+.hl-title {
+  font-family: var(--home-heading-font);
+  font-size: 20px;
+  font-weight: 900;
+  letter-spacing: -0.02em;
+  line-height: 1.4;
+  transition: color 0.2s;
+}
+
+.hl-body {
+  font-size: 14px;
+  line-height: 1.7;
+  color: var(--home-body-color);
+}
+
+@media (max-width: 1100px) {
+  .hl-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 32px;
+  }
+}
+
+@media (max-width: 560px) {
+  .hl-grid {
+    grid-template-columns: 1fr;
+    gap: 24px;
   }
 }
 
