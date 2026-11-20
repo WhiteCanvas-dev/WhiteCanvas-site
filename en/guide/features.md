@@ -7,14 +7,16 @@ This page walks through what WhiteCanvas can do. The features under "[Bundled ex
 ## Library and sources
 
 - **Register sources (watched folders)**: Add a folder of images or videos as a "source" and its files are imported into your library. Local drives, external drives and NAS shares all work. Files are never copied — WhiteCanvas only records their paths.
-- **Per-source settings**: Each source has a display name, exclude patterns (one glob per line, e.g. `**/*.tmp`), automatic virtual expansion of archives, and a "NAS mtime trust mode" that skips subfolders whose modification time hasn't changed.
-- **Profiles**: Create multiple profiles, each with its own library, extensions, thumbnails and settings — for example, one for work and one for hobbies. Profiles can be open side by side in separate windows.
+- **Per-source settings**: Each source has a display name, exclude patterns (one glob per line, e.g. `**/*.tmp`), automatic virtual expansion of archives, and a "NAS mtime trust mode" for NAS shares (the file list of a folder whose modification time hasn't changed is not read again. A folder's modification time only changes when files are added, deleted or renamed, so changes to a file's contents alone go unnoticed; in that case, rescan to check again).
+- **Profiles**: Create multiple profiles, each with its own library, extensions, thumbnails and settings — for example, one for work and one for hobbies. Profiles can be open side by side in separate windows. From the person icon in the icon bar (the profile button), you can switch to another profile (the current window closes and the other profile opens), open one in a new window, or create a profile and switch to it. Deleting profiles and changing the default are done in Settings → Profile.
+- **Reordering sources**: In Settings → Sources, drag the handle at the left end of a row to reorder sources. The sources in the folder tree follow the same order.
+- **Work at startup**: When startup involves slow work, such as updating the database after an update, a small window shows what is being done, the progress and the elapsed time. The main window opens when it finishes.
 
 <Shots dir="/screenshots/features/" :items="[{ src: '/screenshots/home/local.webp', label: 'Source settings', mark: [14, 10.5, 47, 40] }, { src: '/screenshots/home/files-stay.webp', label: 'Folder tree', mark: [3.7, 13.6, 19.1, 61.4], focus: [0, 4, 50, 80] }]" />
 
 ## Importing and file watching
 
-- **Scanning**: Adding a source scans it and registers its files. You can rescan any source later from Settings or from the icon bar.
+- **Scanning**: Adding a source scans it and registers its files. You can rescan later from Settings or from the folder tree's context menu ("Rescan this source" / "Rescan this folder"). Choosing a folder checks only the files inside that folder again.
 - **File watching**: While the app is running, files added, deleted, renamed or moved inside a source are picked up automatically. Changes made while the app was closed are picked up by the scan on the next launch.
 - **Watcher errors**: If something goes wrong with file watching — for example, watching a folder could not be started — you are told in the notification center (once per launch for each kind of error). If a watched folder disappears and later comes back, it is watched again on the next rescan (including the scan at launch).
 - **Follows moves and renames**: Moving or renaming a file within your sources keeps its tags and rating.
@@ -47,6 +49,7 @@ Choose a theme from "Default view" at the top of Settings → Skin, or from the 
 
 The column of icon buttons on the left edge of the window (folders, tags, web bookmark registration, trash and so on). Drag the buttons to reorder them.
 
+- **Settings and profiles**: The gear at the bottom opens the Settings tab. The person icon above it (the profile button) switches profiles ([Profiles](#library-and-sources)).
 - **Items that don't fit**: Items that don't fit in the window's height are collected under "…" at the bottom. They come back when you make the window taller.
 - **Hide**: Right-click an item and choose "Hide from the icon bar" to remove it from the bar. Hidden items can still be opened from "Hidden items" under "…", and "Show" puts them back where they were.
 - **Move next to the search bar**: Items that do something right away when clicked (web bookmark registration, trash and so on) can be placed as buttons to the right of the search bar with "Move next to the search bar" in their context menu. Right-click the button and choose "Move back to the icon bar" to undo. Items that open a side panel (folders, tags and so on) can't be moved.
@@ -60,7 +63,7 @@ The column of icon buttons on the left edge of the window (folders, tags, web bo
 - **Archive covers**: An archive uses its first image as its cover.
 - **Custom thumbnails**: Use "Set custom thumbnail" in the context menu — pick a scene or choose an image for videos, or pick a page for archives.
 - **Contact sheets**: A grid of frames is generated for each video and shown in the right panel. You can start playback from a frame.
-- **Seek-bar previews**: Hovering over a video's seek bar shows the frame at that position (from a pre-generated sprite image).
+- **Seek-bar previews**: Hovering over a video's seek bar shows the frame at that position (from a pre-generated sprite image). Sprites take a while to create, so by default they are not created automatically on import. Create them with "Regenerate Sprite" in the context menu, or turn on "Auto-generate sprites" under Settings → Performance. The frame density (Fine, Normal or Coarse) can be chosen in the Sprite Video settings; coarser is faster to create.
 - **Queue monitor**: See the progress and errors of thumbnail, sprite and contact-sheet generation, and pause or resume it. Open it with the list icon at the bottom right of the window (status bar); the icon shows a dot while work is in progress.
 - **Failures and retrying**: Files that failed to generate are not retried automatically (they are regenerated only when the file changes or when you retry by hand). The "Errors" tab of the queue monitor shows why each one failed, and "Retry" on a row or "Retry all" generates them again. Retried items are processed first.
 
@@ -101,7 +104,7 @@ Results update as you type. Plain words run a full-text search over file names, 
 | `OR` | Contains either | `cat OR dog` |
 | `-word` | Exclude items containing the word | `landscape -night` |
 | `tag:` | Filter by tag, including `parent/child` paths | `tag:characters/alice` |
-| `type:` | Media type: `image` `video` `archive` `virtual` `web_bookmark` `has_video` `other` | `type:video` |
+| `type:` | Media type: `image` `video` `archive` `virtual` `web_bookmark` `has_video` `other`. `-type:virtual` excludes files inside archives (virtual expansion children) | `type:video` |
 | `rating:` | Rating (supports `>=` `<=` `>` `<` `=`) | `rating:>=4` |
 | `filename:` | Part of the file name | `filename:draft` |
 | `path:` | Part of the path | `path:2026/06` |
@@ -112,6 +115,7 @@ Results update as you type. Plain words run a full-text search over file names, 
 | `last_viewed:` | Last viewed date | `last_viewed:>-1m` |
 | `view_count:` | Number of views | `view_count:>10` |
 | `date:` | Rough modified-date range (`today` `week` `month` `year`) | `date:week` |
+| `dir:` | Only the files directly in a folder (files in subfolders or inside archives are not included). `dir:<source ID>:<path>`; an empty path means directly in the source. Mainly used by skins (to show everything inside a folder, use `folder:`) | — |
 | `prompt:` | AI prompt (positive) | `prompt:1girl` |
 | `negative:` | Negative prompt | `negative:lowres` |
 | `model:` | Model used for generation | `model:sdxl` |
@@ -202,7 +206,7 @@ Register URLs of videos and web pages, from YouTube and other sites, in your lib
 
 - **Move and rename**: Move or rename files from the context menu. Moving to another source keeps tags and ratings (moving to a folder outside all sources discards the file's tags and other information).
 - **Trash**: Deleted files go to WhiteCanvas's own trash first (the OS recycle bin is not used). Restore or permanently delete them from there; by default they are permanently deleted after 30 days ([Trash](#trash)).
-- **More**: Show in Explorer, copy path, regenerate thumbnail and rescan are also in the context menu.
+- **More**: Show in Explorer, copy path, regenerate thumbnail and rescan are also in the context menu. "Rescan" on a file checks again whether the file exists and its size and modified date, then rereads its metadata.
 
 ### Trash {#trash}
 

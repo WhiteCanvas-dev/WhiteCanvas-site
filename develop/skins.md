@@ -283,8 +283,8 @@ Skin に渡される `api` は、コアが決めた**固定の一覧**です。E
 
 | API | 内容 |
 |-----|------|
-| `api.media.search(params)` | メディア検索（最大 500 件。棚のような一覧向け）。manifest の `mediaFilter` が自動で合成される。`mediaType: "has_video"` はローカルの動画 + 動画の長さが取れた Web ブックマーク |
-| `api.media.searchPaged(params)` | 検索構文の文字列と `limit` / `offset` によるページング検索（大量件数の仮想スクロール向け） |
+| `api.media.search(params)` | メディア検索（最大 500 件。棚のような一覧向け）。manifest の `mediaFilter` が自動で合成される。`mediaType: "has_video"` はローカルの動画 + 動画の長さが取れた Web ブックマーク。`filterGroups`（絞り込みの組の配列）を渡すと、どれかの組に当てはまるものを 1 回でまとめて引き、まとめて並べて `limit` で切る（棚の列に複数の条件を持たせるとき）。ソースは `source` か `libraryId` で指定する |
+| `api.media.searchPaged(params)` | 検索構文の文字列と `limit` / `offset` によるページング検索（大量件数の仮想スクロール向け）。`sortKey` は `imported_at` / `path` / `filename` / `mtime` / `size` / `view_count` / `last_viewed` / `rating`（未評価は末尾）/ `random:<種>`（種で決まる並びなので、ページに分けても重複・抜けが出ない）。フォルダの直下だけなら検索構文に `dir:<ソースの ID>:<パス>` |
 | `api.media.count({ query })` | 件数だけを取得（引数はオブジェクト） |
 | `api.media.open(mediaId)` / `api.media.openViewer(...)` | メディアを開く（`open` は「設定 → 開き方」に従う。デフォルト表示のダブルクリックと同じ） |
 | `api.media.getMetadata(mediaId)` / `api.media.getByIds(ids)` | 詳細情報の取得 |
@@ -294,8 +294,10 @@ Skin に渡される `api` は、コアが決めた**固定の一覧**です。E
 | `api.archive.listPages(mediaId)` / `api.archive.readPage(mediaId, entryPath)` | 書庫の画像ページの一覧（パス順） / そのページの画像（data URL） |
 | `api.viewer.getSettings()` / `api.viewer.saveVolume(volume)` | コアのビューアー設定（音量・シークの刻み・読み方向・見開きなど）の取得 / 「前回の音量」をビューアーと共有して保存（設定そのものは変えない） |
 | `api.thumb.regenerateSingle(mediaId)` | サムネイル 1 件の再生成 |
-| `api.tags.list()` / `api.source.list()` / `api.source.folderList(libraryId?)` | タグ・ソース・フォルダの一覧 |
+| `api.tags.list()` / `api.source.list()` / `api.source.folderList(libraryId?)` | タグ・ソース・フォルダの一覧。ソースの `relative_root` は、フォルダの `storagePath` のうちソースより上の部分（パンくずなどに使う）。`folderList` はソースの全ファイルを読んで作るので、ツリー全体を作るときに 1 回だけ呼ぶ |
+| `api.source.childFolders(libraryId, storagePath?)` | フォルダの直下のフォルダだけ（`storagePath` を省くとソースの直下）。配下の量によらず速いので、フォルダを辿る画面は移動のたびにこちらを使う |
 | `api.search.availableFilters()` / `api.search.clear()` | Extension が追加した検索トークンの一覧 / このタブの検索条件をクリア |
+| `api.search.addFilter({ label, value })` / `api.search.removeFilter(id)` | このタブの絞り込み（検索バーの pill）を足す / 外す。フォルダツリーで選んだのと同じ値（`folder:…` / `library:…`）を置けば、Skin の中の移動とフォルダツリーがそろう |
 | `api.search.setSort({ sortKey?, sortDir? })` | このタブの並び順を変える。`sortKey` は `imported_at` / `path` / `filename` / `mtime` / `size`、`sortDir` は `asc` / `desc`（`<sort-button>` と同じ） |
 | `api.storage.get(key)` / `api.storage.set(key, value)` | この Skin 専用の保存領域（文字列） |
 | `api.hooks.notifyMediaFocused(mediaId)` | 選択中のメディアが変わったことを Extension に知らせる（`media-focused` Hook） |
@@ -363,6 +365,7 @@ Skin の HTML / JS / CSS はアプリ本体とは別の環境（`sandbox` 属性
 | アプリ本体の DOM・ストア | アイコンパネル等は `api.layout`、右パネルは `api.panel.setMedia`、右クリックメニューは `api.ui.showContextMenu` |
 | `localStorage` | `api.storage` |
 | layout.html の `<script>` | `setup/` か `skin/` に置く |
+| 本体のツールチップ（`data-tooltip` など） | iframe の中には本体のツールチップの層が届かない。`title` 属性か、Skin 自身の CSS で出す |
 
 理由は [Skin はなぜこういう作りなのか](/develop/skin-design) にまとめています。
 

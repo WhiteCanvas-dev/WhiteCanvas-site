@@ -193,7 +193,7 @@ app.ui.registerNavItem({ id: 'my-page', icon: '<svg>…</svg>', tooltip: 'My Pag
       summary: 'Reserves a render target for a side panel. Use the same id as in `registerNavItem`.',
     },
     'app.ui.setSidePanelHtml(id, html)': {
-      summary: 'Renders HTML in a side panel. Clicks on `[data-action]` elements and form input arrive via the `panel-action` hook.',
+      summary: 'Renders HTML in a side panel. Clicks on `[data-action]` elements and form input arrive via the `panel-action` hook. If you put `data-context-menu=\'[{"label":"…","action":"…"}]\'` on an element, the app shows a menu on right-click and fires `panel-action` with the `action` of the chosen item (that element\'s `data-*` is passed as `dataset`). The HTML is sent to the screen as soon as you call this, so you can draw a "loading" message before heavy work.',
       example: `app.ui.setSidePanelHtml('my-panel', \`
   <button data-action="refresh">Reload</button>
 \`)
@@ -491,10 +491,16 @@ app.hooks.register('my-ext:open-result', () => app.tabs.openPage('main'))`,
 
     // app.source / app.config
     'app.source.list()': {
-      summary: 'Returns the list of registered sources.',
+      summary: 'Returns the list of registered sources. `relative_root` is the relative path from the top of the storage (drive or share) to the source\'s folder (empty if the source is the top of the storage). A folder\'s `storagePath` is `<relative_root>\\<path inside the source>`.',
     },
     'app.source.folderList(libraryId?)': {
-      summary: 'Returns the list of folders under a source.',
+      summary: 'Returns the list of folders under a source. It reads every file in the source, so use it to build the whole tree (do not call it on every move).',
+    },
+    'app.source.childFolders({ libraryId, storagePath? })': {
+      summary: 'Returns only the folders directly inside a folder, sorted by name (directly inside the source if `storagePath` is omitted). It looks up the index once per child folder, regardless of how much is underneath. Folders are counted the same way as in `folderList`.',
+    },
+    'app.source.scan({ libraryId, folder? })': {
+      summary: 'Checks a source, or a folder inside a source (`folder` is a `storagePath` from `folderList`), again. It starts in the background and returns right away; the app shows the progress and completion in notifications. When it finishes, `library-changed` and `library-scan-completed` (with `folder` in the payload) arrive. For a single folder, everything is checked without using the NAS mtime trust mode.',
     },
     'app.config.getSpriteAutoGenerate()': {
       summary: 'Returns the "Auto-generate sprites" setting.',
@@ -548,15 +554,15 @@ app.hooks.register('my-ext:open-result', () => app.tabs.openPage('main'))`,
     'selection-changed': { summary: 'When the selection in the list changes.' },
     'media-focused': { summary: 'When focus moves to a single item in the right panel or the viewer. The starting point for drawing preview overlays.' },
     'metadata-panel': { summary: 'Fires every time the right panel or the detail panel of the viewer fetches the information of a media item (also for `api.media.getMetadata` in a skin). Build views that can be recreated from saved data here and return them, instead of saving them per media item with `app.metadata.set`. Sent to all subscribed extensions at once; the core waits up to 3 seconds in total. It runs on every open, so do not read files or make network requests.', returns: 'Return { html } or { fields: [{ key, value, isHtml? }] } to show it in your section; null if there is nothing to show' },
-    'panel-action': { summary: 'Interaction with `[data-action]` in side panel HTML.' },
+    'panel-action': { summary: 'Interaction with `[data-action]` in side panel HTML, and items chosen from a `data-context-menu` menu. `dataset` is every `data-*` of the clicked element (camelCase).' },
     'preview-action': { summary: 'Interaction with `[data-action]` in right panel HTML (setPreview / ext_panels).' },
     'modal-action': { summary: 'Interaction with `[data-action]` in modal HTML.' },
     'viewer-open': { summary: 'Right before the viewer opens. Use it to replace the built-in viewer with your own.', returns: 'Return false to keep the built-in viewer from opening' },
     'viewer-opened': { summary: 'When media is opened in the viewer.' },
     'library-added': { summary: 'When a source is registered.' },
     'library-removed': { summary: 'When a source is removed.' },
-    'library-scan-completed': { summary: 'After a scan completes.' },
-    'library-changed': { summary: 'A combined change notification for additions, removals, and completed scans.' },
+    'library-scan-completed': { summary: 'After a scan completes. For a folder scan (`folder` in `app.source.scan`), `folder` is set.' },
+    'library-changed': { summary: 'A combined change notification for additions, removals, completed scans, and changes picked up by file watching. Reordering sources (dragging in Settings → Sources) sends it with `reason: "sources-reordered"` (nothing else changes, so rereading `app.source.list()` is enough).' },
     'thumb-generated': { summary: 'When a thumbnail is generated. The starting point for follow-up generation.' },
     'sprite-video:generate': { summary: 'When the sprite queue requests generation. On failure, return `{ ok: false, error, code }` (`code` is the reason code shown in the Errors tab of the queue monitor, in the display language; if omitted, the core derives it from `error`).' },
     'contact-sheet:generate': { summary: 'When the contact sheet queue requests generation. Report failures the same way as `sprite-video:generate`.' },

@@ -47,6 +47,7 @@ manifest の `permissions` に権限名を文字列で並べます。
 | `keychain:read` | `app.keychain.get` | OS のキーストアからの読み取り（自分の Extension の値のみ） |
 | `keychain:write` | `app.keychain.set` / `remove` | OS のキーストアへの書き込み・削除（自分の Extension の値のみ） |
 | `mcp:call` | `app.mcp.callTool` | MCP ツールの実行。一覧の `app.mcp.listTools` は権限不要 |
+| `source:scan` | `app.source.scan` | ソース・ソースの中のフォルダの再スキャン。ファイルは読むだけで書き換えない |
 
 ## `net:fetch:<host>` の書式 {#net-fetch-host-format}
 

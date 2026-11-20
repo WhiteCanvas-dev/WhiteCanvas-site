@@ -47,6 +47,7 @@ List permission names as strings in the manifest's `permissions`.
 | `keychain:read` | `app.keychain.get` | Reading from the OS key store (your own extension's values only) |
 | `keychain:write` | `app.keychain.set` / `remove` | Writing to and deleting from the OS key store (your own extension's values only) |
 | `mcp:call` | `app.mcp.callTool` | Running MCP tools. Listing them with `app.mcp.listTools` needs no permission |
+| `source:scan` | `app.source.scan` | Rescanning a source or a folder inside a source. Files are only read, never rewritten |
 
 ## `net:fetch:<host>` format
 
