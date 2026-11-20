@@ -277,9 +277,11 @@ function renderInline(text: string): string {
  * 字間はわずかに詰め、説明文は見出しと同じ大きさで色だけを薄くする
  */
 .wc-home {
-  /* 本文は Noto Sans JP、見出しはしっぽり明朝 B1（見出しと本文で書体を変えて、単調に見えないようにする） */
+  /* 見出しは Zen Kaku Gothic New の太字、本文（リード文・各項目の本文）はしっぽり明朝 B1、ボタンやリンクなどは Noto Sans JP。
+     書体を部分ごとに変えて、単調に見えないようにする */
   --home-font: 'Noto Sans JP', var(--vp-font-family-base);
-  --home-heading-font: 'Shippori Mincho B1', 'Noto Serif JP', serif;
+  --home-heading-font: 'Zen Kaku Gothic New', var(--vp-font-family-base);
+  --home-body-font: 'Shippori Mincho B1', 'Noto Serif JP', serif;
   --home-max: 1440px;
   max-width: var(--home-max);
   margin: 0 auto;
@@ -342,7 +344,8 @@ function renderInline(text: string): string {
   max-width: 36em;
   font-size: clamp(16px, 1.6vw, 19px);
   line-height: 1.8;
-  font-weight: 400;
+  font-family: var(--home-body-font);
+  font-weight: 500;
   letter-spacing: 0.01em;
   color: var(--vp-c-text-2);
   white-space: pre-line;
@@ -460,7 +463,8 @@ function renderInline(text: string): string {
   margin-top: 4px;
   /* 本文は見出しより一段小さく */
   font-size: clamp(14px, 1.25vw, 16px);
-  font-weight: 400;
+  font-family: var(--home-body-font);
+  font-weight: 500;
   color: var(--vp-c-text-2);
 }
 
