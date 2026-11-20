@@ -437,7 +437,7 @@ function renderInline(text: string): string {
 .point-title,
 .point-body {
   margin: 0;
-  font-size: clamp(17px, 1.8vw, 22px);
+  font-size: clamp(15px, 1.5vw, 19px);
   line-height: 1.6;
   font-weight: 500;
   letter-spacing: -0.005em;
