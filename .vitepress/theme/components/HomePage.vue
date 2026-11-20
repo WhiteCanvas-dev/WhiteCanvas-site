@@ -277,7 +277,9 @@ function renderInline(text: string): string {
  * 字間はわずかに詰め、説明文は見出しと同じ大きさで色だけを薄くする
  */
 .wc-home {
-  --home-font: 'Zen Kaku Gothic New', var(--vp-font-family-base);
+  /* 本文は Noto Sans JP、見出しはしっぽり明朝 B1（見出しと本文で書体を変えて、単調に見えないようにする） */
+  --home-font: 'Noto Sans JP', var(--vp-font-family-base);
+  --home-heading-font: 'Shippori Mincho B1', 'Noto Serif JP', serif;
   --home-max: 1440px;
   max-width: var(--home-max);
   margin: 0 auto;
@@ -328,7 +330,8 @@ function renderInline(text: string): string {
   max-width: 20em;
   font-size: clamp(32px, 4.4vw, 52px);
   line-height: 1.25;
-  font-weight: 500;
+  font-family: var(--home-heading-font);
+  font-weight: 700;
   letter-spacing: -0.02em;
   white-space: pre-line;
   word-break: auto-phrase;
@@ -339,7 +342,7 @@ function renderInline(text: string): string {
   max-width: 36em;
   font-size: clamp(16px, 1.6vw, 19px);
   line-height: 1.8;
-  font-weight: 500;
+  font-weight: 400;
   letter-spacing: 0.01em;
   color: var(--vp-c-text-2);
   white-space: pre-line;
@@ -445,6 +448,8 @@ function renderInline(text: string): string {
 }
 
 .point-title {
+  font-family: var(--home-heading-font);
+  font-weight: 700;
   color: var(--vp-c-text-1);
   /* .vp-doc の見出しの装飾を受けないよう、ここで打ち消す */
   border: 0;
@@ -455,6 +460,7 @@ function renderInline(text: string): string {
   margin-top: 4px;
   /* 本文は見出しより一段小さく */
   font-size: clamp(14px, 1.25vw, 16px);
+  font-weight: 400;
   color: var(--vp-c-text-2);
 }
 
@@ -518,7 +524,8 @@ function renderInline(text: string): string {
 .news-title {
   margin: 0;
   font-size: clamp(24px, 2.4vw, 32px);
-  font-weight: 500;
+  font-family: var(--home-heading-font);
+  font-weight: 700;
   letter-spacing: -0.02em;
   border: 0;
   padding: 0;
