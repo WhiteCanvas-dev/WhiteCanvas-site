@@ -123,7 +123,7 @@ const ja: Copy = {
     {
       id: 'files-stay',
       title: 'ファイルは、\n置いた場所のまま',
-      checks: ['名前も場所も中身も変えない', 'タグ・評価はアプリの中に記録', '追加・移動・削除を監視して追従'],
+      checks: ['ファイルに勝手に触らない', '好きな情報を重ねて管理', '変更を監視して追従'],
       body: '元のファイルの名前も場所も中身も変えません。タグや評価はアプリの中に記録します。フォルダを登録するだけで取り込み、追加・移動・削除も監視して追従。元のフォルダ構造の上に、自分だけの整理を重ねられます。',
       link: { text: 'ライブラリとソース', href: '/guide/features#library-and-sources' },
     },
@@ -199,7 +199,7 @@ const en: Copy = {
     {
       id: 'files-stay',
       title: 'Your files stay where they are',
-      checks: ['Names, locations and contents stay the same', 'Tags and ratings stored inside the app', 'Follows additions, moves and deletions'],
+      checks: ['Never touches your files on its own', 'Layer on whatever info you like', 'Watches for changes and keeps up'],
       body: 'Your original files keep their names, locations and contents. Tags and ratings are stored inside the app. Register a folder to import it, and additions, moves and deletions are followed automatically. Layer your own organization on top of your existing folders.',
       link: { text: 'Library and sources', href: '/en/guide/features#library-and-sources' },
     },
