@@ -10,7 +10,7 @@ const S = (src, ja, en, mark, focus, ratio) => ({ src, ja, en, mark, focus, rati
 // [ja 見出し, en 見出し, 差し込む前の行の条件（省略時は次の見出し）, 枚]
 const SPECS = [
   ['### 動画のプレビュー（コンタクトシートとスプライト）', '### Video previews (contact sheets and sprites)', null, [
-    S('video-contact-sheet.webp', '右パネルのコンタクトシート', 'Contact sheet in the right panel', [85, 80, 15, 8.5], [50, 40, 50, 60]),
+    S('video-contact-sheet.webp', '右パネルのコンタクトシート', 'Contact sheet in the right panel', [80, 38, 19.5, 9.5], [52, 12, 48, 60]),
     S('video-sprite.webp', 'シークバーのプレビュー（スプライト）', 'Seek-bar preview (sprite)', [36, 81, 12, 13.5], [20, 50, 50, 50]),
   ]],
   ['## ライブラリとソース', '## Library and sources', null, [

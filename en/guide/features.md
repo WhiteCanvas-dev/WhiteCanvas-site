@@ -85,7 +85,7 @@ Besides the thumbnail, two kinds of preview images can be created for a video. N
 - **Sprites take the longest**: A sprite has many frames, so it takes the most time. The Sprite Video setting "Frame density" offers Fine, Normal (default) and Coarse. As a rough guide, a 134-second video took about 7 seconds at Fine, about 4 at Normal and about 2 at Coarse (it depends on your PC and disk). For both, we recommend leaving automatic creation off and creating them from the context menu only for the videos you want.
 - **When they are ready**: A badge appears at the bottom right of the preview in the right panel (you can hide it in the Sprite Video and Video Contact Sheet settings).
 
-<Shots dir="/screenshots/features/" :items="[{ src: 'video-contact-sheet.webp', label: 'Contact sheet in the right panel', mark: [85, 80, 15, 8.5], focus: [50, 40, 50, 60] }, { src: 'video-sprite.webp', label: 'Seek-bar preview (sprite)', mark: [36, 81, 12, 13.5], focus: [20, 50, 50, 50] }]" />
+<Shots dir="/screenshots/features/" :items="[{ src: 'video-contact-sheet.webp', label: 'Contact sheet in the right panel', mark: [80, 38, 19.5, 9.5], focus: [52, 12, 48, 60] }, { src: 'video-sprite.webp', label: 'Seek-bar preview (sprite)', mark: [36, 81, 12, 13.5], focus: [20, 50, 50, 50] }]" />
 
 ### Thumbnail cache {#thumbnail-cache}
 

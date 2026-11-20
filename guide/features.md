@@ -85,7 +85,7 @@ Skin を適用していないタブ（デフォルト表示）の配色を選べ
 - **スプライトの重さ**：スプライトはコマ数が多く、いちばん時間がかかります。Sprite Video の設定「コマの細かさ」で、細かい・ふつう（既定）・粗いを選べます。目安として 134 秒の動画では、細かい 約 7 秒・ふつう 約 4 秒・粗い 約 2 秒でした（PC とディスクで変わります）。どちらも、自動生成はオフのままにして、見たい動画だけ右クリックで作るのがおすすめです。
 - **作り終えたしるし**：右パネルのプレビューの右下に、作り終えたもののバッジが出ます（Sprite Video・Video Contact Sheet の設定で、出さないこともできます）。
 
-<Shots dir="/screenshots/features/" :items="[{ src: 'video-contact-sheet.webp', label: '右パネルのコンタクトシート', mark: [85, 80, 15, 8.5], focus: [50, 40, 50, 60] }, { src: 'video-sprite.webp', label: 'シークバーのプレビュー（スプライト）', mark: [36, 81, 12, 13.5], focus: [20, 50, 50, 50] }]" />
+<Shots dir="/screenshots/features/" :items="[{ src: 'video-contact-sheet.webp', label: '右パネルのコンタクトシート', mark: [80, 38, 19.5, 9.5], focus: [52, 12, 48, 60] }, { src: 'video-sprite.webp', label: 'シークバーのプレビュー（スプライト）', mark: [36, 81, 12, 13.5], focus: [20, 50, 50, 50] }]" />
 
 ### サムネイルのキャッシュ {#thumbnail-cache}
 
