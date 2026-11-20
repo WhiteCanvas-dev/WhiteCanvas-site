@@ -172,8 +172,8 @@ const ja: Copy = {
     {
       id: 'skins',
       title: '見た目も、\n中身に合わせて',
-      checks: ['タブごとに見た目とレイアウトを変える', '写真・動画・漫画に合わせた Skin', '配色を選べて、自分でも作れる'],
-      body: 'Skin で、タブごとに見た目とレイアウトをまるごと変えられます。写真は高密度のグリッドで、動画は横に流れる棚で、漫画は本棚で。配色も Skin ごとに選べ、自分で作ることもできます。',
+      checks: ['写真・動画・漫画、それぞれの見せ方', '配色も気分で切り替え', '自分だけの Skin も作れる'],
+      body: '中身が変われば、見せ方も変わる。Skin 1 つで、タブの画面がまるごと別物に。写真は一覧で見渡し、動画は横に流れる棚で選び、漫画は本棚から手に取るように。',
       link: { text: 'Skin', href: '/guide/features#skins' },
     },
     {
@@ -248,8 +248,8 @@ const en: Copy = {
     {
       id: 'skins',
       title: 'A look that fits what you collect',
-      checks: ['Change the look and layout per tab', 'Skins for photos, videos and manga', 'Pick color themes, or build your own'],
-      body: 'Skins change the look and layout of each tab entirely — a dense grid for photos, scrolling shelves for videos, a bookshelf for manga. Each skin has its own color themes, and you can build your own.',
+      checks: ['A view for photos, videos and manga', 'Switch color themes to suit your mood', 'Build a skin of your own'],
+      body: 'Different things deserve different views. One skin turns a tab into a whole new screen: take in photos at a glance, pick videos from a scrolling shelf, and reach for manga as if from a bookshelf.',
       link: { text: 'Skins', href: '/en/guide/features#skins' },
     },
     {
