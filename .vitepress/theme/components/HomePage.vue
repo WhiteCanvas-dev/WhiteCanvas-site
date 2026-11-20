@@ -87,6 +87,17 @@ const SLIDESHOW_MS = 4000
  * 差し色はコーラル（--vp-c-brand-1）の 1 色に絞り、番号とチェックにだけ使う（以前は項目ごとに 9 色を使い分けていた）。
  * 虹色は上の「WhiteCanvas」の文字（ブランド）だけに残す
  */
+/**
+ * 項目のまとまり（ジャンル）。まとまりごとに全幅の帯にして、帯の背景を 1 つおきに少しだけ変える（Showcase+ のサイトを参考にした）。
+ * 項目はこの順に並ぶ（番号もこの順。copy の points の並びは使わない）
+ */
+const GROUPS: { key: string; eyebrow: string; ja: string; en: string; ids: string[] }[] = [
+  { key: 'library', eyebrow: 'Library', ja: '整理の土台', en: 'The foundation', ids: ['files-stay', 'fast', 'archives'] },
+  { key: 'ai', eyebrow: 'AI', ja: 'AI と一緒に', en: 'Working with AI', ids: ['ai-images', 'ai-chat', 'mcp'] },
+  { key: 'customize', eyebrow: 'Customize', ja: '自分好みに', en: 'Make it yours', ids: ['extensions', 'skins'] },
+  { key: 'privacy', eyebrow: 'Privacy', ja: '手元で完結', en: 'Stays on your machine', ids: ['local'] },
+]
+
 const POINT_EYEBROWS: Record<string, string> = {
   'files-stay': 'Files in place',
   fast: 'Speed at scale',
@@ -102,7 +113,7 @@ const POINT_EYEBROWS: Record<string, string> = {
 const ja: Copy = {
   eyebrow: 'WhiteCanvas',
   title: 'すべての画像・動画を、\n1 枚のキャンバスに。',
-  lead: 'ローカルに置いたままのファイルを、高速に整理・検索・閲覧。\nExtension で、あなただけの管理環境を組み立てられます。',
+  lead: 'ローカルに置いたままのファイルを、高速に整理・検索・閲覧。\nExtension・Skin で、あなただけの管理環境を。',
   download: 'ダウンロード',
   guide: 'できることを見る',
   placeholder: 'スクリーンショット',
@@ -178,7 +189,7 @@ const ja: Copy = {
 const en: Copy = {
   eyebrow: 'WhiteCanvas',
   title: 'All your images and videos,\non a single canvas.',
-  lead: 'Organize, search, and browse files right where they are —\nfast. Build your own setup with extensions.',
+  lead: 'Organize, search, and browse files right where they are —\nfast. Make it your own with extensions and skins.',
   download: 'Download',
   guide: 'See what it can do',
   placeholder: 'Screenshot',
@@ -265,6 +276,22 @@ const points = computed(() =>
     return { ...p, shots: shots?.map((s) => ({ ...s, alt: s.label ? `${plain}: ${s.label}` : plain })) }
   }),
 )
+/** まとまりごとの項目。番号（num）と、画面を左右どちらに置くか（reverse）は、まとまりをまたいで通しで数える */
+const groups = computed(() => {
+  let n = 0
+  return GROUPS.map((g) => ({
+    key: g.key,
+    eyebrow: g.eyebrow,
+    title: lang.value.startsWith('ja') ? g.ja : g.en,
+    points: g.ids
+      .map((id) => points.value.find((p) => p.id === id))
+      .filter((p): p is NonNullable<typeof p> => !!p)
+      .map((p) => {
+        n += 1
+        return { ...p, num: String(n).padStart(2, '0'), reverse: n % 2 === 0 }
+      }),
+  }))
+})
 
 /** `code` だけをインラインのコードとして描く（文言はこのファイルの固定文字列なので HTML エスケープ以外は不要） */
 function renderInline(text: string): string {
@@ -275,7 +302,7 @@ function renderInline(text: string): string {
 
 <template>
   <div class="wc-home">
-    <header class="hero">
+    <header class="hero home-inner">
       <p class="eyebrow">{{ copy.eyebrow }}</p>
       <h1 class="title">{{ copy.title }}</h1>
       <p class="lead">{{ copy.lead }}</p>
@@ -286,10 +313,16 @@ function renderInline(text: string): string {
       <HeroFlow :items="heroItems" />
     </header>
 
-    <section v-for="(p, i) in points" :id="p.id" :key="p.id" class="point" :class="{ reverse: i % 2 === 1 }">
+    <div v-for="(g, gi) in groups" :key="g.key" class="band" :class="{ tinted: gi % 2 === 0 }">
+      <div class="home-inner">
+        <p class="band-head">
+          <span class="band-eyebrow">{{ g.eyebrow }}</span>
+          <span class="band-title">{{ g.title }}</span>
+        </p>
+    <section v-for="p in g.points" :id="p.id" :key="p.id" class="point" :class="{ reverse: p.reverse }">
       <div class="point-text">
         <p class="point-kicker">
-          <span class="point-num">{{ String(i + 1).padStart(2, '0') }}</span>
+          <span class="point-num">{{ p.num }}</span>
           <span class="point-eyebrow">{{ POINT_EYEBROWS[p.id] }}</span>
         </p>
         <h2 class="point-title">{{ p.title }}</h2>
@@ -304,9 +337,11 @@ function renderInline(text: string): string {
         <span class="shot-label">{{ copy.placeholder }}</span>
       </div>
     </section>
+      </div>
+    </div>
 
     <!-- 更新情報（changelog/*.md）の新しいものから 3 件。追加は changelog/ にファイルを置くだけ -->
-    <section class="news">
+    <section class="news home-inner">
       <div class="news-head">
         <h2 class="news-title">{{ copy.newsTitle }}</h2>
         <a class="point-link" :href="withBase(`${prefix}/changelog/`)">{{ copy.newsAll }} →</a>
@@ -330,16 +365,62 @@ function renderInline(text: string): string {
   /* 本文の色。VitePress の薄い文字の色（--vp-c-text-2）を見出しの色に少しだけ寄せて、読みやすくする（ライト・ダークどちらでも） */
   --home-body-color: color-mix(in srgb, var(--vp-c-text-1) 85%, var(--vp-c-text-2));
   --home-max: 1440px;
-  max-width: var(--home-max);
-  margin: 0 auto;
-  padding: 0 24px 96px;
+  /* 帯の背景（1 つおき）。ライトはほんのり暖かい灰色、ダークは地より一段明るく */
+  --home-band: var(--vp-c-bg-mute);
+  padding: 0 0 96px;
   font-family: var(--home-font);
   font-feature-settings: 'palt';
   color: var(--vp-c-text-1);
 }
 
+/* 中央の幅（冒頭・各まとまりの中・最新情報） */
+.home-inner {
+  max-width: var(--home-max);
+  margin: 0 auto;
+  padding-left: 24px;
+  padding-right: 24px;
+}
+
 .hero {
-  padding: 96px 0 72px;
+  padding-top: 96px;
+  padding-bottom: 72px;
+}
+
+:global(html.dark .wc-home) {
+  --home-band: var(--vp-c-bg-soft);
+}
+
+/* まとまり（ジャンル）の帯。1 つおきに背景を少しだけ変える */
+.band {
+  padding: 72px 0;
+}
+
+.band.tinted {
+  background: var(--home-band);
+}
+
+.band-head {
+  display: flex;
+  align-items: baseline;
+  gap: 14px;
+  margin: 0 0 8px;
+  padding: 0 40px;
+}
+
+.band-eyebrow {
+  font-family: 'Outfit', var(--home-font);
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: var(--vp-c-text-1);
+}
+
+.band-title {
+  font-family: var(--home-heading-font);
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--vp-c-text-2);
 }
 
 .eyebrow {
@@ -475,10 +556,8 @@ function renderInline(text: string): string {
   grid-template-columns: minmax(0, 5fr) minmax(0, 8fr);
   gap: 56px;
   align-items: center;
-  margin-top: 24px;
+  /* 項目はカードにせず、まとまりの帯の上に直接置く（帯の背景で区切る） */
   padding: 40px;
-  border-radius: 16px;
-  background: var(--vp-c-bg-soft);
   /* #skins などで飛んできたとき、固定ヘッダーの下に隠れないようにする */
   scroll-margin-top: calc(var(--vp-nav-height) + 24px);
 }
@@ -626,7 +705,17 @@ function renderInline(text: string): string {
 
 @media (max-width: 860px) {
   .hero {
-    padding: 56px 0 48px;
+    padding-top: 56px;
+    padding-bottom: 48px;
+  }
+
+  .band {
+    padding: 48px 0;
+  }
+
+  /* 項目の左右の余白（24px）にそろえる */
+  .band-head {
+    padding: 0 24px;
   }
 
   .point {
