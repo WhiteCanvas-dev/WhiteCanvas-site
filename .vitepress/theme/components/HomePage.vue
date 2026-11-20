@@ -479,7 +479,8 @@ function renderInline(text: string): string {
 }
 
 .point-body {
-  margin-top: 4px;
+  /* 見出しとの間 */
+  margin-top: 10px;
   /* 本文は見出しより一段小さく */
   font-size: clamp(14px, 1.25vw, 16px);
   font-family: var(--home-body-font);
