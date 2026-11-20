@@ -165,8 +165,8 @@ const ja: Copy = {
     {
       id: 'extensions',
       title: 'Extension で、\n自分の道具に',
-      checks: ['必要なものだけを入れて、使わないものは外せる', '新しい生成ツールや Web サービスにも対応', '自分で作って配ることもできる'],
-      body: '機能の多くは Extension です。必要なものだけを入れて、使わないものは外せます。新しい生成ツールや Web サービスへの対応も、Extension を足すだけです。',
+      checks: ['必要な機能だけを選ぶ', '本体の更新を待たずに新しいサービスと連携', '自分で作って、みんなに配る'],
+      body: '機能は、足して引ける。機能の多くは Extension なので、使わないものは外して身軽にできます。新しいツールやサービスへの対応も、Extension 1 つで。',
       link: { text: 'Extension 開発', href: '/develop/' },
     },
     {
@@ -241,8 +241,8 @@ const en: Copy = {
     {
       id: 'extensions',
       title: 'Make it your own with extensions',
-      checks: ['Install only what you need', 'New generators and web services, as extensions', 'Build and share your own'],
-      body: 'Most features are extensions: install only what you need and remove the rest. Supporting a new generator or web service is just another extension.',
+      checks: ['Pick only the features you need', 'Connect new services without waiting for an app update', 'Build your own and share it with everyone'],
+      body: 'Add features, remove features. Most of WhiteCanvas is built from extensions, so you can drop what you do not use and travel light. Support for a new tool or service is just one extension away.',
       link: { text: 'Extension development', href: '/en/develop/' },
     },
     {
