@@ -80,6 +80,13 @@ const POINT_IMAGES: Record<string, PointShot[]> = {
 /** 複数枚のポイントは、タブではなくこの間隔のスライドショーにする */
 const SLIDESHOW_MS = 4000
 
+/**
+ * 各項目の見出しの色（項目ごとに違う色にする）。上の「WhiteCanvas」の文字のグラデーションの 6 色
+ * （コーラル・アンバー・グリーン・ブルー・パープル・ピンク）に、同じ系統の 3 色（ティール・ペリウィンクル・ゴールド）を足し、
+ * 隣どうしが似ないように並べている。項目が 9 個を超えたら頭から繰り返す
+ */
+const POINT_COLORS = ['#e87c6e', '#4a90e2', '#6bbf8a', '#9b7ec8', '#f0a857', '#3fb8c4', '#e06090', '#7a8fe8', '#d4b44a']
+
 const ja: Copy = {
   eyebrow: 'WhiteCanvas',
   title: 'すべての画像・動画を、\n1 枚のキャンバスに。',
@@ -248,7 +255,7 @@ function renderInline(text: string): string {
       <HeroFlow :items="heroItems" />
     </header>
 
-    <section v-for="p in points" :id="p.id" :key="p.id" class="point">
+    <section v-for="(p, i) in points" :id="p.id" :key="p.id" class="point" :style="{ '--point-color': POINT_COLORS[i % POINT_COLORS.length] }">
       <div class="point-text">
         <h2 class="point-title">{{ p.title }}</h2>
         <p class="point-body" v-html="renderInline(p.body)" />
@@ -455,10 +462,16 @@ function renderInline(text: string): string {
 .point-title {
   font-family: var(--home-heading-font);
   font-weight: 700;
-  color: var(--vp-c-text-1);
+  /* 項目ごとの色（POINT_COLORS）。ライトではそのまま、ダークでは少し白に寄せて、暗い背景でも読めるようにする */
+  color: var(--point-color, var(--vp-c-text-1));
   /* .vp-doc の見出しの装飾を受けないよう、ここで打ち消す */
   border: 0;
   padding: 0;
+}
+
+/* セレクタ全体を :global で包む（:global(.dark) .point-title と書くと、Vue は .dark だけを残して後ろを捨てる） */
+:global(html.dark .wc-home .point-title) {
+  color: color-mix(in srgb, var(--point-color, var(--vp-c-text-1)) 82%, white);
 }
 
 .point-body {
