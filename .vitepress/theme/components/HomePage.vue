@@ -13,6 +13,8 @@ interface Point {
   id: string
   title: string
   body: string
+  /** 本文の下に並べる 3 つの要点（チェック付き） */
+  checks: string[]
   link: { text: string; href: string }
   /** public/ からのパス（例: '/screenshots/home/search.webp'）。無ければ POINT_IMAGES、それも無ければ枠だけを出す */
   image?: string
@@ -81,13 +83,21 @@ const POINT_IMAGES: Record<string, PointShot[]> = {
 const SLIDESHOW_MS = 4000
 
 /**
- * 各項目の見出しの色（項目ごとに違う色にする）。上の「WhiteCanvas」の文字のグラデーションの 5 色
- * （アンバー・グリーン・ブルー・パープル・ピンク）に、同じ系統の 4 色（ライム・ティール・ペリウィンクル・ゴールド）を足し、
- * 隣どうしが似ないように並べている（並べ方は下の配列の上のコメント）。コーラルはリンクの色（--vp-c-brand-1）と見分けにくいので使わない。項目が 9 個を超えたら頭から繰り返す
+ * 各項目の見出しの上に添える英字の小見出し（ja / en 共通）。番号（01〜）と一緒に出す。
+ * 差し色はコーラル（--vp-c-brand-1）の 1 色に絞り、番号とチェックにだけ使う（以前は項目ごとに 9 色を使い分けていた）。
+ * 虹色は上の「WhiteCanvas」の文字（ブランド）だけに残す
  */
-// 色相の順（アンバー → ゴールド → ライム → グリーン → ティール → ブルー → ペリウィンクル → パープル → ピンク）から 4 つおきに取り、
-// 隣どうしの色相が 120 度以上離れるように並べる（似た色が隣に来ない）。最初をティールにして、アンバー（リンクのコーラルに近い）を最後にする
-const POINT_COLORS = ['#3fb8c4', '#e06090', '#6bbf8a', '#9b7ec8', '#9fc54a', '#7a8fe8', '#d4b44a', '#4a90e2', '#f0a857']
+const POINT_EYEBROWS: Record<string, string> = {
+  'files-stay': 'Files in place',
+  fast: 'Speed at scale',
+  'ai-images': 'AI metadata',
+  archives: 'Archives',
+  'ai-chat': 'AI chat',
+  mcp: 'MCP server',
+  extensions: 'Extensions',
+  skins: 'Skins',
+  local: 'Local first',
+}
 
 const ja: Copy = {
   eyebrow: 'WhiteCanvas',
@@ -101,55 +111,64 @@ const ja: Copy = {
   points: [
     {
       id: 'files-stay',
-      title: 'ファイルは、置いた場所のまま',
+      title: 'ファイルは、\n置いた場所のまま',
+      checks: ['フォルダを登録するだけで取り込む', '追加・移動・削除を監視して追従', '元のフォルダ構造はそのまま'],
       body: 'フォルダを登録するだけで取り込み、追加・移動・削除も監視して追従します。元のフォルダ構造はそのままに、タグ・評価・検索を重ねて管理できます。',
       link: { text: 'ライブラリとソース', href: '/guide/features#library-and-sources' },
     },
     {
       id: 'fast',
-      title: '数十万件でも、軽く速く',
+      title: '数十万件でも、\n軽く速く',
+      checks: ['全文検索のインデックス', '仮想スクロールで数十万件も軽快', 'サムネイルはバックグラウンドで作成'],
       body: '全文検索のインデックスと仮想スクロールで、大きなライブラリや NAS 上のファイルでも快適に動きます。サムネイルはバックグラウンドで作られます。',
       link: { text: '検索', href: '/guide/features#search' },
     },
     {
       id: 'ai-images',
       title: 'AI 生成画像のために',
+      checks: ['A1111・ComfyUI のプロンプトとモデルを自動で読み取り', '`prompt:`・`model:` で絞り込み', 'ローカルの AI で自動タグ付け'],
       body: 'A1111・ComfyUI のプロンプトやモデルを自動で読み取り、`prompt:` や `model:` で絞り込めます。ローカルの AI による自動タグ付けにも対応しています。',
       link: { text: 'AI メタデータ', href: '/guide/features#ai-metadata' },
     },
     {
       id: 'archives',
-      title: '書庫も、開かずにそのまま',
+      title: '書庫も、\n開かずにそのまま',
+      checks: ['ZIP・CBZ を展開せずに読む', '中の画像を 1 枚ずつのメディアに', 'タグ付けも検索もほかのファイルと同じ'],
       body: 'ZIP・CBZ の中の画像を、展開せずに 1 枚ずつのメディアとして扱えます。タグ付けも検索も、ほかのファイルと同じです。',
       link: { text: '書庫のバーチャル展開', href: '/guide/features#virtual-expansion-of-archives' },
     },
     {
       id: 'ai-chat',
-      title: '話しかけるだけで、整理が進む',
+      title: '話しかけるだけで、\n整理が進む',
+      checks: ['検索・タグ付け・評価をまとめて頼める', 'Claude・OpenAI 互換・ローカルの AI に対応', 'アプリの中のチャットで完結'],
       body: '「先月取り込んだ夕焼けの写真を探して、風景タグを付けて」。アプリの中のチャットに頼めば、検索・タグ付け・評価までまとめて片付きます。Claude のほか OpenAI 互換のサービスやローカルの AI も使えます。',
       link: { text: 'AI チャット', href: '/guide/features#ai-chat' },
     },
     {
       id: 'mcp',
-      title: 'いつもの AI から、ライブラリへ',
+      title: 'いつもの AI から、\nライブラリへ',
+      checks: ['Claude Desktop などから検索・整理', '接続はこのパソコンの中だけ', 'AI に見せる範囲を絞れる'],
       body: '内蔵の MCP サーバーで、Claude Desktop など MCP に対応した AI アプリからライブラリを検索・整理できます。接続はこのパソコンの中だけで、AI に見せる範囲も絞れます。',
       link: { text: 'MCP サーバー', href: '/guide/features#mcp-server' },
     },
     {
       id: 'extensions',
-      title: 'Extension で、自分の道具に',
+      title: 'Extension で、\n自分の道具に',
+      checks: ['必要なものだけを入れて、使わないものは外せる', '新しい生成ツールや Web サービスにも対応', '自分で作って配ることもできる'],
       body: '機能の多くは Extension です。必要なものだけを入れて、使わないものは外せます。新しい生成ツールや Web サービスへの対応も、Extension を足すだけです。',
       link: { text: 'Extension 開発', href: '/develop/' },
     },
     {
       id: 'skins',
-      title: '見た目も、中身に合わせて',
+      title: '見た目も、\n中身に合わせて',
+      checks: ['タブごとに見た目とレイアウトを変える', '写真・動画・漫画に合わせた Skin', '配色を選べて、自分でも作れる'],
       body: 'Skin で、タブごとに見た目とレイアウトをまるごと変えられます。写真は高密度のグリッドで、動画は横に流れる棚で、漫画は本棚で。配色も Skin ごとに選べ、自分で作ることもできます。',
       link: { text: 'Skin', href: '/guide/features#skins' },
     },
     {
       id: 'local',
-      title: 'データは、すべて手元に',
+      title: 'データは、\nすべて手元に',
+      checks: ['クラウドのアカウントは不要', 'ライブラリ・サムネイル・設定はパソコンの中', 'フォルダごと持ち運べる'],
       body: 'クラウドのアカウントは不要で、ライブラリ・サムネイル・設定はパソコンの中に保存されます。profiles フォルダを置けば、フォルダごと持ち運べます。',
       link: { text: 'ダウンロード', href: '/download' },
     },
@@ -169,54 +188,63 @@ const en: Copy = {
     {
       id: 'files-stay',
       title: 'Your files stay where they are',
+      checks: ['Import by registering a folder', 'Follows additions, moves and deletions', 'Your folder structure stays as is'],
       body: 'Register a folder and its files are imported; additions, moves and deletions are followed automatically. Tags, ratings and search sit on top of your existing folder structure.',
       link: { text: 'Library and sources', href: '/en/guide/features#library-and-sources' },
     },
     {
       id: 'fast',
       title: 'Fast, even with hundreds of thousands',
+      checks: ['Full-text search index', 'Virtual scrolling for huge libraries', 'Thumbnails built in the background'],
       body: 'A full-text index and virtual scrolling keep large libraries — and files on a NAS — responsive. Thumbnails are generated in the background.',
       link: { text: 'Search', href: '/en/guide/features#search' },
     },
     {
       id: 'ai-images',
       title: 'Made for AI-generated images',
+      checks: ['Reads A1111 and ComfyUI prompts and models', 'Filter with `prompt:` and `model:`', 'Automatic tagging with local AI'],
       body: 'Prompts and models from A1111 and ComfyUI are read automatically and searchable with `prompt:` and `model:`. Local AI tagging is supported too.',
       link: { text: 'AI metadata', href: '/en/guide/features#ai-metadata' },
     },
     {
       id: 'archives',
       title: 'Archives, without unpacking',
+      checks: ['Reads ZIP and CBZ without extracting', 'Each image inside becomes a media item', 'Tag and search like any other file'],
       body: 'Images inside ZIP and CBZ archives become individual media items without extracting anything. Tag and search them like any other file.',
       link: { text: 'Virtual expansion', href: '/en/guide/features#virtual-expansion-of-archives' },
     },
     {
       id: 'ai-chat',
       title: 'Just ask, and it gets organized',
+      checks: ['Search, tag and rate in one request', 'Claude, OpenAI-compatible services and local AI', 'All inside the app'],
       body: '“Find the sunset photos I imported last month and tag them landscape.” Ask the built-in chat, and searching, tagging and rating are handled in one go. It works with Claude, OpenAI-compatible services and local AI.',
       link: { text: 'AI chat', href: '/en/guide/features#ai-chat' },
     },
     {
       id: 'mcp',
       title: 'Your library, from the AI you already use',
+      checks: ['Search and organize from Claude Desktop and more', 'Connections stay on this computer', 'Choose what the AI can see'],
       body: 'The built-in MCP server lets Claude Desktop and other MCP-compatible AI apps search and organize your library. Connections stay on this computer, and you choose what the AI can see.',
       link: { text: 'MCP server', href: '/en/guide/features#mcp-server' },
     },
     {
       id: 'extensions',
       title: 'Make it your own with extensions',
+      checks: ['Install only what you need', 'New generators and web services, as extensions', 'Build and share your own'],
       body: 'Most features are extensions: install only what you need and remove the rest. Supporting a new generator or web service is just another extension.',
       link: { text: 'Extension development', href: '/en/develop/' },
     },
     {
       id: 'skins',
       title: 'A look that fits what you collect',
+      checks: ['Change the look and layout per tab', 'Skins for photos, videos and manga', 'Pick color themes, or build your own'],
       body: 'Skins change the look and layout of each tab entirely — a dense grid for photos, scrolling shelves for videos, a bookshelf for manga. Each skin has its own color themes, and you can build your own.',
       link: { text: 'Skins', href: '/en/guide/features#skins' },
     },
     {
       id: 'local',
       title: 'Your data stays with you',
+      checks: ['No cloud account needed', 'Library, thumbnails and settings stay on your PC', 'Carry the whole folder anywhere'],
       body: 'No cloud account needed — your library, thumbnails and settings live on your machine. Add a profiles folder and you can carry the whole thing around.',
       link: { text: 'Download', href: '/en/download' },
     },
@@ -233,7 +261,8 @@ const points = computed(() =>
   copy.value.points.map((p) => {
     const shots: PointShot[] | undefined = p.image ? [{ src: p.image }] : POINT_IMAGES[p.id]
     // alt はポイントの見出し。タブがあるときはラベルも添える
-    return { ...p, shots: shots?.map((s) => ({ ...s, alt: s.label ? `${p.title}: ${s.label}` : p.title })) }
+    const plain = p.title.replace(/\n/g, '')
+    return { ...p, shots: shots?.map((s) => ({ ...s, alt: s.label ? `${plain}: ${s.label}` : plain })) }
   }),
 )
 
@@ -257,10 +286,17 @@ function renderInline(text: string): string {
       <HeroFlow :items="heroItems" />
     </header>
 
-    <section v-for="(p, i) in points" :id="p.id" :key="p.id" class="point" :style="{ '--point-color': POINT_COLORS[i % POINT_COLORS.length] }">
+    <section v-for="(p, i) in points" :id="p.id" :key="p.id" class="point" :class="{ reverse: i % 2 === 1 }">
       <div class="point-text">
+        <p class="point-kicker">
+          <span class="point-num">{{ String(i + 1).padStart(2, '0') }}</span>
+          <span class="point-eyebrow">{{ POINT_EYEBROWS[p.id] }}</span>
+        </p>
         <h2 class="point-title">{{ p.title }}</h2>
         <p class="point-body" v-html="renderInline(p.body)" />
+        <ul class="point-checks">
+          <li v-for="c in p.checks" :key="c" v-html="renderInline(c)" />
+        </ul>
         <a class="point-link" :href="withBase(p.link.href)">{{ p.link.text }} →</a>
       </div>
       <Shots v-if="p.shots" class="point-shot" :items="p.shots" :auto="SLIDESHOW_MS" />
@@ -341,11 +377,11 @@ function renderInline(text: string): string {
 .title {
   margin: 0;
   max-width: 20em;
-  font-size: clamp(32px, 4.4vw, 52px);
-  line-height: 1.25;
+  font-size: clamp(36px, 5.2vw, 68px);
+  line-height: 1.18;
   font-family: var(--home-heading-font);
-  font-weight: 700;
-  letter-spacing: -0.02em;
+  font-weight: 900;
+  letter-spacing: -0.035em;
   white-space: pre-line;
   word-break: auto-phrase;
 }
@@ -451,6 +487,17 @@ function renderInline(text: string): string {
   padding-left: 8px;
 }
 
+/* 1 つおきに画面を左に置き、読むリズムを付ける（広い画面だけ） */
+.point.reverse {
+  grid-template-columns: minmax(0, 8fr) minmax(0, 5fr);
+}
+
+.point.reverse .point-text {
+  order: 2;
+  padding-left: 0;
+  padding-right: 8px;
+}
+
 .point-title,
 .point-body {
   margin: 0;
@@ -462,20 +509,81 @@ function renderInline(text: string): string {
 }
 
 .point-title {
-  /* 見出しは本文より大きく（本文は .point-body で一段小さくしている） */
-  font-size: clamp(17px, 1.75vw, 22px);
+  /* 見出しは極太で大きく、字間を詰める（2 行に分けて、本文との差をはっきり付ける） */
+  margin-top: 14px;
+  font-size: clamp(26px, 3vw, 42px);
+  line-height: 1.28;
   font-family: var(--home-heading-font);
-  font-weight: 700;
-  /* 項目ごとの色（POINT_COLORS）。ライトではそのまま、ダークでは少し白に寄せて、暗い背景でも読めるようにする */
-  color: var(--point-color, var(--vp-c-text-1));
+  font-weight: 900;
+  letter-spacing: -0.035em;
+  color: var(--vp-c-text-1);
+  white-space: pre-line;
   /* .vp-doc の見出しの装飾を受けないよう、ここで打ち消す */
   border: 0;
   padding: 0;
 }
 
-/* セレクタ全体を :global で包む（:global(.dark) .point-title と書くと、Vue は .dark だけを残して後ろを捨てる） */
-:global(html.dark .wc-home .point-title) {
-  color: color-mix(in srgb, var(--point-color, var(--vp-c-text-1)) 82%, white);
+/* 番号と英字の小見出し。番号だけを差し色（コーラル）にする */
+.point-kicker {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  margin: 0;
+  font-family: 'Outfit', var(--home-font);
+  line-height: 1;
+}
+
+.point-num {
+  font-size: 15px;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  color: var(--vp-c-brand-1);
+}
+
+.point-eyebrow {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--vp-c-text-2);
+}
+
+/* 3 つの要点（チェックは差し色） */
+.point-checks {
+  margin: 18px 0 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 8px;
+}
+
+.point-checks li {
+  position: relative;
+  padding-left: 26px;
+  font-size: 14px;
+  line-height: 1.6;
+  font-weight: 500;
+  color: var(--vp-c-text-1);
+}
+
+.point-checks li::before {
+  content: '';
+  position: absolute;
+  left: 2px;
+  top: 0.42em;
+  width: 11px;
+  height: 6px;
+  border-left: 2px solid var(--vp-c-brand-1);
+  border-bottom: 2px solid var(--vp-c-brand-1);
+  transform: rotate(-45deg);
+}
+
+.point-checks :deep(code) {
+  font-size: 0.85em;
+  padding: 1px 6px;
+  border-radius: 4px;
+  background: var(--vp-c-default-soft);
+  color: var(--vp-c-text-1);
 }
 
 .point-body {
@@ -530,6 +638,15 @@ function renderInline(text: string): string {
   .point-text {
     padding-left: 0;
   }
+
+  .point.reverse {
+    grid-template-columns: 1fr;
+  }
+
+  .point.reverse .point-text {
+    order: 0;
+    padding-right: 0;
+  }
 }
 
 /* 最新情報 */
@@ -547,9 +664,9 @@ function renderInline(text: string): string {
 
 .news-title {
   margin: 0;
-  font-size: clamp(24px, 2.4vw, 32px);
+  font-size: clamp(26px, 3vw, 42px);
   font-family: var(--home-heading-font);
-  font-weight: 700;
+  font-weight: 900;
   letter-spacing: -0.02em;
   border: 0;
   padding: 0;
