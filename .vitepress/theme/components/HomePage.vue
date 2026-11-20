@@ -43,7 +43,7 @@ interface Copy {
   newsAll: string
   points: Point[]
   /** 大見出しにしない機能の短い紹介（カードの一覧。押すと「できること」の該当の節へ） */
-  more: { title: string; items: { title: string; body: string; href: string }[] }
+  more: { title: string; items: { title: string; body: string; href: string }[]; link: { text: string; href: string } }
   /** 導入前に確認（動く環境・入れ方・同梱物・料金） */
   reqs: { title: string; items: { title: string; body: string }[]; link: { text: string; href: string } }
 }
@@ -127,6 +127,7 @@ const ja: Copy = {
   newsAll: 'すべての更新情報',
   more: {
     title: 'そのほかの機能',
+    link: { text: 'さらに詳しく', href: '/guide/features' },
     items: [
       { title: 'タグを階層で', body: '「親 / 子」のタグで分類。付け外しはまとめて。', href: '/guide/features#tags' },
       { title: '検索構文', body: '`tag:`・`rating:`・`size:` などを組み合わせて絞り込み。', href: '/guide/features#search-syntax' },
@@ -228,6 +229,7 @@ const en: Copy = {
   newsAll: 'All updates',
   more: {
     title: 'More features',
+    link: { text: 'Learn more', href: '/en/guide/features' },
     items: [
       { title: 'Tags in a hierarchy', body: 'Organize with parent / child tags, and add or remove them in bulk.', href: '/en/guide/features#tags' },
       { title: 'Search syntax', body: 'Combine `tag:`, `rating:`, `size:` and more to narrow down.', href: '/en/guide/features#search-syntax' },
@@ -410,6 +412,7 @@ function renderInline(text: string): string {
             <span class="mini-body" v-html="renderInline(m.body)" />
           </a>
         </div>
+        <a class="point-link reqs-link" :href="withBase(copy.more.link.href)">{{ copy.more.link.text }} →</a>
       </div>
     </div>
 
