@@ -62,12 +62,30 @@ The column of icon buttons on the left edge of the window (folders, tags, web bo
 - **Waiting for a thumbnail**: Files that don't have a thumbnail yet show an icon for their type and their file name.
 - **Archive covers**: An archive uses its first image as its cover.
 - **Custom thumbnails**: Use "Set custom thumbnail" in the context menu — pick a scene or choose an image for videos, or pick a page for archives.
-- **Contact sheets**: A grid of frames is generated for each video and shown in the right panel. You can start playback from a frame.
-- **Seek-bar previews**: Hovering over a video's seek bar shows the frame at that position (from a pre-generated sprite image). Sprites take a while to create, so by default they are not created automatically on import. Create them with "Regenerate Sprite" in the context menu, or turn on "Auto-generate sprites" under Settings → Performance. The frame density (Fine, Normal or Coarse) can be chosen in the Sprite Video settings; coarser is faster to create.
+- **Contact sheets**: A grid of frames is generated for each video and shown in the right panel. You can start playback from a frame ([Video previews](#video-previews)).
+- **Seek-bar previews**: Hovering over a video's seek bar shows the frame at that position (from a pre-generated sprite image). Sprites take a while to create, so by default they are not created automatically on import. Create them with "Regenerate Sprite" in the context menu, or turn on "Auto-generate sprites" under Settings → Performance. The frame density (Fine, Normal or Coarse) can be chosen in the Sprite Video settings; coarser is faster to create ([Video previews](#video-previews)).
 - **Queue monitor**: See the progress and errors of thumbnail, sprite and contact-sheet generation, and pause or resume it. Open it with the list icon at the bottom right of the window (status bar); the icon shows a dot while work is in progress.
 - **Failures and retrying**: Files that failed to generate are not retried automatically (they are regenerated only when the file changes or when you retry by hand). The "Errors" tab of the queue monitor shows why each one failed, and "Retry" on a row or "Retry all" generates them again. Retried items are processed first.
 
 <Shots dir="/screenshots/features/" :items="[{ src: 'thumb-queue.webp', label: 'Queue monitor', mark: [21.9, 35.6, 56.1, 28.4] }]" />
+
+### Video previews (contact sheets and sprites) {#video-previews}
+
+Besides the thumbnail, two kinds of preview images can be created for a video. Neither changes the original video; both are stored as cache ([Thumbnail cache](#thumbnail-cache)).
+
+| | Contact sheet | Sprite |
+|------|------|------|
+| What it is | Frames taken at even intervals across the video | A bundle of small frames taken at short intervals, for the seek bar |
+| Where it appears | "Contact sheet" in the right panel (click a frame to play from there), and the detail view of the Cinema skin | The preview shown when you hover over the seek bar in the viewer |
+| Default | Created automatically on import | Not created automatically |
+| Turning automatic creation on or off | "Auto-generate contact sheets" in Settings → Performance | "Auto-generate sprites" in Settings → Performance |
+| Creating one for a single video | Right-click → Regenerate → "Regenerate Contact Sheet" | Right-click → Regenerate → "Regenerate Sprite" |
+
+- **How they are created**: With automatic creation on, they keep being created in the background as videos are imported. This is heavy work using ffmpeg, so videos are processed one at a time, starting once a video has its thumbnail. With a large library, or videos on an HDD or NAS, it takes a long time for all of them to be ready. You can see the progress, and pause it, in the queue monitor.
+- **Sprites take the longest**: A sprite has many frames, so it takes the most time. The Sprite Video setting "Frame density" offers Fine, Normal (default) and Coarse. As a rough guide, a 134-second video took about 7 seconds at Fine, about 4 at Normal and about 2 at Coarse (it depends on your PC and disk). We recommend leaving automatic creation off and creating sprites from the context menu only for the videos you want.
+- **When they are ready**: A badge appears at the bottom right of the preview in the right panel (you can hide it in the Sprite Video and Video Contact Sheet settings).
+
+<Shots dir="/screenshots/features/" :items="[{ src: 'video-contact-sheet.webp', label: 'Contact sheet in the right panel', mark: [85, 80, 15, 8.5], focus: [50, 40, 50, 60] }, { src: 'video-sprite.webp', label: 'Seek-bar preview (sprite)', mark: [36, 81, 12, 13.5], focus: [20, 50, 50, 50] }]" />
 
 ### Thumbnail cache {#thumbnail-cache}
 

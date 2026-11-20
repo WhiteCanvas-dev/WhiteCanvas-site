@@ -9,6 +9,10 @@ const H = '/screenshots/home/'
 const S = (src, ja, en, mark, focus, ratio) => ({ src, ja, en, mark, focus, ratio })
 // [ja 見出し, en 見出し, 差し込む前の行の条件（省略時は次の見出し）, 枚]
 const SPECS = [
+  ['### 動画のプレビュー（コンタクトシートとスプライト）', '### Video previews (contact sheets and sprites)', null, [
+    S('video-contact-sheet.webp', '右パネルのコンタクトシート', 'Contact sheet in the right panel', [85, 80, 15, 8.5], [50, 40, 50, 60]),
+    S('video-sprite.webp', 'シークバーのプレビュー（スプライト）', 'Seek-bar preview (sprite)', [36, 81, 12, 13.5], [20, 50, 50, 50]),
+  ]],
   ['## ライブラリとソース', '## Library and sources', null, [
     S(H + 'local.webp', 'ソースの設定', 'Source settings', [14, 10.5, 47, 40]),
     S(H + 'files-stay.webp', 'フォルダツリー', 'Folder tree', [3.7, 13.6, 19.1, 61.4], [0, 4, 50, 80]),
