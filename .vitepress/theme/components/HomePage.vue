@@ -143,7 +143,7 @@ const ja: Copy = {
     items: [
       { title: 'Windows 10 / 11（x64）', body: 'macOS・Linux は対象外です。' },
       { title: 'インストール不要', body: 'ZIP を展開して起動するだけ。管理者権限も要りません。' },
-      { title: '必要なものは同梱', body: '動画の処理に使う FFmpeg も入っています。別に入れるものはありません。' },
+      { title: '必要なものは同梱', body: '動画の処理に使う FFmpeg も入っています。ダウンロードしてすぐに使い始められます。' },
       { title: '無料・商用利用可', body: '仕事でも使えます。使う前に利用規約をお読みください。' },
     ],
     link: { text: 'ダウンロードと動く環境', href: '/download' },
@@ -244,7 +244,7 @@ const en: Copy = {
     items: [
       { title: 'Windows 10 / 11 (x64)', body: 'macOS and Linux are not supported.' },
       { title: 'No installation', body: 'Unzip and run. No administrator rights needed.' },
-      { title: 'Everything included', body: 'FFmpeg for video processing is bundled. Nothing else to install.' },
+      { title: 'Everything included', body: 'FFmpeg for video processing is bundled. Download and start right away.' },
       { title: 'Free, commercial use OK', body: 'Use it for work too. Please read the terms of use first.' },
     ],
     link: { text: 'Download and requirements', href: '/en/download' },
