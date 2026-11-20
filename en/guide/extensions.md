@@ -125,8 +125,6 @@ The official list has these skins:
 | Cinema | Videos | A large hero and shelves that scroll sideways. Each shelf can be filtered by tags, folders and type, with its own order. "See all" and search results can be sorted (date added, play count, last played, file name, rating, random) |
 | Archive Shelf | Manga and other archives, and images | Walk through it like a bookshelf: source → folder → archives and images, with a breadcrumb at the top. Sorting and name search (partial match). Favorites are colored stars you can put on folders, archives and images, and filter by color. On the Favorites tab you can reorder them by drag and drop and stack them into groups. The background image can be turned off in favor of black, white or a color of your choice |
 
-The earlier Archive Shelf (which lists only archives, flat) is kept as Archive Shelf Classic (not in the official list).
-
 <Shots dir="/screenshots/features/" :items="[{ src: 'skin-coverflow.webp', label: 'CoverFlow' }, { src: 'skin-cinema.webp', label: 'Cinema' }, { src: 'skin-archive.webp', label: 'Archive Shelf' }]" />
 
 ## Safety {#safety}

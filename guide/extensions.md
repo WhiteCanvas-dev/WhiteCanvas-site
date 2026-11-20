@@ -125,8 +125,6 @@ Skin を適用すると、タブごとに見た目やレイアウトを変えら
 | Cinema | 動画 | 大きなヒーローと、横に流れる棚。棚ごとにタグ・フォルダ・種類で絞り込み、並びを決められる。「すべて見る」と検索結果では並び替え（追加日・再生回数・最終再生日・ファイル名・レーティング・ランダム）ができる |
 | Archive Shelf | 漫画などの書庫と画像 | 本棚のように、ソース → フォルダ → 書庫と画像 と辿る（上にパンくず）。並び替え・名前の部分一致の検索。お気に入りは色付きの★で、フォルダ・書庫・画像に付けられ、色で絞り込める。お気に入りタブでは、ドラッグ & ドロップで手動で並べ、重ねて「まとめ」にできる。背景画像は消して黒・白・好きな色にもできる |
 
-以前の Archive Shelf（書庫だけを平らに並べる版）は、Archive Shelf Classic として残しています（公式の一覧には載せていません）。
-
 <Shots dir="/screenshots/features/" :items="[{ src: 'skin-coverflow.webp', label: 'CoverFlow' }, { src: 'skin-cinema.webp', label: 'Cinema' }, { src: 'skin-archive.webp', label: 'Archive Shelf' }]" />
 
 ## 安全について {#safety}
