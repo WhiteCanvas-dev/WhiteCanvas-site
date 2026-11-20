@@ -42,6 +42,10 @@ interface Copy {
   newsTitle: string
   newsAll: string
   points: Point[]
+  /** 大見出しにしない機能の短い紹介（カードの一覧。押すと「できること」の該当の節へ） */
+  more: { title: string; items: { title: string; body: string; href: string }[] }
+  /** 導入前に確認（動く環境・入れ方・同梱物・料金） */
+  reqs: { title: string; items: { title: string; body: string }[]; link: { text: string; href: string } }
 }
 
 /** 推しポイントごとのスクリーンショット（ja / en 共通。画面は日本語 UI） */
@@ -121,6 +125,29 @@ const ja: Copy = {
   placeholder: 'スクリーンショット',
   newsTitle: '最新情報',
   newsAll: 'すべての更新情報',
+  more: {
+    title: 'そのほかの機能',
+    items: [
+      { title: 'タグを階層で', body: '「親 / 子」のタグで分類。付け外しはまとめて。', href: '/guide/features#tags' },
+      { title: '検索構文', body: '`tag:`・`rating:`・`size:` などを組み合わせて絞り込み。', href: '/guide/features#search-syntax' },
+      { title: '動画の中身をコマで', body: 'コンタクトシートとスプライトで、再生せずに中身を確認。', href: '/guide/features#video-previews' },
+      { title: 'ビューアー', body: '画像・動画・書庫を 1 つの窓で。見開き・右綴じにも。', href: '/guide/features#ビューアー' },
+      { title: 'Web ブックマーク', body: 'YouTube などの動画も、ライブラリに並べて管理。', href: '/guide/features#web-ブックマーク' },
+      { title: 'ゴミ箱', body: '消したファイルも、あとから元の場所へ戻せる。', href: '/guide/features#trash' },
+      { title: 'カラーテーマ', body: 'ダーク・ライトの配色を選ぶ。自分で作ることも。', href: '/guide/features#color-themes' },
+      { title: 'バックアップ', body: 'ライブラリと設定を書き出して、いつでも戻せる。', href: '/guide/features#バックアップと設定の移行' },
+    ],
+  },
+  reqs: {
+    title: '導入前に確認',
+    items: [
+      { title: 'Windows 10 / 11（x64）', body: 'macOS・Linux は対象外です。' },
+      { title: 'インストール不要', body: 'ZIP を展開して起動するだけ。管理者権限も要りません。' },
+      { title: '必要なものは同梱', body: '動画の処理に使う FFmpeg も入っています。別に入れるものはありません。' },
+      { title: '無料・商用利用可', body: '仕事でも使えます。使う前に利用規約をお読みください。' },
+    ],
+    link: { text: 'ダウンロードと動く環境', href: '/download' },
+  },
   points: [
     {
       id: 'files-stay',
@@ -199,6 +226,29 @@ const en: Copy = {
   placeholder: 'Screenshot',
   newsTitle: 'Latest updates',
   newsAll: 'All updates',
+  more: {
+    title: 'More features',
+    items: [
+      { title: 'Tags in a hierarchy', body: 'Organize with parent / child tags, and add or remove them in bulk.', href: '/en/guide/features#tags' },
+      { title: 'Search syntax', body: 'Combine `tag:`, `rating:`, `size:` and more to narrow down.', href: '/en/guide/features#search-syntax' },
+      { title: 'Videos at a glance', body: 'Contact sheets and sprites show what is inside without playing.', href: '/en/guide/features#video-previews' },
+      { title: 'Viewer', body: 'Images, videos and archives in one window, with two-page spreads.', href: '/en/guide/features#viewer' },
+      { title: 'Web bookmarks', body: 'Keep YouTube and other online videos in your library too.', href: '/en/guide/features#web-bookmarks' },
+      { title: 'Trash', body: 'Deleted files can go back where they were, any time.', href: '/en/guide/features#trash' },
+      { title: 'Color themes', body: 'Pick a dark or light palette, or make your own.', href: '/en/guide/features#color-themes' },
+      { title: 'Backup', body: 'Export your library and settings, and restore them whenever you like.', href: '/en/guide/features#backup-and-moving-settings' },
+    ],
+  },
+  reqs: {
+    title: 'Before you start',
+    items: [
+      { title: 'Windows 10 / 11 (x64)', body: 'macOS and Linux are not supported.' },
+      { title: 'No installation', body: 'Unzip and run. No administrator rights needed.' },
+      { title: 'Everything included', body: 'FFmpeg for video processing is bundled. Nothing else to install.' },
+      { title: 'Free, commercial use OK', body: 'Use it for work too. Please read the terms of use first.' },
+    ],
+    link: { text: 'Download and requirements', href: '/en/download' },
+  },
   points: [
     {
       id: 'files-stay',
@@ -344,6 +394,40 @@ function renderInline(text: string): string {
         <span class="shot-label">{{ copy.placeholder }}</span>
       </div>
     </section>
+      </div>
+    </div>
+
+    <!-- そのほかの機能（大見出しにしない機能の短い紹介。押すと「できること」の該当の節へ） -->
+    <div class="band" :class="{ tinted: groups.length % 2 === 0 }">
+      <div class="home-inner">
+        <p class="band-head">
+          <span class="band-eyebrow">More</span>
+          <span class="band-title">{{ copy.more.title }}</span>
+        </p>
+        <div class="mini-grid">
+          <a v-for="m in copy.more.items" :key="m.title" class="mini" :href="withBase(m.href)">
+            <span class="mini-title">{{ m.title }}</span>
+            <span class="mini-body" v-html="renderInline(m.body)" />
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <!-- 導入前に確認（動く環境・入れ方・同梱物・料金） -->
+    <div class="band" :class="{ tinted: groups.length % 2 === 1 }">
+      <div class="home-inner">
+        <p class="band-head">
+          <span class="band-eyebrow">Before you start</span>
+          <span class="band-title">{{ copy.reqs.title }}</span>
+        </p>
+        <div class="mini-grid">
+          <div v-for="(r, ri) in copy.reqs.items" :key="r.title" class="mini req">
+            <span class="point-num">{{ String(ri + 1).padStart(2, '0') }}</span>
+            <span class="mini-title">{{ r.title }}</span>
+            <span class="mini-body">{{ r.body }}</span>
+          </div>
+        </div>
+        <a class="point-link reqs-link" :href="withBase(copy.reqs.link.href)">{{ copy.reqs.link.text }} →</a>
       </div>
     </div>
 
@@ -750,6 +834,90 @@ function renderInline(text: string): string {
   .point.reverse .point-text {
     order: 0;
     padding-right: 0;
+  }
+}
+
+/* そのほかの機能・導入前に確認のカード。帯の背景より一段浮かせる */
+.mini-grid {
+  display: grid;
+  /* 8 枚・4 枚が割り切れるよう 4 列に固める（狭い画面は 2 列、スマホは 1 列） */
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+  margin-top: 24px;
+  padding: 0 40px;
+}
+
+.mini {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 22px 22px 24px;
+  border-radius: 14px;
+  background: var(--vp-c-bg);
+  border: 1px solid var(--vp-c-divider);
+  color: var(--vp-c-text-1);
+  text-decoration: none;
+  transition: border-color 0.2s, transform 0.2s;
+}
+
+.band:not(.tinted) .mini {
+  background: var(--home-band);
+  border-color: transparent;
+}
+
+a.mini:hover {
+  border-color: var(--vp-c-brand-1);
+  transform: translateY(-2px);
+}
+
+.mini-title {
+  font-family: var(--home-heading-font);
+  font-size: 18px;
+  font-weight: 900;
+  letter-spacing: -0.02em;
+}
+
+.mini-body {
+  font-size: 14px;
+  line-height: 1.65;
+  color: var(--home-body-color);
+}
+
+.mini-body :deep(code) {
+  font-size: 0.85em;
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: var(--vp-c-default-soft);
+  color: var(--vp-c-text-1);
+}
+
+.req .point-num {
+  font-family: 'Outfit', var(--home-font);
+}
+
+.reqs-link {
+  margin-left: 40px;
+}
+
+@media (max-width: 1100px) {
+  .mini-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 860px) {
+  .mini-grid {
+    padding: 0 24px;
+  }
+
+  .reqs-link {
+    margin-left: 24px;
+  }
+}
+
+@media (max-width: 560px) {
+  .mini-grid {
+    grid-template-columns: 1fr;
   }
 }
 
