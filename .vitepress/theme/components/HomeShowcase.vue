@@ -39,19 +39,24 @@ function promote(i: number): void {
 }
 
 // ── 自動で進む ──
-// マウスが上にある・キーで操作している・画面に出ていない・タブが見えていない間は止める（下線の伸びも止まる）。
+// 利用者がタブや画面を押したら、それ以降は自動では進めない（下線は伸びきった形で出す）。
+// キーで操作している・画面に出ていない・タブが見えていない間は一時停止する（下線の伸びも止まる）。
 // OS の「動きを減らす」設定のときは自動では進めず、下線は最初から伸びきった形で出す
 const AUTO_MS = 6000
 const root = ref<HTMLElement | null>(null)
-const hovering = ref(false)
+/** 利用者がタブや画面を押した。以後は自動で進めない */
+const stopped = ref(false)
 const focused = ref(false)
 const onScreen = ref(false)
 const docHidden = ref(false)
 const reducedMotion = ref(false)
-const paused = computed(() => hovering.value || focused.value || !onScreen.value || docHidden.value)
+const paused = computed(() => focused.value || !onScreen.value || docHidden.value)
+const autoplay = computed(() => !reducedMotion.value && !stopped.value)
 /** 下線を最初から伸ばし直すための番号（タブを選ぶたびに増やし、下線を作り直す） */
 const cycle = ref(0)
-function select(i: number): void {
+/** user: 利用者が選んだとき（自動で進めるのをやめる） */
+function select(i: number, user = false): void {
+  if (user) stopped.value = true
   activeIndex.value = i
   cycle.value += 1
 }
@@ -81,8 +86,8 @@ onUnmounted(() => {
 /** ← → でタブを移る（タブの並びの標準の操作） */
 function onKey(e: KeyboardEvent): void {
   const n = props.items.length
-  if (e.key === 'ArrowRight') select((activeIndex.value + 1) % n)
-  else if (e.key === 'ArrowLeft') select((activeIndex.value - 1 + n) % n)
+  if (e.key === 'ArrowRight') select((activeIndex.value + 1) % n, true)
+  else if (e.key === 'ArrowLeft') select((activeIndex.value - 1 + n) % n, true)
   else return
   e.preventDefault()
   ;(document.getElementById(`sc-tab-${props.items[activeIndex.value].id}`) as HTMLElement | null)?.focus()
@@ -95,8 +100,6 @@ function onKey(e: KeyboardEvent): void {
     class="sc"
     :class="{ paused }"
     :style="{ '--sc-auto': `${AUTO_MS}ms` }"
-    @pointerenter="hovering = true"
-    @pointerleave="hovering = false"
     @focusin="onFocusIn"
     @focusout="focused = false"
   >
@@ -112,14 +115,14 @@ function onKey(e: KeyboardEvent): void {
         :aria-selected="i === activeIndex"
         :aria-controls="`sc-panel-${it.id}`"
         :tabindex="i === activeIndex ? 0 : -1"
-        @click="select(i)"
+        @click="select(i, true)"
       >
         {{ it.title }}
         <span
           v-if="i === activeIndex"
           :key="cycle"
           class="sc-tab-bar"
-          :class="{ auto: !reducedMotion }"
+          :class="{ auto: autoplay }"
           aria-hidden="true"
           @animationend="onBarEnd"
         />
@@ -131,7 +134,7 @@ function onKey(e: KeyboardEvent): void {
         <a v-if="active.link" class="sc-link" :href="withBase(active.link.href)">{{ active.link.text }} →</a>
       </p>
       <!-- 左に大きな 1 枚、右に残りを小さく積む。タブを替えたら全体を、入れ替えたら大きいほうをフェードで切り替える -->
-      <div class="sc-stage">
+      <div class="sc-stage" @click="stopped = true">
       <Transition name="shot-fade">
         <div v-if="active.shots && bigShot" :key="active.id" class="sc-bento" :class="{ single: active.shots.length === 1 }">
           <div class="sc-big">
