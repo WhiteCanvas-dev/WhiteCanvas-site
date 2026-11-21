@@ -351,6 +351,26 @@ const en: Copy = {
 const { lang } = useData()
 const copy = computed(() => (lang.value.startsWith('ja') ? ja : en))
 const prefix = computed(() => (lang.value.startsWith('ja') ? '' : '/en'))
+/**
+ * 冒頭の背景の流れる線（画像を使わず SVG で描く。動かさない）。
+ * 左下（カバーフローの裏）から右上へ昇るコーラルの束と、上から右下へ落ちる青紫の束を、文字の無い右上で交差させる。線の位置は決まった式で出すので、毎回同じ絵になる
+ */
+type HeroLine = { d: string; w: number; o: number }
+/** 等間隔だと楽器の弦のように見えるので、間隔を少しだけ揺らす（j は揺らした番号） */
+const jitter = (i: number): number => i + Math.sin(i * 2.3) * 0.45
+function lineBundle(count: number, at: (j: number, t: number) => string): HeroLine[] {
+  return Array.from({ length: count }, (_, i) => {
+    const t = i / (count - 1)
+    // 太さと濃さは束の真ん中ほど強く、端ほど細く薄く
+    const center = 1 - Math.abs(t - 0.5) * 2
+    return { d: at(jitter(i), t), w: 0.6 + center * 1.8 + (i % 3 === 0 ? 0.8 : 0), o: 0.18 + center * 0.5 }
+  })
+}
+const heroLines = {
+  coral: lineBundle(18, (j) => `M -60 ${740 + j * 14} C 520 ${640 + j * 9}, 960 ${390 + j * 5}, 1700 ${150 + j * 15}`),
+  violet: lineBundle(15, (j) => `M ${780 + j * 26} -60 C ${930 + j * 12} 160, ${1080 + j * 4} 330, ${1360 + j * 20} 960`),
+}
+
 const heroItems = computed(() =>
   HERO_ITEMS.map((it) => ({ src: it.src, label: lang.value.startsWith('ja') ? it.ja : it.en })),
 )
@@ -391,6 +411,34 @@ function renderInline(text: string): string {
 
 <template>
   <div class="wc-home">
+    <div class="hero-wrap">
+    <!-- 背景の流れる線（飾り。読み上げない・押せない） -->
+    <svg class="hero-lines" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
+      <defs>
+        <filter id="hero-glow" x="-20%" y="-20%" width="140%" height="140%">
+          <feGaussianBlur stdDeviation="6" />
+        </filter>
+        <radialGradient id="hero-core" cx="0.5" cy="0.5" r="0.5">
+          <stop offset="0" stop-color="var(--hero-line-core)" stop-opacity="0.55" />
+          <stop offset="1" stop-color="var(--hero-line-core)" stop-opacity="0" />
+        </radialGradient>
+      </defs>
+      <!-- 交差するあたりの光 -->
+      <ellipse cx="1140" cy="330" rx="380" ry="110" transform="rotate(12 1140 330)" fill="url(#hero-core)" />
+      <!-- ぼかした太い線を下に敷き、上に細い線を重ねて光って見せる -->
+      <g class="hero-violet" fill="none" stroke="currentColor" stroke-linecap="round">
+        <g filter="url(#hero-glow)">
+          <path v-for="(l, i) in heroLines.violet" :key="`vg${i}`" :d="l.d" :stroke-width="l.w * 4" :stroke-opacity="l.o * 0.5" />
+        </g>
+        <path v-for="(l, i) in heroLines.violet" :key="`v${i}`" :d="l.d" :stroke-width="l.w" :stroke-opacity="l.o" />
+      </g>
+      <g class="hero-coral" fill="none" stroke="currentColor" stroke-linecap="round">
+        <g filter="url(#hero-glow)">
+          <path v-for="(l, i) in heroLines.coral" :key="`cg${i}`" :d="l.d" :stroke-width="l.w * 4" :stroke-opacity="l.o * 0.5" />
+        </g>
+        <path v-for="(l, i) in heroLines.coral" :key="`c${i}`" :d="l.d" :stroke-width="l.w" :stroke-opacity="l.o" />
+      </g>
+    </svg>
     <header class="hero home-inner">
       <p class="eyebrow">{{ copy.eyebrow }}</p>
       <h1 class="title">{{ copy.title }}</h1>
@@ -401,6 +449,7 @@ function renderInline(text: string): string {
       </div>
       <HeroFlow :items="heroItems" />
     </header>
+    </div>
 
     <template v-for="(g, gi) in groups" :key="g.key">
     <div class="band" :class="{ tinted: bandIndex(gi) % 2 === 0 }">
@@ -529,8 +578,54 @@ function renderInline(text: string): string {
 }
 
 .hero {
+  position: relative;
   padding-top: 96px;
   padding-bottom: 72px;
+}
+
+/* 冒頭の背景の流れる線。冒頭の全幅に敷き、文字・カバーフローの裏に置く */
+.hero-wrap {
+  position: relative;
+  overflow: hidden;
+  /* ライトは淡く（白い地に濃い線は強すぎる）、ダークは光らせる */
+  --hero-line-violet: #6d6af0;
+  --hero-line-coral: var(--vp-c-brand-1);
+  --hero-line-core: #ffffff;
+  --hero-line-opacity: 0.45;
+}
+
+:global(html.dark .wc-home .hero-wrap) {
+  --hero-line-violet: #8f8cff;
+  --hero-line-core: #c9d6ff;
+  --hero-line-opacity: 0.85;
+}
+
+.hero-lines {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  /* 文字とカバーフローの上の方まで（カバーフローの下まで伸ばすと縦長になり、絵が拡大されて線が見切れる） */
+  height: 75%;
+  pointer-events: none;
+  opacity: var(--hero-line-opacity);
+  /* 下の端は地の色へ溶かす（次の帯との境目に線が切れて見えないように） */
+  mask-image: linear-gradient(to bottom, #000 60%, transparent);
+}
+
+/* 狭い画面では線が文字の裏を通るので、半分の濃さにする */
+@media (max-width: 860px) {
+  .hero-lines {
+    opacity: calc(var(--hero-line-opacity) * 0.5);
+  }
+}
+
+.hero-violet {
+  color: var(--hero-line-violet);
+}
+
+.hero-coral {
+  color: var(--hero-line-coral);
 }
 
 :global(html.dark .wc-home) {
