@@ -290,7 +290,7 @@ const ja: Copy = {
       ],
       strip: {
         title: '自分で作って、みんなに配れる',
-        body: 'Extension は JavaScript で、重い処理はネイティブのプログラムで。Skin は HTML・CSS・JavaScript で。サンプルと手引きをそろえていて、作ったものは一覧に載せて配れます。',
+        body: '欲しい機能は Extension で、欲しいデザインは Skin で作れます。作ったものは、アプリの一覧に載せて配ることもできます。',
         link: { text: 'Extension 開発', href: '/develop/' },
       },
     },
@@ -505,7 +505,7 @@ const en: Copy = {
       ],
       strip: {
         title: 'Build your own and share it',
-        body: 'Write extensions in JavaScript, with native programs for heavy work, and skins in HTML, CSS and JavaScript. Samples and guides are ready, and what you build can be listed for everyone.',
+        body: 'Build the features you want as extensions, and the design you want as skins. What you build can also be listed in the app for others to install.',
         link: { text: 'Extension development', href: '/en/develop/' },
       },
     },
