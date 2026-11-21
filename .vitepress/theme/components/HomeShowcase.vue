@@ -140,7 +140,11 @@ function onKey(e: KeyboardEvent): void {
 
 /* 画面の切り替え: 前の画面と次の画面を同じ場所に重ね、入れ替わるようにフェードする（速めに）。
    前を消してから出す（out-in）と、一瞬枠が空になってページの高さが揺れるため */
-.shot-fade-enter-active,
+/* 出てくるほうは少しゆっくり、消えるほうは速めに */
+.shot-fade-enter-active {
+  transition: opacity 0.4s ease;
+}
+
 .shot-fade-leave-active {
   transition: opacity 0.18s ease;
 }
