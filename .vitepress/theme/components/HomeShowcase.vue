@@ -51,10 +51,12 @@ function onKey(e: KeyboardEvent): void {
         <span v-html="renderInline(active.body)" />
         <a v-if="active.link" class="sc-link" :href="withBase(active.link.href)">{{ active.link.text }} →</a>
       </p>
-      <!-- タブを替えたらフェードで切り替える -->
+      <!-- タブの画面は送らずに横に並べ、それぞれの下に名前を添える。タブを替えたらフェードで切り替える -->
       <div class="sc-stage">
       <Transition name="shot-fade">
-        <Shots v-if="active.shots" :key="active.id" class="sc-shot" :items="active.shots" :auto="4000" />
+        <div v-if="active.shots" :key="active.id" class="sc-row" :style="{ '--sc-cols': active.shots.length }">
+          <Shots v-for="sh in active.shots" :key="sh.src" class="sc-shot" :items="[sh]" :caption="sh.label" />
+        </div>
         <div v-else :key="`ph-${active.id}`" class="sc-placeholder" role="img" :aria-label="`${placeholder}: ${active.title}`">
           <span>{{ placeholder }}</span>
         </div>
@@ -133,13 +135,18 @@ function onKey(e: KeyboardEvent): void {
 /* 全幅だと画面が大きすぎるので、幅に上限を付けて真ん中に置く */
 .sc-stage {
   display: grid;
-  max-width: min(960px, 78%);
-  margin: 0 auto;
+}
+
+/* 画面を横に並べる（枚数は --sc-cols）。狭い画面は縦に積む */
+.sc-row {
+  display: grid;
+  grid-template-columns: repeat(var(--sc-cols, 1), minmax(0, 1fr));
+  gap: 20px;
 }
 
 @media (max-width: 860px) {
-  .sc-stage {
-    max-width: none;
+  .sc-row {
+    grid-template-columns: 1fr;
   }
 }
 
