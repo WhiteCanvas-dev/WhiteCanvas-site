@@ -369,7 +369,8 @@ function onKey(e: KeyboardEvent): void {
 @media (max-width: 860px) {
   .sc-bento,
   .sc-bento.single {
-    grid-template-columns: 1fr;
+    /* 1fr だと画像のもとの幅まで広がって画面からはみ出すので、minmax(0, 1fr) にする */
+    grid-template-columns: minmax(0, 1fr);
     gap: 12px;
   }
 
