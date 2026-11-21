@@ -112,34 +112,37 @@ function onKey(e: KeyboardEvent): void {
   margin-top: 32px;
 }
 
-/* タブ: 丸いボタンを横に並べる。選んでいるものだけ塗る */
+/* タブ: 文字だけを横に並べ、下に区切りの線。選んでいるタブは文字を濃くし、差し色の下線を引く */
 .sc-tabs {
   display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
+  gap: 8px;
+  border-bottom: 1px solid var(--vp-c-divider);
+  overflow-x: auto;
+  scrollbar-width: none;
 }
 
 .sc-tab {
-  padding: 10px 22px;
-  border-radius: 999px;
-  border: 1px solid var(--vp-c-divider);
+  flex-shrink: 0;
+  /* 下線を区切りの線の上に重ねる */
+  margin-bottom: -1px;
+  padding: 12px 18px;
+  border-bottom: 2px solid transparent;
   font-family: var(--home-heading-font);
   font-size: 16px;
   font-weight: 900;
+  white-space: nowrap;
   color: var(--vp-c-text-2);
   cursor: pointer;
-  transition: color 0.2s, border-color 0.2s, background-color 0.2s;
+  transition: color 0.2s, border-color 0.2s;
 }
 
 .sc-tab:hover {
   color: var(--vp-c-text-1);
-  border-color: var(--vp-c-text-3);
 }
 
 .sc-tab.active {
-  color: var(--vp-c-white);
-  background: var(--vp-c-brand-1);
-  border-color: var(--vp-c-brand-1);
+  color: var(--vp-c-text-1);
+  border-bottom-color: var(--vp-c-brand-1);
 }
 
 .sc-text {
