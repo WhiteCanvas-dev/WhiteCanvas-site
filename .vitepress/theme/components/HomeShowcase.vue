@@ -55,7 +55,7 @@ function onKey(e: KeyboardEvent): void {
       <div class="sc-stage">
       <Transition name="shot-fade">
         <div v-if="active.shots" :key="active.id" class="sc-row" :style="{ '--sc-cols': active.shots.length }">
-          <Shots v-for="sh in active.shots" :key="sh.src" class="sc-shot" :items="[sh]" :caption="sh.label" />
+          <Shots v-for="sh in active.shots" :key="sh.src" class="sc-shot" :items="[sh]" :caption="sh.label ?? active.title" />
         </div>
         <div v-else :key="`ph-${active.id}`" class="sc-placeholder" role="img" :aria-label="`${placeholder}: ${active.title}`">
           <span>{{ placeholder }}</span>
@@ -103,6 +103,8 @@ function onKey(e: KeyboardEvent): void {
 
 .sc-text {
   max-width: 52em;
+  /* 説明が 1 行のタブでも 2 行分の高さを取り、タブを替えても下の位置を変えない */
+  min-height: calc(1.9em * 2);
   margin: 24px 0 28px;
   font-family: var(--home-body-font);
   font-size: 16px;
@@ -137,16 +139,34 @@ function onKey(e: KeyboardEvent): void {
   display: grid;
 }
 
-/* 画面を横に並べる（枚数は --sc-cols）。狭い画面は縦に積む */
+/* 画面を横に並べる（枚数は --sc-cols）。1 枚の幅はいつも「3 枚並べたときの幅」にして、少ないタブは真ん中に寄せる。
+   枚数で 1 枚の大きさが変わると、タブを替えたときに高さが変わり、下のまとまりの位置がずれるため */
 .sc-row {
   display: grid;
-  grid-template-columns: repeat(var(--sc-cols, 1), minmax(0, 1fr));
+  grid-template-columns: repeat(var(--sc-cols, 1), calc((100% - 40px) / 3));
+  justify-content: center;
   gap: 20px;
 }
 
+/* 狭い画面は 1 枚を画面の 8 割の幅にして横に流す（縦に積むと枚数で高さが変わるため） */
 @media (max-width: 860px) {
   .sc-row {
-    grid-template-columns: 1fr;
+    grid-template-columns: none;
+    grid-auto-flow: column;
+    grid-auto-columns: 80%;
+    justify-content: start;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    padding-bottom: 4px;
+  }
+
+  .sc-row > * {
+    scroll-snap-align: start;
+  }
+
+  /* 狭い画面は説明が長く折り返すので 4 行分を取る */
+  .sc-text {
+    min-height: calc(1.9em * 4);
   }
 }
 

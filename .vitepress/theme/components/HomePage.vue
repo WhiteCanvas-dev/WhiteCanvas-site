@@ -101,10 +101,10 @@ const SHOTS: Record<string, HomeShot[]> = {
     { src: '/screenshots/features/view-justified.webp', label: 'Fit' },
     { src: '/screenshots/features/view-masonry.webp', label: 'Masonry' },
   ],
-  video: [
-    { src: '/screenshots/features/video-contact-sheet.webp', label: 'Contact sheet' },
-    { src: '/screenshots/features/video-sprite.webp', label: 'Sprite' },
-  ],
+  // 右パネルのコンタクトシート
+  'contact-sheet': [{ src: '/screenshots/features/video-contact-sheet.webp', mark: [80, 38, 19.5, 9.5], focus: [52, 12, 48, 60] }],
+  // ビューアーのシークバーのプレビュー
+  sprite: [{ src: '/screenshots/features/video-sprite.webp', mark: [36, 81, 12, 13.5], focus: [20, 50, 50, 50] }],
   viewer: [
     { src: '/screenshots/features/viewer-image.webp', label: 'Image' },
     { src: '/screenshots/features/viewer-spread.webp', label: 'Two-page spread' },
@@ -136,8 +136,6 @@ const SHOT_LABELS_JA: Record<string, string> = {
   Grid: 'グリッド',
   Fit: 'フィット',
   Masonry: 'マソンリー',
-  'Contact sheet': 'コンタクトシート',
-  Sprite: 'スプライト',
   Image: '画像',
   'Two-page spread': '見開き',
 }
@@ -212,9 +210,15 @@ const ja: Copy = {
           link: { text: 'サムネイル', href: '/guide/features#thumbnails' },
         },
         {
-          id: 'video',
-          title: '動画の中身をコマで',
-          body: 'コンタクトシートとスプライトで、再生しなくても中身が分かります。シークバーに乗せれば、その場面がすぐに浮かびます。',
+          id: 'contact-sheet',
+          title: 'コンタクトシート',
+          body: '動画から等間隔に取り出したコマを一覧に。再生しなくても中身が分かり、コマを押せばその場面から再生できます。',
+          link: { text: '動画のプレビュー', href: '/guide/features#video-previews' },
+        },
+        {
+          id: 'sprite',
+          title: 'スプライト',
+          body: 'ビューアーのシークバーにマウスを乗せると、その位置の場面が浮かびます。見たいところへ迷わず飛べます。',
           link: { text: '動画のプレビュー', href: '/guide/features#video-previews' },
         },
         {
@@ -421,9 +425,15 @@ const en: Copy = {
           link: { text: 'Thumbnails', href: '/en/guide/features#thumbnails' },
         },
         {
-          id: 'video',
-          title: 'Videos, frame by frame',
-          body: 'Contact sheets and sprites show what a video holds without playing it. Hover over the seek bar and the scene appears right away.',
+          id: 'contact-sheet',
+          title: 'Contact sheets',
+          body: 'Frames taken at even intervals across a video, laid out in a grid. See what is inside without playing it, and click a frame to play from there.',
+          link: { text: 'Video previews', href: '/en/guide/features#video-previews' },
+        },
+        {
+          id: 'sprite',
+          title: 'Sprites',
+          body: 'Hover over the seek bar in the viewer and the scene at that point appears. Jump straight to the part you want.',
           link: { text: 'Video previews', href: '/en/guide/features#video-previews' },
         },
         {
