@@ -281,8 +281,8 @@ const ja: Copy = {
         {
           id: 'skins',
           title: 'Skin で、見せ方を丸ごと替える',
-          body: '写真は一覧で見渡し、動画は横に流れる棚で選び、漫画は本棚から手に取るように。配色も気分で切り替え。',
-          checks: ['写真・動画・漫画、それぞれの見せ方', 'カラーテーマはダーク・ライト 6 種'],
+          body: '写真は一覧で見渡し、動画は横に流れる棚で選び、漫画は本棚から手に取るように。デザインは自由自在。',
+          checks: ['写真・動画・漫画、それぞれの見せ方', 'タブごとに Skin を使い分け'],
           link: { text: 'Skin', href: '/guide/features#skins' },
         },
       ],
@@ -496,8 +496,8 @@ const en: Copy = {
         {
           id: 'skins',
           title: 'Skins: change the whole view',
-          body: 'Take in photos at a glance, pick videos from a scrolling shelf, and reach for manga as if from a bookshelf. Switch colors to suit your mood.',
-          checks: ['A view for photos, videos and manga', 'Six dark and light color themes'],
+          body: 'Take in photos at a glance, pick videos from a scrolling shelf, and reach for manga as if from a bookshelf. The design is entirely up to you.',
+          checks: ['A view for photos, videos and manga', 'A different skin for each tab'],
           link: { text: 'Skins', href: '/en/guide/features#skins' },
         },
       ],
