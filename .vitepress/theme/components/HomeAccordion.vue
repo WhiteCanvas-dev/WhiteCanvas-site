@@ -45,12 +45,14 @@ const active = computed(() => props.items[openIndex.value])
         <span class="acc-stat-label">{{ stat.label }}</span>
       </p>
     </div>
-    <!-- 開いた項目の画面。項目を替えたら作り直す（スライドショーの位置を最初に戻す） -->
+    <!-- 開いた項目の画面。項目を替えたら作り直し（スライドショーの位置を最初に戻す）、フェードで切り替える -->
     <div class="acc-shot">
-      <Shots v-if="active.shots" :key="active.id" :items="active.shots" :auto="4000" />
-      <div v-else class="acc-placeholder" role="img" :aria-label="`${placeholder}: ${active.title}`">
-        <span>{{ placeholder }}</span>
-      </div>
+      <Transition name="shot-fade">
+        <Shots v-if="active.shots" :key="active.id" :items="active.shots" :auto="4000" />
+        <div v-else :key="`ph-${active.id}`" class="acc-placeholder" role="img" :aria-label="`${placeholder}: ${active.title}`">
+          <span>{{ placeholder }}</span>
+        </div>
+      </Transition>
     </div>
   </div>
 </template>
@@ -162,6 +164,7 @@ const active = computed(() => props.items[openIndex.value])
 }
 
 .acc-shot {
+  display: grid;
   position: sticky;
   top: calc(var(--vp-nav-height) + 24px);
 }
@@ -177,6 +180,29 @@ const active = computed(() => props.items[openIndex.value])
   font-size: 13px;
   letter-spacing: 0.08em;
   color: var(--vp-c-text-3);
+}
+
+.acc-shot > * {
+  grid-area: 1 / 1;
+}
+
+/* 画面の切り替え: 前の画面と次の画面を同じ場所に重ね、入れ替わるようにフェードする（速めに）。
+   前を消してから出す（out-in）と、一瞬枠が空になってページの高さが揺れるため */
+.shot-fade-enter-active,
+.shot-fade-leave-active {
+  transition: opacity 0.18s ease;
+}
+
+.shot-fade-enter-from,
+.shot-fade-leave-to {
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .shot-fade-enter-active,
+  .shot-fade-leave-active {
+    transition: none;
+  }
 }
 
 /* 狭い画面は画面を上、項目を下に重ねる */

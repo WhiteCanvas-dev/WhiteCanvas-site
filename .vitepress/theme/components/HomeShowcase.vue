@@ -51,9 +51,14 @@ function onKey(e: KeyboardEvent): void {
         <span v-html="renderInline(active.body)" />
         <a v-if="active.link" class="sc-link" :href="withBase(active.link.href)">{{ active.link.text }} →</a>
       </p>
-      <Shots v-if="active.shots" :key="active.id" class="sc-shot" :items="active.shots" :auto="4000" />
-      <div v-else class="sc-placeholder" role="img" :aria-label="`${placeholder}: ${active.title}`">
-        <span>{{ placeholder }}</span>
+      <!-- タブを替えたらフェードで切り替える -->
+      <div class="sc-stage">
+      <Transition name="shot-fade">
+        <Shots v-if="active.shots" :key="active.id" class="sc-shot" :items="active.shots" :auto="4000" />
+        <div v-else :key="`ph-${active.id}`" class="sc-placeholder" role="img" :aria-label="`${placeholder}: ${active.title}`">
+          <span>{{ placeholder }}</span>
+        </div>
+      </Transition>
       </div>
     </div>
   </div>
@@ -123,6 +128,33 @@ function onKey(e: KeyboardEvent): void {
 
 .sc-link:hover {
   text-decoration: underline;
+}
+
+.sc-stage {
+  display: grid;
+}
+
+.sc-stage > * {
+  grid-area: 1 / 1;
+}
+
+/* 画面の切り替え: 前の画面と次の画面を同じ場所に重ね、入れ替わるようにフェードする（速めに）。
+   前を消してから出す（out-in）と、一瞬枠が空になってページの高さが揺れるため */
+.shot-fade-enter-active,
+.shot-fade-leave-active {
+  transition: opacity 0.18s ease;
+}
+
+.shot-fade-enter-from,
+.shot-fade-leave-to {
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .shot-fade-enter-active,
+  .shot-fade-leave-active {
+    transition: none;
+  }
 }
 
 .sc-placeholder {
