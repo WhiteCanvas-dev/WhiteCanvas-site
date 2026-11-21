@@ -186,6 +186,12 @@ const ja: Copy = {
           link: { text: '取り込みとファイル監視', href: '/guide/features#取り込みとファイル監視' },
         },
         {
+          id: 'merge',
+          title: 'ソースを広げても、整理はそのまま',
+          body: 'あとから親のフォルダをソースに足しても、これまでのタグや評価は引き継がれます。範囲を広げる・まとめ直すときも、整理し直す必要はありません。',
+          link: { text: 'ライブラリとソース', href: '/guide/features#library-and-sources' },
+        },
+        {
           id: 'tags',
           title: '階層タグで分類',
           body: '「親 / 子」のタグで分類し、まとめて付け外し。子のタグを付ければ、親のタグも一緒に付きます。',
@@ -331,7 +337,7 @@ const ja: Copy = {
       { title: 'Web ブックマーク', body: 'YouTube などの動画も、ライブラリに並べて管理。', href: '/guide/features#web-ブックマーク' },
       { title: 'AI でタグを提案', body: 'パソコンの中の AI が画像を見て、付けるタグを提案。', href: '/guide/features#ai-タグ付け' },
       { title: '生成ツールもタブで', body: 'Stable Diffusion WebUI などを、アプリのタブの中で開ける。', href: '/guide/features#一覧表示とタブ' },
-      { title: 'キーボード操作', body: '1〜5 で評価、Delete でゴミ箱。手を止めずに整理。', href: '/guide/features#keyboard-shortcuts' },
+      { title: 'タグの整理', body: '名前の変更やまとめ直し、書き出して別のプロファイルへ。', href: '/guide/features#tags' },
       { title: '評価と閲覧履歴', body: '★ の評価と、見た回数・最後に見た日で並べ替え。', href: '/guide/features#評価と閲覧履歴' },
       { title: 'ゴミ箱', body: '消したファイルも、あとから元の場所へ戻せる。', href: '/guide/features#trash' },
       { title: 'カラーテーマ', body: 'ダーク・ライトの配色を選ぶ。自分で作ることも。', href: '/guide/features#color-themes' },
@@ -399,6 +405,12 @@ const en: Copy = {
           title: 'Unplug drives without worry',
           body: 'Disconnect an external drive or NAS and your tags and ratings stay. Plug it back in and everything is listed as before.',
           link: { text: 'Importing and file watching', href: '/en/guide/features#importing-and-file-watching' },
+        },
+        {
+          id: 'merge',
+          title: 'Widen a source, keep your work',
+          body: 'Add a parent folder as a source later, and the tags and ratings you already have carry over. Widen or regroup your sources without organizing again.',
+          link: { text: 'Library and sources', href: '/en/guide/features#library-and-sources' },
         },
         {
           id: 'tags',
@@ -546,7 +558,7 @@ const en: Copy = {
       { title: 'Web bookmarks', body: 'Keep YouTube and other online videos in your library too.', href: '/en/guide/features#web-bookmarks' },
       { title: 'AI tag suggestions', body: 'An AI on your PC looks at images and suggests tags.', href: '/en/guide/features#ai-tagging' },
       { title: 'Generators in tabs', body: 'Open Stable Diffusion WebUI and similar tools in an app tab.', href: '/en/guide/features#browsing-and-tabs' },
-      { title: 'Keyboard shortcuts', body: 'Rate with 1–5, trash with Delete. Organize without stopping.', href: '/en/guide/features#keyboard-shortcuts' },
+      { title: 'Tag cleanup', body: 'Rename and merge tags, or export them to another profile.', href: '/en/guide/features#tags' },
       { title: 'Ratings and history', body: 'Sort by star rating, view count or last viewed.', href: '/en/guide/features#ratings-and-viewing-history' },
       { title: 'Trash', body: 'Deleted files can go back where they were, any time.', href: '/en/guide/features#trash' },
       { title: 'Color themes', body: 'Pick a dark or light palette, or make your own.', href: '/en/guide/features#color-themes' },
