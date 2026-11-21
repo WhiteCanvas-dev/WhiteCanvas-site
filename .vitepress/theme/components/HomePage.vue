@@ -290,7 +290,7 @@ const ja: Copy = {
       ],
       strip: {
         title: '自分で作って、みんなに配れる',
-        body: '欲しい機能は Extension で、欲しいデザインは Skin で作れます。作ったものは、アプリの一覧に載せて配ることもできます。',
+        body: '欲しい機能は Extension で、欲しいデザインは Skin で作れます。\n作ったものは、アプリの一覧に載せて配ることもできます。',
         link: { text: 'Extension 開発', href: '/develop/' },
       },
     },
@@ -505,7 +505,7 @@ const en: Copy = {
       ],
       strip: {
         title: 'Build your own and share it',
-        body: 'Build the features you want as extensions, and the design you want as skins. What you build can also be listed in the app for others to install.',
+        body: 'Build the features you want as extensions, and the design you want as skins.\nWhat you build can also be listed in the app for others to install.',
         link: { text: 'Extension development', href: '/en/develop/' },
       },
     },
@@ -1387,6 +1387,8 @@ function renderInline(text: string): string {
 
 .strip-body {
   max-width: 48em;
+  /* 文言の \n で改行する */
+  white-space: pre-line;
   margin: 10px 0 0;
   font-size: 15px;
   line-height: 1.8;
