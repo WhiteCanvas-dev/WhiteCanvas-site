@@ -41,7 +41,7 @@ function promote(i: number): void {
 // ── 自動で進む ──
 // マウスが上にある・キーで操作している・画面に出ていない・タブが見えていない間は止める（下線の伸びも止まる）。
 // OS の「動きを減らす」設定のときは自動では進めず、下線は最初から伸びきった形で出す
-const AUTO_MS = 7000
+const AUTO_MS = 6000
 const root = ref<HTMLElement | null>(null)
 const hovering = ref(false)
 const focused = ref(false)
