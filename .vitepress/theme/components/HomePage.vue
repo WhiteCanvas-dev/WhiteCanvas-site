@@ -11,7 +11,7 @@ import type { HomeItem, HomeShot } from './homeTypes'
 // トップページ。売りを 6 つのまとまりに分け、まとまりごとに見せ方を変える（同じ形が続くと単調になるため。Slack のトップを参考にした）:
 //   集めて整理する = 切り替え式の項目 + 大きな画面 + 大きな数字（HomeAccordion）
 //   ひと目で分かる = タブ + 全幅の大きな画面（HomeShowcase）
-//   迷わずたどり着く = 集めて整理すると同じ形（左右を逆に）
+//   迷わずたどり着く = 集めて整理すると同じ形
 //   AI と一緒に   = 本文と大きな画面を左右に並べる（以前からの形。Point）
 //   自分好みに     = Extension と Skin の 2 枚並び + 「作って配れる」の帯
 //   手元で安心     = アイコン + 一言を 3 つ（画面なし）
@@ -721,7 +721,7 @@ function renderInline(text: string): string {
       </div>
     </section>
 
-    <!-- 3. 迷わずたどり着く: 集めて整理すると同じ切り替え式。画面は左、項目は右（左右を変えて続けて見えないように） -->
+    <!-- 3. 迷わずたどり着く: 集めて整理すると同じ切り替え式（向きも同じ） -->
     <section id="everyday" class="band tinted">
       <div class="home-inner">
         <header class="sec-head">
@@ -729,7 +729,7 @@ function renderInline(text: string): string {
           <h2 class="sec-title">{{ sections.everyday.title }}</h2>
           <p class="sec-lead">{{ sections.everyday.lead }}</p>
         </header>
-        <HomeAccordion :items="sections.everyday.items" reverse :placeholder="copy.placeholder" :render-inline="renderInline" />
+        <HomeAccordion :items="sections.everyday.items" :placeholder="copy.placeholder" :render-inline="renderInline" />
       </div>
     </section>
 
