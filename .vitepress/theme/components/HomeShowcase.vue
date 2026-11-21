@@ -130,8 +130,17 @@ function onKey(e: KeyboardEvent): void {
   text-decoration: underline;
 }
 
+/* 全幅だと画面が大きすぎるので、幅に上限を付けて真ん中に置く */
 .sc-stage {
   display: grid;
+  max-width: min(960px, 78%);
+  margin: 0 auto;
+}
+
+@media (max-width: 860px) {
+  .sc-stage {
+    max-width: none;
+  }
 }
 
 .sc-stage > * {
