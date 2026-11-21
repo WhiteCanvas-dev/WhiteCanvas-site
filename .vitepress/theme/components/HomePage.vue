@@ -11,7 +11,7 @@ import type { HomeItem, HomeShot } from './homeTypes'
 // トップページ。売りを 6 つのまとまりに分け、まとまりごとに見せ方を変える（同じ形が続くと単調になるため。Slack のトップを参考にした）:
 //   集めて整理する = 切り替え式の項目 + 大きな画面 + 大きな数字（HomeAccordion）
 //   ひと目で分かる = タブ + 全幅の大きな画面（HomeShowcase）
-//   サクサク探せる = 画面付きのカード 4 枚
+//   迷わずたどり着く = 集めて整理すると同じ形（左右を逆に）
 //   AI と一緒に   = 本文と大きな画面を左右に並べる（以前からの形。Point）
 //   自分好みに     = Extension と Skin の 2 枚並び + 「作って配れる」の帯
 //   手元で安心     = アイコン + 一言を 3 つ（画面なし）
@@ -721,7 +721,7 @@ function renderInline(text: string): string {
       </div>
     </section>
 
-    <!-- 3. サクサク探せる: 画面付きのカード 4 枚 -->
+    <!-- 3. 迷わずたどり着く: 集めて整理すると同じ切り替え式。画面は左、項目は右（左右を変えて続けて見えないように） -->
     <section id="everyday" class="band tinted">
       <div class="home-inner">
         <header class="sec-head">
@@ -729,18 +729,7 @@ function renderInline(text: string): string {
           <h2 class="sec-title">{{ sections.everyday.title }}</h2>
           <p class="sec-lead">{{ sections.everyday.lead }}</p>
         </header>
-        <div class="card-grid">
-          <article v-for="it in sections.everyday.items" :id="it.id" :key="it.id" class="card">
-            <Shots v-if="it.shots" class="card-shot" :items="it.shots" />
-            <div v-else class="card-placeholder" role="img" :aria-label="`${copy.placeholder}: ${it.title}`">
-              <span>{{ copy.placeholder }}</span>
-            </div>
-            <h3 class="card-title">{{ it.title }}</h3>
-            <p class="card-body" v-html="renderInline(it.body)" />
-            <p v-if="it.note" class="card-note">{{ it.note }}</p>
-            <a v-if="it.link" class="point-link card-link" :href="withBase(it.link.href)">{{ it.link.text }} →</a>
-          </article>
-        </div>
+        <HomeAccordion :items="sections.everyday.items" reverse :placeholder="copy.placeholder" :render-inline="renderInline" />
       </div>
     </section>
 
@@ -1334,72 +1323,6 @@ function renderInline(text: string): string {
   color: var(--home-body-color);
 }
 
-/* サクサク探せる: 画面付きのカード */
-.card-grid {
-  display: grid;
-  /* 4 列だと 1 枚の画面が小さすぎるので 2 列（2 × 2） */
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 24px;
-  margin-top: 36px;
-}
-
-.card {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  padding: 16px 16px 22px;
-  border-radius: 16px;
-  background: var(--vp-c-bg);
-}
-
-.card-placeholder {
-  display: grid;
-  place-items: center;
-  aspect-ratio: 16 / 10;
-  border-radius: 10px;
-  border: 1px dashed var(--vp-c-divider);
-  font-size: 12px;
-  letter-spacing: 0.08em;
-  color: var(--vp-c-text-3);
-}
-
-.card-title {
-  margin: 8px 0 0;
-  padding: 0;
-  border: 0;
-  font-family: var(--home-heading-font);
-  font-size: 19px;
-  font-weight: 900;
-  letter-spacing: -0.02em;
-  line-height: 1.4;
-}
-
-.card-body {
-  margin: 0;
-  font-size: 14px;
-  line-height: 1.75;
-  color: var(--home-body-color);
-}
-
-.card-body :deep(code) {
-  font-size: 0.85em;
-  padding: 1px 5px;
-  border-radius: 4px;
-  background: var(--vp-c-default-soft);
-  color: var(--vp-c-text-1);
-}
-
-.card-note {
-  margin: 0;
-  font-size: 12px;
-  color: var(--vp-c-text-3);
-}
-
-.card-link {
-  margin-top: auto;
-  padding-top: 4px;
-}
-
 /* 自分好みに: 2 枚並び */
 .duo {
   display: grid;
@@ -1502,12 +1425,6 @@ function renderInline(text: string): string {
     flex-direction: column;
     align-items: flex-start;
     padding: 24px;
-  }
-}
-
-@media (max-width: 560px) {
-  .card-grid {
-    grid-template-columns: 1fr;
   }
 }
 

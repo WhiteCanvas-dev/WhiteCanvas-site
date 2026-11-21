@@ -12,6 +12,8 @@ const props = defineProps<{
   items: HomeItem[]
   /** 大きく出す数字と、その説明 */
   stat?: { value: string; label: string }
+  /** 画面を左、項目を右に置く（同じ形の節が続くときに左右を変える） */
+  reverse?: boolean
   /** 画像が無い項目の枠に出す文言 */
   placeholder: string
   renderInline: (text: string) => string
@@ -22,7 +24,7 @@ const active = computed(() => props.items[openIndex.value])
 </script>
 
 <template>
-  <div class="acc">
+  <div class="acc" :class="{ reverse }">
     <div class="acc-list">
       <div v-for="(it, i) in items" :id="it.id" :key="it.id" class="acc-item" :class="{ open: i === openIndex }">
         <button
@@ -209,10 +211,19 @@ const active = computed(() => props.items[openIndex.value])
   }
 }
 
+.acc.reverse {
+  grid-template-columns: minmax(0, 8fr) minmax(0, 5fr);
+}
+
+.acc.reverse .acc-shot {
+  order: -1;
+}
+
 /* 狭い画面は画面を上、項目を下に重ねる */
 @media (max-width: 860px) {
-  .acc {
-    grid-template-columns: 1fr;
+  .acc,
+  .acc.reverse {
+    grid-template-columns: minmax(0, 1fr);
     gap: 24px;
   }
 
