@@ -1,12 +1,13 @@
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue'
+import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import { withBase } from 'vitepress'
 import Shots from './Shots.vue'
 import type { HomeItem } from './homeTypes'
 
 // トップの「ひと目で分かる」で使う形。画面が主役で、文字は一言だけ。
 // 上のタブで項目を切り替え、その下に一言とリンク、さらに下に画面を出す。
-// 画面は左に大きな 1 枚、右に残りを小さく縦に積む。小さいほうを押すと大きいほうと入れ替わる
+// 画面は左に大きな 1 枚、右に残りを小さく縦に積む。小さいほうを押すと大きいほうと入れ替わる。
+// タブは自動で進む: 選んでいるタブの下線が AUTO_MS かけて左から伸び、伸びきったら隣のタブへ（Slack のトップを参考にした）
 
 const props = defineProps<{
   items: HomeItem[]
@@ -37,11 +38,51 @@ function promote(i: number): void {
   order.value = next
 }
 
+// ── 自動で進む ──
+// マウスが上にある・キーで操作している・画面に出ていない・タブが見えていない間は止める（下線の伸びも止まる）。
+// OS の「動きを減らす」設定のときは自動では進めず、下線は最初から伸びきった形で出す
+const AUTO_MS = 7000
+const root = ref<HTMLElement | null>(null)
+const hovering = ref(false)
+const focused = ref(false)
+const onScreen = ref(false)
+const docHidden = ref(false)
+const reducedMotion = ref(false)
+const paused = computed(() => hovering.value || focused.value || !onScreen.value || docHidden.value)
+/** 下線を最初から伸ばし直すための番号（タブを選ぶたびに増やし、下線を作り直す） */
+const cycle = ref(0)
+function select(i: number): void {
+  activeIndex.value = i
+  cycle.value += 1
+}
+/** 下線が伸びきったら隣のタブへ */
+function onBarEnd(): void {
+  select((activeIndex.value + 1) % props.items.length)
+}
+/** キーで操作しているとき（:focus-visible）だけ止める。クリックでも focus が付くので、それでは止めない */
+function onFocusIn(e: FocusEvent): void {
+  focused.value = (e.target as HTMLElement).matches(':focus-visible')
+}
+let observer: IntersectionObserver | null = null
+function onVisibility(): void {
+  docHidden.value = document.hidden
+}
+onMounted(() => {
+  reducedMotion.value = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  observer = new IntersectionObserver(([entry]) => (onScreen.value = entry.isIntersecting), { threshold: 0.3 })
+  if (root.value) observer.observe(root.value)
+  document.addEventListener('visibilitychange', onVisibility)
+})
+onUnmounted(() => {
+  observer?.disconnect()
+  document.removeEventListener('visibilitychange', onVisibility)
+})
+
 /** ← → でタブを移る（タブの並びの標準の操作） */
 function onKey(e: KeyboardEvent): void {
   const n = props.items.length
-  if (e.key === 'ArrowRight') activeIndex.value = (activeIndex.value + 1) % n
-  else if (e.key === 'ArrowLeft') activeIndex.value = (activeIndex.value - 1 + n) % n
+  if (e.key === 'ArrowRight') select((activeIndex.value + 1) % n)
+  else if (e.key === 'ArrowLeft') select((activeIndex.value - 1 + n) % n)
   else return
   e.preventDefault()
   ;(document.getElementById(`sc-tab-${props.items[activeIndex.value].id}`) as HTMLElement | null)?.focus()
@@ -49,7 +90,16 @@ function onKey(e: KeyboardEvent): void {
 </script>
 
 <template>
-  <div class="sc">
+  <div
+    ref="root"
+    class="sc"
+    :class="{ paused }"
+    :style="{ '--sc-auto': `${AUTO_MS}ms` }"
+    @pointerenter="hovering = true"
+    @pointerleave="hovering = false"
+    @focusin="onFocusIn"
+    @focusout="focused = false"
+  >
     <div class="sc-tabs" role="tablist" @keydown="onKey">
       <button
         v-for="(it, i) in items"
@@ -62,9 +112,17 @@ function onKey(e: KeyboardEvent): void {
         :aria-selected="i === activeIndex"
         :aria-controls="`sc-panel-${it.id}`"
         :tabindex="i === activeIndex ? 0 : -1"
-        @click="activeIndex = i"
+        @click="select(i)"
       >
         {{ it.title }}
+        <span
+          v-if="i === activeIndex"
+          :key="cycle"
+          class="sc-tab-bar"
+          :class="{ auto: !reducedMotion }"
+          aria-hidden="true"
+          @animationend="onBarEnd"
+        />
       </button>
     </div>
     <div :id="`sc-panel-${active.id}`" class="sc-panel" role="tabpanel" :aria-labelledby="`sc-tab-${active.id}`">
@@ -122,11 +180,11 @@ function onKey(e: KeyboardEvent): void {
 }
 
 .sc-tab {
+  position: relative;
   flex-shrink: 0;
   /* 下線を区切りの線の上に重ねる */
   margin-bottom: -1px;
-  padding: 12px 18px;
-  border-bottom: 2px solid transparent;
+  padding: 12px 18px 14px;
   font-family: var(--home-heading-font);
   font-size: 16px;
   font-weight: 900;
@@ -142,7 +200,35 @@ function onKey(e: KeyboardEvent): void {
 
 .sc-tab.active {
   color: var(--vp-c-text-1);
-  border-bottom-color: var(--vp-c-brand-1);
+}
+
+/* 選んでいるタブの下線。自動で進むときは左から伸び、伸びきったら隣のタブへ（animationend） */
+.sc-tab-bar {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 2px;
+  background: var(--vp-c-brand-1);
+  transform-origin: left center;
+}
+
+.sc-tab-bar.auto {
+  animation: sc-fill var(--sc-auto) linear forwards;
+}
+
+.sc.paused .sc-tab-bar {
+  animation-play-state: paused;
+}
+
+@keyframes sc-fill {
+  from {
+    transform: scaleX(0);
+  }
+
+  to {
+    transform: scaleX(1);
+  }
 }
 
 .sc-text {
