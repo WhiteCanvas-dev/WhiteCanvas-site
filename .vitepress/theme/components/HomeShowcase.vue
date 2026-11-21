@@ -78,10 +78,13 @@ function onKey(e: KeyboardEvent): void {
         <div v-if="active.shots && bigShot" :key="active.id" class="sc-bento" :class="{ single: active.shots.length === 1 }">
           <div class="sc-big">
             <Transition name="shot-fade">
-              <Shots :key="bigShot.src" class="sc-shot" :items="[bigShot]" :caption="bigShot.label ?? active.title" />
+              <div :key="bigShot.src" class="sc-big-item">
+                <Shots class="sc-shot" :items="[bigShot]" />
+                <span class="sc-small-label sc-big-label">{{ bigShot.label ?? active.title }}</span>
+              </div>
             </Transition>
           </div>
-          <div v-if="smallShots.length" class="sc-smalls">
+          <div v-if="smallShots.length" class="sc-smalls" :class="{ two: smallShots.length >= 2 }">
             <button
               v-for="sm in smallShots"
               :key="sm.shot.src"
@@ -177,12 +180,16 @@ function onKey(e: KeyboardEvent): void {
 }
 
 /* 左に大きな 1 枚（幅の 2/3）、右に小さい画面を縦に積む。大きいほうの大きさは枚数によらず同じなので、
-   タブを替えても高さが変わらない（小さい 2 枚を積んだ高さは、大きい 1 枚より低くなるようにしてある） */
+   タブを替えても高さが変わらない。右が 2 枚のときは、2 枚を合わせた高さを大きいほうにそろえる */
 .sc-bento {
   display: grid;
   grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
   gap: 20px;
   align-items: start;
+}
+
+.sc-bento:has(.sc-smalls.two) {
+  align-items: stretch;
 }
 
 /* 1 枚だけのタブは、大きい 1 枚を真ん中に */
@@ -199,10 +206,33 @@ function onKey(e: KeyboardEvent): void {
   grid-area: 1 / 1;
 }
 
+.sc-big-item {
+  position: relative;
+}
+
+/* Shots の上下の余白を消し、画面の上下と右の 2 枚の上下をそろえる */
+.sc-big-item :deep(.shots) {
+  margin: 0;
+}
+
+/* 大きいほうの名前は、拡大のボタンなどと重ならないよう左下に */
+.sc-big-label {
+  left: 14px;
+  bottom: 14px;
+  pointer-events: none;
+}
+
 .sc-smalls {
   display: flex;
   flex-direction: column;
   gap: 16px;
+}
+
+/* 2 枚のときは、大きいほうの高さを 2 枚で分ける（16:10 にこだわらず、はみ出した分は切る） */
+.sc-smalls.two .sc-small {
+  flex: 1 1 0;
+  min-height: 0;
+  aspect-ratio: auto;
 }
 
 /* 小さい画面: 押すと大きいほうと入れ替わる。名前は画面の上に重ねる（下に出すと高さが増えるため） */
@@ -256,8 +286,11 @@ function onKey(e: KeyboardEvent): void {
     gap: 12px;
   }
 
-  .sc-small {
+  .sc-small,
+  .sc-smalls.two .sc-small {
+    flex: none;
     width: calc((100% - 12px) / 2);
+    aspect-ratio: 16 / 10;
   }
 
   .sc-bento.single::after {
