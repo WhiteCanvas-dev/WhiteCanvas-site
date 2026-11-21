@@ -277,8 +277,8 @@ const ja: Copy = {
           id: 'extensions',
           title: 'Extension で、機能を足して引く',
           body: '機能の多くは Extension。使わないものは外して身軽に。新しいツールやサービスへの対応も、Extension 1 つで。',
-          checks: ['必要な機能だけを選ぶ', '本体の更新を待たずに新しいサービスと連携'],
-          link: { text: 'Extension', href: '/guide/extensions' },
+          checks: ['アプリの中で探して、そのまま入れられる', '必要な機能だけを選ぶ', '本体の更新を待たずに新しいサービスと連携'],
+          link: { text: '一覧から入れる', href: '/guide/extensions#browse' },
         },
         {
           id: 'skins',
@@ -492,8 +492,8 @@ const en: Copy = {
           id: 'extensions',
           title: 'Extensions: add and remove features',
           body: 'Most features are extensions. Drop what you do not use and travel light. Support for a new tool or service is just one extension away.',
-          checks: ['Pick only the features you need', 'Connect new services without waiting for an app update'],
-          link: { text: 'Extensions', href: '/en/guide/extensions' },
+          checks: ['Browse and install right inside the app', 'Pick only the features you need', 'Connect new services without waiting for an app update'],
+          link: { text: 'Installing from the list', href: '/en/guide/extensions#browse' },
         },
         {
           id: 'skins',
