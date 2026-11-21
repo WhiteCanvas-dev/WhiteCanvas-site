@@ -110,10 +110,12 @@ const SHOTS: Record<string, HomeShot[]> = {
     { src: '/screenshots/features/viewer-spread.webp', label: 'Two-page spread' },
   ],
   // ── サクサク探せる ──
-  search: [{ src: '/screenshots/features/search-suggest.webp' }],
+  // 検索欄と、入力中の候補のあたりを大きく
+  search: [{ src: '/screenshots/features/search-suggest.webp', mark: [6.6, 7, 92.2, 21], focus: [0, 2, 62, 40] }],
   // 書庫（1 行目の左 4 つ。書庫のバッジ）と、その中身（立方体のバッジ）が並ぶ一覧
-  archives: [{ src: '/screenshots/home/archives.webp', focus: [0, 8, 78, 78] }],
-  tree: [{ src: '/screenshots/home/files-stay.webp', mark: [3.7, 13.6, 19.1, 61.4], focus: [0, 4, 50, 80] }],
+  archives: [{ src: '/screenshots/home/archives.webp', focus: [0, 8, 58, 40] }],
+  // フォルダツリーの上の方を大きく
+  tree: [{ src: '/screenshots/home/files-stay.webp', mark: [3.7, 13.6, 19.1, 61.4], focus: [0, 10, 42, 46] }],
   // ── AI と一緒に ──
   // 右パネルの AI メタデータ
   'ai-images': [{ src: '/screenshots/home/ai-images.webp', mark: [67.5, 52, 32, 39.5] }],
@@ -230,8 +232,8 @@ const ja: Copy = {
       ],
     },
     everyday: {
-      eyebrow: 'Everyday',
-      title: 'サクサク探せる',
+      eyebrow: 'Navigate',
+      title: '迷わずたどり着く',
       lead: '探す・開く・行き来する。毎日の操作を、軽く速く。',
       items: [
         {
@@ -445,8 +447,8 @@ const en: Copy = {
       ],
     },
     everyday: {
-      eyebrow: 'Everyday',
-      title: 'Find things fast',
+      eyebrow: 'Navigate',
+      title: 'Get there without getting lost',
       lead: 'Search, open, switch. Everyday work, light and quick.',
       items: [
         {
@@ -1335,8 +1337,9 @@ function renderInline(text: string): string {
 /* サクサク探せる: 画面付きのカード */
 .card-grid {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 20px;
+  /* 4 列だと 1 枚の画面が小さすぎるので 2 列（2 × 2） */
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px;
   margin-top: 36px;
 }
 
@@ -1483,12 +1486,6 @@ function renderInline(text: string): string {
   margin: 28px 0 0;
   font-size: 12px;
   color: var(--vp-c-text-3);
-}
-
-@media (max-width: 1100px) {
-  .card-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
 }
 
 @media (max-width: 860px) {
