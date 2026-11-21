@@ -4,10 +4,18 @@ import { useData, withBase } from 'vitepress'
 import ChangelogList from './ChangelogList.vue'
 import Shots from './Shots.vue'
 import HeroFlow from './HeroFlow.vue'
+import HomeAccordion from './HomeAccordion.vue'
+import HomeShowcase from './HomeShowcase.vue'
+import type { HomeItem, HomeShot } from './homeTypes'
 
-// トップページ。推しポイントを 1 つずつ大きなセクションにして、文章とスクリーンショットを並べる。
-// スクリーンショットは public/screenshots/home/ に置き、POINT_IMAGES（または Point.image）に public/ からの
-// パスを書く（無いセクションは同じ大きさの枠だけを出す）。クリックで拡大できる（Shots.vue）
+// トップページ。売りを 6 つのまとまりに分け、まとまりごとに見せ方を変える（同じ形が続くと単調になるため。Slack のトップを参考にした）:
+//   集めて整理する = 切り替え式の項目 + 大きな画面 + 大きな数字（HomeAccordion）
+//   ひと目で分かる = タブ + 全幅の大きな画面（HomeShowcase）
+//   サクサク探せる = 画面付きのカード 4 枚
+//   AI と一緒に   = 本文と大きな画面を左右に並べる（以前からの形。Point）
+//   自分好みに     = Extension と Skin の 2 枚並び + 「作って配れる」の帯
+//   手元で安心     = アイコン + 一言を 3 つ（画面なし）
+// スクリーンショットは SHOTS に public/ からのパスを書く（無い項目は同じ大きさの枠だけを出す）。クリックで拡大できる（Shots.vue）
 
 interface Point {
   id: string
@@ -18,7 +26,7 @@ interface Point {
   /** 要点の下に小さく添える注（例外を書く。無ければ出さない） */
   note?: string
   link: { text: string; href: string }
-  /** public/ からのパス（例: '/screenshots/home/search.webp'）。無ければ POINT_IMAGES、それも無ければ枠だけを出す */
+  /** public/ からのパス（例: '/screenshots/home/search.webp'）。無ければ SHOTS、それも無ければ枠だけを出す */
   image?: string
 }
 
@@ -32,6 +40,21 @@ interface PointShot {
   focus?: [number, number, number, number]
 }
 
+/** まとまりの見出し（英字の小見出し・見出し・リード文） */
+interface SectionHead {
+  eyebrow: string
+  title: string
+  lead: string
+}
+interface Sections {
+  library: SectionHead & { items: HomeItem[]; stat: { value: string; label: string } }
+  visual: SectionHead & { items: HomeItem[] }
+  everyday: SectionHead & { items: HomeItem[] }
+  ai: SectionHead
+  customize: SectionHead & { items: HomeItem[]; strip: { title: string; body: string; link: { text: string; href: string } } }
+  privacy: SectionHead & { items: HomeItem[]; note: string }
+}
+
 interface Copy {
   eyebrow: string
   title: string
@@ -41,10 +64,10 @@ interface Copy {
   placeholder: string
   newsTitle: string
   newsAll: string
+  /** AI のまとまりの項目（本文と大きな画面を左右に並べる） */
   points: Point[]
+  sections: Sections
   /** 大見出しにしない機能の短い紹介（カードの一覧。押すと「できること」の該当の節へ） */
-  /** 大見出しにするほどではないが前に出したい売り（整理の土台と AI のあいだに置く一列） */
-  highlights: { title: string; items: { icon: string; title: string; body: string; href: string }[] }
   more: { title: string; items: { title: string; body: string; href: string }[]; link: { text: string; href: string } }
   /** 導入前に確認（動く環境・入れ方・同梱物・料金） */
   reqs: { title: string; items: { title: string; body: string }[]; link: { text: string; href: string } }
@@ -63,67 +86,76 @@ const HERO_ITEMS: { src: string; ja: string; en: string }[] = [
   { src: '/screenshots/hero/light-snow.webp', ja: 'テーマ: スノー（マソンリー表示）', en: 'Theme: Snow (masonry view)' },
   { src: '/screenshots/hero/skin-archive.webp', ja: 'Skin: Archive Shelf', en: 'Skin: Archive Shelf' },
 ]
-const POINT_IMAGES: Record<string, PointShot[]> = {
+/** 項目ごとの画面（ja / en 共通。画面は日本語 UI）。キーは項目の id。無い項目は枠だけを出す */
+const SHOTS: Record<string, HomeShot[]> = {
+  // ── 集めて整理する ──
   // フォルダツリー（左パネル）
   'files-stay': [{ src: '/screenshots/home/files-stay.webp', mark: [3.7, 13.6, 19.1, 61.4], focus: [0, 4, 50, 80] }],
+  // タグの付与ダイアログ（階層のツリー）
+  tags: [{ src: '/screenshots/features/tags-dialog.webp' }],
   // 枚数の多さが伝わる 7 列のマソンリー表示（強調なし）
   fast: [{ src: '/screenshots/features/view-masonry.webp' }],
+  // ── ひと目で分かる ──
+  thumbs: [
+    { src: '/screenshots/features/view-grid.webp', label: 'Grid' },
+    { src: '/screenshots/features/view-justified.webp', label: 'Fit' },
+    { src: '/screenshots/features/view-masonry.webp', label: 'Masonry' },
+  ],
+  video: [
+    { src: '/screenshots/features/video-contact-sheet.webp', label: 'Contact sheet' },
+    { src: '/screenshots/features/video-sprite.webp', label: 'Sprite' },
+  ],
+  viewer: [
+    { src: '/screenshots/features/viewer-image.webp', label: 'Image' },
+    { src: '/screenshots/features/viewer-spread.webp', label: 'Two-page spread' },
+  ],
+  // ── サクサク探せる ──
+  search: [{ src: '/screenshots/features/search-suggest.webp' }],
+  // 書庫（1 行目の左 4 つ。書庫のバッジ）と、その中身（立方体のバッジ）が並ぶ一覧
+  archives: [{ src: '/screenshots/home/archives.webp', focus: [0, 8, 78, 78] }],
+  tree: [{ src: '/screenshots/home/files-stay.webp', mark: [3.7, 13.6, 19.1, 61.4], focus: [0, 4, 50, 80] }],
+  // ── AI と一緒に ──
   // 右パネルの AI メタデータ
   'ai-images': [{ src: '/screenshots/home/ai-images.webp', mark: [67.5, 52, 32, 39.5] }],
-  // 書庫（1 行目の左 4 つ。書庫のバッジ）と、その中身（立方体のバッジ）が並ぶ一覧。両方が入るよう少し引いて、強調はしない
-  archives: [{ src: '/screenshots/home/archives.webp', focus: [0, 8, 78, 78] }],
   // 左パネルの AI チャット
   'ai-chat': [{ src: '/screenshots/home/ai-chat.webp', mark: [3.5, 12.5, 19.5, 85], focus: [0, 6, 48, 80] }],
   // 設定 → MCP サーバー の上半分
   mcp: [{ src: '/screenshots/home/mcp.webp', mark: [14.5, 6.5, 38.5, 43.5] }],
+  // ── 自分好みに ──
   // 左パネルの Extension 一覧
   extensions: [{ src: '/screenshots/home/extensions.webp', mark: [3.5, 12.5, 19.5, 85], focus: [0, 6, 48, 80] }],
-  // Skin は 3 種をスライドショーで見せる（できることページと同じ画像。間隔は SLIDESHOW_MS）
+  // Skin は 3 種をスライドショーで見せる（間隔は SLIDESHOW_MS）
   skins: [
     { src: '/screenshots/features/skin-coverflow.webp', label: 'CoverFlow' },
     { src: '/screenshots/features/skin-cinema.webp', label: 'Cinema' },
     { src: '/screenshots/features/skin-archive.webp', label: 'Archive Shelf' },
   ],
-  // 設定 → ソース（ローカル / 別ドライブ / NAS のフォルダが並ぶ）
-  local: [{ src: '/screenshots/home/local.webp', mark: [14, 10.5, 47, 40] }],
 }
-/** 複数枚のポイントは、タブではなくこの間隔のスライドショーにする */
+/** SHOTS のラベル（英語で書く）の日本語。ここに無いもの（Skin の名前など）はそのまま出す */
+const SHOT_LABELS_JA: Record<string, string> = {
+  Grid: 'グリッド',
+  Fit: 'フィット',
+  Masonry: 'マソンリー',
+  'Contact sheet': 'コンタクトシート',
+  Sprite: 'スプライト',
+  Image: '画像',
+  'Two-page spread': '見開き',
+}
+/** 複数枚の画面は、タブではなくこの間隔のスライドショーにする */
 const SLIDESHOW_MS = 4000
 
-/**
- * 各項目の見出しの上に添える英字の小見出し（ja / en 共通）。番号（01〜）と一緒に出す。
- * 差し色はコーラル（--vp-c-brand-1）の 1 色に絞り、番号とチェックにだけ使う（以前は項目ごとに 9 色を使い分けていた）。
- * 虹色は上の「WhiteCanvas」の文字（ブランド）だけに残す
- */
-/**
- * 項目のまとまり（ジャンル）。まとまりごとに全幅の帯にして、帯の背景を 1 つおきに少しだけ変える（Showcase+ のサイトを参考にした）。
- * 項目はこの順に並ぶ（番号もこの順。copy の points の並びは使わない）
- */
-const GROUPS: { key: string; eyebrow: string; ja: string; en: string; ids: string[] }[] = [
-  { key: 'library', eyebrow: 'Library', ja: '整理の土台', en: 'The foundation', ids: ['files-stay', 'fast', 'archives'] },
-  { key: 'ai', eyebrow: 'AI', ja: 'AI と一緒に', en: 'Working with AI', ids: ['ai-images', 'ai-chat', 'mcp'] },
-  { key: 'customize', eyebrow: 'Customize', ja: '自分好みに', en: 'Make it yours', ids: ['extensions', 'skins'] },
-  { key: 'privacy', eyebrow: 'Privacy', ja: '手元で完結', en: 'Stays on your machine', ids: ['local'] },
-]
-
-/** 「ここも便利」のアイコン（Lucide の線画。ISC ライセンス）。中身は固定の文字列なので v-html で描く */
-const HIGHLIGHT_ICONS: Record<string, string> = {
-  tabs: '<rect x="2" y="4" width="20" height="16" rx="2"/><path d="M2 8h20"/><path d="M6 4v4"/><path d="M10 4v4"/>',
+/** 手元で安心のアイコン（Lucide の線画。ISC ライセンス）。中身は固定の文字列なので v-html で描く */
+const ICONS: Record<string, string> = {
+  shield: '<path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/>',
+  briefcase: '<path d="M16 20V4a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/><rect width="20" height="14" x="2" y="6" rx="2"/>',
   profiles: '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>',
-  drive: '<path d="M22 12H2"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/><path d="M6 16h.01"/><path d="M10 16h.01"/>',
-  tree: '<path d="M20 10a1 1 0 0 0 1-1V6a1 1 0 0 0-1-1h-2.5a1 1 0 0 1-.8-.4l-.9-1.2A1 1 0 0 0 15 3h-2a1 1 0 0 0-1 1v5a1 1 0 0 0 1 1Z"/><path d="M20 21a1 1 0 0 0 1-1v-3a1 1 0 0 0-1-1h-2.9a1 1 0 0 1-.88-.55l-.42-.85a1 1 0 0 0-.92-.6H13a1 1 0 0 0-1 1v5a1 1 0 0 0 1 1Z"/><path d="M3 5a2 2 0 0 0 2 2h3"/><path d="M3 3v13a2 2 0 0 0 2 2h3"/>',
 }
 
+/** AI の項目の見出しの上に添える英字の小見出し（ja / en 共通） */
 const POINT_EYEBROWS: Record<string, string> = {
-  'files-stay': 'Files in place',
-  fast: 'Speed at scale',
   'ai-images': 'AI metadata',
-  archives: 'Archives',
   'ai-chat': 'AI chat',
   mcp: 'MCP server',
-  extensions: 'Extensions',
-  skins: 'Skins',
-  local: 'Local first',
 }
 
 const ja: Copy = {
@@ -135,24 +167,166 @@ const ja: Copy = {
   placeholder: 'スクリーンショット',
   newsTitle: '最新情報',
   newsAll: 'すべての更新情報',
-  highlights: {
-    title: 'ここも便利',
-    items: [
-      { icon: 'tabs', title: 'タブで並べて行き来', body: '検索もフォルダも、タブで開いて切り替え。タブごとに別の Skin も。', href: '/guide/features#一覧表示とタブ' },
-      { icon: 'profiles', title: '用途ごとにライブラリを分ける', body: '仕事用と趣味用を丸ごと分けて。別ウィンドウで同時に開けます。', href: '/guide/features#library-and-sources' },
-      { icon: 'drive', title: '外しても、記録は消えない', body: '外付けドライブや NAS を外しても、タグも評価もそのまま。つなげば元どおり。', href: '/guide/features#取り込みとファイル監視' },
-      { icon: 'tree', title: 'いつものフォルダの形で', body: '元のフォルダの並びのまま、ツリーから辿って絞り込み。', href: '/guide/features#library-and-sources' },
-    ],
+  sections: {
+    library: {
+      eyebrow: 'Library',
+      title: '集めて整理する',
+      lead: 'フォルダを登録するだけ。元のファイルには触れずに、タグや評価を重ねて自分だけのライブラリに。',
+      items: [
+        {
+          id: 'files-stay',
+          title: '置いた場所のまま、整理を重ねる',
+          body: '元のファイルの名前も場所も中身も変えません。タグや評価はアプリの中に記録し、追加・移動・名前の変更も監視して追従します。',
+          link: { text: 'ライブラリとソース', href: '/guide/features#library-and-sources' },
+        },
+        {
+          id: 'drive',
+          title: 'ドライブを外しても大丈夫',
+          body: '外付けドライブや NAS を外しても、タグも評価もそのまま。つなぎ直せば、元どおりに並びます。',
+          link: { text: '取り込みとファイル監視', href: '/guide/features#取り込みとファイル監視' },
+        },
+        {
+          id: 'tags',
+          title: '階層タグで分類',
+          body: '「親 / 子」のタグで分類し、まとめて付け外し。子のタグを付ければ、親のタグも一緒に付きます。',
+          link: { text: 'タグ', href: '/guide/features#tags' },
+        },
+        {
+          id: 'fast',
+          title: '数十万件でも速い',
+          body: '全文検索のインデックスと仮想スクロールで、大きなライブラリでも軽快。サムネイルは裏で作られるので、取り込んですぐ使えます。',
+          link: { text: '検索', href: '/guide/features#search' },
+        },
+      ],
+      stat: { value: '約 0.5 秒', label: '16 万件のライブラリで、一覧が出るまで（HDD での計測値）' },
+    },
+    visual: {
+      eyebrow: 'Visual',
+      title: 'ひと目で分かる',
+      lead: '開かなくても、中身が見える。一覧のサムネイルから動画のコマ、ビューアーまで、見て選べる作りです。',
+      items: [
+        {
+          id: 'thumbs',
+          title: 'サムネイル',
+          body: '画像も動画も書庫の表紙も、一覧に並べて見渡せます。表示はグリッド・フィット・マソンリーの 3 種類。',
+          link: { text: 'サムネイル', href: '/guide/features#thumbnails' },
+        },
+        {
+          id: 'video',
+          title: '動画の中身をコマで',
+          body: 'コンタクトシートとスプライトで、再生しなくても中身が分かります。シークバーに乗せれば、その場面がすぐに浮かびます。',
+          link: { text: '動画のプレビュー', href: '/guide/features#video-previews' },
+        },
+        {
+          id: 'viewer',
+          title: 'ビューアー',
+          body: '画像・動画・書庫を 1 つの窓で。書庫は見開き・右綴じにも対応し、漫画も読みやすく。',
+          link: { text: 'ビューアー', href: '/guide/features#ビューアー' },
+        },
+      ],
+    },
+    everyday: {
+      eyebrow: 'Everyday',
+      title: 'サクサク探せる',
+      lead: '探す・開く・行き来する。毎日の操作を、軽く速く。',
+      items: [
+        {
+          id: 'search',
+          title: '検索構文で絞り込み',
+          body: '`tag:`・`rating:`・`size:`・`prompt:` を組み合わせて、ほしい 1 枚へ。',
+          link: { text: '検索構文', href: '/guide/features#search-syntax' },
+        },
+        {
+          id: 'tabs',
+          title: 'タブで並べて行き来',
+          body: '検索もフォルダもタブで開いて切り替え。タブごとに別の Skin も使えます。',
+          link: { text: '一覧表示とタブ', href: '/guide/features#一覧表示とタブ' },
+        },
+        {
+          id: 'archives',
+          title: '書庫を開かずに中まで',
+          body: 'zip・rar の中の画像を、展開せずに 1 枚ずつ並べます。タグも評価も 1 枚ずつ。',
+          note: '※ 初期設定では自動展開がオフです。',
+          link: { text: '書庫のバーチャル展開', href: '/guide/features#virtual-expansion-of-archives' },
+        },
+        {
+          id: 'tree',
+          title: 'いつものフォルダの形で',
+          body: '元のフォルダの並びのまま、ツリーから辿って絞り込み。',
+          link: { text: 'ライブラリとソース', href: '/guide/features#library-and-sources' },
+        },
+      ],
+    },
+    ai: {
+      eyebrow: 'AI',
+      title: 'AI と一緒に',
+      lead: 'AI で作った画像の整理も、AI に頼む整理も。',
+    },
+    customize: {
+      eyebrow: 'Customize',
+      title: '自分好みに',
+      lead: '機能も見た目も、足して引いて、自分の道具に。',
+      items: [
+        {
+          id: 'extensions',
+          title: 'Extension で、機能を足して引く',
+          body: '機能の多くは Extension。使わないものは外して身軽に。新しいツールやサービスへの対応も、Extension 1 つで。',
+          checks: ['必要な機能だけを選ぶ', '本体の更新を待たずに新しいサービスと連携'],
+          link: { text: 'Extension', href: '/guide/extensions' },
+        },
+        {
+          id: 'skins',
+          title: 'Skin で、見せ方を丸ごと替える',
+          body: '写真は一覧で見渡し、動画は横に流れる棚で選び、漫画は本棚から手に取るように。配色も気分で切り替え。',
+          checks: ['写真・動画・漫画、それぞれの見せ方', 'カラーテーマはダーク・ライト 6 種'],
+          link: { text: 'Skin', href: '/guide/features#skins' },
+        },
+      ],
+      strip: {
+        title: '自分で作って、みんなに配れる',
+        body: 'Extension は JavaScript で、重い処理はネイティブのプログラムで。Skin は HTML・CSS・JavaScript で。サンプルと手引きをそろえていて、作ったものは一覧に載せて配れます。',
+        link: { text: 'Extension 開発', href: '/develop/' },
+      },
+    },
+    privacy: {
+      eyebrow: 'Privacy',
+      title: '手元で安心',
+      lead: 'アカウントもクラウドも要りません。ライブラリは、すべてあなたのパソコンの中に。',
+      items: [
+        {
+          id: 'local',
+          icon: 'shield',
+          title: 'アカウント不要',
+          body: 'サインインもクラウドも要りません。ライブラリ・タグ・設定は、すべてこのパソコンの中に。',
+          link: { text: 'ダウンロード', href: '/download' },
+        },
+        {
+          id: 'portable',
+          icon: 'briefcase',
+          title: 'フォルダごと持ち運べる',
+          body: 'インストール不要。アプリのフォルダを写せば、別の PC でもそのまま使えます。',
+          link: { text: 'ダウンロード', href: '/download' },
+        },
+        {
+          id: 'profiles',
+          icon: 'profiles',
+          title: '用途ごとにライブラリを分ける',
+          body: '仕事用と趣味用を丸ごと分けて。別ウィンドウで同時にも開けます。',
+          link: { text: 'プロファイル', href: '/guide/features#library-and-sources' },
+        },
+      ],
+      note: '※ Extension によっては外部と通信します（クラウドの AI を使う AI チャットなど）。',
+    },
   },
   more: {
     title: 'そのほかの機能',
     link: { text: 'さらに詳しく', href: '/guide/features' },
     items: [
-      { title: 'タグを階層で', body: '「親 / 子」のタグで分類。付け外しはまとめて。', href: '/guide/features#tags' },
-      { title: '検索構文', body: '`tag:`・`rating:`・`size:` などを組み合わせて絞り込み。', href: '/guide/features#search-syntax' },
-      { title: '動画の中身をコマで', body: 'コンタクトシートとスプライトで、再生せずに中身を確認。', href: '/guide/features#video-previews' },
-      { title: 'ビューアー', body: '画像・動画・書庫を 1 つの窓で。見開き・右綴じにも。', href: '/guide/features#ビューアー' },
       { title: 'Web ブックマーク', body: 'YouTube などの動画も、ライブラリに並べて管理。', href: '/guide/features#web-ブックマーク' },
+      { title: 'AI でタグを提案', body: 'パソコンの中の AI が画像を見て、付けるタグを提案。', href: '/guide/features#ai-タグ付け' },
+      { title: '生成ツールもタブで', body: 'Stable Diffusion WebUI などを、アプリのタブの中で開ける。', href: '/guide/features#一覧表示とタブ' },
+      { title: 'キーボード操作', body: '1〜5 で評価、Delete でゴミ箱。手を止めずに整理。', href: '/guide/features#keyboard-shortcuts' },
+      { title: '評価と閲覧履歴', body: '★ の評価と、見た回数・最後に見た日で並べ替え。', href: '/guide/features#評価と閲覧履歴' },
       { title: 'ゴミ箱', body: '消したファイルも、あとから元の場所へ戻せる。', href: '/guide/features#trash' },
       { title: 'カラーテーマ', body: 'ダーク・ライトの配色を選ぶ。自分で作ることも。', href: '/guide/features#color-themes' },
       { title: 'バックアップ', body: 'ライブラリと設定を書き出して、いつでも戻せる。', href: '/guide/features#バックアップと設定の移行' },
@@ -170,33 +344,11 @@ const ja: Copy = {
   },
   points: [
     {
-      id: 'files-stay',
-      title: 'ファイルは、\n置いた場所のまま',
-      checks: ['ファイルに勝手に触らない', '好きな情報を重ねて管理', '変更を監視して追従'],
-      body: '元のファイルの名前も場所も中身も変えません。タグや評価はアプリの中に記録します。フォルダを登録するだけで取り込み、追加・移動・削除も監視して追従。元のフォルダ構造の上に、自分だけの整理を重ねられます。',
-      link: { text: 'ライブラリとソース', href: '/guide/features#library-and-sources' },
-    },
-    {
-      id: 'fast',
-      title: '数十万件でも、\n軽く速く',
-      checks: ['数十万件でも、さっと検索', '大量のファイルでも軽快', 'サムネイルは裏で作成'],
-      body: '数十万件でも、待たせない。全文検索のインデックスと仮想スクロールで、大きなライブラリでも軽快に。サムネイルは裏で作られるので、取り込んですぐ使い始められます。',
-      link: { text: '検索', href: '/guide/features#search' },
-    },
-    {
       id: 'ai-images',
       title: 'AI 生成画像のために',
       checks: ['生成の設定を自動で読み取り', 'プロンプト・モデルで絞り込み', 'LoRA や重みも見やすく表示'],
       body: 'プロンプトまで、検索できる。A1111・ComfyUI で作った画像から、プロンプトやモデルを自動で読み取ります。`prompt:` や `model:` で、あの日の 1 枚にすぐたどり着けます。',
       link: { text: 'AI メタデータ', href: '/guide/features#ai-metadata' },
-    },
-    {
-      id: 'archives',
-      title: '書庫も、\n開かずにそのまま',
-      checks: ['展開しないから、ディスクを汚さない', '中の 1 枚ずつにタグと評価', '対応形式は Extension で自由自在'],
-      note: '※ 初期設定では自動展開がオフです。',
-      body: '書庫は、開かずに中まで。アーカイブファイルの中の画像を、展開せずに 1 枚ずつのメディアとして並べます。選択した画像だけ管理も可能。',
-      link: { text: '書庫のバーチャル展開', href: '/guide/features#virtual-expansion-of-archives' },
     },
     {
       id: 'ai-chat',
@@ -212,28 +364,6 @@ const ja: Copy = {
       body: 'いつもの AI が、ライブラリの係に。内蔵の MCP サーバーで、Claude Desktop など MCP に対応した AI アプリから、検索も整理もそのまま頼めます。',
       link: { text: 'MCP サーバー', href: '/guide/features#mcp-server' },
     },
-    {
-      id: 'extensions',
-      title: 'Extension で、\n自分の道具に',
-      checks: ['必要な機能だけを選ぶ', '本体の更新を待たずに新しいサービスと連携', '自分で作って、みんなに配る'],
-      body: '機能は、足して引ける。機能の多くは Extension なので、使わないものは外して身軽にできます。新しいツールやサービスへの対応も、Extension 1 つで。',
-      link: { text: 'Extension 開発', href: '/develop/' },
-    },
-    {
-      id: 'skins',
-      title: '見た目も、\n中身に合わせて',
-      checks: ['写真・動画・漫画、それぞれの見せ方', '配色も気分で切り替え', '自分だけの Skin も作れる'],
-      body: '中身が変われば、見せ方も変わる。Skin 1 つで、タブの画面がまるごと別物に。写真は一覧で見渡し、動画は横に流れる棚で選び、漫画は本棚から手に取るように。',
-      link: { text: 'Skin', href: '/guide/features#skins' },
-    },
-    {
-      id: 'local',
-      title: 'データは、\nすべて手元に',
-      checks: ['サインイン不要', '情報はどこにも送らない', 'フォルダごと持ち運べる'],
-      note: '※ Extension によっては外部と通信します（クラウドの AI を使う AI チャットなど）。',
-      body: 'アカウントも、クラウドも要りません。ライブラリ・タグ・サムネイル・設定は、すべてアプリのフォルダの中に。アプリのフォルダを写せば、別の PC でもそのまま。',
-      link: { text: 'ダウンロード', href: '/download' },
-    },
   ],
 }
 
@@ -246,24 +376,166 @@ const en: Copy = {
   placeholder: 'Screenshot',
   newsTitle: 'Latest updates',
   newsAll: 'All updates',
-  highlights: {
-    title: 'Also handy',
-    items: [
-      { icon: 'tabs', title: 'Side by side in tabs', body: 'Open searches and folders in tabs and switch between them. Each tab can use its own skin.', href: '/en/guide/features#browsing-and-tabs' },
-      { icon: 'profiles', title: 'A library for each purpose', body: 'Keep work and hobby completely apart, and open both at once in separate windows.', href: '/en/guide/features#library-and-sources' },
-      { icon: 'drive', title: 'Unplug without losing anything', body: 'Disconnect an external drive or NAS and your tags and ratings stay. Plug it back in and all is as before.', href: '/en/guide/features#importing-and-file-watching' },
-      { icon: 'tree', title: 'Your folders, as they are', body: 'Browse and filter from a tree that follows your own folder layout.', href: '/en/guide/features#library-and-sources' },
-    ],
+  sections: {
+    library: {
+      eyebrow: 'Library',
+      title: 'Collect and organize',
+      lead: 'Just register a folder. Without touching the original files, layer tags and ratings on top to make the library your own.',
+      items: [
+        {
+          id: 'files-stay',
+          title: 'Organize on top, files stay put',
+          body: 'Your original files keep their names, locations and contents. Tags and ratings are stored inside the app, and additions, moves and renames are followed automatically.',
+          link: { text: 'Library and sources', href: '/en/guide/features#library-and-sources' },
+        },
+        {
+          id: 'drive',
+          title: 'Unplug drives without worry',
+          body: 'Disconnect an external drive or NAS and your tags and ratings stay. Plug it back in and everything is listed as before.',
+          link: { text: 'Importing and file watching', href: '/en/guide/features#importing-and-file-watching' },
+        },
+        {
+          id: 'tags',
+          title: 'Tags in a hierarchy',
+          body: 'Organize with parent / child tags and add or remove them in bulk. Adding a child tag adds its parent too.',
+          link: { text: 'Tags', href: '/en/guide/features#tags' },
+        },
+        {
+          id: 'fast',
+          title: 'Fast at hundreds of thousands',
+          body: 'A full-text index and virtual scrolling keep even large libraries light. Thumbnails are made in the background, so you can start right after importing.',
+          link: { text: 'Search', href: '/en/guide/features#search' },
+        },
+      ],
+      stat: { value: '~0.5 s', label: 'to show the list in a 160,000-item library (measured on an HDD)' },
+    },
+    visual: {
+      eyebrow: 'Visual',
+      title: 'See it at a glance',
+      lead: 'See what is inside without opening it. From thumbnails to video frames and the viewer, everything is made for choosing by eye.',
+      items: [
+        {
+          id: 'thumbs',
+          title: 'Thumbnails',
+          body: 'Images, videos and archive covers, all laid out to take in at once. Three views: grid, fit and masonry.',
+          link: { text: 'Thumbnails', href: '/en/guide/features#thumbnails' },
+        },
+        {
+          id: 'video',
+          title: 'Videos, frame by frame',
+          body: 'Contact sheets and sprites show what a video holds without playing it. Hover over the seek bar and the scene appears right away.',
+          link: { text: 'Video previews', href: '/en/guide/features#video-previews' },
+        },
+        {
+          id: 'viewer',
+          title: 'Viewer',
+          body: 'Images, videos and archives in one window. Archives open as two-page spreads, right-to-left too, so manga reads naturally.',
+          link: { text: 'Viewer', href: '/en/guide/features#viewer' },
+        },
+      ],
+    },
+    everyday: {
+      eyebrow: 'Everyday',
+      title: 'Find things fast',
+      lead: 'Search, open, switch. Everyday work, light and quick.',
+      items: [
+        {
+          id: 'search',
+          title: 'Narrow down with search syntax',
+          body: 'Combine `tag:`, `rating:`, `size:` and `prompt:` to get to the one you want.',
+          link: { text: 'Search syntax', href: '/en/guide/features#search-syntax' },
+        },
+        {
+          id: 'tabs',
+          title: 'Side by side in tabs',
+          body: 'Open searches and folders in tabs and switch between them. Each tab can use its own skin.',
+          link: { text: 'Browsing and tabs', href: '/en/guide/features#browsing-and-tabs' },
+        },
+        {
+          id: 'archives',
+          title: 'Inside archives, unopened',
+          body: 'Images inside zip and rar files are listed one by one without extracting. Tag and rate each image.',
+          note: '* Auto-expansion is off by default.',
+          link: { text: 'Virtual expansion', href: '/en/guide/features#virtual-expansion-of-archives' },
+        },
+        {
+          id: 'tree',
+          title: 'Your folders, as they are',
+          body: 'Browse and filter from a tree that follows your own folder layout.',
+          link: { text: 'Library and sources', href: '/en/guide/features#library-and-sources' },
+        },
+      ],
+    },
+    ai: {
+      eyebrow: 'AI',
+      title: 'Working with AI',
+      lead: 'Organize images made with AI, and let AI do the organizing.',
+    },
+    customize: {
+      eyebrow: 'Customize',
+      title: 'Make it yours',
+      lead: 'Add and remove features and looks until it fits you.',
+      items: [
+        {
+          id: 'extensions',
+          title: 'Extensions: add and remove features',
+          body: 'Most features are extensions. Drop what you do not use and travel light. Support for a new tool or service is just one extension away.',
+          checks: ['Pick only the features you need', 'Connect new services without waiting for an app update'],
+          link: { text: 'Extensions', href: '/en/guide/extensions' },
+        },
+        {
+          id: 'skins',
+          title: 'Skins: change the whole view',
+          body: 'Take in photos at a glance, pick videos from a scrolling shelf, and reach for manga as if from a bookshelf. Switch colors to suit your mood.',
+          checks: ['A view for photos, videos and manga', 'Six dark and light color themes'],
+          link: { text: 'Skins', href: '/en/guide/features#skins' },
+        },
+      ],
+      strip: {
+        title: 'Build your own and share it',
+        body: 'Write extensions in JavaScript, with native programs for heavy work, and skins in HTML, CSS and JavaScript. Samples and guides are ready, and what you build can be listed for everyone.',
+        link: { text: 'Extension development', href: '/en/develop/' },
+      },
+    },
+    privacy: {
+      eyebrow: 'Privacy',
+      title: 'Safe on your machine',
+      lead: 'No account, no cloud. Your whole library lives on your own PC.',
+      items: [
+        {
+          id: 'local',
+          icon: 'shield',
+          title: 'No account',
+          body: 'No sign-in, no cloud. Your library, tags and settings all stay on this PC.',
+          link: { text: 'Download', href: '/en/download' },
+        },
+        {
+          id: 'portable',
+          icon: 'briefcase',
+          title: 'Carry the whole folder',
+          body: 'No installation. Copy the app folder and it works the same on another PC.',
+          link: { text: 'Download', href: '/en/download' },
+        },
+        {
+          id: 'profiles',
+          icon: 'profiles',
+          title: 'A library for each purpose',
+          body: 'Keep work and hobby completely apart, and open both at once in separate windows.',
+          link: { text: 'Profiles', href: '/en/guide/features#library-and-sources' },
+        },
+      ],
+      note: '* Some extensions connect to outside services (for example, AI chat with a cloud AI).',
+    },
   },
   more: {
     title: 'More features',
     link: { text: 'Learn more', href: '/en/guide/features' },
     items: [
-      { title: 'Tags in a hierarchy', body: 'Organize with parent / child tags, and add or remove them in bulk.', href: '/en/guide/features#tags' },
-      { title: 'Search syntax', body: 'Combine `tag:`, `rating:`, `size:` and more to narrow down.', href: '/en/guide/features#search-syntax' },
-      { title: 'Videos at a glance', body: 'Contact sheets and sprites show what is inside without playing.', href: '/en/guide/features#video-previews' },
-      { title: 'Viewer', body: 'Images, videos and archives in one window, with two-page spreads.', href: '/en/guide/features#viewer' },
       { title: 'Web bookmarks', body: 'Keep YouTube and other online videos in your library too.', href: '/en/guide/features#web-bookmarks' },
+      { title: 'AI tag suggestions', body: 'An AI on your PC looks at images and suggests tags.', href: '/en/guide/features#ai-tagging' },
+      { title: 'Generators in tabs', body: 'Open Stable Diffusion WebUI and similar tools in an app tab.', href: '/en/guide/features#browsing-and-tabs' },
+      { title: 'Keyboard shortcuts', body: 'Rate with 1–5, trash with Delete. Organize without stopping.', href: '/en/guide/features#keyboard-shortcuts' },
+      { title: 'Ratings and history', body: 'Sort by star rating, view count or last viewed.', href: '/en/guide/features#ratings-and-viewing-history' },
       { title: 'Trash', body: 'Deleted files can go back where they were, any time.', href: '/en/guide/features#trash' },
       { title: 'Color themes', body: 'Pick a dark or light palette, or make your own.', href: '/en/guide/features#color-themes' },
       { title: 'Backup', body: 'Export your library and settings, and restore them whenever you like.', href: '/en/guide/features#backup-and-moving-settings' },
@@ -281,33 +553,11 @@ const en: Copy = {
   },
   points: [
     {
-      id: 'files-stay',
-      title: 'Your files stay where they are',
-      checks: ['Never touches your files on its own', 'Layer on whatever info you like', 'Watches for changes and keeps up'],
-      body: 'Your original files keep their names, locations and contents. Tags and ratings are stored inside the app. Register a folder to import it, and additions, moves and deletions are followed automatically. Layer your own organization on top of your existing folders.',
-      link: { text: 'Library and sources', href: '/en/guide/features#library-and-sources' },
-    },
-    {
-      id: 'fast',
-      title: 'Fast, even with hundreds of thousands',
-      checks: ['Quick search across hundreds of thousands', 'Light, even with huge numbers of files', 'Thumbnails made in the background'],
-      body: 'Hundreds of thousands of files, no waiting. A full-text index and virtual scrolling keep even large libraries light. Thumbnails are made in the background, so you can start right after importing.',
-      link: { text: 'Search', href: '/en/guide/features#search' },
-    },
-    {
       id: 'ai-images',
       title: 'Made for AI-generated images',
       checks: ['Generation settings read automatically', 'Filter by prompt or model', 'LoRAs and weights shown clearly'],
       body: 'Search all the way down to the prompt. Prompts and models are read automatically from images made with A1111 and ComfyUI. Use `prompt:` and `model:` to get straight to that one image.',
       link: { text: 'AI metadata', href: '/en/guide/features#ai-metadata' },
-    },
-    {
-      id: 'archives',
-      title: 'Archives, without unpacking',
-      checks: ['No extracting, no clutter on your disk', 'Tags and ratings for each image inside', 'Add formats freely with extensions'],
-      note: '* Auto-expansion is off by default.',
-      body: 'Look inside archives without opening them. Images inside archive files are listed as individual media items, without extracting anything. You can also manage just the images you pick.',
-      link: { text: 'Virtual expansion', href: '/en/guide/features#virtual-expansion-of-archives' },
     },
     {
       id: 'ai-chat',
@@ -322,28 +572,6 @@ const en: Copy = {
       checks: ['Connect from Claude Desktop and more', 'Connections stay on this computer', 'You decide what the AI can see'],
       body: 'Your usual AI becomes your library assistant. With the built-in MCP server, ask Claude Desktop and other MCP-compatible AI apps to search and organize, just as they are.',
       link: { text: 'MCP server', href: '/en/guide/features#mcp-server' },
-    },
-    {
-      id: 'extensions',
-      title: 'Make it your own with extensions',
-      checks: ['Pick only the features you need', 'Connect new services without waiting for an app update', 'Build your own and share it with everyone'],
-      body: 'Add features, remove features. Most of WhiteCanvas is built from extensions, so you can drop what you do not use and travel light. Support for a new tool or service is just one extension away.',
-      link: { text: 'Extension development', href: '/en/develop/' },
-    },
-    {
-      id: 'skins',
-      title: 'A look that fits what you collect',
-      checks: ['A view for photos, videos and manga', 'Switch color themes to suit your mood', 'Build a skin of your own'],
-      body: 'Different things deserve different views. One skin turns a tab into a whole new screen: take in photos at a glance, pick videos from a scrolling shelf, and reach for manga as if from a bookshelf.',
-      link: { text: 'Skins', href: '/en/guide/features#skins' },
-    },
-    {
-      id: 'local',
-      title: 'Your data stays with you',
-      checks: ['No sign-in', 'Your information goes nowhere', 'Carry the whole folder anywhere'],
-      note: '* Some extensions connect to outside services (for example, AI chat with a cloud AI).',
-      body: 'No account, no cloud. Your library, tags, thumbnails and settings all live inside the app folder. Copy that folder, and it works the same on another PC.',
-      link: { text: 'Download', href: '/en/download' },
     },
   ],
 }
@@ -376,30 +604,36 @@ const heroItems = computed(() =>
 )
 const points = computed(() =>
   copy.value.points.map((p) => {
-    const shots: PointShot[] | undefined = p.image ? [{ src: p.image }] : POINT_IMAGES[p.id]
+    const shots: PointShot[] | undefined = p.image ? [{ src: p.image }] : SHOTS[p.id]
     // alt はポイントの見出し。タブがあるときはラベルも添える
     const plain = p.title.replace(/\n/g, '')
     return { ...p, shots: shots?.map((s) => ({ ...s, alt: s.label ? `${plain}: ${s.label}` : plain })) }
   }),
 )
-/** 帯の通し番号（背景を 1 つおきに変えるため）。最初のまとまりのあとに「ここも便利」の帯が 1 本入るので、2 つ目以降は 1 つずれる */
-const bandIndex = (gi: number): number => (gi === 0 ? 0 : gi + 1)
-
-/** まとまりごとの項目。番号（num）と、画面を左右どちらに置くか（reverse）は、まとまりをまたいで通しで数える */
-const groups = computed(() => {
-  let n = 0
-  return GROUPS.map((g) => ({
-    key: g.key,
-    eyebrow: g.eyebrow,
-    title: lang.value.startsWith('ja') ? g.ja : g.en,
-    points: g.ids
-      .map((id) => points.value.find((p) => p.id === id))
-      .filter((p): p is NonNullable<typeof p> => !!p)
-      .map((p) => {
-        n += 1
-        return { ...p, num: String(n).padStart(2, '0'), reverse: n % 2 === 0 }
+/** 項目に画面（SHOTS）を付ける。alt は項目の見出し（複数枚ならラベルも添える） */
+function withShots(items: HomeItem[]): HomeItem[] {
+  return items.map((it) => {
+    const shots = SHOTS[it.id]
+    if (!shots) return it
+    const ja = lang.value.startsWith('ja')
+    return {
+      ...it,
+      shots: shots.map((sh) => {
+        const label = sh.label && ja ? (SHOT_LABELS_JA[sh.label] ?? sh.label) : sh.label
+        return { ...sh, label, alt: label ? `${it.title}: ${label}` : it.title }
       }),
-  }))
+    }
+  })
+}
+const sections = computed(() => {
+  const sc = copy.value.sections
+  return {
+    ...sc,
+    library: { ...sc.library, items: withShots(sc.library.items) },
+    visual: { ...sc.visual, items: withShots(sc.visual.items) },
+    everyday: { ...sc.everyday, items: withShots(sc.everyday.items) },
+    customize: { ...sc.customize, items: withShots(sc.customize.items) },
+  }
 })
 
 /** `code` だけをインラインのコードとして描く（文言はこのファイルの固定文字列なので HTML エスケープ以外は不要） */
@@ -451,20 +685,67 @@ function renderInline(text: string): string {
     </header>
     </div>
 
-    <template v-for="(g, gi) in groups" :key="g.key">
-    <div class="band" :class="{ tinted: bandIndex(gi) % 2 === 0 }">
+    <!-- 1. 集めて整理する: 切り替え式の項目 + 大きな画面 + 大きな数字 -->
+    <section id="library" class="band tinted">
       <div class="home-inner">
-        <p class="band-head">
-          <span class="band-eyebrow">{{ g.eyebrow }}</span>
-          <span class="band-title">{{ g.title }}</span>
-        </p>
-    <section v-for="p in g.points" :id="p.id" :key="p.id" class="point" :class="{ reverse: p.reverse }">
+        <header class="sec-head">
+          <p class="band-head"><span class="band-eyebrow">{{ sections.library.eyebrow }}</span></p>
+          <h2 class="sec-title">{{ sections.library.title }}</h2>
+          <p class="sec-lead">{{ sections.library.lead }}</p>
+        </header>
+        <HomeAccordion :items="sections.library.items" :stat="sections.library.stat" :placeholder="copy.placeholder" :render-inline="renderInline" />
+      </div>
+    </section>
+
+    <!-- 2. ひと目で分かる: タブ + 全幅の大きな画面（文字は一言だけ） -->
+    <section id="visual" class="band">
+      <div class="home-inner">
+        <header class="sec-head">
+          <p class="band-head"><span class="band-eyebrow">{{ sections.visual.eyebrow }}</span></p>
+          <h2 class="sec-title">{{ sections.visual.title }}</h2>
+          <p class="sec-lead">{{ sections.visual.lead }}</p>
+        </header>
+        <HomeShowcase :items="sections.visual.items" :placeholder="copy.placeholder" :render-inline="renderInline" />
+      </div>
+    </section>
+
+    <!-- 3. サクサク探せる: 画面付きのカード 4 枚 -->
+    <section id="everyday" class="band tinted">
+      <div class="home-inner">
+        <header class="sec-head">
+          <p class="band-head"><span class="band-eyebrow">{{ sections.everyday.eyebrow }}</span></p>
+          <h2 class="sec-title">{{ sections.everyday.title }}</h2>
+          <p class="sec-lead">{{ sections.everyday.lead }}</p>
+        </header>
+        <div class="card-grid">
+          <article v-for="it in sections.everyday.items" :id="it.id" :key="it.id" class="card">
+            <Shots v-if="it.shots" class="card-shot" :items="it.shots" />
+            <div v-else class="card-placeholder" role="img" :aria-label="`${copy.placeholder}: ${it.title}`">
+              <span>{{ copy.placeholder }}</span>
+            </div>
+            <h3 class="card-title">{{ it.title }}</h3>
+            <p class="card-body" v-html="renderInline(it.body)" />
+            <p v-if="it.note" class="card-note">{{ it.note }}</p>
+            <a v-if="it.link" class="point-link card-link" :href="withBase(it.link.href)">{{ it.link.text }} →</a>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. AI と一緒に: 本文と大きな画面を左右に並べる（以前からの形） -->
+    <section id="ai" class="band">
+      <div class="home-inner">
+        <header class="sec-head">
+          <p class="band-head"><span class="band-eyebrow">{{ sections.ai.eyebrow }}</span></p>
+          <h2 class="sec-title">{{ sections.ai.title }}</h2>
+          <p class="sec-lead">{{ sections.ai.lead }}</p>
+        </header>
+    <section v-for="(p, pi) in points" :id="p.id" :key="p.id" class="point" :class="{ reverse: pi % 2 === 1 }">
       <div class="point-text">
         <p class="point-kicker">
-          <span class="point-num">{{ p.num }}</span>
           <span class="point-eyebrow">{{ POINT_EYEBROWS[p.id] }}</span>
         </p>
-        <h2 class="point-title">{{ p.title }}</h2>
+        <h3 class="point-title">{{ p.title }}</h3>
         <p class="point-body" v-html="renderInline(p.body)" />
         <ul class="point-checks">
           <li v-for="c in p.checks" :key="c" v-html="renderInline(c)" />
@@ -478,28 +759,58 @@ function renderInline(text: string): string {
       </div>
     </section>
       </div>
-    </div>
+    </section>
 
-    <!-- ここも便利（大見出しにするほどではないが前に出したい売り）。整理の土台のすぐあと、AI の前 -->
-    <div v-if="gi === 0" class="band">
+    <!-- 5. 自分好みに: Extension と Skin の 2 枚並び + 「作って配れる」の帯 -->
+    <section id="customize" class="band tinted">
       <div class="home-inner">
-        <p class="band-head">
-          <span class="band-eyebrow">Highlights</span>
-          <span class="band-title">{{ copy.highlights.title }}</span>
-        </p>
-        <div class="hl-grid">
-          <a v-for="h in copy.highlights.items" :key="h.title" class="hl" :href="withBase(h.href)">
-            <svg class="hl-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" v-html="HIGHLIGHT_ICONS[h.icon]" />
-            <span class="hl-title">{{ h.title }}</span>
-            <span class="hl-body">{{ h.body }}</span>
-          </a>
+        <header class="sec-head">
+          <p class="band-head"><span class="band-eyebrow">{{ sections.customize.eyebrow }}</span></p>
+          <h2 class="sec-title">{{ sections.customize.title }}</h2>
+          <p class="sec-lead">{{ sections.customize.lead }}</p>
+        </header>
+        <div class="duo">
+          <article v-for="it in sections.customize.items" :id="it.id" :key="it.id" class="duo-panel">
+            <Shots v-if="it.shots" class="duo-shot" :items="it.shots" :auto="SLIDESHOW_MS" />
+            <h3 class="duo-title">{{ it.title }}</h3>
+            <p class="duo-body">{{ it.body }}</p>
+            <ul v-if="it.checks" class="point-checks">
+              <li v-for="c in it.checks" :key="c">{{ c }}</li>
+            </ul>
+            <a v-if="it.link" class="point-link" :href="withBase(it.link.href)">{{ it.link.text }} →</a>
+          </article>
+        </div>
+        <div class="strip">
+          <div>
+            <h3 class="strip-title">{{ sections.customize.strip.title }}</h3>
+            <p class="strip-body">{{ sections.customize.strip.body }}</p>
+          </div>
+          <a class="btn primary strip-btn" :href="withBase(sections.customize.strip.link.href)">{{ sections.customize.strip.link.text }} →</a>
         </div>
       </div>
-    </div>
-    </template>
+    </section>
+
+    <!-- 6. 手元で安心: アイコン + 一言を 3 つ（画面なし） -->
+    <section id="privacy" class="band">
+      <div class="home-inner">
+        <header class="sec-head">
+          <p class="band-head"><span class="band-eyebrow">{{ sections.privacy.eyebrow }}</span></p>
+          <h2 class="sec-title">{{ sections.privacy.title }}</h2>
+          <p class="sec-lead">{{ sections.privacy.lead }}</p>
+        </header>
+        <div class="trio">
+          <a v-for="it in sections.privacy.items" :id="it.id" :key="it.id" class="hl" :href="withBase(it.link?.href ?? '/')">
+            <svg class="hl-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" v-html="ICONS[it.icon ?? '']" />
+            <span class="hl-title">{{ it.title }}</span>
+            <span class="hl-body">{{ it.body }}</span>
+          </a>
+        </div>
+        <p class="trio-note">{{ sections.privacy.note }}</p>
+      </div>
+    </section>
 
     <!-- そのほかの機能（大見出しにしない機能の短い紹介。押すと「できること」の該当の節へ） -->
-    <div class="band" :class="{ tinted: bandIndex(groups.length) % 2 === 0 }">
+    <div class="band tinted">
       <div class="home-inner">
         <p class="band-head">
           <span class="band-eyebrow">More</span>
@@ -516,7 +827,7 @@ function renderInline(text: string): string {
     </div>
 
     <!-- 導入前に確認（動く環境・入れ方・同梱物・料金） -->
-    <div class="band" :class="{ tinted: bandIndex(groups.length + 1) % 2 === 0 }">
+    <div class="band">
       <div class="home-inner">
         <p class="band-head">
           <span class="band-eyebrow">Before you start</span>
@@ -982,14 +1293,218 @@ function renderInline(text: string): string {
   }
 }
 
-/* ここも便利: カードにせず、アイコン + 見出し + 一言を横に 4 つ。押すと「できること」の該当の節へ */
-.hl-grid {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 40px;
-  margin-top: 32px;
+/* まとまりの見出し: 英字の小見出し・大きな見出し・リード文 */
+.sec-head {
+  max-width: 46em;
 }
 
+.sec-head .band-head {
+  margin-bottom: 14px;
+}
+
+.sec-title {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  font-family: var(--home-heading-font);
+  font-size: clamp(30px, 3.6vw, 48px);
+  font-weight: 900;
+  line-height: 1.25;
+  letter-spacing: -0.03em;
+  color: var(--vp-c-text-1);
+}
+
+.sec-lead {
+  margin: 16px 0 0;
+  font-family: var(--home-body-font);
+  font-size: clamp(15px, 1.4vw, 18px);
+  line-height: 1.9;
+  color: var(--home-body-color);
+}
+
+/* サクサク探せる: 画面付きのカード */
+.card-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 20px;
+  margin-top: 36px;
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 16px 16px 22px;
+  border-radius: 16px;
+  background: var(--vp-c-bg);
+}
+
+.card-placeholder {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 16 / 10;
+  border-radius: 10px;
+  border: 1px dashed var(--vp-c-divider);
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  color: var(--vp-c-text-3);
+}
+
+.card-title {
+  margin: 8px 0 0;
+  padding: 0;
+  border: 0;
+  font-family: var(--home-heading-font);
+  font-size: 19px;
+  font-weight: 900;
+  letter-spacing: -0.02em;
+  line-height: 1.4;
+}
+
+.card-body {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.75;
+  color: var(--home-body-color);
+}
+
+.card-body :deep(code) {
+  font-size: 0.85em;
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: var(--vp-c-default-soft);
+  color: var(--vp-c-text-1);
+}
+
+.card-note {
+  margin: 0;
+  font-size: 12px;
+  color: var(--vp-c-text-3);
+}
+
+.card-link {
+  margin-top: auto;
+  padding-top: 4px;
+}
+
+/* 自分好みに: 2 枚並び */
+.duo {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 28px;
+  margin-top: 36px;
+}
+
+.duo-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 20px 20px 28px;
+  border-radius: 20px;
+  background: var(--vp-c-bg);
+}
+
+.duo-title {
+  margin: 10px 0 0;
+  padding: 0;
+  border: 0;
+  font-family: var(--home-heading-font);
+  font-size: clamp(20px, 2vw, 26px);
+  font-weight: 900;
+  letter-spacing: -0.02em;
+  line-height: 1.35;
+}
+
+.duo-body {
+  margin: 0;
+  font-family: var(--home-body-font);
+  font-size: 15px;
+  line-height: 1.9;
+  color: var(--home-body-color);
+}
+
+.duo-panel .point-checks {
+  margin: 4px 0 0;
+}
+
+/* 「作って配れる」の帯: 差し色を薄く敷いて目立たせる */
+.strip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 32px;
+  margin-top: 28px;
+  padding: 32px 36px;
+  border-radius: 20px;
+  background: var(--vp-c-brand-soft);
+}
+
+.strip-title {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  font-family: var(--home-heading-font);
+  font-size: clamp(20px, 2vw, 26px);
+  font-weight: 900;
+  letter-spacing: -0.02em;
+}
+
+.strip-body {
+  max-width: 48em;
+  margin: 10px 0 0;
+  font-size: 15px;
+  line-height: 1.8;
+  color: var(--home-body-color);
+}
+
+.strip-btn {
+  flex-shrink: 0;
+}
+
+/* 手元で安心: アイコン + 一言を 3 つ */
+.trio {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 40px;
+  margin-top: 36px;
+}
+
+.trio-note {
+  margin: 28px 0 0;
+  font-size: 12px;
+  color: var(--vp-c-text-3);
+}
+
+@media (max-width: 1100px) {
+  .card-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 860px) {
+  .duo,
+  .trio {
+    grid-template-columns: 1fr;
+  }
+
+  .trio {
+    gap: 28px;
+  }
+
+  .strip {
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 24px;
+  }
+}
+
+@media (max-width: 560px) {
+  .card-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* アイコン + 見出し + 一言（手元で安心で使う） */
 .hl {
   display: flex;
   flex-direction: column;
@@ -1029,20 +1544,6 @@ function renderInline(text: string): string {
   font-size: 14px;
   line-height: 1.7;
   color: var(--home-body-color);
-}
-
-@media (max-width: 1100px) {
-  .hl-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 32px;
-  }
-}
-
-@media (max-width: 560px) {
-  .hl-grid {
-    grid-template-columns: 1fr;
-    gap: 24px;
-  }
 }
 
 /* そのほかの機能・導入前に確認のカード。帯の背景より一段浮かせる */
