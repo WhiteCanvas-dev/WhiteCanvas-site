@@ -1,11 +1,12 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { withBase } from 'vitepress'
 import Shots from './Shots.vue'
 import type { HomeItem } from './homeTypes'
 
 // トップの「ひと目で分かる」で使う形。画面が主役で、文字は一言だけ。
-// 上のタブで項目を切り替え、その下に一言とリンク、さらに下に全幅の大きな画面を出す
+// 上のタブで項目を切り替え、その下に一言とリンク、さらに下に画面を出す。
+// 画面は左に大きな 1 枚、右に残りを小さく縦に積む。小さいほうを押すと大きいほうと入れ替わる
 
 const props = defineProps<{
   items: HomeItem[]
@@ -15,6 +16,26 @@ const props = defineProps<{
 
 const activeIndex = ref(0)
 const active = computed(() => props.items[activeIndex.value])
+
+/** 画面の並び（active.shots の番号）。先頭が大きく出るもの。タブを替えたら元の順に戻す */
+const order = ref<number[]>([])
+watch(
+  active,
+  (it) => {
+    order.value = (it.shots ?? []).map((_, i) => i)
+  },
+  { immediate: true },
+)
+const bigShot = computed(() => active.value.shots?.[order.value[0] ?? 0])
+const smallShots = computed(() => order.value.slice(1).map((i) => ({ i, shot: active.value.shots![i] })))
+/** 小さいほうの i 番の画面を、大きいほうと入れ替える */
+function promote(i: number): void {
+  const pos = order.value.indexOf(i)
+  if (pos <= 0) return
+  const next = [...order.value]
+  ;[next[0], next[pos]] = [next[pos], next[0]]
+  order.value = next
+}
 
 /** ← → でタブを移る（タブの並びの標準の操作） */
 function onKey(e: KeyboardEvent): void {
@@ -51,11 +72,28 @@ function onKey(e: KeyboardEvent): void {
         <span v-html="renderInline(active.body)" />
         <a v-if="active.link" class="sc-link" :href="withBase(active.link.href)">{{ active.link.text }} →</a>
       </p>
-      <!-- タブの画面は送らずに横に並べ、それぞれの下に名前を添える。タブを替えたらフェードで切り替える -->
+      <!-- 左に大きな 1 枚、右に残りを小さく積む。タブを替えたら全体を、入れ替えたら大きいほうをフェードで切り替える -->
       <div class="sc-stage">
       <Transition name="shot-fade">
-        <div v-if="active.shots" :key="active.id" class="sc-row" :style="{ '--sc-cols': active.shots.length }">
-          <Shots v-for="sh in active.shots" :key="sh.src" class="sc-shot" :items="[sh]" :caption="sh.label ?? active.title" />
+        <div v-if="active.shots && bigShot" :key="active.id" class="sc-bento" :class="{ single: active.shots.length === 1 }">
+          <div class="sc-big">
+            <Transition name="shot-fade">
+              <Shots :key="bigShot.src" class="sc-shot" :items="[bigShot]" :caption="bigShot.label ?? active.title" />
+            </Transition>
+          </div>
+          <div v-if="smallShots.length" class="sc-smalls">
+            <button
+              v-for="sm in smallShots"
+              :key="sm.shot.src"
+              type="button"
+              class="sc-small"
+              :aria-label="sm.shot.label ?? active.title"
+              @click="promote(sm.i)"
+            >
+              <img :src="withBase(sm.shot.src)" :alt="sm.shot.alt ?? ''" loading="lazy" />
+              <span class="sc-small-label">{{ sm.shot.label }}</span>
+            </button>
+          </div>
         </div>
         <div v-else :key="`ph-${active.id}`" class="sc-placeholder" role="img" :aria-label="`${placeholder}: ${active.title}`">
           <span>{{ placeholder }}</span>
@@ -134,34 +172,97 @@ function onKey(e: KeyboardEvent): void {
   text-decoration: underline;
 }
 
-/* 全幅だと画面が大きすぎるので、幅に上限を付けて真ん中に置く */
 .sc-stage {
   display: grid;
 }
 
-/* 画面を横に並べる（枚数は --sc-cols）。1 枚の幅はいつも「3 枚並べたときの幅」にして、少ないタブは真ん中に寄せる。
-   枚数で 1 枚の大きさが変わると、タブを替えたときに高さが変わり、下のまとまりの位置がずれるため */
-.sc-row {
+/* 左に大きな 1 枚（幅の 2/3）、右に小さい画面を縦に積む。大きいほうの大きさは枚数によらず同じなので、
+   タブを替えても高さが変わらない（小さい 2 枚を積んだ高さは、大きい 1 枚より低くなるようにしてある） */
+.sc-bento {
   display: grid;
-  grid-template-columns: repeat(var(--sc-cols, 1), calc((100% - 40px) / 3));
-  justify-content: center;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
   gap: 20px;
+  align-items: start;
 }
 
-/* 狭い画面は 1 枚を画面の 8 割の幅にして横に流す（縦に積むと枚数で高さが変わるため） */
+/* 1 枚だけのタブは、大きい 1 枚を真ん中に */
+.sc-bento.single {
+  grid-template-columns: calc((100% - 20px) * 2 / 3);
+  justify-content: center;
+}
+
+.sc-big {
+  display: grid;
+}
+
+.sc-big > * {
+  grid-area: 1 / 1;
+}
+
+.sc-smalls {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+/* 小さい画面: 押すと大きいほうと入れ替わる。名前は画面の上に重ねる（下に出すと高さが増えるため） */
+.sc-small {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  padding: 0;
+  overflow: hidden;
+  border-radius: 12px;
+  border: 1px solid var(--vp-c-divider);
+  cursor: pointer;
+  transition: border-color 0.2s, transform 0.2s;
+}
+
+.sc-small:hover {
+  border-color: var(--vp-c-brand-1);
+  transform: translateY(-2px);
+}
+
+.sc-small img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top left;
+}
+
+.sc-small-label {
+  position: absolute;
+  left: 10px;
+  bottom: 10px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #fff;
+  background: rgba(0, 0, 0, 0.6);
+}
+
+/* 狭い画面は大きい 1 枚の下に、小さい画面を横に 2 つ並べる。1 枚だけのタブも同じ高さを空けておく */
 @media (max-width: 860px) {
-  .sc-row {
-    grid-template-columns: none;
-    grid-auto-flow: column;
-    grid-auto-columns: 80%;
-    justify-content: start;
-    overflow-x: auto;
-    scroll-snap-type: x mandatory;
-    padding-bottom: 4px;
+  .sc-bento,
+  .sc-bento.single {
+    grid-template-columns: 1fr;
+    gap: 12px;
   }
 
-  .sc-row > * {
-    scroll-snap-align: start;
+  .sc-smalls {
+    flex-direction: row;
+    gap: 12px;
+  }
+
+  .sc-small {
+    width: calc((100% - 12px) / 2);
+  }
+
+  .sc-bento.single::after {
+    content: '';
+    aspect-ratio: 3.3 / 1;
   }
 
   /* 狭い画面は説明が長く折り返すので 4 行分を取る */
