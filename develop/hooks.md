@@ -98,11 +98,23 @@ manifest の `dependsOn` は、依存先が無効・未インストールのと�
 var BLOCKED = ['monochrome', 'simple_background'];
 
 app.hooks.register('tag-assign-pre', function (p) {
-  // p: { mediaId, tagId, tagName, source, assignedBy }
+  // p: { mediaId, tagId, tagName, source, assignedBy }（まとめて付けるときは mediaId の代わりに mediaIds）
   if (p.source === 'user') return;            // ユーザーが手で付けたものは通す
   if (BLOCKED.indexOf(p.tagName) >= 0) return false;
 });
 ```
+
+::: tip たくさん選んでまとめて操作したとき
+一覧でたくさん選んでタグを付ける・評価を付ける操作は、コアが最大 1,000 件ずつまとめて進め、Hook もその回ごとに 1 回だけ呼びます。このとき `tag-assign-pre` と `media-updated` の payload は、`mediaId` の代わりに `mediaIds`（配列）で届きます（対象が 1 件なら今までどおり `mediaId`）。対象を使うときは両方を読んでください。
+
+```js
+var ids = p.mediaIds || [p.mediaId];
+```
+
+`tag-assign-pre` で `false` を返すと、その回のメディアすべてにそのタグを付けません（1 件ずつ選んで断ることはできません）。
+
+右クリックメニューの項目は、`batchActionHook` があれば `{ mediaIds }` で 1 回だけ呼ばれます。無ければ `actionHook` が 1 件ずつ呼ばれます（コアが裏で順に進め、進み具合を出します。利用者は途中で止められます）。何千件も選ばれうる項目には `batchActionHook` を付けてください。
+:::
 
 ### 取り込み時にタグを付ける（収集型）
 
