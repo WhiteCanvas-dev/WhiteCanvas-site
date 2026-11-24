@@ -197,6 +197,8 @@ photos.zip                       Library (database)
 
 So files inside archives get tags, ratings and search like any other media, while the only thing added to your disk is their thumbnails. The original archive is never modified.
 
+Only when you open one in an external app (double-click) is that single file extracted to the OS temporary folder and handed over (files older than a day are cleaned up at the next launch).
+
 ::: tip
 If you move or delete the archive, its expanded media show "Parent file missing". Move the archive back and they display again.
 :::
