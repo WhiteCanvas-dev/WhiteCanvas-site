@@ -98,11 +98,23 @@ This example prevents certain automatically assigned tags from being added. Only
 var BLOCKED = ['monochrome', 'simple_background'];
 
 app.hooks.register('tag-assign-pre', function (p) {
-  // p: { mediaId, tagId, tagName, source, assignedBy }
+  // p: { mediaId, tagId, tagName, source, assignedBy } (mediaIds instead of mediaId for a bulk operation)
   if (p.source === 'user') return;            // Let tags the user added by hand through
   if (BLOCKED.indexOf(p.tagName) >= 0) return false;
 });
 ```
+
+::: tip Bulk operations on a large selection
+When the user tags or rates a large selection, the core works through it in batches of up to 1,000 items and calls each hook once per batch. In that case the payload of `tag-assign-pre` and `media-updated` carries `mediaIds` (an array) instead of `mediaId`. With a single target it is still `mediaId`. Read both when you need the targets:
+
+```js
+var ids = p.mediaIds || [p.mediaId];
+```
+
+Returning `false` from `tag-assign-pre` skips that tag for every item in the batch; you cannot reject individual items.
+
+A context menu item with a `batchActionHook` is called once with `{ mediaIds }`. Without one, `actionHook` is called once per item (the core runs them in the background, shows progress, and lets the user stop partway). Add a `batchActionHook` to any item that may be used on thousands of items.
+:::
 
 ### Adding tags at import time (collecting)
 
