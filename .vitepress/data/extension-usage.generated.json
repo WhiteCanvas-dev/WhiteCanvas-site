@@ -350,6 +350,9 @@
     "contact-sheet:generate": [
       "video-contact-sheet"
     ],
+    "contact-sheet:generated": [
+      "video-contact-sheet"
+    ],
     "library-changed": [
       "folder-tree"
     ],

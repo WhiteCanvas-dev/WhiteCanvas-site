@@ -107,7 +107,7 @@ When building by hand, move anything not used at run time (Native source code, t
 
 When you build with the script, these never go into the `.wce`, at any depth:
 
-- `target`, `node_modules`, `.git`, `.github`, `.gitattributes`, `.gitignore`, `.wceignore`
+- `target`, `node_modules`, `.git`, `.github`, `.gitattributes`, `.gitignore`, `.wceignore`, `.wcefetch.json`
 - `*.wce` (earlier builds)
 
 To leave out anything else, put a `.wceignore` at the top level with one name per line (`#` starts a comment). Any folder or file with a matching name, at any depth, is left out.
@@ -117,6 +117,35 @@ To leave out anything else, put a `.wceignore` at the top level with one name pe
 native
 notes.md
 ```
+
+### Including large files that cannot live in the repository {#wcefetch}
+
+GitHub limits a file to 100 MB, and even smaller files of tens of megabytes bloat the repository when you commit one per version. A file like a bundled third-party library or a model can stay out of the repository and be **downloaded when the `.wce` is built**. The `.wce` your users receive already contains it, so nothing is downloaded on their machine.
+
+Put a `.wcefetch.json` at the top level:
+
+```json
+{
+  "files": [
+    {
+      "path": "bin/windows/big-library.dll",
+      "url": "https://github.com/<owner>/<repository>/releases/download/<tag>/big-library.dll",
+      "sha256": "<64 lowercase hex digits>"
+    }
+  ]
+}
+```
+
+- Before building the `.wce`, the script checks each file against its sha256. Only a file that is missing or different is downloaded from `url` (with `curl`) and checked again; the build stops if it still does not match. A file that is already there with the right sha256 is used as is.
+- `url` must start with `https://` and be reachable without signing in (the release workflow has to download it). `path` must be inside the extension folder.
+- Add the file to `.gitignore` so it is not committed. `.wcefetch.json` itself does not go into the `.wce`.
+- To update the file, change `url` and `sha256` together and raise the extension's version.
+
+::: warning Installing from a branch does not download
+When someone installs a branch with [Add from GitHub](#github), the files in `.wcefetch.json` are not downloaded. Distribute an extension that uses this through the `.wce` of a release.
+:::
+
+When you bundle a file someone else made, follow its license (include the license text, say where the source is, and so on).
 
 ## If it includes Native code {#native}
 
