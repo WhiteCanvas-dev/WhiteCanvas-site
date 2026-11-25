@@ -107,7 +107,7 @@ When building by hand, move anything not used at run time (Native source code, t
 
 When you build with the script, these never go into the `.wce`, at any depth:
 
-- `target`, `node_modules`, `.git`, `.github`, `.gitattributes`, `.gitignore`, `.wceignore`
+- `target`, `node_modules`, `.git`, `.github`, `.gitattributes`, `.gitignore`, `.wceignore`, `.wcefetch.json`
 - `*.wce` (earlier builds)
 
 To leave out anything else, put a `.wceignore` at the top level with one name per line (`#` starts a comment). Any folder or file with a matching name, at any depth, is left out.
