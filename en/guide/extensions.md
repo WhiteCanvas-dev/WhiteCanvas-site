@@ -9,7 +9,7 @@ You can add features to WhiteCanvas by installing extensions. Skins (which chang
 | Kind | How it gets installed | Can you remove it? |
 |------|------|------|
 | **Core extensions** | Bundled with the app and always installed (thumbnails, metadata, archives, folder tree and so on) | No (you can disable them) |
-| **Bundled extensions** | Bundled with the app and installed automatically on first launch (AI metadata, AI tagging, AI chat and so on) | Yes |
+| **Bundled extensions** | Bundled with the app and installed automatically on first launch (AI metadata, AI tagging, AI chat, RAR and 7Z archives and so on) | Yes |
 | **Additional extensions and skins** | You install them yourself (the methods on this page) | Yes |
 
 For the list of core and bundled extensions, see [Bundled Extensions](/en/bundled-extensions).
@@ -89,6 +89,17 @@ When you add from GitHub, add from a file, install from a list you added, or ins
 
 Check it and click **Install** (or **Update**) to install, or **Cancel** to stop. You can't install an extension with only some of its permissions. If you're not comfortable with what it requests, don't install it.
 
+### Packs (install several together) {#packs}
+
+A **pack** installs several extensions together. In the index it carries a **Pack** badge. A pack does not run by itself; installing it installs the extensions inside.
+
+- Installing a pack always shows the [confirmation dialog](#confirm), even for one from the official index. It lists **each extension inside**, with what happens to it (install, update, already installed, can't be installed), the permissions it requests, and whether it includes an executable
+- An extension that is already installed is updated only when the pack has a newer version
+- The installed pack appears at the top of **Installed**, with the names of the extensions inside. Those extensions also appear as regular rows, and each can be updated, disabled, or removed on its own
+- The trash button on the pack removes it. If **Also remove the extensions inside** is checked in the confirmation, they are removed together (core extensions and ones that belong to another pack stay)
+
+The extensions that read RAR and 7Z archives ship with the app as the [Archive Pack](/en/bundled-extensions#archive-pack).
+
 ## Updates {#update}
 
 | Installed from | How to update |
@@ -97,6 +108,7 @@ Check it and click **Install** (or **Update**) to install, or **Cancel** to stop
 | GitHub | The app checks at startup (once a day) and when you click the check-for-updates button to the right of the Extension panel heading. If there's a new version (or commit), you get a notification and a badge; update with the button, after confirming |
 | A file | Add the new `.wce` from file again |
 | Core extensions | They're updated along with the app. They always run the version that ships with the app, and can't be installed from the index, GitHub, or a file |
+| Packs | For a pack installed from the index or GitHub, "**Update available**" appears on the pack's row when a new version is out. Updating installs any extension added to the pack. The extensions inside are updated one by one, each by the way it was installed |
 | Bundled extensions | They're updated along with the app (if you already installed a newer version from the index, that version stays). Ones you uninstalled aren't reinstalled when the app updates |
 
 ## Managing extensions {#manage}

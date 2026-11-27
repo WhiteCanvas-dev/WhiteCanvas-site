@@ -285,6 +285,93 @@ Every official extension and skin is published in the form this page describes. 
 
 Minimal samples (`hello-ext`, `hello-native`, `skin-hello`) are in [WhiteCanvas-samples](https://github.com/WhiteCanvas-dev/WhiteCanvas-samples). It keeps several samples in one repository for reading and is not in the index. An extension you list in the index needs a repository of its own, like the official ones above.
 
+## Distribute several together (packs) {#pack}
+
+A **pack** installs several extensions and skins together (the same idea as an extension pack in VS Code). Use it to hand out related extensions as one set. You can list other authors' extensions too.
+
+A pack has no code of its own and requests no permissions; the extensions inside do the work. A pack is also a `.wce`, and you distribute it the same way as an extension ([list it in the index](#publish) or [distribute by hand](#manual)).
+
+### Kinds of packs {#pack-kinds}
+
+| | Meta pack | Bundle pack |
+|---|---|---|
+| `type` | `"meta-pack"` | `"bundle"` |
+| How you list the contents | Extension IDs in `dependsOn` | Paths of the `.wce` files inside, in `bundles` |
+| What the `.wce` holds | Only `manifest.json` | `manifest.json` and the `.wce` files to install |
+| Where the contents come from | Fetched from the index (what **Browse** shows) at install time | Installed from inside the pack (no network needed) |
+| Good for | Grouping extensions that are in the index | Grouping ones that are not in the index, or handing them over offline |
+
+If you are unsure, use a **meta pack**. The extensions inside are updated one by one, and you only rebuild the pack when you add or remove something.
+
+### Make a meta pack {#pack-meta}
+
+Put a single `manifest.json` in a repository.
+
+```json
+{
+  "id": "alice.photo-pack",
+  "name": "Photo Pack",
+  "description": "Installs the extensions I use to organize photos.",
+  "author": "alice",
+  "version": "1.0.0",
+  "minAppVersion": "0.1.0",
+  "type": "meta-pack",
+  "dependsOn": ["alice.photo-tagger", "alice.exif-panel", "bob.dup-finder"]
+}
+```
+
+- The IDs in `dependsOn` must be in the user's index (the official index and any index the user added). One that is not there is shown as "can't be installed" and skipped; the rest are installed
+- Core extensions are not installed even if listed (they are always there)
+- With **Add from GitHub**, telling people the repository URL is enough. No Release and no build are needed
+
+### Make a bundle pack {#pack-bundle}
+
+Put the `.wce` files in `bundles/` and list them in `bundles` in `manifest.json`.
+
+```
+my-pack/
+├── manifest.json
+└── bundles/
+    ├── photo-tagger.wce
+    └── exif-panel.wce
+```
+
+```json
+{
+  "id": "alice.starter-pack",
+  "name": "Starter Pack",
+  "version": "1.0.0",
+  "minAppVersion": "0.1.0",
+  "type": "bundle",
+  "bundles": [
+    { "file": "bundles/photo-tagger.wce" },
+    { "file": "bundles/exif-panel.wce" }
+  ]
+}
+```
+
+When you build it with [`pack-wce.mjs`](/en/develop/local#build), only the `.wce` files listed in `bundles` go in (it stops if a listed file is missing).
+
+- A bundle pack cannot contain another bundle pack (it can contain a meta pack)
+- When you raise the version of an extension inside, replace its `.wce` and raise the pack's `version` too
+- To distribute on GitHub, **attach the pack's `.wce` to a Release** (the [Release workflow](#workflow) works as it is; commit the `.wce` files under `bundles/`)
+
+### What users see {#pack-user}
+
+- The confirmation before installing lists **each extension inside**, with what happens to it (install, update, already installed, can't be installed), the permissions it requests, and whether it includes an executable
+- An extension that is already installed is updated only when the bundle pack has a newer version. A meta pack leaves installed ones as they are
+- The installed pack appears at the top of the list in the Extension panel, and the extensions inside appear as regular rows. Each can be updated, disabled, or removed on its own
+- When a user uninstalls the pack, **the extensions inside can be removed together** (core extensions and ones that belong to another pack stay)
+- When you release a new version of the pack, users see "Update available". Updating installs anything you added
+
+### List a pack in the index {#pack-publish}
+
+The steps are the same as for an extension ([List it in the index](#publish)): set up a repository, create a Release, and send a registration issue. The `id` rule (`<owner>.<name>`) is the same too.
+
+- The extensions in a meta pack's `dependsOn` should be ones that are in the index
+- The contents of a bundle pack are checked at registration and on every Release (each `.wce` in `bundles` exists, and there is no bundle pack inside)
+- The conditions in [What can be listed](#publish-free) apply to what is inside a pack as well
+
 ## Distribute by hand {#manual}
 
 To share without listing it (for your own use, for someone to try, or to sell it), [build a `.wce`](/en/develop/local#build) and hand it over, or share your GitHub repository.

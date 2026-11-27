@@ -49,6 +49,7 @@
       "ai-tagger",
       "claude.provider",
       "openai.provider",
+      "video-contact-sheet",
       "wd.tagger"
     ],
     "app.extSearchText.add": [
@@ -145,18 +146,24 @@
       "youtube.adapter"
     ],
     "app.metadata.get": [
+      "video-contact-sheet",
       "youtube.adapter"
     ],
     "app.metadata.remove": [
       "ai-tagger",
+      "video-contact-sheet",
       "youtube.adapter"
     ],
     "app.metadata.removeAll": [
       "ai-meta-a1111",
       "ai-meta-comfyui"
     ],
+    "app.metadata.renameAll": [
+      "video-contact-sheet"
+    ],
     "app.metadata.set": [
       "ai-tagger",
+      "video-contact-sheet",
       "web-image.adapter",
       "youtube.adapter"
     ],
@@ -174,6 +181,9 @@
     "app.notify.post": [
       "ai-tagger",
       "wd.tagger"
+    ],
+    "app.runtime.isWorker": [
+      "video-contact-sheet"
     ],
     "app.search.clearFilter": [
       "folder-tree"

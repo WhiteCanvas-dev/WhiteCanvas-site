@@ -22,7 +22,8 @@
 | `descriptionKey` | string | — | Translation key for `description`. The **Browse** list in the app shows `description` as is, because it can't read translation files before the extension is installed |
 | `author` | string | — | Author name, shown in the extension list |
 | [`icon`](#icon) | string | — | Inline SVG string, or a relative path to a `.svg` / `.png` file inside the extension. Icon shown in the extension list and as the source of notifications |
-| [`type`](#type) | string | — | `"skin"` for a skin. Anything else (`"extension"` / `"plugin"` / omitted) is a regular extension |
+| [`type`](#type) | string | — | `"skin"` for a skin, `"meta-pack"` / `"bundle"` for a pack. Anything else (`"extension"` / `"plugin"` / omitted) is a regular extension |
+| [`bundles`](#type) | `{ "file": string }[]` | ✅ for a bundle pack | Relative paths of the `.wce` files inside a bundle pack |
 | [`entry`](#entry-nativeentry-runtime) | string \| `{ "js": string }` | ✅ if it has JS | JS entry point |
 | [`nativeEntry`](#entry-nativeentry-runtime) | string \| per-OS object | ✅ if it has a native part | Native Runtime executable |
 | [`runtime`](#entry-nativeentry-runtime) | string | — | Runtime kind for display (`"quickjs"` / `"native"` / `"hybrid"`, etc.) |
@@ -76,6 +77,15 @@ The icon shown in the extension list and as the source (at the start of the titl
 
 The only distinction the core makes is whether it is `"skin"`. With `"skin"`, the package is treated as a skin and its `.wce` is placed in the skins folder. `"extension"` and `"plugin"` mean the same thing, and omitting the field also gives you a regular extension.
 
+`"meta-pack"` and `"bundle"` are **packs** (they install several extensions together). A pack does not run by itself; installing it installs the extensions inside. `entry`, `permissions`, `hooks` and the like are not used even if written.
+
+| `type` | How you list the contents |
+|------|------|
+| `"meta-pack"` | Extension IDs in [`dependsOn`](#dependson). They are fetched from the index at install time |
+| `"bundle"` | Relative paths of the `.wce` files inside the pack, in `bundles` as `[{ "file": "bundles/<name>.wce" }]`. `..` and absolute paths are not allowed. A bundle pack cannot contain another bundle pack |
+
+See [Distribute several together (packs)](/en/develop/distribute#pack) for how to make and distribute one.
+
 ### `entry` / `nativeEntry` / `runtime`
 
 Which runtimes are launched depends on whether `entry` and `nativeEntry` are present.
@@ -128,7 +138,7 @@ See [Calling Other Extensions](/en/develop/extension-calls) for usage.
 
 ### `dependsOn`
 
-List the IDs of extensions this one relies on.
+List the IDs of extensions this one relies on. In a meta pack ([`type`](#type) is `"meta-pack"`), these are the extensions the pack installs.
 
 - At startup and when the extension is enabled, a warning appears in the log and the notification center if a dependency is not installed or is disabled. The dependent extension is not disabled automatically
 - The extension list shows the dependency as the parent and the dependent as its child

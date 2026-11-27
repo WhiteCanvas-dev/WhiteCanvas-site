@@ -189,3 +189,20 @@ When a direct image URL (`.jpg`, `.png`, `.webp` and so on) is registered as a w
 `sd-launcher` · JS · [GitHub](https://github.com/WhiteCanvas-dev/WhiteCanvas-ext-sd-launcher)
 
 Opens a web tool running on your machine (by default Stable Diffusion WebUI at `http://localhost:7860`) in a WhiteCanvas tab. Open it from the context menu or from the suggestions in the tab bar's URL dialog. The URL and tab name are configurable.
+
+## Bundled packs {#packs}
+
+A **pack** installs several extensions together ([Using extensions → Packs](/en/guide/extensions#packs)). The extensions inside a bundled pack are installed automatically on first launch. They are treated like regular extensions (auto-installed): you can disable or uninstall them, and ones you removed are not reinstalled when the app is updated.
+
+### Archive Pack {#archive-pack}
+
+`archive-pack` · Pack · [Source](https://github.com/WhiteCanvas-dev/WhiteCanvas-extensions/tree/main/bundled/archive-pack)
+
+A pack of the extensions that read archives other than ZIP. ZIP and CBZ are handled by the core [ZIP/CBZ archive handler](#archive-zip).
+
+| Name | ID | Archives | Runtime | GitHub |
+|------|------|------|------|------|
+| RAR/CBR Archive Handler | `archive-rar` | `.rar` `.cbr` | Native | [GitHub](https://github.com/WhiteCanvas-dev/WhiteCanvas-ext-archive-rar) |
+| 7Z/CB7 Archive Handler | `archive-7z` | `.7z` `.cb7` | Native | [GitHub](https://github.com/WhiteCanvas-dev/WhiteCanvas-ext-archive-7z) |
+
+Like ZIP, both expand an archive virtually and register the images inside as separate media, create a cover thumbnail, and let the viewer read the archive directly. If you don't use a format, remove just that extension. Uninstalling the pack can remove both together.
