@@ -283,6 +283,93 @@ README は既定のブランチから読むので、直すだけで詳細画面�
 
 最小のサンプル（`hello-ext`・`hello-native`・`skin-hello`）は [WhiteCanvas-samples](https://github.com/WhiteCanvas-dev/WhiteCanvas-samples) にあります。1 つのリポジトリに複数のサンプルをまとめた読むための場所で、一覧には載せていません。一覧に載せる Extension は、上の公式のリポジトリのように 1 つにつき 1 つのリポジトリにします。
 
+## まとめて配る（Pack） {#pack}
+
+**Pack** は、複数の Extension・Skin をまとめて入れるためのものです（VS Code の拡張機能パックと同じ考え方）。関係のある Extension を「これを入れれば一式そろう」という形で配れます。ほかの作者の Extension を並べても構いません。
+
+Pack 自体はコードを持たず、権限も求めません。動くのは中の Extension です。Pack も `.wce` で、配り方は Extension と同じです（[一覧に載せる](#publish)・[手で配る](#manual)）。
+
+### Pack の種類 {#pack-kinds}
+
+| | メタ Pack | バンドル Pack |
+|---|---|---|
+| `type` | `"meta-pack"` | `"bundle"` |
+| 中身の書き方 | `dependsOn` に Extension の ID を並べる | `bundles` に、中に入れた `.wce` の場所を並べる |
+| `.wce` の中身 | `manifest.json` だけでよい | `manifest.json` と、中に入れる `.wce` |
+| 中身の入手元 | 一覧（「探す」に出るもの）から、入れるときに取ってくる | Pack の中に入っているものを入れる（ネットワーク不要） |
+| 向いている場面 | 一覧に載っている Extension をまとめる | 一覧に載せていないものをまとめる・オフラインで渡す |
+
+迷ったら**メタ Pack** を勧めます。中身の Extension は 1 つずつ更新され、Pack を作り直す必要があるのは、中身を増やす・減らすときだけです。
+
+### メタ Pack を作る {#pack-meta}
+
+リポジトリに `manifest.json` を 1 つ置くだけです。
+
+```json
+{
+  "id": "alice.photo-pack",
+  "name": "Photo Pack",
+  "description": "写真の整理に使う Extension をまとめて入れます。",
+  "author": "alice",
+  "version": "1.0.0",
+  "minAppVersion": "0.1.0",
+  "type": "meta-pack",
+  "dependsOn": ["alice.photo-tagger", "alice.exif-panel", "bob.dup-finder"]
+}
+```
+
+- `dependsOn` の ID は、使う人の一覧（公式の一覧と、使う人が足した一覧）に載っている必要があります。載っていないものは、入れるときに「入れられません」と出て飛ばされます（残りは入ります）
+- コアの Extension は並べても入りません（いつも入っているため）
+- **GitHub から追加**なら、このリポジトリの URL を伝えるだけで入ります。Release もビルドも要りません
+
+### バンドル Pack を作る {#pack-bundle}
+
+中に入れる `.wce` を `bundles/` に置き、`manifest.json` の `bundles` に並べます。
+
+```
+my-pack/
+├── manifest.json
+└── bundles/
+    ├── photo-tagger.wce
+    └── exif-panel.wce
+```
+
+```json
+{
+  "id": "alice.starter-pack",
+  "name": "Starter Pack",
+  "version": "1.0.0",
+  "minAppVersion": "0.1.0",
+  "type": "bundle",
+  "bundles": [
+    { "file": "bundles/photo-tagger.wce" },
+    { "file": "bundles/exif-panel.wce" }
+  ]
+}
+```
+
+[`pack-wce.mjs`](/develop/local#build) で固めると、`bundles` に書いた `.wce` だけが中に入ります（書いた場所にファイルが無ければ止まります）。
+
+- バンドル Pack の中に、バンドル Pack は入れられません（メタ Pack は入れられます）
+- 中の Extension の版を上げたら、`.wce` を置き直して、Pack の `version` も上げます
+- GitHub で配るときは、**Release に Pack の `.wce` を付けます**（[Release のワークフロー](#workflow)がそのまま使えます。`bundles/` の `.wce` はリポジトリにコミットしておきます）
+
+### 使う人から見た Pack {#pack-user}
+
+- 入れる前の確認に、**中の Extension が 1 つずつ**出ます。それぞれ「新しく入れる・更新・入れ済み・入れられません」と、求める権限・実行ファイルを含むかが見えます
+- すでに入っている Extension は、バンドル Pack の中の版の方が新しいときだけ更新されます。メタ Pack は、入っていればそのままにします
+- 入れた Pack は Extension 欄の一覧のいちばん上に出て、中の Extension はふつうの行として並びます。中の Extension は 1 つずつ更新・無効化・削除ができます
+- Pack を外すときに、**中の Extension もまとめて外せます**（コアと、ほかの Pack にも入っているものは残ります）
+- Pack の新しい版を出すと、使う人に「更新あり」が出ます。更新すると、増えた中身が入ります
+
+### Pack を一覧に載せる {#pack-publish}
+
+手順は Extension と同じです（[一覧に載せる](#publish)）。リポジトリを用意し、Release を作り、登録の Issue を送ります。`id` の決まり（`<持ち主>.<名前>`）も同じです。
+
+- メタ Pack の `dependsOn` に並べる Extension は、一覧に載っているものにします
+- バンドル Pack の中身は、登録のときと Release のたびに確かめられます（`bundles` に書いた `.wce` があるか・中にバンドル Pack が無いか）
+- [載せられるもの](#publish-free)の条件は、Pack の中身にも当てはまります
+
 ## 手で配る {#manual}
 
 一覧に載せずに配るとき（自分だけで使う・試してもらう・売る）は、[`.wce` を作って](/develop/local#build)渡すか、GitHub のリポジトリを伝えます。
@@ -290,7 +377,7 @@ README は既定のブランチから読むので、直すだけで詳細画面�
 | 渡し方 | 使う人の入れ方 |
 |-------|--------------|
 | `.wce` のファイルを渡す | Extension 欄の **ファイルから追加** |
-| GitHub のリポジトリの URL を伝える | Extension 欄の **GitHub から追加**（[詳しく](/develop/local#github)） |
+| GitHub のリポジトリの URL を伝える | Extension 欄の **GitHub から追加**（[詳しく](/develop/local#github)）。[Pack](#pack) も同じです |
 | 自分で一覧（`index.json`）を作って URL を伝える | 設定 → Extension →「**Extension の一覧**」で URL を足し、「探す」から入れる（[詳しく](/guide/extensions#lists)） |
 
 どの渡し方でも、使う人には入れる前に[確認のダイアログ](/guide/extensions#confirm)が出て、manifest の `permissions` と、Native を含むかどうかが見えます。

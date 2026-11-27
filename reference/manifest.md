@@ -22,7 +22,8 @@
 | `descriptionKey` | string | — | `description` の翻訳キー。アプリの「探す」の一覧は、インストール前で翻訳ファイルを読めないので `description` のまま出る |
 | `author` | string | — | 作者名。Extension 一覧に表示される |
 | [`icon`](#icon) | string | — | インライン SVG の文字列、または Extension 内の `.svg` / `.png` ファイルの相対パス。Extension 一覧と通知の出どころに出るアイコン |
-| [`type`](#type) | string | — | `"skin"` なら Skin。それ以外（`"extension"` / `"plugin"` / 省略）は通常の Extension |
+| [`type`](#type) | string | — | `"skin"` なら Skin、`"meta-pack"` / `"bundle"` なら Pack。それ以外（`"extension"` / `"plugin"` / 省略）は通常の Extension |
+| [`bundles`](#type) | `{ "file": string }[]` | バンドル Pack なら ✅ | バンドル Pack の中に入れた `.wce` の相対パス |
 | [`entry`](#entry-nativeentry-runtime) | string \| `{ "js": string }` | JS を持つなら ✅ | JS のエントリポイント |
 | [`nativeEntry`](#entry-nativeentry-runtime) | string \| OS 別 object | Native を持つなら ✅ | Native Runtime の実行ファイル |
 | [`runtime`](#entry-nativeentry-runtime) | string | — | 表示用のランタイム種別（`"quickjs"` / `"native"` / `"hybrid"` など） |
@@ -76,6 +77,15 @@ Extension 一覧と、その Extension が出した通知の出どころ（タ�
 
 コアが区別するのは `"skin"` かどうかだけです。`"skin"` なら Skin として扱われ、`.wce` は Skin 用のフォルダに置かれます。`"extension"` と `"plugin"` は同じ意味で、省略した場合も通常の Extension になります。
 
+`"meta-pack"` と `"bundle"` は **Pack**（複数の Extension をまとめて入れるもの）です。Pack 自体は動かず、入れると中の Extension が入ります。`entry`・`permissions`・`hooks` などは書いても使われません。
+
+| `type` | 中身の書き方 |
+|------|------|
+| `"meta-pack"` | [`dependsOn`](#dependson) に Extension の ID を並べる。入れるときに一覧から取ってくる |
+| `"bundle"` | `bundles` に `[{ "file": "bundles/<名前>.wce" }]` の形で、Pack の中の `.wce` の相対パスを並べる。`..` や絶対パスは使えない。バンドル Pack の中にバンドル Pack は入れられない |
+
+作り方と配り方は [まとめて配る（Pack）](/develop/distribute#pack) を見てください。
+
 ### `entry` / `nativeEntry` / `runtime`
 
 どのランタイムを起動するかは、`entry` と `nativeEntry` の有無で決まります。
@@ -128,7 +138,7 @@ Extension 一覧と、その Extension が出した通知の出どころ（タ�
 
 ### `dependsOn`
 
-この Extension が前提とする Extension の ID を並べます。
+この Extension が前提とする Extension の ID を並べます。メタ Pack（[`type`](#type) が `"meta-pack"`）では、その Pack が入れる Extension の ID です。
 
 - 起動時や有効化のとき、依存先が未インストールまたは無効なら、警告がログと通知センターに出ます。依存元を自動で無効にすることはありません
 - Extension 一覧では、依存先を本体、依存元を子として親子で表示します

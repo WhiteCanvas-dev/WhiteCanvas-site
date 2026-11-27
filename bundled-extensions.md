@@ -189,3 +189,20 @@ YouTube の URL を Web ブックマークとして登録したときに、投�
 `sd-launcher` · JS · [GitHub](https://github.com/WhiteCanvas-dev/WhiteCanvas-ext-sd-launcher)
 
 パソコンの中で動いている Web ツール（既定は `http://localhost:7860` の Stable Diffusion WebUI）を、WhiteCanvas のタブの中に開きます。右クリックメニューと、タブバーの URL 入力の候補から開けます。URL とタブ名は設定で変更できます。
+
+## 同梱の Pack {#packs}
+
+**Pack** は、複数の Extension をまとめて入れるためのものです（[Extension を使う → Pack](/guide/extensions#packs)）。同梱の Pack は、初回起動時に中の Extension が自動で入ります。扱いは通常 Extension（自動インストール）と同じで、無効化・アンインストールができ、外したものはアプリを更新しても入り直しません。
+
+### 書庫パック {#archive-pack}
+
+`archive-pack` · Pack · [ソース](https://github.com/WhiteCanvas-dev/WhiteCanvas-extensions/tree/main/bundled/archive-pack)
+
+ZIP 以外の書庫を読む Extension をまとめた Pack です。ZIP・CBZ は、コアの [ZIP/CBZ アーカイブハンドラ](#archive-zip) が受け持ちます。
+
+| 表示名 | ID | 読める書庫 | Runtime | GitHub |
+|------|------|------|------|------|
+| RAR/CBR アーカイブハンドラ | `archive-rar` | `.rar` `.cbr` | Native | [GitHub](https://github.com/WhiteCanvas-dev/WhiteCanvas-ext-archive-rar) |
+| 7Z/CB7 アーカイブハンドラ | `archive-7z` | `.7z` `.cb7` | Native | [GitHub](https://github.com/WhiteCanvas-dev/WhiteCanvas-ext-archive-7z) |
+
+どちらも ZIP と同じように、書庫をバーチャル展開して中の画像を個別のメディアとして登録し、表紙のサムネイルを作り、ビューアーで直接読めます。使わない形式は、その Extension だけを外せます。Pack ごと外すと、中の 2 つもまとめて外せます。
