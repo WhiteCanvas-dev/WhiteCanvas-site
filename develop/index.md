@@ -40,7 +40,7 @@ WhiteCanvas は「コアは小さく、機能は Extension で足す」という
 
 コア Extension も仕組みは普通の Extension と同じで、manifest に特別なフラグはありません。どれがコアかはアプリ側の一覧で決まります。アプリに同梱されている Extension の一覧は [同梱 Extension](/bundled-extensions) を参照してください。
 
-Skin と Extension は manifest の `type` で区別します（`"skin"` なら Skin、それ以外は Extension）。Skin は見た目のための層で、ライブラリの中身のうち書き換えられるのは、評価とタグの付け外しだけです（[Skin で使える `api`](/develop/skins#skin-で使える-api)）。
+Skin と Extension は manifest の `type` で区別します（`"skin"` なら Skin、それ以外は Extension）。Skin は見た目のための層で、ライブラリの中身のうち書き換えられるのは、評価とタグの付け外しだけです（[Skin で使える `api`](/develop/skin-api#skin-で使える-api)）。
 
 ## `.wce` ファイル
 

@@ -1,0 +1,183 @@
+# Skin API and CSS
+
+The `api` available inside a skin, and how to change colors and the look of core components with CSS. For how to build a skin, see [Building Skins](./skins).
+
+[[toc]]
+
+## The `api` available to skins
+
+The `api` passed to a skin is a **fixed list** defined by the core. Unlike an extension's `permissions`, it can't be widened by declaring anything. This guarantees that installing a skin only changes how things look and never touches your data or system.
+
+| API | Details |
+|-----|---------|
+| `api.media.search(params)` | Media search (meant for shelf-style lists). **It returns at most 500 items per call**; get the rest with `offset`. The manifest's `mediaFilter` is merged in automatically (`params` can override it). See [Search parameters](#search-parameters) |
+| `api.media.searchCount(params)` | The number of items matching the same filters as `api.media.search` (including `filterGroups` and the manifest's `mediaFilter`). Lists that load everything through `search` use it to set their total height first |
+| `api.media.searchPaged(params)` | Paged search with a query string (`query`) plus `limit` / `offset` (for virtual scrolling over large libraries). `sortKey` is `imported_at` / `path` / `filename` / `mtime` / `size` / `view_count` / `last_viewed` / `rating` (unrated items last) / `random:<seed>` (the order is fixed by the seed, so splitting into pages causes no duplicates or gaps); `sortDir` is `asc` / `desc`. For only the files directly in a folder, put `dir:<source ID>:<path>` in the query. The manifest's `mediaFilter` is not merged in (write `type:…` in `query` if you need it) |
+| `api.media.count({ query, includeAbsent? })` | Get just the number of items matching a query string. **The argument is an object**; passing a string directly always returns 0. The manifest's `mediaFilter` is not merged in (use `searchCount` to count the same items as `api.media.search`) |
+| `api.media.open(mediaId)` / `api.media.openViewer(...)` | Open media (`open` follows Settings → Open with, the same as double-clicking in the default view) |
+| `api.media.getMetadata(mediaId)` / `api.media.getByIds(ids)` | Get details |
+| `api.media.getExtInfo(mediaId)` | Information extensions hold for an item (such as a YouTube view count). Returns `[{ extensionId, name, fields: [{ key, label, value, raw }] }]`: `label` is the display name (in the display language), `value` is the formatted value (for example `450M views`), and `raw` is the stored value. Names and values match the app's right panel. Display HTML and keys starting with `_` are not included. **Each call makes the app ask the extensions**, so don't call it for every card in a list; call it for the item that is selected or has come to rest |
+| `api.media.getPreviewInfo(mediaId)` | What a video preview needs (read-only): `{ durationSec, startSec, playable, frames: [{ timeSec, url }] }`. `startSec` is the thumbnail position, `playable` tells whether a `<video>` inside the skin can play it, and `frames` are the frames of the contact sheet, if one has been made. If you only place `<hover-preview>` / `<preview-clip>`, you don't need to call it yourself |
+| `api.media.setRating(mediaId, rating)` | Change the rating (an integer from 1 to 5, or `null` for unrated). The same processing as an extension's `app.media.setRating`, and it shows up in the app's right panel and viewer too |
+| `api.media.recordView(mediaId)` | Record a view (view count and last-viewed time). Call it when your skin's own player opens an item |
+| `api.webBookmark.getSiteBadge(mediaId)` | The site badge of a web bookmark (registered by adapters such as YouTube's). `{ name, svgIcon }`, or `null` if it isn't a web bookmark or no site matches. The app has already sanitized `svgIcon`, so you may show it with `v-html`. `<media-grid>` cells show it on their own |
+| `api.archive.listPages(mediaId)` / `api.archive.readPage(mediaId, entryPath)` | List an archive's image pages / read one page's image (a data URL). The list comes back in the same page order as the app's viewer (natural order of paths: `9` → `10` → `100`), so **don't re-sort it in the skin** (`sort()` brings back byte order) |
+| `api.viewer.getSettings()` / `api.viewer.saveVolume(volume)` | Get the core viewer's settings (volume, seek step, reading direction, spread; the fields are listed in [Opening videos, images, and archives inside a skin](./skins#opening-videos-images-and-archives-inside-a-skin)) / save the "last volume" (0 to 1) shared with the viewer (the settings themselves are not changed) |
+| `api.thumb.regenerateSingle(mediaId)` | Regenerate one thumbnail |
+| `api.thumb.ensureLarge(mediaId)` | Make the large size (`?size=l`) in the background. `true` if it was made (or already exists); see [Large thumbnails](./skins#large-thumbnails) |
+| `api.tags.list()` | List tags |
+| `api.tags.listForMedia(mediaId)` | The tags attached to an item (`[{ tagId, name, parentTagId, path, source, color }]`; `path` is the `parent/child` path) |
+| `api.tags.add(mediaId, tagName)` / `api.tags.remove(mediaId, tagName)` | Add / remove a tag. `tagName` can be a `parent/child` path. `add` creates the tag if it doesn't exist and adds its ancestors too. The source is recorded as `user`, as a user action. Invalid names are reported by the app as a notification, and the Promise rejects. If you pass `remove` only a name and two or more tags have that name, it is refused with `tag_name:ambiguous` (use the path) |
+| `api.source.list()` / `api.source.folderList(libraryId?)` | List sources and folders. A source's `relative_root` is the part of a folder's `storagePath` above the source (use it for breadcrumbs and the like). `folderList` reads every file in the source, so call it only once, when building the whole tree |
+| `api.source.childFolders(libraryId, storagePath?)` | Only the folders directly inside a folder (directly inside the source if `storagePath` is omitted). It is fast regardless of how much is underneath, so screens that browse folders should use it on every move |
+| `api.search.availableFilters()` | List search tokens added by extensions (`[{ token, label, extensionName }]`). Usable as-is in the `metaFilters` of `api.media.search` |
+| `api.search.clear()` | Clear this tab's search text and all filters (the same as the × in the search bar) |
+| `api.search.addFilter({ label, value })` / `api.search.removeFilter(id)` | Add / remove a filter for this tab (a pill in the search bar). `value` is a query term, and nothing is added if the same value is already there. `id` is the `id` of an element in `skinFilters`. Use the same value the folder tree uses (`folder:…` / `library:…`) so that moving around inside the skin and the folder tree stay in step |
+| `api.search.setSort({ sortKey?, sortDir? })` | Change this tab's sort order. `sortKey` is `imported_at` / `path` / `filename` / `mtime` / `size` / `random:<seed>` (the seed is an integer); `sortDir` is `asc` / `desc` (the same as `<sort-button>`; anything else is rejected). `path` / `filename` use the same natural order as File Explorer |
+| `api.storage.get(key)` / `api.storage.set(key, value)` | Storage private to this skin (strings) |
+| `api.hooks.notifyMediaFocused(mediaId)` | Tell extensions the focused media changed (the `media-focused` hook) |
+| `api.events.*` | Subscribe to things that happen in the app (see [Subscribing to events](#subscribing-to-events)) |
+| `api.layout.set({ iconRail?, leftPanel?, rightPanel? })` / `api.layout.toggle(part)` | Show or hide the icon bar, left panel, and right panel that the core draws outside the skin |
+| `api.panel.setMedia(item \| null, { open? })` | The media shown in the core's right panel (`item` is an object with `media_id` or an ID string; the core fetches the contents itself). `null` empties it. With `open: false` the panel doesn't open on its own (see [Right panel](./skins#right-panel)) |
+| `api.ui.showContextMenu({ mediaId, x, y })` | Show the core's context menu outside the iframe (see [Context menu](./skins#context-menu)) |
+| `api.ui.setItemCount(count \| null)` | Set the item count shown in the status bar; `null` hides it (see [Item count in the status bar](./skins#item-count-in-the-status-bar)) |
+| `api.i18n.t(key, params?)` / `api.i18n.locale` | The skin's own translations and the display language (synchronous; see [Translating your skin](./skins#translating-your-skin)) |
+| `api.currentTabId` | The ID of the tab this skin is shown in |
+
+### Search parameters
+
+The fields of the object you pass to `api.media.search` / `api.media.searchCount`.
+
+| Field | Details |
+|-------|---------|
+| `sort` | `imported` (import date; default) / `view_count` / `last_viewed` (never-viewed items last) / `name` (file name, in the same natural order as File Explorer) / `rating` / `random` |
+| `order` | `asc` / `desc` (default `desc`) |
+| `limit` / `offset` | How many items (default 50, at most 500) and where to start. For lists longer than 500 items, shift `offset` to load more |
+| `seed` | The seed (an integer) for `sort: 'random'`. With it, the order is fixed by the seed, so splitting into pages with `offset` causes no duplicates or gaps. Without it, the order changes on every call |
+| `mediaType` | `image` / `video` / `archive` / `web_bookmark` / `has_video` (local videos plus web bookmarks whose video length is known) / `virtual` (items inside archives) / `other`. Pass an array to match any of them (from `image` / `video` / `archive` / `web_bookmark`) |
+| `mediaTypeAnd` | A type added with AND on top of `mediaType` (such as `virtual`) |
+| `hasDuration` | `true` for only items that have a video length |
+| `tags` | An array of tag names. Items that have all of them |
+| `ratingMin` / `ratingMax` | Rating range (unrated counts as 0) |
+| `date` | Modified date: `today` / `week` / `month` / `year` |
+| `source` (= `libraryId`) | The source ID |
+| `folder` | With `<source ID>:<path>`, items inside that folder (including subfolders; it matches on folder boundaries, so `Photos` doesn't match `Photos2`). With a path alone, items whose path starts with it |
+| `metaFilters` | Search tokens from extensions (`[{ token, value }]`; `token` is the `token` from `api.search.availableFilters()`) |
+| `text` | A query string in the same syntax as the search bar (`filename:`, `tag:`, `-word`, OR, and so on) |
+| `filterGroups` | An array of objects holding the filter fields above. Fetches everything that matches any of the sets in one call, sorts them together and cuts them at `limit` (for a shelf row with several conditions). Combined with AND with the filters at the top level |
+
+```js
+// "See all": load 200 items at a time
+const params = { mediaType: 'video', sort: 'random', seed: 12345 }
+const total = await api.media.searchCount(params)
+const page = await api.media.search({ ...params, limit: 200, offset: loaded.length })
+```
+
+### Subscribing to events
+
+Every `api.events.*` returns `Promise<a function that unsubscribes>`.
+
+| API | When it fires | What `cb` receives |
+|-----|---------------|--------------------|
+| `onThumbGenerated(cb)` | A thumbnail (including one the user picked) was regenerated | `mediaId` |
+| `onMediaRatingChanged(cb)` | A rating changed (from the app's right panel, the viewer, or a skin) | `{ mediaId, rating }`. A bulk rating of more than 200 items sends a single `{ mediaId: '', rating, bulk: true }` (the targets aren't included, so refetch what is on screen) |
+| `onMediaViewed(cb)` | A view was recorded | `{ mediaId, viewCount, lastViewedAt }` |
+| `onContactSheetUpdate(cb)` | A contact sheet was updated | `{ mediaId, frames }` |
+| `onLibraryChanged(cb)` | The library's contents changed (imports, file watching, deletions, sources added or removed, archives expanded, and so on) | Nothing. See [Refreshing lists you fetch yourself](./skins#refreshing-lists-you-fetch-yourself) |
+| `onMediaTagsChanged(cb)` | Tags were added to or removed from an item | `{ mediaId, bulk? }`. With `bulk`, `mediaId` is empty, so reload what is on screen |
+| `onTagUpdated(cb)` | A tag itself (name, color, creation, deletion) changed | Nothing |
+
+```js
+const stop = await api.events.onMediaRatingChanged(({ mediaId, rating, bulk }) => {
+  if (bulk) refreshVisible()
+  else if (detail.value?.media_id === mediaId) detail.value.rating = rating
+})
+// Call stop() when you no longer need it
+```
+
+When you need something that isn't on the list:
+
+- **You need to write something other than ratings and tags** → build a separate extension and handle it through menus or hooks. File operations (trash, move, rename, and so on) can be left to the app's context menu through `api.ui.showContextMenu`. If the skin reports `media-focused`, the extension can, for example, show a badge on the preview.
+- **A read or event subscription is missing** → don't reach for `window.__TAURI__`; request the addition in the core instead.
+
+## Colors and CSS variables
+
+The core and the standard components take their colors from `--skin-*` CSS variables. Changing them through a `theme` setting or a `color` setting with `css_var` re-colors the whole skin.
+
+| Variable | Used for |
+|----------|----------|
+| `--skin-accent` | Accent color |
+| `--skin-bg-base` / `--skin-bg-surface` / `--skin-bg-elevated` | Backgrounds (base / cards / hover and selection) |
+| `--skin-text-primary` / `--skin-text-secondary` | Text colors |
+| `--skin-border` | Borders |
+| `--wc-color-success` / `--wc-color-warning` / `--wc-color-danger` / `--wc-color-info` | Success, warning, error, and info |
+
+You can add your own CSS variables as well.
+
+A skin's colors also apply to what the core draws outside the skin: the tab bar, the icon bar, the left and right panels, and the status bar. Changing the skin's theme re-colors the whole tab consistently.
+
+From the brightness of the skin's background (`--skin-bg-base`), the core sets `color-scheme` (`light` / `dark`) on the tab and on the skin's iframe. The `--wc-color-*` variables are defined with CSS `light-dark()`, so they stay readable whether the skin is light or dark. You don't need to prepare success or warning colors for each theme. If you want to tell kinds apart by hue, you can write `light-dark(light value, dark value)` yourself.
+
+## Restyling core components with CSS
+
+Core components such as `<type-filter>` live in the same iframe as your skin's CSS, so you can override their classes from `styles/` to change size, color, and shape. The components' CSS is Vue-scoped (in the form `.type-filter__btn[data-v-…]`), so to avoid depending on load order, **prefix your skin's root class to make the selector one step stronger** (for example, `.my-root .type-filter__btn`).
+
+These are the classes and attributes you may override. Other classes and the element nesting may change for the core's own reasons.
+
+| Component | Classes / attributes | Details |
+|-----------|---------------------|---------|
+| `<icon-rail-toggle>` | `.icon-rail-toggle` / `.icon-rail-toggle--open` | The menu button, and the button while the icon bar is shown (32px square by default) |
+| | `.icon-rail-toggle__icon`, the button's `data-label` / `aria-label` | The three-line icon (you can override `width` / `height`) and the label "Side panel" |
+| `<type-filter>` | `.type-filter` / `.type-filter__btn` / `.type-filter__btn--active` | The row of type buttons, each button, and the selected button |
+| | `.type-filter__label`, and the button's `data-label` / `aria-label` | The type's name |
+| | The `svg` inside the button | The type's icon (`width` / `height` can be overridden) |
+| `<sort-button>` | `.sort-wrap` / `.sort-key-btn` / `.sort-dir-btn` | The sort container, the key button, and the ascending / descending button |
+| | `.sort-key-btn__label`, and the key button's `data-label` | The name of the current key (follows sort changes) |
+| | `.sort-menu` / `.sort-menu__item` / `.sort-menu__item--active` | The sort menu |
+| `<filter-panel>` | `.filter-wrap` / `.filter-btn` / `.filter-btn--active` / `.filter-btn__badge` | The filter button and the badge with the number of active filters |
+| | `.filter-btn__label`, and the button's `data-label` / `aria-label` | The button's "Filter" text |
+| | `.filter-panel` / `.filter-panel__label` / `.filter-pill` / `.filter-pill--active` / `.filter-panel__clear` | The filter panel |
+
+The components use `--skin-*` variables inside too, so their colors follow a theme change on their own.
+
+For example, to make the type buttons "icon only, with the name on hover", hide the name visually only (screen readers still get `aria-label`) and turn `data-label` into a tooltip:
+
+```css
+/* Hide the text visually only */
+.my-root .type-filter__label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.my-root .type-filter__btn {
+  position: relative;
+}
+
+/* Show the name on hover */
+.my-root .type-filter__btn::after {
+  content: attr(data-label);
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 50%;
+  padding: 4px 10px;
+  border: 1px solid var(--skin-border);
+  border-radius: 6px;
+  background: var(--skin-bg-elevated);
+  color: var(--skin-text-primary);
+  font-size: 12px;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  transform: translateX(-50%);
+}
+
+.my-root .type-filter__btn:hover::after {
+  opacity: 1;
+}
+```
+
+The sort key (`.sort-key-btn__label`) and the filter button (`.filter-btn__label`) work the same way. The reference implementation is `styles/02-ctrl.css` in `skin-coverflow`.

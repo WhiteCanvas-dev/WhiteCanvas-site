@@ -163,7 +163,7 @@ Apply a skin to change the look and layout of a tab. WhiteCanvas doesn't bundle 
 - **Apply**: In the **Skins** tab of the Extension panel, click **Apply** on a skin's row to use it in the tab you have open. Each tab can use a different skin.
 - **Remove**: Click **Remove** on the skin in use to go back to the default view.
 - **Settings**: Each skin has its own color and display settings. Change them in the details panel that opens when you click the skin's row, or in Settings → Skin. Uninstalling is also done from the details panel.
-- **Default view**: "Default view" at the top of the Skins tab is how tabs look without a skin. Click its row to choose a [color theme](./features#color-themes).
+- **Default view**: "Default view" at the top of the Skins tab is how tabs look without a skin. Click its row to choose a [color theme](./browsing#color-themes).
 - **Ratings and tags**: You can set ratings (stars) and add or remove tags inside a skin too (in skins that support it: CoverFlow and Cinema). Changes show up right away in the right panel and the viewer.
 - **Hover previews**: "Hover preview" in Settings → Display also applies to skins' lists.
 - **Icon bar**: Some skins don't show the icon bar on the left edge and open it with a button (three lines) instead, for example at the skin's top left. Under "Icon panel" in Settings → Skin, you can choose "Always show" or "Menu button" for each skin ("Skin default" is what the skin chose). For a skin without that button, the icon bar stays on the left edge even if you choose "Menu button".

@@ -40,7 +40,7 @@ For details on individual APIs and hooks, see the [JS API](/en/reference/api) an
 
 Core extensions are built exactly like regular ones; there is no special flag in their manifest. The app keeps its own list of which extensions count as core. See [Bundled Extensions](/en/bundled-extensions) for everything that ships with the app.
 
-Skins and extensions are told apart by the manifest's `type` field: `"skin"` means a skin, anything else is an extension. Skins are a layer for the look; the only library content they can change is ratings and adding or removing tags ([The `api` available to skins](/en/develop/skins#the-api-available-to-skins)).
+Skins and extensions are told apart by the manifest's `type` field: `"skin"` means a skin, anything else is an extension. Skins are a layer for the look; the only library content they can change is ratings and adding or removing tags ([The `api` available to skins](/en/develop/skin-api#the-api-available-to-skins)).
 
 ## `.wce` files
 

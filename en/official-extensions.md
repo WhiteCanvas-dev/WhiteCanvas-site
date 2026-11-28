@@ -80,7 +80,7 @@ Finds videos that cannot be played in the app (AVI, FLV, WMV, MP4 files that are
 
 - The MP4 in the cache is only for checking. The viewer and skins do not play it. It becomes part of your library only when you replace the original or save it under another name.
 - A file whose length differs a little from the original is not treated as failed; it is marked "Needs a look" with the reason "Length differs from the original". Often the original is damaged partway, so play it to check.
-- To watch a video as it is without converting it, use [mpv Player](#player-mpv) ([Videos that cannot be played](/en/guide/features#unplayable-videos)).
+- To watch a video as it is without converting it, use [mpv Player](#player-mpv) ([Videos that cannot be played](/en/guide/viewer#unplayable-videos)).
 
 <!-- shot: video-convert.webp — The Video Converter page (the list of candidates; conversion settings on the left, before and after on each row) -->
 <!-- shot: video-convert-check.webp — The "Check" screen of Video Converter (playing a converted file) -->
@@ -92,7 +92,7 @@ Finds videos that cannot be played in the app (AVI, FLV, WMV, MP4 files that are
 Plays videos that WhiteCanvas cannot play by itself (wmv, flv, avi, MP4 files that are MPEG-TS inside, and so on) with [mpv](https://mpv.io/), as they are. Nothing is converted.
 
 - Open a video in the viewer. If the built-in player cannot play it, mpv takes over automatically. There is nothing else to do.
-- The viewer's own controls work as usual (the seek bar, play and pause, volume, loop, keyboard shortcuts and [pick mode](/en/guide/features#frame-picker)).
+- The viewer's own controls work as usual (the seek bar, play and pause, volume, loop, keyboard shortcuts and [pick mode](/en/guide/viewer#frame-picker)).
 - You can also have every video played with mpv, not only the formats the app cannot play.
 
 | Setting | What it does | Default |

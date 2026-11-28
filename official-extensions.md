@@ -80,7 +80,7 @@ Skin は [Skin](#skins) を見てください。Runtime の違いは [同梱 Ext
 
 - キャッシュに作った MP4 は、確かめるためだけに使います。ビューアーや Skin での再生には使いません。置き換えるか別名で保存して、はじめてライブラリに入ります。
 - 長さが元と少し合わないものは、失敗にせず「要確認（長さ）」と出します。元の動画の途中が壊れていることが多いので、再生して確かめてください。
-- 変換せずにそのまま見たいときは、[mpv プレーヤー](#player-mpv)を使います（[再生できない動画](/guide/features#unplayable-videos)）。
+- 変換せずにそのまま見たいときは、[mpv プレーヤー](#player-mpv)を使います（[再生できない動画](/guide/viewer#unplayable-videos)）。
 
 <Shots :items="[{ src: '/screenshots/features/video-convert.webp', label: 'MP4 に変換' }]" />
 <!-- shot: video-convert-check.webp — Video Converter の「確認」の画面（変換したものを再生しているところ） -->
@@ -92,7 +92,7 @@ Skin は [Skin](#skins) を見てください。Runtime の違いは [同梱 Ext
 WhiteCanvas だけでは再生できない動画（wmv・flv・avi、中身が MPEG-TS の mp4 など）を、[mpv](https://mpv.io/) でそのまま再生します。変換はしません。
 
 - ビューアーで動画を開き、アプリの中のプレーヤーが再生できなければ、自動で mpv に切り替わります。ほかに操作はいりません。
-- ビューアーの操作部はそのまま使えます（シークバー・再生と一時停止・音量・ループ・キー操作・[選ぶモード](/guide/features#frame-picker)）。
+- ビューアーの操作部はそのまま使えます（シークバー・再生と一時停止・音量・ループ・キー操作・[選ぶモード](/guide/viewer#frame-picker)）。
 - 再生できない形式だけでなく、すべての動画を mpv で再生するようにもできます。
 
 | 設定 | 内容 | 既定 |

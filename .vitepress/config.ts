@@ -89,8 +89,17 @@ async function withHeadingLookup<T>(build: (lookup: HeadingLookup) => T): Promis
 // ja と en でページ構成を揃えるため、サイドバーは「パスの接頭辞 + 各言語の見出し」から組み立てる
 interface SidebarLabels {
   guide: string
+  usage: string
+  extensionsAndTerms: string
   whatIs: string
   features: string
+  library: string
+  browsing: string
+  thumbnails: string
+  viewer: string
+  files: string
+  moreFeatures: string
+  skinApi: string
   screens: string
   glossary: string
   bundled: string
@@ -133,6 +142,23 @@ function sidebar(prefix: string, l: SidebarLabels, headings: HeadingLookup): Def
         page(l.whatIs, `${prefix}/guide/what-is-whitecanvas`),
         page(l.screens, `${prefix}/guide/screens`),
         page(l.features, `${prefix}/guide/features`),
+      ],
+    },
+    {
+      // できることを話題ごとに分けたページ
+      text: l.usage,
+      items: [
+        page(l.library, `${prefix}/guide/library`),
+        page(l.browsing, `${prefix}/guide/browsing`),
+        page(l.thumbnails, `${prefix}/guide/thumbnails`),
+        page(l.viewer, `${prefix}/guide/viewer`),
+        page(l.files, `${prefix}/guide/files`),
+        page(l.moreFeatures, `${prefix}/guide/more-features`),
+      ],
+    },
+    {
+      text: l.extensionsAndTerms,
+      items: [
         page(l.extensions, `${prefix}/guide/extensions`),
         page(l.remoteViewer, `${prefix}/guide/remote-viewer`),
         page(l.glossary, `${prefix}/guide/glossary`),
@@ -157,6 +183,7 @@ function sidebar(prefix: string, l: SidebarLabels, headings: HeadingLookup): Def
         page(l.webSites, `${prefix}/develop/web-sites`),
         page(l.i18n, `${prefix}/develop/i18n`),
         page(l.skins, `${prefix}/develop/skins`),
+        page(l.skinApi, `${prefix}/develop/skin-api`),
         page(l.skinDesign, `${prefix}/develop/skin-design`),
         page(l.local, `${prefix}/develop/local`),
         page(l.distribute, `${prefix}/develop/distribute`),
@@ -185,8 +212,17 @@ function sidebar(prefix: string, l: SidebarLabels, headings: HeadingLookup): Def
 
 const jaLabels: SidebarLabels = {
   guide: 'はじめに',
+  usage: '使い方',
+  extensionsAndTerms: 'Extension・用語',
   whatIs: 'WhiteCanvas とは',
   features: 'できること',
+  library: 'ライブラリとソース',
+  browsing: '一覧・検索・タグ',
+  thumbnails: 'サムネイルとプレビュー',
+  viewer: 'ビューアー',
+  files: 'ファイルとデータの管理',
+  moreFeatures: 'そのほかの機能',
+  skinApi: 'Skin の API と CSS',
   screens: '各画面の説明',
   glossary: '用語集',
   bundled: '同梱 Extension',
@@ -221,8 +257,17 @@ const jaLabels: SidebarLabels = {
 
 const enLabels: SidebarLabels = {
   guide: 'Introduction',
+  usage: 'Using WhiteCanvas',
+  extensionsAndTerms: 'Extensions and terms',
   whatIs: 'What is WhiteCanvas?',
   features: 'Features',
+  library: 'Library and sources',
+  browsing: 'Browsing, search and tags',
+  thumbnails: 'Thumbnails and previews',
+  viewer: 'Viewer',
+  files: 'Files and data',
+  moreFeatures: 'Other features',
+  skinApi: 'Skin API and CSS',
   screens: 'Screen Guide',
   glossary: 'Glossary',
   bundled: 'Bundled Extensions',

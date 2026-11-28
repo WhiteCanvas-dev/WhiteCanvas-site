@@ -80,7 +80,7 @@ WhiteCanvas には同梱していません。Extension 欄の「探す」から�
 | **動画** | フォルダと動画を、動画サイトのように 16:9 のサムネイルで並べます |
 | **本棚** | フォルダと書庫・画像を、本棚のように並べます |
 
-- 検索欄では、アプリと同じ[検索構文](./features#search-syntax)が使えます。フォルダの中ではそのフォルダの中を、ソースの一覧ではライブラリ全体を探します。
+- 検索欄では、アプリと同じ[検索構文](./browsing#search-syntax)が使えます。フォルダの中ではそのフォルダの中を、ソースの一覧ではライブラリ全体を探します。
 - 並び替えもできます。
 
 ## 動画 {#video}
@@ -151,4 +151,4 @@ Safari で Remote Viewer を開き、共有ボタンから「ホーム画面に�
 
 - [公式の Extension](/official-extensions) — 同梱していない公式の Extension の一覧
 - [Extension を入れる](./extensions) — 入れ方・更新・管理
-- [再生できない動画](./features#unplayable-videos) — アプリの中で再生できない形式の動画
+- [再生できない動画](./viewer#unplayable-videos) — アプリの中で再生できない形式の動画

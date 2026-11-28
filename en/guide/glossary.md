@@ -6,7 +6,7 @@ Terms used in WhiteCanvas and its documentation. The first half is for everyday 
 
 ### Library (`.wclibrary`)
 
-The database that records your imported media, tags, ratings and so on. Each profile has one, stored as an SQLite file named `db.wclibrary`. It does not contain the files themselves — only their paths and the information attached to them. → [Features](/en/guide/features#library-and-sources)
+The database that records your imported media, tags, ratings and so on. Each profile has one, stored as an SQLite file named `db.wclibrary`. It does not contain the files themselves — only their paths and the information attached to them. → [Features](./library#library-and-sources)
 
 ### Profile
 
@@ -14,7 +14,7 @@ A folder that bundles a library, settings, installed extensions and the thumbnai
 
 ### Source
 
-A folder registered for import (a watched folder). Files inside a source are registered and kept up to date through scanning and file watching. Exclude patterns and automatic archive expansion are configured per source. If the drive letter changes, the source is re-linked automatically as long as it is the same drive. → [Library and sources](/en/guide/features#library-and-sources)
+A folder registered for import (a watched folder). Files inside a source are registered and kept up to date through scanning and file watching. Exclude patterns and automatic archive expansion are configured per source. If the drive letter changes, the source is re-linked automatically as long as it is the same drive. → [Library and sources](./library#library-and-sources)
 
 ### Media
 
@@ -22,7 +22,7 @@ A single item in the library. Besides images, videos and archives, files inside 
 
 ### Virtual expansion / virtual child
 
-**Virtual expansion** registers the images and videos inside an archive (ZIP / CBZ / RAR / CBR / 7Z / CB7) as individual media without extracting anything to disk. Items registered this way are **virtual children**, and `type:virtual` filters for them. The archive itself remains as their parent. → [Virtual expansion of archives](/en/guide/features#virtual-expansion-of-archives)
+**Virtual expansion** registers the images and videos inside an archive (ZIP / CBZ / RAR / CBR / 7Z / CB7) as individual media without extracting anything to disk. Items registered this way are **virtual children**, and `type:virtual` filters for them. The archive itself remains as their parent. → [Virtual expansion of archives](./viewer#virtual-expansion-of-archives)
 
 ### Absent
 
@@ -30,11 +30,11 @@ A library item whose file can't be found — typically because it was deleted or
 
 ### Trash
 
-WhiteCanvas's own trash. Deleted files are moved here first and stay until you restore them or they expire (30 days by default), at which point they are permanently deleted. The OS recycle bin is not used. Files are moved to the `.wc_trash` folder at the root of the drive they are on. → [Trash](/en/guide/features#trash)
+WhiteCanvas's own trash. Deleted files are moved here first and stay until you restore them or they expire (30 days by default), at which point they are permanently deleted. The OS recycle bin is not used. Files are moved to the `.wc_trash` folder at the root of the drive they are on. → [Trash](./files#trash)
 
 ### Cache (`media-cache`)
 
-Where things that can be recreated from the original files — thumbnails, sprites, contact sheets and so on — are kept. By default it is the `media-cache` folder inside the profile, and it can be placed on another drive. Under **Cache breakdown** in Settings → Thumbnails & previews you can check the size of each kind and delete it. → [Thumbnail cache](/en/guide/features#thumbnail-cache)
+Where things that can be recreated from the original files — thumbnails, sprites, contact sheets and so on — are kept. By default it is the `media-cache` folder inside the profile, and it can be placed on another drive. Under **Cache breakdown** in Settings → Thumbnails & previews you can check the size of each kind and delete it. → [Thumbnail cache](./thumbnails#thumbnail-cache)
 
 ### Web bookmark
 
@@ -44,7 +44,7 @@ A URL — from YouTube and the like — registered in the library just like a lo
 
 ### Tag / parent tag
 
-A **tag** is a label attached to media, and tags can be nested like folders (written as `parent/child`). A tag higher up the tree is a **parent tag**; adding a child tag adds its parents automatically. → [Tags](/en/guide/features#tags)
+A **tag** is a label attached to media, and tags can be nested like folders (written as `parent/child`). A tag higher up the tree is a **parent tag**; adding a child tag adds its parents automatically. → [Tags](./browsing#tags)
 
 ### Rating
 
@@ -52,11 +52,11 @@ A 1–5 star score on a media item, searchable with `rating:`.
 
 ### Bulk operations
 
-Selecting many files and tagging, rating or moving them to the trash in one go. When it takes a while, progress is shown and you can stop partway with **Stop**. → [Multiple selection and bulk operations](/en/guide/features#bulk-operations)
+Selecting many files and tagging, rating or moving them to the trash in one go. When it takes a while, progress is shown and you can stop partway with **Stop**. → [Multiple selection and bulk operations](./browsing#bulk-operations)
 
 ### Search syntax
 
-Field filters you can type in the search bar, such as `tag:`, `type:`, `filename:` and `prompt:`. Extensions can add their own keys (for example `airating:`). → [Search syntax](/en/guide/features#search-syntax)
+Field filters you can type in the search bar, such as `tag:`, `type:`, `filename:` and `prompt:`. Extensions can add their own keys (for example `airating:`). → [Search syntax](./browsing#search-syntax)
 
 ### Metadata
 
@@ -68,27 +68,27 @@ A **tab** is a view you open per search, and each tab can use its own skin. A **
 
 ### Default view
 
-How tabs without a skin are displayed. You can choose its color theme (dark, light or custom), and the tab bar, the viewer and so on use the same colors. → [Color themes](/en/guide/features#color-themes)
+How tabs without a skin are displayed. You can choose its color theme (dark, light or custom), and the tab bar, the viewer and so on use the same colors. → [Color themes](./browsing#color-themes)
 
 ### Icon bar
 
-The column of icon buttons on the left edge of the window (folders, tags, web bookmark registration, trash and so on). Items can be reordered, hidden or moved next to the search bar. → [Icon bar](/en/guide/features#icon-panel)
+The column of icon buttons on the left edge of the window (folders, tags, web bookmark registration, trash and so on). Items can be reordered, hidden or moved next to the search bar. → [Icon bar](./browsing#icon-panel)
 
 ### Queue monitor
 
-A window that shows the progress of thumbnail, sprite and contact-sheet generation (Progress) and lists the files that failed (Errors). Failed items are retried from here, or removed from the list with **Ignore**. → [Queue monitor](/en/guide/features#queue-monitor)
+A window that shows the progress of thumbnail, sprite and contact-sheet generation (Progress) and lists the files that failed (Errors). Failed items are retried from here, or removed from the list with **Ignore**. → [Queue monitor](./thumbnails#queue-monitor)
 
 ### Sprite / contact sheet
 
-Both are preview images made from a video. A **contact sheet** is a set of frames taken from the video, shown in the right panel. A **sprite** is a bundle of small frames used for the preview when you hover over the seek bar in the viewer. By default neither is generated automatically; you create them from the context menu. → [Video previews](/en/guide/features#video-previews)
+Both are preview images made from a video. A **contact sheet** is a set of frames taken from the video, shown in the right panel. A **sprite** is a bundle of small frames used for the preview when you hover over the seek bar in the viewer. By default neither is generated automatically; you create them from the context menu. → [Video previews](./thumbnails#video-previews)
 
 ### Pick mode
 
-A viewer screen where, while playing a video, you choose the position to use as its thumbnail and the positions of its contact-sheet frames. → [Pick mode](/en/guide/features#frame-picker)
+A viewer screen where, while playing a video, you choose the position to use as its thumbnail and the positions of its contact-sheet frames. → [Pick mode](./viewer#frame-picker)
 
 ### Generation load
 
-The setting for how much of your PC is used when creating thumbnails and the like (Low / Balanced / High / Custom). → [Generation load](/en/guide/features#generation-load)
+The setting for how much of your PC is used when creating thumbnails and the like (Low / Balanced / High / Custom). → [Generation load](./thumbnails#generation-load)
 
 ## Extensions
 
@@ -150,7 +150,7 @@ The kinds of APIs an extension uses, declared in the manifest's `permissions` (e
 
 ### MCP server
 
-A server built into WhiteCanvas that lets AI clients search and work with your library (Model Context Protocol). → [MCP server](/en/guide/features#mcp-server)
+A server built into WhiteCanvas that lets AI clients search and work with your library (Model Context Protocol). → [MCP server](./more-features#mcp-server)
 
 ### Remote Viewer
 

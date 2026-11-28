@@ -15,7 +15,7 @@
 | `recipes/viewer/*.js` | ビューアー（別ウィンドウ）で動かす操作。`cdp-shot.mjs` に渡す |
 | `cdp-shot.mjs` | ドライバが扱わない別ウィンドウ（ビューアー）に CDP で直接つなぎ、JS を実行してから撮る。撮る前にウィンドウを前面に出す（裏にあると返ってこないため）。15 秒返らなければ終了コード 2 |
 | `towebp.py` / `mkhero.py` | 撮った JPG / PNG を WebP にする（機能一覧は幅 1920・ヒーローは幅 1280） |
-| `insert-shots.mjs` | `guide/features.md` と `en/guide/features.md` に `<Shots>` を差し込む。**各画像の強調範囲（mark / focus）の一覧でもある** |
+| `insert-shots.mjs` | 「使い方」の各ページ（`guide/library.md` など 6 ページと、その `en/` 版）の見出しの下に `<Shots>` を差し込む。**各画像の強調範囲（mark / focus）の一覧でもある** |
 | `demo-tagger/` | 撮影用のタガー Extension。推論せず、フォルダ名に応じた写真向けのタグを返す（AI タグ付けの候補ダイアログを撮るため） |
 | `pack-wce.py` | `demo-tagger` を `.wce` に固める（本体の `npm run pack-ext` は本体内の Extension しか見ないため） |
 | `win/*.ps1` | ウィンドウの位置・サイズの取得と変更、前面化、OS 画面からのキャプチャ（WebView2 の撮影で描画が取れないときの保険） |

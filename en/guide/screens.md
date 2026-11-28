@@ -12,14 +12,14 @@ This is the screen you see first when WhiteCanvas starts. It lists your files as
 
 <!-- shot: screens/screen-list.webp (retake) — the library screen with the current look (profile button in the icon bar). Re-align the pin coordinates. Pin 16 uses placeholder coordinates -->
 
-1. **Tabs**: Keep a separate tab for each search and switch between them. Click the name of the active tab to rename it, and drag tabs to reorder them. Each tab can use a different [skin](./features#skins). Closing the last tab opens a new "Library" tab.
+1. **Tabs**: Keep a separate tab for each search and switch between them. Click the name of the active tab to rename it, and drag tabs to reorder them. Each tab can use a different [skin](./more-features#skins). Closing the last tab opens a new "Library" tab.
 2. **New tab (+)**: Click to open a new tab. **Right-click** it to enter a URL and open a tool running on your computer (such as Stable Diffusion WebUI at `http://localhost:7860`) inside a tab.
 3. **Icon bar**: Chooses what the left panel shows (folders, tags, extensions, adding a web bookmark, trash, AI chat and so on; installed extensions can add more).
    - The **≡** at the top opens and closes the left panel.
    - The **gear** at the bottom opens the settings. The person icon above it is the **profile button** (16).
-   - **Right-click** an item to hide it or move it next to the search bar. Items that do not fit are grouped under "…" (see [Icon bar](./features#icon-panel)).
+   - **Right-click** an item to hide it or move it next to the search bar. Items that do not fit are grouped under "…" (see [Icon bar](./browsing#icon-panel)).
 4. **Left panel**: Shows what you picked on the icon bar. The picture shows the folder tree; click a folder to filter the list to that folder and its subfolders.
-5. **Search bar**: Search by filename, tags, prompts and more. Typing `tag:`, `folder:` and similar shows suggestions (see [Search syntax](./features#search-syntax)). The **↻** on the left reloads the list.
+5. **Search bar**: Search by filename, tags, prompts and more. Typing `tag:`, `folder:` and similar shows suggestions (see [Search syntax](./browsing#search-syntax)). The **↻** on the left reloads the list.
 6. **Type filter**: Switch between All / Image / Video / Archive / Virtual (archive contents) / Web Bookmark / Other.
 7. **Sort**: Choose what to sort by (import date, path, filename, modified date, file size or random) and the order (ascending or descending). While it is random, a "Shuffle again" button appears in place of the order button.
 8. **Filter**: Filter by modified date (today, this week, this month, this year). The button shows the number of active conditions.
@@ -27,15 +27,15 @@ This is the screen you see first when WhiteCanvas starts. It lists your files as
    - Grid and mosaic: number of columns
    - Fit: row height
    - All modes: spacing between thumbnails
-10. **Grid**: Click to select a file (its details appear in the right panel), and double-click to open the [viewer](#viewer). Hold Ctrl or Shift while clicking, or use the check box at the top left of a thumbnail, to select several files (see [Selecting many items and bulk operations](./features#bulk-operations)). Hovering over a video thumbnail plays a preview. Right-click for the [menu](#context-menu).
+10. **Grid**: Click to select a file (its details appear in the right panel), and double-click to open the [viewer](#viewer). Hold Ctrl or Shift while clicking, or use the check box at the top left of a thumbnail, to select several files (see [Selecting many items and bulk operations](./browsing#bulk-operations)). Hovering over a video thumbnail plays a preview. Right-click for the [menu](#context-menu).
 11. **Right panel**: Shows the preview, basic information, rating, tags, AI prompts and more for the selected file. Close it with the **×** at the top right; while it is closed, open it with the **‹** at the right edge of the window. The adjust icon at the top right chooses which sections to show.
     - The **…** at the right end of the "Basic info" heading offers Rename, Copy name and Copy path. Click the file path to open its location in Explorer.
     - Click a frame in a video's "Contact sheet" to loop 5 seconds from that point, muted, in the preview area. Double-click it to play from there in the viewer.
     - With several files selected, it shows how many are selected and the tags they have in common.
 12. **Item count**: The number of items in the list and the number of selected items. While you act on many selected items, the progress and a "Stop" button appear here.
-13. **Queue monitor**: Shows the progress and errors of thumbnail, sprite and contact-sheet generation. The icon shows a dot while work is in progress. Click it to open the monitor: pause and resume in the "Progress" tab, and retry or ignore failed files in the "Errors" tab (see [Queue monitor](./features#queue-monitor)).
+13. **Queue monitor**: Shows the progress and errors of thumbnail, sprite and contact-sheet generation. The icon shows a dot while work is in progress. Click it to open the monitor: pause and resume in the "Progress" tab, and retry or ignore failed files in the "Errors" tab (see [Queue monitor](./thumbnails#queue-monitor)).
 14. **Missing files**: The number of files that can no longer be found in your source folders. Click it to see the list and delete records you no longer need (the files themselves are not touched).
-15. **Notification center**: Messages such as finished imports and errors (see [Notifications](./features#notifications)).
+15. **Notification center**: Messages such as finished imports and errors (see [Notifications](./more-features#notifications)).
 16. **Profile button**: Shows the name of the current profile. From here you can switch to another profile (the current window closes), "Open in a new window", "Create and switch", and "Manage profiles".
 
 ### The context menu {#context-menu}
@@ -92,7 +92,7 @@ For details, see [Installing Extensions](./extensions#panel).
 
 **Others**
 
-- **Trash**: Opens the trash window (see [Trash](./features#trash)).
+- **Trash**: Opens the trash window (see [Trash](./files#trash)).
 - **Web bookmark registration**: Opens the screen for entering a URL.
 - Items added by extensions (AI chat, Remote Viewer, Convert to MP4, duplicate files and so on) open in the left panel or in a tab of their own.
 
@@ -115,7 +115,7 @@ Double-clicking in the list opens the viewer in its own window. You can move bac
 9. **Full screen**: Shows the viewer full screen. Double-clicking an image also toggles it (when zoom or drag is turned on, double-clicking resets the zoom instead). In full screen, the filename and the bottom bar appear only when you move the mouse to the top or bottom edge.
 10. **Position**: The number of the current file and the total.
 
-When an image takes a while to load, a "読み込み中…" (loading) message and a moving bar appear in the center. For images over 256 MB, the viewer shows a reduced version instead of the original file, with a notice at the top (see [Viewer](./features#viewer)).
+When an image takes a while to load, a "読み込み中…" (loading) message and a moving bar appear in the center. For images over 256 MB, the viewer shows a reduced version instead of the original file, with a notice at the top (see [Viewer](./viewer#viewer)).
 
 ### Videos {#viewer-video}
 
@@ -125,8 +125,8 @@ For a video, the bottom bar changes to playback controls. From left to right: pl
 - Use the mouse wheel to change the volume.
 - Hover over the seek bar to preview the frame at that position (when a sprite image has been created).
 - Change the seek step and the initial volume in Settings → Viewer.
-- The film-frame button switches to the screen for picking the positions of the thumbnail and contact sheet frames (see [Pick mode](./features#frame-picker)).
-- Formats the app can't play by itself (wmv, flv, avi and so on) play as they are in the same screen once the "mpv Player" extension is installed. Without it, a notice and an "Open in external app" button appear (see [Videos that can't be played](./features#unplayable-videos)).
+- The film-frame button switches to the screen for picking the positions of the thumbnail and contact sheet frames (see [Pick mode](./viewer#frame-picker)).
+- Formats the app can't play by itself (wmv, flv, avi and so on) play as they are in the same screen once the "mpv Player" extension is installed. Without it, a notice and an "Open in external app" button appear (see [Videos that can't be played](./viewer#unplayable-videos)).
 
 <!-- shot: screens/screen-viewer-video.webp — the viewer with a video open (the whole bottom bar visible; for the numbered description) -->
 <Shots :items="[{ src: '/screenshots/features/frame-picker.webp', label: 'Pick mode' }]" />
