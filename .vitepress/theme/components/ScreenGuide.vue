@@ -1,6 +1,7 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, ref } from 'vue'
 import { withBase } from 'vitepress'
+import ZoomOverlay from './ZoomOverlay.vue'
 
 // 画面の説明用のスクリーンショット。画像の上に番号の目印を置き、本文の番号付きリストと対応させる。
 // 説明の文章は Markdown 側（番号付きリスト）に書く。ここは画像と番号の位置だけを持つ。
@@ -27,11 +28,20 @@ const props = defineProps<{
 
 const url = computed(() => withBase(props.src))
 const frameStyle = computed(() => ({ aspectRatio: String(props.ratio ?? 1.6) }))
+// 押すと番号ごと拡大して出す（番号が小さくて読みにくいとき用）
+const zoomOpen = ref(false)
 </script>
 
 <template>
   <figure class="screen-guide">
-    <div class="screen-guide__frame" :style="frameStyle">
+    <div
+      class="screen-guide__frame"
+      :style="frameStyle"
+      role="button"
+      tabindex="0"
+      @click="zoomOpen = true"
+      @keydown.enter.prevent="zoomOpen = true"
+    >
       <img :src="url" :alt="alt" loading="lazy" />
       <span
         v-for="(p, i) in pins"
@@ -43,12 +53,16 @@ const frameStyle = computed(() => ({ aspectRatio: String(props.ratio ?? 1.6) }))
         role="img"
       >{{ i + 1 }}</span>
     </div>
+    <ZoomOverlay :open="zoomOpen" :src="url" :alt="alt" :label="alt" :ratio="ratio ?? 1.6" :pins="pins" @close="zoomOpen = false" />
   </figure>
 </template>
 
 <style scoped>
 .screen-guide {
   margin: 20px 0;
+}
+.screen-guide__frame {
+  cursor: zoom-in;
 }
 /* 番号の大きさを枠の幅に合わせるため、枠を inline-size のコンテナにする */
 .screen-guide__frame {

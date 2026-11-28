@@ -45,14 +45,22 @@ Files you delete with "Move to trash" in the context menu or the `Delete` key ar
 - **Full backup (`.wcb`)**: Save the database, optionally together with thumbnails, extensions and settings. A restore takes effect after restarting the app.
 - **Automatic backup**: Back up on a schedule and keep a fixed number of generations.
 - **Settings export**: Export just the app settings, extension settings and tags as JSON — without the database — and bring them into another profile.
-- **Database health check**: Once every 7 days, after the startup scan finishes, the database gets a quick check in the background, and if something is wrong you are guided to restore from a backup (turn it off with "Check database integrity regularly" in Settings → Backup). Before an update changes the database structure, a copy is kept automatically.
-- **Optimizing the database**: Deleting files or metadata does not make the database file (`db.wclibrary`) smaller (the freed space stays in the file and is reused by later writes). To shrink it, use "Optimize database" in Settings → Backup.
-  - It shows the "Database size" and the "Unused space" (roughly how much optimizing can reclaim).
-  - "**Optimize on next start**" schedules it (undo with "Cancel schedule"). "**Restart and optimize now**" closes and restarts the app and optimizes before opening the library.
-  - On an HDD it can take a few minutes. Meanwhile, the small window at startup shows the progress. It can't run when there isn't enough free disk space.
-  - A notification tells you when the unused space has grown large.
 - **What backups don't include**: Settings exports don't include the record of the packs you installed (the extensions inside are included).
+
+For database optimization and the integrity check, see [Database](#database).
 
 <Shots :items="[{ src: '/screenshots/features/settings-backup.webp', label: 'Settings → Backup' }]" />
 
-<Shots dir="/screenshots/features/" :items="[{ src: 'backup.webp', label: 'Backup settings', mark: [14.5, 6.5, 38.5, 37.5] }]" />
+## Database {#database}
+
+Your library's records (the file list, tags, ratings, metadata and so on) are kept in the database file in your profile (`db.wclibrary`). Settings → Database is where you look after this file. To restore a damaged database, use [Backup](#backup-and-moving-settings).
+
+- **Optimizing the database**: Deleting records does not make the database file smaller; the unused space stays inside the file. Repeated additions and deletions also scatter the data across the file (fragmentation), which can slow down reading, especially on an HDD. "Optimize database" rebuilds the database, reclaiming the unused space and putting the data back in order. The file gets smaller and reading gets faster. Use it after deleting a lot, or when things feel slow.
+  - It shows the "Database size", the "Unused space" (roughly how much optimizing can reclaim) and the last result.
+  - "**Optimize on next start**" schedules it (undo with "Cancel schedule"). "**Restart and optimize now**" closes and restarts the app and optimizes before opening the library.
+  - On an HDD it can take a few minutes. Meanwhile, the small window at startup shows the progress. It can't run when there isn't enough free disk space.
+  - A notification tells you when the unused space has grown large (its button opens this section).
+- **Integrity check**: Once every 7 days, after the startup scan finishes, the database gets a quick check in the background, and if something is wrong you are guided to restore from a backup. Turn it off with "Check database integrity regularly".
+- **Copy before updates**: Before an update changes the database structure, a copy is kept automatically.
+
+<Shots :items="[{ src: '/screenshots/features/settings-database.webp', label: 'Settings → Database' }]" />

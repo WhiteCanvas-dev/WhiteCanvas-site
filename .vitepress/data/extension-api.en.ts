@@ -513,8 +513,8 @@ const encoder = available[0] // undefined if none works`,
     'app.image.saveDetail(mediaId, meta)': {
       summary: 'Saves detailed image metadata.',
     },
-    'app.image.resized(mediaId, maxEdge?)': {
-      summary: 'Returns the path of an image in a form a browser can show. If the format can be shown as is (jpg, png, gif, webp, bmp, avif) and the long edge is within `maxEdge`, it returns the path of the original file; otherwise it makes a WebP with the long edge reduced to `maxEdge` and returns that path. `maxEdge` is 256–16384 (values outside the range are clamped; when omitted, only the format is converted). The format is determined from the contents, not the extension. Images inside archives (virtual children) are supported too. When called from native code (see "Calling the core from native" in Native Runtime Protocol), adding `inline: true` to params makes archive contents that need no resizing come back as data (`data`, base64) instead of being written to a file, with an empty `path` (it cannot be passed from JS). What it makes is kept in the cache and returned as is from the second call on (up to 1 GB in total; the oldest are deleted beyond that).',
+    'app.image.resized(mediaId, maxEdge?, { inline? })': {
+      summary: 'Returns the path of an image in a form a browser can show. If the format can be shown as is (jpg, png, gif, webp, bmp, avif) and the long edge is within `maxEdge`, it returns the path of the original file; otherwise it makes a WebP with the long edge reduced to `maxEdge` and returns that path. `maxEdge` is 256–16384 (values outside the range are clamped; when omitted, only the format is converted). The format is determined from the contents, not the extension. Images inside archives (virtual children) are supported too. Passing `{ inline: true }` makes archive contents that need no resizing come back as data (`data`, base64) instead of being written to a file, with an empty `path` (from native code, add `inline: true` to params). What it makes is kept in the cache and returned as is from the second call on (up to 1 GB in total; the oldest are deleted beyond that).',
       returns: '{ path, data?, mime, width, height, resized } (resized: whether it was resized or converted)',
     },
 
@@ -547,8 +547,8 @@ const encoder = available[0] // undefined if none works`,
     'app.archive.readEntry(mediaId)': {
       summary: 'Returns the original bytes of a virtual child media item as base64.',
     },
-    'app.archive.extractEntry(archiveMediaId, entryPath, { maxEdge? })': {
-      summary: 'Writes an entry of an archive to a file in the cache and returns its path. Archives that have not been expanded can be read too (`entryPath` is the `entryPath` from `listEntries`). Unlike `readEntry`, the contents are not put into JSON, so large pages stay light. With `maxEdge`, images are reduced by the same rules as `app.image.resized`. When called from native code, adding `inline: true` to params makes contents that need no resizing come back as data (`data`, base64) instead of being written to a file, with an empty `path` (it cannot be passed from JS). For entries that are not images, `width` / `height` are null and `mime` comes from the extension.',
+    'app.archive.extractEntry(archiveMediaId, entryPath, { maxEdge?, inline? })': {
+      summary: 'Writes an entry of an archive to a file in the cache and returns its path. Archives that have not been expanded can be read too (`entryPath` is the `entryPath` from `listEntries`). Unlike `readEntry`, the contents are not put into JSON, so large pages stay light. With `maxEdge`, images are reduced by the same rules as `app.image.resized`. Passing `inline: true` makes contents that need no resizing come back as data (`data`, base64) instead of being written to a file, with an empty `path`. For entries that are not images, `width` / `height` are null and `mime` comes from the extension.',
     },
 
     // app.webBookmark

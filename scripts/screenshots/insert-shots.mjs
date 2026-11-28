@@ -62,9 +62,6 @@ const SPECS = [
   ['## MCP サーバー', '## MCP server', null, [
     S(H + 'mcp.webp', 'MCP サーバーの設定', 'MCP server settings', [14.5, 6.5, 38.5, 43.5]),
   ]],
-  ['## バックアップと設定の移行', '## Backup and moving settings', null, [
-    S('backup.webp', 'バックアップの設定', 'Backup settings', [14.5, 6.5, 38.5, 37.5]),
-  ]],
   ['## 通知', '## Notifications', null, [
     S('notifications.webp', '通知センター', 'Notification center', [77.5, 3.4, 22, 22.5]),
   ]],
