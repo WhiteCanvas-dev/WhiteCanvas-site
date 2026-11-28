@@ -427,7 +427,15 @@ WhiteCanvas can expose your library as an MCP (Model Context Protocol) server fo
 
 Register URLs of videos and web pages, from YouTube and other sites, in your library alongside local files. Enter the URL from the button on the icon bar.
 
-- The page title and thumbnail are fetched when you register a URL. Site-specific adapter extensions add the site name and extra details (for YouTube: uploader, view count, description and more). The YouTube adapter is bundled; the Niconico and Vimeo adapters are [installed from the index](/en/official-extensions).
+- **You can add any page.** How much information you get depends on whether an adapter extension for that site is installed.
+
+  | | What gets saved |
+  |---|---|
+  | Sites with an adapter | The title and thumbnail, plus a site badge and detailed information (for YouTube: the uploader, view count, description, and so on) |
+  | Sites without an adapter | Only the title and thumbnail the page publishes (no detailed information) |
+  | Pages that publish no title | Just the URL |
+
+  The YouTube adapter is bundled; the Niconico and Vimeo adapters are [installed from the index](/en/official-extensions). If you install an adapter later, use "Refresh Metadata" to fetch the detailed information.
 - To fetch the information again, use "Refresh Metadata" in the context menu, or the button in that extension's section of the right panel (the view count, title and thumbnail are updated).
 - View counts can be shown in short form (450M views) or with every digit, set in each adapter's settings.
 - Bookmarks can be tagged, rated and searched, and double-clicking one opens it in your browser.
