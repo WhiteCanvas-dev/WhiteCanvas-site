@@ -4,10 +4,12 @@ WhiteCanvas is a desktop app for organizing, searching and viewing the images, v
 
 ## What it's for
 
-- **A successor to WhiteBrowser**: WhiteCanvas rebuilds the philosophy of the video management app WhiteBrowser — lightweight, extensible, local-first — on a modern stack, including video-collector features such as contact sheets and seek-bar previews.
+Photos, videos, archives of comics and other images, AI-generated images: each has excellent apps for managing it, but you end up using a different app for each kind, and we couldn't find one that handles them all together. WhiteCanvas brings the images, videos and archives you have into a single library, so you can find, organize and open them all the same way.
+
+- **Images, videos and archives in one place**: Images, videos, archives (ZIP, RAR, 7Z) and web bookmarks (YouTube and others) all live in the same grid.
+- **Video features too**: Contact sheets and seek-bar previews help you take in a video collection at a glance.
 - **Built for AI-generated images**: WhiteCanvas reads the prompts, models and generation parameters that Stable Diffusion WebUI (A1111) and ComfyUI embed in PNG files, so you can search with `prompt:` or `model:`. It can also suggest Danbooru-style tags using AI.
 - **Hundreds of thousands of files, NAS included**: SQLite indexes, full-text search, virtual scrolling and background thumbnail generation keep large libraries responsive. Folders on a NAS can be registered as sources just like local ones.
-- **Images, videos and archives in one place**: Images, videos, archives (ZIP, RAR, 7Z) and web bookmarks (YouTube and others) all live in the same grid.
 - **From your phone or another PC too**: With the Remote Viewer extension installed, you can view your library from a browser on a phone, tablet or another PC on the same network ([Remote Viewer](/en/guide/remote-viewer)).
 
 ::: info Supported platforms
