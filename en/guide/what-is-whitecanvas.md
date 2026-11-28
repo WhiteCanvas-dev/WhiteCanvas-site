@@ -10,7 +10,10 @@ Photos and illustrations, videos, comic archives: there are excellent apps for m
 - **Video features too**: Contact sheets and seek-bar previews help you take in a video collection at a glance.
 - **Built for AI-generated images**: WhiteCanvas reads the prompts, models and generation parameters that Stable Diffusion WebUI (A1111) and ComfyUI embed in PNG files, so you can search with `prompt:` or `model:`. It can also suggest Danbooru-style tags using AI.
 - **Hundreds of thousands of files, NAS included**: SQLite indexes, full-text search, virtual scrolling and background thumbnail generation keep large libraries responsive. Folders on a NAS can be registered as sources just like local ones.
-- **From your phone or another PC too**: With the Remote Viewer extension installed, you can view your library from a browser on a phone, tablet or another PC on the same network ([Remote Viewer](/en/guide/remote-viewer)).
+- **Add the features you want with extensions**: The app itself stays small, and anything it lacks is added with extensions. You can install them from the [official index](/en/official-extensions) or [build your own](/en/develop/). For example:
+  - [Remote Viewer](/en/guide/remote-viewer): browse your library from a browser on a phone, tablet or another PC on the same network
+  - [Video Converter](/en/official-extensions#video-convert): convert videos the app can't play into a format it can
+  - [Duplicate Finder](/en/official-extensions#dup-finder): find files with identical contents and clean them up
 
 ::: info Supported platforms
 Releases currently target Windows (x64).

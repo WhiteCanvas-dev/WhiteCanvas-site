@@ -10,7 +10,10 @@ WhiteCanvas は、パソコンや NAS に置いてある画像・動画・書庫
 - **動画の機能も揃える**：動画のコンタクトシートやシークバーのプレビューなど、動画のコレクションを見渡すための機能も揃えています。
 - **AI 生成画像に強い**：Stable Diffusion WebUI（A1111）や ComfyUI が PNG に書き込むプロンプト・モデル・生成パラメータを読み取り、`prompt:` や `model:` で検索できます。AI によるタグ提案（Danbooru 形式）にも対応しています。
 - **数十万件・NAS 対応**：数十万件のライブラリでも重くならないように、SQLite のインデックスと全文検索、仮想スクロール、バックグラウンドでのサムネイル生成を組み合わせています。NAS 上のフォルダもソースとして登録できます。
-- **スマホやほかの PC からも**：Extension の Remote Viewer を入れると、同じネットワークの中のスマホ・タブレット・別の PC のブラウザから、ライブラリを見られます（[Remote Viewer](/guide/remote-viewer)）。
+- **欲しい機能は Extension で足せる**：アプリ本体は小さく保ち、足りない機能は Extension で追加します。[公式の一覧](/official-extensions)から入れられるほか、[自分で作る](/develop/)こともできます。たとえば次のような Extension があります。
+  - [Remote Viewer](/guide/remote-viewer)：同じネットワークの中のスマホ・タブレット・別の PC のブラウザから、ライブラリを見る
+  - [Video Converter](/official-extensions#video-convert)：アプリで再生できない形式の動画を、再生できる形式に変換する
+  - [Duplicate Finder](/official-extensions#dup-finder)：同じ中身のファイルを探して、まとめて片付ける
 
 ::: info 対応 OS
 現在の配布対象は Windows（x64）です。
