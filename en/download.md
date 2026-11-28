@@ -21,6 +21,15 @@ There is no installer. The folder you get by extracting the ZIP is WhiteCanvas i
 
 If the WebView2 Runtime is not installed, a message appears when you start it (Windows 11 and an up-to-date Windows 10 already have it).
 
+### Put it on an SSD {#where-to-put}
+
+**Put the WhiteCanvas folder on an SSD.** Its `profiles` folder holds your library's database (`db.wclibrary`) and the thumbnail cache. Every time you scroll the list, search or tag, WhiteCanvas reads and writes small pieces all over these files (random access). HDDs are slow at this, so browsing and searching get slow.
+
+**Your image and video library (the source folders) is fine on an HDD or NAS.** Source files are read one at a time — when importing, making thumbnails, or opening them in the viewer — and the list itself is drawn from the cached thumbnails.
+
+- To move it later, you can move the whole WhiteCanvas folder ([Carry it with you](#portable)).
+- You can also put just the thumbnail cache on another drive (Settings → Thumbnails & previews → "Cache directory"). An SSD is recommended there too.
+
 ## Updating {#update}
 
 When it starts (once a day), WhiteCanvas checks for a new version and shows a notification if one is out.
@@ -48,7 +57,7 @@ If WhiteCanvas is in a folder it cannot write to, such as inside `C:\Program Fil
 Deleting your current `WhiteCanvas` folder also deletes the `profiles` folder inside it (your library, settings, and thumbnails). Always copy over it. The `profiles` folder in the ZIP is empty, so copying over doesn't remove your data.
 :::
 
-## Carry it with you (portable)
+## Carry it with you (portable) {#portable}
 
 The extracted folder has a `profiles` folder, where WhiteCanvas keeps your library (`.wclibrary`), thumbnails, settings, and extensions. You can move the whole folder to a USB drive or another PC.
 
