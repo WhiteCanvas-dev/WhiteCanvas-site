@@ -31,7 +31,7 @@ const SPECS = [
     S('nav-toolbar.webp', '検索バーの横に移した状態', 'Moved next to the search bar', [96.8, 3.2, 3, 4.2], [58, 0, 42, 26]),
   ]],
   ['## サムネイル', '## Thumbnails', null, [
-    S('thumb-queue.webp', 'キューモニター', 'Queue monitor', [21.9, 35.6, 56.1, 28.4]),
+    S('thumb-queue.webp', 'キューモニター（進捗）', 'Queue monitor (Progress)', [21.8, 20, 56.3, 60]),
   ]],
   ['## タグ', '## Tags', (l) => l.startsWith('::: tip'), [
     S('tags-panel.webp', '右パネルの候補ツリー', 'Suggestion tree in the right panel', [68, 69, 31.5, 27]),
@@ -91,8 +91,10 @@ function apply(file, which) {
   const raw = readFileSync(file, 'utf8')
   const eol = raw.includes('\r\n') ? '\r\n' : '\n'
   let lines = raw.split(eol)
-  // 既存の <Shots> 行と、その直後の空行を消す
-  lines = lines.filter((l, i, a) => !(l.startsWith('<Shots ') || (l === '' && i > 0 && a[i - 1].startsWith('<Shots '))))
+  // このスクリプトが入れた <Shots> 行（dir が機能一覧の画像のもの）と、その直後の空行を消す。
+  // dir を付けずに手で置いた <Shots>（設定画面などの画像）は消さない
+  const mine = (l) => l.startsWith('<Shots dir="' + F + '"')
+  lines = lines.filter((l, i, a) => !(mine(l) || (l === '' && i > 0 && mine(a[i - 1]))))
   for (const spec of SPECS) {
     const head = spec[which]
     const stop = spec[2]

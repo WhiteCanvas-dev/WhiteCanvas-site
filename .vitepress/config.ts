@@ -94,6 +94,8 @@ interface SidebarLabels {
   screens: string
   glossary: string
   bundled: string
+  official: string
+  remoteViewer: string
   extensions: string
   develop: string
   overview: string
@@ -102,6 +104,8 @@ interface SidebarLabels {
   quickstart: string
   hooks: string
   extensionCalls: string
+  providers: string
+  mediaProcessing: string
   dataStorage: string
   ui: string
   webSites: string
@@ -130,8 +134,10 @@ function sidebar(prefix: string, l: SidebarLabels, headings: HeadingLookup): Def
         page(l.screens, `${prefix}/guide/screens`),
         page(l.features, `${prefix}/guide/features`),
         page(l.extensions, `${prefix}/guide/extensions`),
+        page(l.remoteViewer, `${prefix}/guide/remote-viewer`),
         page(l.glossary, `${prefix}/guide/glossary`),
         page(l.bundled, `${prefix}/bundled-extensions`),
+        page(l.official, `${prefix}/official-extensions`),
       ],
     },
     {
@@ -144,7 +150,9 @@ function sidebar(prefix: string, l: SidebarLabels, headings: HeadingLookup): Def
         page(l.quickstart, `${prefix}/develop/quickstart`),
         page(l.hooks, `${prefix}/develop/hooks`),
         page(l.extensionCalls, `${prefix}/develop/extension-calls`),
+        page(l.providers, `${prefix}/develop/providers`),
         page(l.dataStorage, `${prefix}/develop/data-storage`),
+        page(l.mediaProcessing, `${prefix}/develop/media-processing`),
         page(l.ui, `${prefix}/develop/ui`),
         page(l.webSites, `${prefix}/develop/web-sites`),
         page(l.i18n, `${prefix}/develop/i18n`),
@@ -171,6 +179,7 @@ function sidebar(prefix: string, l: SidebarLabels, headings: HeadingLookup): Def
     [`${prefix}/develop/`]: items,
     [`${prefix}/reference/`]: items,
     [`${prefix}/bundled-extensions`]: items,
+    [`${prefix}/official-extensions`]: items,
   }
 }
 
@@ -181,6 +190,8 @@ const jaLabels: SidebarLabels = {
   screens: '各画面の説明',
   glossary: '用語集',
   bundled: '同梱 Extension',
+  official: '公式の Extension',
+  remoteViewer: 'Remote Viewer',
   extensions: 'Extension を入れる',
   develop: 'Extension 開発',
   overview: '概要',
@@ -189,6 +200,8 @@ const jaLabels: SidebarLabels = {
   quickstart: 'クイックスタート',
   hooks: 'Hook の仕組み',
   extensionCalls: 'Extension 間の呼び出し',
+  providers: 'プロバイダーを作る',
+  mediaProcessing: '動画・画像を処理する',
   dataStorage: 'データの保存',
   ui: '画面に機能を足す',
   webSites: 'Web サイトに対応する',
@@ -213,6 +226,8 @@ const enLabels: SidebarLabels = {
   screens: 'Screen Guide',
   glossary: 'Glossary',
   bundled: 'Bundled Extensions',
+  official: 'Official Extensions',
+  remoteViewer: 'Remote Viewer',
   extensions: 'Installing Extensions',
   develop: 'Extension Development',
   overview: 'Overview',
@@ -221,6 +236,8 @@ const enLabels: SidebarLabels = {
   quickstart: 'Quick Start',
   hooks: 'How Hooks Work',
   extensionCalls: 'Calling Other Extensions',
+  providers: 'Building Providers',
+  mediaProcessing: 'Processing Video and Images',
   dataStorage: 'Storing Data',
   ui: 'Adding to the UI',
   webSites: 'Supporting a Website',
@@ -277,7 +294,7 @@ export default async () => {
         description: 'AI生成画像・動画のための統合メディア管理アプリ',
         themeConfig: {
           nav: [
-            { text: 'ガイド', link: '/guide/what-is-whitecanvas', activeMatch: '^/(guide/|bundled-extensions)' },
+            { text: 'ガイド', link: '/guide/what-is-whitecanvas', activeMatch: '^/(guide/|bundled-extensions|official-extensions)' },
             { text: 'Extension 開発', link: '/develop/', activeMatch: '^/develop/' },
             { text: 'リファレンス', link: '/reference/api', activeMatch: '^/reference/' },
             { text: '更新情報', link: '/changelog/', activeMatch: '^/changelog/' },
@@ -299,7 +316,7 @@ export default async () => {
         description: 'A unified media manager for AI-generated images and videos',
         themeConfig: {
           nav: [
-            { text: 'Guide', link: '/en/guide/what-is-whitecanvas', activeMatch: '^/en/(guide/|bundled-extensions)' },
+            { text: 'Guide', link: '/en/guide/what-is-whitecanvas', activeMatch: '^/en/(guide/|bundled-extensions|official-extensions)' },
             { text: 'Extensions', link: '/en/develop/', activeMatch: '^/en/develop/' },
             { text: 'Reference', link: '/en/reference/api', activeMatch: '^/en/reference/' },
             { text: 'Changelog', link: '/en/changelog/', activeMatch: '^/en/changelog/' },

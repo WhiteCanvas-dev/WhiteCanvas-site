@@ -29,10 +29,13 @@
 | [`runtime`](#entry-nativeentry-runtime) | string | — | 表示用のランタイム種別（`"quickjs"` / `"native"` / `"hybrid"` など） |
 | [`permissions`](#permissions) | string[] | — | 必要な権限。省略時は空 |
 | [`hooks`](#hooks) | string[] | — | 購読する Hook 名 |
+| [`workerHooks`](#workerhooks) | string[] | — | 作業用スレッドで処理する Hook 名。省略時は空 |
+| `capabilities` | string[] | — | 提供する機能の覚え書き（例: `"metadata-reader:image/*"`）。コアは読むだけで参照しないので、書いても動作に影響しない |
 | [`provides`](#provides) | string[] | — | 他の Extension に公開する API 名 |
 | [`dependsOn`](#dependson) | string[] | — | 依存する Extension の ID |
 | [`group`](#group) | string | — | Extension 一覧でのグループ名（`/` 区切りでネスト可） |
 | [`fileTypes`](#filetypes) | `Record<string, string[]>` | — | スキャン・監視の対象に加える拡張子 |
+| [`fileSignatures`](#filesignatures) | `Record<string, string[]>` | — | ファイルの中身の先頭のバイトの宣言（書庫ハンドラ用）。省略時は空 |
 | [`searchFilters`](#searchfilters) | object[] | — | メタデータを `<token>:<value>` で検索できるようにする宣言 |
 | [`previewOverlay`](#previewoverlay) | `{ label: string, labelKey?: string }` | — | プレビューの四隅バッジを出す Extension であることの宣言 |
 | [`metadataLabels`](#metadatalabels) | object | — | 右パネルに出すメタデータのキーの表示名 |
@@ -41,6 +44,7 @@
 | [`locales`](#locales) | `Record<string, string>` | — | 翻訳ファイルのパス |
 | [`settings`](#settings) | object | — | 設定スキーマ。コアが設定画面を自動生成する |
 | [`mediaFilter`](#fields-for-skins) | object | — | **Skin 専用**。Skin のタブに自動で適用する絞り込み |
+| [`layout`](#fields-for-skins) | object | — | **Skin 専用**。コアが Skin の外側に描くアイコンパネル・左パネル・右パネルの初期表示 |
 
 ## 各フィールドの詳細
 
@@ -77,7 +81,7 @@ Extension 一覧と、その Extension が出した通知の出どころ（タ�
 
 コアが区別するのは `"skin"` かどうかだけです。`"skin"` なら Skin として扱われ、`.wce` は Skin 用のフォルダに置かれます。`"extension"` と `"plugin"` は同じ意味で、省略した場合も通常の Extension になります。
 
-`"meta-pack"` と `"bundle"` は **Pack**（複数の Extension をまとめて入れるもの）です。Pack 自体は動かず、入れると中の Extension が入ります。`entry`・`permissions`・`hooks` などは書いても使われません。
+`"meta-pack"` と `"bundle"` は **Pack**（複数の Extension をまとめて入れるもの）です。Pack 自体は動かず、入れると中の Extension が入ります。`entry`・`permissions`・`hooks` などは書いても使われません。表示に使う `name` / `nameKey`・`description` / `descriptionKey`・`locales`・`icon`・`group` は Pack でも使われます（入れる前の確認や Extension 一覧の Pack の行に出ます）。
 
 | `type` | 中身の書き方 |
 |------|------|
@@ -117,6 +121,30 @@ Extension 一覧と、その Extension が出した通知の出どころ（タ�
 - 宣言は任意です。宣言しなくても Hook は登録できます
 - `hooks` を 1 つ以上宣言している場合、宣言していない Hook を登録すると警告がログに出ます（登録自体は行われます）
 - `app-started` / `locale-changed` / `settings-changed` と、自分の名前空間（`<id>:*` / `ext:<id>:*`。コンテキストメニューの `actionHook` など）は宣言しなくても警告されません
+- 時間のかかる Hook は、[`workerHooks`](#workerhooks) にも書くと作業用スレッドで処理できます
+
+### `workerHooks`
+
+作業用スレッドで処理する Hook 名を並べます。
+
+JS の Extension は 1 本のスレッドで Hook を順に処理します。そのため、重い Hook（ffmpeg を何度も呼ぶ生成など）を処理している間は、ほかの Hook（`selection-changed` など）が待たされます。`workerHooks` に書いた Hook は、同じスクリプトを動かすもう 1 つのランタイム（作業用スレッド）にだけ届くので、その間もほかの Hook を処理できます。
+
+```json
+"hooks": ["app-started", "contact-sheet:generate", "contact-sheet:generated"],
+"workerHooks": ["contact-sheet:generate"]
+```
+
+- `workerHooks` に書いた Hook は、`hooks` にも書きます
+- ここに書いていない Hook・`app-started`・[`app.thumb.registerThumbnailer`](/reference/api#app-thumb-registerthumbnailer) のサムネイラー・[`app.ext.provide`](/reference/api#app-ext-provide) の API は、本体のスレッドだけで動きます
+- **2 つのランタイムは変数を共有しません**。本体のスレッドの状態が要るときは、コアの Hook（例: [`contact-sheet:generated`](/reference/hooks#hook-contact-sheet-generated)）や `app.storage` で受け渡します
+- スクリプトは作業用スレッドでも最初から実行されます。一度だけしたい処理（メニューやパネルの登録など）は [`app.runtime.isWorker()`](/reference/api#app-runtime-isworker) で飛ばします
+
+```js
+if (!app.runtime.isWorker()) {
+  // 本体のスレッドでだけ行う登録
+  app.ui.addContextMenuItem({ label: app.i18n.t('menu.generate'), actionHook: 'my-ext:generate' })
+}
+```
 
 ### `provides`
 
@@ -133,6 +161,14 @@ Extension 一覧と、その Extension が出した通知の出どころ（タ�
 ```json
 "provides": ["tagger:wd.info", "tagger:wd.tag", "wd.tagger.models"]
 ```
+
+API 名は自由に決められますが、コアやほかの Extension が名前で探して呼ぶ、決まった形の契約もあります。
+
+| API 名 | 役割 | 契約 |
+|--------|------|------|
+| `ai-provider:<id>.*` | ai-chat に AI を提供する | [Extension 間の呼び出し](/develop/extension-calls) の「既存の契約」 |
+| `tagger:<id>.*` | ai-tagger に画像のタグ推定を提供する | 同上 |
+| `player:<id>.info` / `.open` / `.command` / `.state` / `.close` | アプリの中で再生できない形式の動画の再生を引き受ける | [動画の再生を引き受ける Extension](/reference/native-protocol#player-contract) |
 
 使い方は [Extension 間の呼び出し](/develop/extension-calls) を参照してください。
 
@@ -170,6 +206,20 @@ manifest の値はインストール時の初期値です。ユーザーが一�
 - キーはメディア種別（`"image"` / `"video"` / `"archive"` など）、値はドットなし・小文字の拡張子の配列です
 - コアがもともと扱う拡張子は上書きできません
 - `archive` に拡張子を宣言し、`nativeEntry` を持つ Extension は、その形式の **書庫ハンドラ** になります（[書庫ハンドラの契約](/reference/native-protocol#archive-handler-contract)）
+- 書庫ハンドラは、[`fileSignatures`](#filesignatures) も宣言してください。拡張子と中身が違う書庫（拡張子が `.zip` で中身が RAR など）も、中身に合うハンドラで読めるようになります
+
+### `fileSignatures`
+
+ファイルの中身の先頭のバイトを、メディア種別ごとに宣言します。今は `archive`（書庫ハンドラ）だけが使います。
+
+```json
+"fileTypes": { "archive": ["rar", "cbr"] },
+"fileSignatures": { "archive": ["526172211A07"] }
+```
+
+- キーはメディア種別（今は `"archive"` だけ）、値は先頭のバイトを 16 進で書いた文字列の配列です。ファイルの先頭（オフセット 0）からの前方一致で比べます。空白は無視され、大文字小文字は問いません
+- コアは書庫を開くとき、先頭の 16 バイトがここに合う Extension を先に選びます。合うものが無いとき・ファイルを読めないときは、[`fileTypes`](#filetypes) の拡張子で選びます
+- 公式の書庫ハンドラの宣言: archive-zip は `504B0304` / `504B0506` / `504B0708`、archive-rar は `526172211A07`（RAR 4 と 5 に共通）、archive-7z は `377ABCAF271C`
 
 ### `searchFilters`
 
@@ -222,6 +272,7 @@ Web サイトのアダプターは、`site:` を `token` `site`・`key` `site`�
 - `labelKey` はその Extension の `locales` の翻訳キーで、表示言語の訳を出します（訳が無ければ `label`）
 - 書いた順に並びます。書いていないキーは、その後ろにキーのまま出ます
 - キーは英語にしておくのがおすすめです。キーは検索（`searchFilters` の `key`）にも使うデータなので、表示言語で変えられません。表示はここで言語に合わせます
+- `_` で始まるキーは、右パネル・ビューアーの詳細パネルに出ません（`metadataLabels` に書いても出ません）。画面に出さない内部用の値は、キーを `_` で始めてください。キーの名前を変えるときは、[`app.metadata.renameAll`](/reference/api#app-metadata-renameall) で保存済みの値を引き継げます
 
 数の値は、数字のまま保存して、`format` で出し方を決めます。表示言語の書き方に合わせて整形されます。
 

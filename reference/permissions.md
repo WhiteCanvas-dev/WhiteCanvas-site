@@ -20,7 +20,7 @@ manifest の `permissions` に権限名を文字列で並べます。
 ```
 
 - 権限はインストール時に、manifest の宣言どおりに付与されます
-- ファイルから追加・GitHub から追加・公式以外の一覧から入れるときは、入れる前に権限の一覧を利用者に見せます（[入れる前の確認](/guide/extensions#confirm)）。`media:delete`・`net:fetch`・`net:fetch:<host>`・`http:get`・`keychain:read`・`keychain:write`・`mcp:call`・`ffmpeg:exec` は強い権限として目立たせて出します。必要な権限だけを宣言してください
+- ファイルから追加・GitHub から追加・公式以外の一覧から入れるときは、入れる前に権限の一覧を利用者に見せます（[入れる前の確認](/guide/extensions#confirm)）。`media:delete`・`media:replace`・`net:fetch`・`net:fetch:<host>`・`net:listen`・`http:get`・`keychain:read`・`keychain:write`・`mcp:call`・`ffmpeg:exec` は強い権限として目立たせて出します。必要な権限だけを宣言してください
 - 公式の一覧の Extension は、詳細画面に権限を出します（入れるときの確認は出ません）
 - 権限名は完全一致で照合されます（大文字小文字も区別します）。ワイルドカードが使えるのは `net:fetch:<host>` のホスト部分だけです
 - 権限を追加・削除したときは `version` を上げて再インストールしてください。付与される権限はインストール時に決まります
@@ -29,17 +29,18 @@ manifest の `permissions` に権限名を文字列で並べます。
 
 | 権限 | 許可される API | 説明 |
 |------|---------------|------|
-| `media:read` | `app.media.list` / `search` / `get` / `getFilePath` / `groupBy` / `computeHash`、`app.thumb.getStatus`、`app.image.readExif`、`app.aiMeta.readChunk` / `get`、`app.meta.extractImage` / `extractVideo`（非推奨） | メディアの一覧・検索・取得、ファイルパスや EXIF・PNG チャンクの読み取り |
-| `media:write` | `app.media.setRating` / `setMemo` / `setDuration` / `saveVideoDetail`、`app.image.saveDetail`、`app.aiMeta.save`、`app.search.setPrompt`、`app.webBookmark.register` / `refetchMeta` | メディアの属性・詳細情報・AI プロンプトの書き込み、Web ブックマークの登録 |
+| `media:read` | `app.media.list` / `search` / `query` / `get` / `getFilePath` / `playbackInfo` / `readBytes` / `groupBy` / `computeHash`、`app.thumb.getStatus` / `getPath`、`app.image.readExif` / `resized`、`app.aiMeta.readChunk` / `get`、`app.meta.extractImage` / `extractVideo`（非推奨） | メディアの一覧・検索・取得、ファイルパスや EXIF・PNG チャンクの読み取り |
+| `media:write` | `app.media.setRating` / `setMemo` / `setDuration` / `saveVideoDetail` / `recordView`、`app.image.saveDetail`、`app.aiMeta.save`、`app.search.setPrompt`、`app.webBookmark.register` / `refetchMeta` | メディアの属性・詳細情報・AI プロンプトの書き込み、Web ブックマークの登録 |
 | `media:delete` | `app.media.delete` | メディアの削除（アプリ内のゴミ箱への移動、または実ファイルごとの完全な削除） |
+| `media:replace` | `app.media.replaceFile` / `saveCopyAs` | メディアのファイルを、記録を保ったまま別のファイルに置き換える（元はアプリ内のゴミ箱へ）。変換したファイルを別名でライブラリに置く |
 | `tags:write` | `app.tags.add` / `remove` | タグの付与・解除 |
-| `metadata:write` | `app.metadata.set` / `remove` / `removeAll` | メタデータ（キーと値）の書き込み・削除。読み取りの `app.metadata.get` は権限不要 |
-| `thumb:write` | `app.thumb.generate` / `generatePending` / `generateCore` / `generateFromUrl` / `forceRegenerate` / `deleteFrames` / `getFrameDir` / `writeFile` / `fileExists` / `readFile`、`app.spriteQueue.add`、`app.contactSheetQueue.add` | サムネイルの生成・再生成、フレームキャッシュの読み書き、生成キューへの追加 |
-| `ffmpeg:exec` | `app.ffmpeg.exec`、`app.ffmpeg.extractFrames`（非推奨） | アプリ同梱の ffmpeg / ffprobe の実行 |
+| `metadata:write` | `app.metadata.set` / `remove` / `removeAll` / `renameAll` | メタデータ（キーと値）の書き込み・削除。読み取りの `app.metadata.get` は権限不要 |
+| `thumb:write` | `app.thumb.generate` / `generatePending` / `generateCore` / `generateFromUrl` / `forceRegenerate` / `deleteFrames` / `getFrameDir` / `writeFile` / `fileExists` / `readFile` / `removeFile`、`app.spriteQueue.add`、`app.contactSheetQueue.add` | サムネイルの生成・再生成、フレームキャッシュの読み書き、生成キューへの追加 |
+| `ffmpeg:exec` | `app.ffmpeg.exec` / `start` / `cancel` / `running` / `h264Encoders`、`app.ffmpeg.extractFrames`（非推奨） | アプリ同梱の ffmpeg / ffprobe の実行 |
 | `http:get` | `app.http.get`、`app.thumb.generateFromUrl`（`thumb:write` も必要） | 外部への HTTP GET |
 | `net:fetch` | `app.net.fetch`、`app.net.stream` | 外部への HTTP リクエスト（任意のメソッド・ストリーミング受信）。すべてのホストが対象 |
 | `net:fetch:<host>` | `app.net.fetch`、`app.net.stream` | `net:fetch` と同じ API を、指定したホストにだけ許可する（[書式](#net-fetch-host-format)） |
-| `archive:read` | `app.archive.listEntries` / `expandVirtual` / `syncVirtual` / `readEntry` | 書庫のエントリ一覧・バーチャル展開・再同期・エントリの読み取り |
+| `archive:read` | `app.archive.listEntries` / `expandVirtual` / `syncVirtual` / `readEntry` / `extractEntry` | 書庫のエントリ一覧・バーチャル展開・再同期・エントリの読み取り |
 | `search:write` | `app.extSearchText.add` | 全文検索の対象にするテキストの登録 |
 | `search:query` | `app.search.setQuery` | アクティブなメディアタブの検索欄にクエリを入れて検索させる |
 | `tabs:open-url` | `app.tabs.openUrl` | localhost の URL をタブとして開く |
@@ -48,6 +49,12 @@ manifest の `permissions` に権限名を文字列で並べます。
 | `keychain:write` | `app.keychain.set` / `remove` | OS のキーストアへの書き込み・削除（自分の Extension の値のみ） |
 | `mcp:call` | `app.mcp.callTool` | MCP ツールの実行。一覧の `app.mcp.listTools` は権限不要 |
 | `source:scan` | `app.source.scan` | ソース・ソースの中のフォルダの再スキャン。ファイルは読むだけで書き換えない |
+| `net:listen` | —（申告） | Native の部分が、自分でネットワークの待ち受け（HTTP サーバーなど）をすることの申告。コアはこの権限で何も止めない（[申告だけの権限](#declaration-only)） |
+| `window:embed` | —（申告） | Native の部分が、コアから渡されたアプリの窓の中に描くことの申告（[動画の再生を引き受ける Extension](/reference/native-protocol#player-contract)）。コアはこの権限で何も止めない |
+
+### 申告だけの権限 {#declaration-only}
+
+`net:listen` と `window:embed` は、対応する `app.*` API がありません。Native Runtime のプロセスは通常の OS プロセスなので、宣言しなくてもポートを開いたり窓に描いたりできてしまいます。この 2 つは、その Extension が何をするのかを、入れる前の確認や詳細画面で利用者に知らせるために宣言します。該当する処理をする Extension は、必ず宣言してください。
 
 ## `net:fetch:<host>` の書式 {#net-fetch-host-format}
 
@@ -81,7 +88,7 @@ manifest の `permissions` に権限名を文字列で並べます。
 | 検索 UI | `app.search.setFilter` / `clearFilter` / `registerSuggestions` |
 | Extension 間 | `app.ext.provide`、`app.ext.list` |
 | Native | `app.native.call`（自分の Native バイナリの呼び出し） |
-| その他 | `app.config.*`、`app.spriteQueue.isPaused`、`app.contactSheetQueue.isPaused`、`app.source.*`、`app.webBookmark.registerSite`、`app.thumb.registerThumbnailer`、`app.tabs.registerUrlSuggestion` / `openPage` / `postToPage`、`app.mcp.listTools` |
+| その他 | `app.config.*`、`app.spriteQueue.isPaused`、`app.contactSheetQueue.isPaused`、`app.source.list` / `folderList` / `childFolders`、`app.viewer.getSettings`、`app.runtime.isWorker`、`app.webBookmark.registerSite`、`app.thumb.registerThumbnailer`、`app.tabs.registerUrlSuggestion` / `openPage` / `postToPage`、`app.mcp.listTools` |
 
 ## 予約済みの権限名
 
@@ -124,7 +131,11 @@ try {
 
 ## Native Runtime と権限
 
-権限が制限するのは JS Runtime の `app.*` API だけです。Native Runtime のプロセスは通常の OS プロセスとして動くため、ファイルやネットワークへのアクセスは権限では制限されません（wd.tagger はモデルを自分でダウンロードしており、`permissions` は空です）。
+権限が制限するのは `app.*` API だけです。Native Runtime のプロセスは通常の OS プロセスとして動くため、プロセスが自分で行うファイルやネットワークへのアクセスは権限では制限されません（wd.tagger はモデルを自分でダウンロードしており、`permissions` は空です）。
+
+Native から本体の `app.*` を呼ぶとき（[Native から本体の `app.*` を呼ぶ](/reference/native-protocol#calling-the-core-from-native)）は、JS と同じ権限が要ります。権限は呼ぶたびに確かめられ、宣言していない権限の API はエラー（コード `-32004`）になります。無効化された Extension からの呼び出しも断られます。
+
+ネットワークで待ち受ける・アプリの窓の中に描く Native は、[`net:listen` / `window:embed`](#declaration-only) を宣言してください。
 
 Native の部分を持つ Extension を公開するときは、何を読み書きし、どこに通信するのかを `description` や配布ページで説明してください。Native の仕組みは [Native Runtime プロトコル](/reference/native-protocol) を参照してください。
 

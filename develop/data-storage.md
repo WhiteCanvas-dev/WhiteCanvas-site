@@ -8,6 +8,7 @@ Extension がデータを保存する場所は、用途によって分かれて�
 | [ストレージ](#ストレージ)（`app.storage`） | Extension ごとのキーと値 | 最後に使った状態・キャッシュ・内部の管理情報 | 不要 |
 | [設定](#設定)（manifest の `settings`） | Extension ごとの設定値 | ユーザーが設定画面で変える値 | 不要 |
 | [機密情報](#機密情報)（`type: "secret"` / `app.keychain`） | Extension ごとの値 | API キー・トークン | `app.keychain` を直接使うときのみ必要 |
+| [キャッシュの置き場](#cache-dir)（`app.thumb.getFrameDir`） | メディアごとのファイル | 作り直せる生成物（切り出した絵・変換した動画など） | `thumb:write` |
 | [Native の `dataDir`](#native-の-datadir) | ファイル | モデル・大きなキャッシュ | 不要 |
 
 ## 選び方
@@ -22,6 +23,8 @@ Extension がデータを保存する場所は、用途によって分かれて�
   │           保存済みのデータから作り直せる表示 → 保存しない（metadata-panel Hook で返す）
   │           ボタンなどの小さな HTML → isHtml: true で保存
   └─ NO  → Extension 全体で 1 つの値 → ストレージ（app.storage）
+メディアから作ったファイル（作り直せるもの）？
+  └─ YES → キャッシュの置き場（app.thumb.getFrameDir）
 大きなファイル（モデル・バイナリ）？
   └─ YES → Native Runtime の dataDir
 ```
@@ -40,6 +43,7 @@ app.metadata.removeAll('ocr_done');            // このキーの行を、すべ
 
 - 値は文字列で保存されます。数値や真偽値も文字列になります。
 - キーは `snake_case` を推奨します。
+- **`_` で始まるキーは、画面に出ません**（右パネル・ビューアーの詳細パネルと、Skin の `api.media.getExtInfo`）。処理済みの印や内部用の JSON のように、利用者に見せない値のキーは `_` で始めます。それ以外のキーの値は、右パネルの自分の欄に出ます（[右パネルに表示する](#right-panel)）。
 - Extension をアンインストールすると、その Extension のメタデータはすべて削除されます。
 
 ### キーをまとめて消す（`removeAll`） {#remove-all}
@@ -59,6 +63,20 @@ app.hooks.register('app-started', function () {
 - 途中でアプリを閉じても、次の起動で続きから消します。**頼むのは 1 回で十分**なので、上のように `app.storage` に済みの印を置きます。
 - 大きな値の行は、HDD に置いた DB では 1 行に 20ms 前後かかります。数万行あると、終わるまでに数十分かかります。
 
+### キーの名前を変える（`renameAll`） {#rename-all}
+
+`app.metadata.renameAll(from, to)` は、自分のキー `from` の行を、**すべてのメディアで** `to` に付け替えます（権限 `metadata:write`）。キーの名前を変えるとき、保存済みの値を引き継ぐのに使います。
+
+```js
+// 画面に出ていた frame_times を、内部用の _frame_times に移す
+app.hooks.register('app-started', function () {
+  app.metadata.renameAll('frame_times', '_frame_times');
+});
+```
+
+- 同じメディアに `to` の行がもうあれば、`to` を残して `from` を消します。
+- 1 回で済ませ、付け替えた行の数を返します。済んでいれば当たる行が無いだけなので、`app-started` で毎回呼んで構いません。
+
 ### 検索できるようにする（`searchFilters`）
 
 manifest の `searchFilters` に宣言すると、保存した値を検索欄の `<token>:<値>` で絞り込めます（完全一致）。
@@ -77,11 +95,30 @@ app.metadata.set(mediaId, 'evaluation', 'positive');   // → 検索欄で eval:
 
 `token` は英数字・`_`・`-` だけが使えます。コアの検索キーワード（`tag` / `type` / `rating` / `date` / `folder` / `filename` / `ext` など）は使えず、インストール時にエラーになります。
 
+候補に出る名前は `label` で、横に `labelKey` を書くと表示言語に合わせられます（[多言語対応](/develop/i18n#manifest-text)）。
+
 他の Extension と同じ `token` を宣言することはできます。そのときは、検索がどの Extension の値でも引きます（候補にも 1 つにまとまって出ます）。Web サイトのアダプターが共有する `site:` の決まりは [Web サイトに対応する](/develop/web-sites#rules) を参照してください。
 
 ### 右パネルに表示する {#right-panel}
 
-右パネルとビューアーの詳細パネルには、Extension ごとのセクションを HTML で出せます。セクションの見出しは manifest の `name` です。出し方は 2 つあり、中身で使い分けます。
+`app.metadata.set` で保存した値は、右パネルとビューアーの詳細パネルに、Extension ごとのセクションとして出ます（`_` で始まるキーを除く）。セクションの見出しは manifest の `name` です。
+
+**文字の値は、キーと値がそのまま並びます。** 表示名と値の形は、manifest の [`metadataLabels`](/reference/manifest#metadatalabels) で付けます。**キーは英語にして数は数字のまま保存し、見せ方はここで決めます。**
+
+```json
+{
+  "metadataLabels": {
+    "author": { "label": "投稿者", "labelKey": "myExt.meta.author" },
+    "view_count": { "label": "再生数", "labelKey": "myExt.meta.viewCount", "format": "compactNumber", "value": "{value} 回", "valueKey": "myExt.meta.viewCountValue" }
+  }
+}
+```
+
+- `labelKey` / `valueKey` は翻訳キーです（表示言語の訳があればそれを出します）。宣言した順に並び、宣言していないキーは後ろにキーのまま出ます。
+- `format` は数の出し方です。`"number"`（450,123,456）・`"compactNumber"`（4.5億 / 450M）・`{ "setting": "<設定のキー>" }`（利用者が設定で選んだほう）。`value` の `{value}` が、整形した値に置き換わります。
+- Skin の `api.media.getExtInfo` にも、同じ表示名・同じ形の値が渡ります。
+
+セクションには HTML も出せます。出し方は 2 つあり、中身で使い分けます。
 
 | 中身 | 出し方 |
 |------|--------|
@@ -132,7 +169,7 @@ app.hooks.register('metadata-panel', function (p) {    // p: { mediaId, mediaTyp
 - どのメディアが開かれても呼ばれます。自分の対象でないメディアには、すぐ `null` を返してください。
 - 購読している Extension すべてに同時に送られ、アプリが待つのは全体で 3 秒までです。間に合わなかった Extension のセクションは、その回は出ません。**開くたびに呼ばれるので、ファイルの読み取りや通信はせず**、保存済みのデータを読んで組み立てるだけにします。
 - 表示のたびに作るので、HTML の作りや文言を直した版をインストールするだけで、取り込み済みのメディアの表示も変わります。`app.i18n.t()` の文言を入れれば、開いたときの表示言語になります。
-- Skin が `api.media.getMetadata` でメディアの情報を取ったときにも呼ばれます。
+- Skin が `api.media.getMetadata` / `api.media.getExtInfo` でメディアの情報を取ったときにも呼ばれます（`getExtInfo` には、HTML でない値だけが渡ります）。
 
 AI 生成画像のメタデータを `app.aiMeta.save` で保存している Extension は、`app.aiMeta.get(mediaId)`（権限 `media:read`）で読み戻して作ります。保存先は AI メタの Extension で共用なので、`generator` で自分が保存したものかを確かめます（参考実装: 同梱の `ai-meta-a1111` / `ai-meta-comfyui`）。
 
@@ -237,6 +274,75 @@ var config = JSON.parse(app.metadata.get(mediaId, 'last_config') || '{}');
 
 OCR の結果やキャプションなど、全文検索でヒットさせたいテキストは `app.extSearchText.add(mediaId, text)`（権限 `search:write`）で登録します。
 
+AI 生成画像のプロンプトは、`app.search.setPrompt(mediaId, positive, negative)`（権限は **`media:write`**）で入れます。検索欄のふつうの語と `prompt:` / `negative:` で引けるようになります。`app.aiMeta.save` だけでは検索に出ないので、両方を呼びます。1 メディアに 1 組で、後から呼んだ値で置き換わり、両方とも空で呼ぶと消えます。
+
+## メディアを引く {#query}
+
+保存した値を使うには、対象のメディアを引く必要があります。引き方は 2 つあります。
+
+| API | 絞り込み方 | 戻り値 | 向いている用途 |
+|-----|-----------|--------|--------------|
+| `app.media.search(filter)` | 項目ごとのオブジェクト（`mediaType`・`tags`・`ratingMin`・`folder`・`text` など） | `MediaItem[]` | 決まった条件で引く |
+| `app.media.query(opts)` | **アプリの検索欄と同じ構文の文字列**（`tag:`・`type:`・`dir:`・Extension の `searchFilters` のトークンなど） | `{ items, total }` | 利用者が書いた検索をそのまま使う・総件数が要る・公開する範囲を絞る |
+
+どちらも権限 `media:read` が要ります。1 件なら `app.media.get(mediaId)`（無ければ `null`）です。
+
+```js
+// manifest: "permissions": ["media:read"]
+
+// 項目で引く: 評価 4 以上の画像を、取り込みの新しい順に 100 件
+var items = app.media.search({ mediaType: 'image', ratingMin: 4, sort: 'imported', order: 'desc', limit: 100 });
+
+// 検索欄と同じ構文で引く: 自分の searchFilters のトークンも使える
+var r = app.media.query({ query: 'type:video eval:positive', limit: 50, offset: 0 });
+console.log(r.total + ' 件中 ' + r.items.length + ' 件');
+```
+
+| `app.media.query` の `opts` | 内容 |
+|------------------------------|------|
+| `query` | 検索欄と同じ構文の文字列 |
+| `sort` / `order` | アプリの一覧と同じ並び |
+| `limit` / `offset` | `limit` は既定 50・最大 500 |
+| `includeAbsent` | 不在のファイルも含めるか（既定は `false`） |
+| `libraryIds` | そのソースだけに絞る |
+| `excludeTags` | その名前のタグが付いたものを除く |
+| `mediaIds` | その ID だけに絞る（ある 1 件が条件に入るかを確かめるのに使う） |
+
+- `MediaItem` の主な項目は `media_id` / `filename` / `media_type` / `thumb_status` / `width` / `height` / `rating` / `view_count` / `last_viewed_at` / `library_id` / `file_size` / `hash` / `mtime` / `source_url`（Web ブックマークの URL）です。
+- `app.media.search` の `sort` は `imported` / `view_count` / `last_viewed` / `name` / `rating` / `random` です。`name` はエクスプローラーと同じ自然順（`第10巻` < `第100巻`）で並びます。
+- **何万件も返る条件を、1 回で全部取らないでください。** `limit` と `offset` で分けて取ります。同じ値を持つものを集めたいだけなら `app.media.groupBy` を使います（[動画・画像を処理する](/develop/media-processing#hash)）。
+
+### ソースとフォルダ {#sources}
+
+| API | 内容 |
+|-----|------|
+| `app.source.list()` | ソースの一覧（`library_id` / `name` / `full_path` / `relative_root` / `virtual_expansion` など） |
+| `app.source.folderList(libraryId?)` | ソースの中のフォルダの一覧。**ソースの全ファイルを読んで作る**ので、ツリー全体を作るときに 1 回だけ呼ぶ |
+| `app.source.childFolders({ libraryId, storagePath? })` | フォルダの直下のフォルダだけ（`[{ libraryId, name, relPath, storagePath }]`）。配下の量によらず速いので、フォルダを辿る画面は移動のたびにこちらを使う |
+| `app.source.scan({ libraryId, folder? })` | ソース、またはその中のフォルダを確かめ直す（権限 `source:scan`）。裏で始めてすぐ返る。終わると `library-changed` と `library-scan-completed` が届く |
+
+- フォルダで絞るときの値は `storagePath` です。配下すべてなら検索構文の `folder:<ソースの ID>:<storagePath>`、直下だけなら `dir:<ソースの ID>:<storagePath>` です。
+- ソースの並べ替えだけのときは、`library-changed` が `reason: "sources-reordered"` で届きます。`app.source.list()` だけを読み直します（[Hook の仕組み](/develop/hooks#library-changed)）。
+
+### 検索欄を動かす {#search-ui}
+
+| API | 内容 |
+|-----|------|
+| `app.search.setFilter({ label, value })` / `clearFilter(prefix)` | 開いているタブの絞り込み（検索欄の pill）を足す / `value` がその接頭辞で始まるものを外す。サイドパネルから絞り込むときに使う（[画面に機能を足す](/develop/ui#ext-html)） |
+| `app.search.setQuery(query)` | 開いているメディアのタブの検索欄に文字列を入れて検索させる（権限 `search:query`）。空文字で消す |
+| `app.search.registerSuggestions(prefix, label, items)` | 検索欄の候補に、自分の接頭辞と値の候補（`[{ value, label, sublabel? }]`）を足す。同じ `prefix` でもう一度呼ぶと置き換わる |
+
+### MCP のツールを使う {#mcp}
+
+コアは、検索・タグ付け・評価などを MCP サーバーのツールとして持っています。Extension からは、HTTP を通さずに同じツールを呼べます。AI に渡すツールの定義にそのまま使えます（公式の `ai-chat` がこの形です）。
+
+| API | 内容 |
+|-----|------|
+| `app.mcp.listTools()` | ツールの定義 `[{ name, description, inputSchema }]`。権限は不要。MCP サーバーを有効にしていなくても使える |
+| `app.mcp.callTool(name, args?)` | ツールを実行する（権限 `mcp:call`）。戻り値は `{ content: [{ type: 'text', text }], isError }` で、`text` は JSON の文字列 |
+
+公開する範囲（ソース・除外タグ）と書き込みの許可は、利用者が設定 → MCP サーバー で決めた値がそのまま当たります。
+
 ## ストレージ
 
 `app.storage` は Extension ごとの「キー → 文字列」の保存先です。メディアに結び付かない値を置きます。権限は不要です。
@@ -249,6 +355,7 @@ app.storage.remove('last_run_at');
 
 - 値は文字列で保存されます。オブジェクトは `JSON.stringify` してから保存します。
 - 同じ ID の Skin が使う `api.storage` と同じ領域です。
+- **アンインストールしても消えません**（メタデータ・設定とは違います）。入れ直すと、前の値がそのまま読めます。要らなくなった値は、自分で `app.storage.remove` します。
 
 ## 設定
 
@@ -273,10 +380,9 @@ manifest の `settings` に設定項目を宣言すると、コアが設定画�
 ```
 
 ```js
-// 自分の設定値（常に最新）。ユーザーがまだ保存していなければ null（default は返らない）
-var text = app.settings.get('badge_text');
-if (text == null) text = 'Hello!';            // default と同じ値で補う
-var all = app.settings.getAll();
+// 自分の設定値（常に最新）。ユーザーがまだ保存していなければ manifest の default が返る
+var text = app.settings.get('badge_text');    // 未保存なら 'Hello!'
+var all = app.settings.getAll();              // 保存済みの値だけ（default では補われない）
 app.settings.set('badge_text', 'Hi');         // JS から保存することもできる
 
 // 設定画面で保存されたら描き直す
@@ -297,7 +403,7 @@ Extension で使える主な `type`:
 | `secret` | マスク入力 | 値は OS のキーストアに保存（下記） |
 | `info` | 読み取り専用の説明文 | 値は持たない。本文は `text` か、翻訳キー `i18nKey` で指定 |
 
-各項目は `type`・`label`・`default` を持ち、`description` で補足説明を付けられます。`default` は設定画面の初期表示に使われますが、`app.settings.get()` はユーザーが一度も保存していない項目に対して `null` を返します。JS 側でも同じ既定値で補ってください。`label` などを表示言語に合わせるには、横に `labelKey` などの翻訳キーを書きます（[多言語対応](/develop/i18n#manifest-text)）。
+各項目は `type`・`label`・`default` を持ち、`description` で補足説明を付けられます。`default` は設定画面の初期表示に使われ、ユーザーが一度も保存していない項目に対して `app.settings.get()` が返す値にもなります（`default` を書いていない項目は `null`）。`app.settings.getAll()` は保存済みの値だけを返すので、全部をまとめて読むときは自分で補います。Skin には、保存していない項目を `default` で補った値が渡ります。`label` などを表示言語に合わせるには、横に `labelKey` などの翻訳キーを書きます（[多言語対応](/develop/i18n#manifest-text)）。
 
 ### 機密情報
 
@@ -325,11 +431,38 @@ var t = app.keychain.get('refresh_token');   // 無ければ null
 app.keychain.remove('refresh_token');
 ```
 
+## キャッシュの置き場 {#cache-dir}
+
+メディアから作ったファイル（切り出した絵・変換した動画・位置の一覧など）は、`app.thumb.getFrameDir(mediaId)` が返すフォルダに置きます。**Extension ごと・メディアごと**に分かれたフォルダで、ほかの Extension のファイルは見えません。
+
+```js
+// manifest: "permissions": ["thumb:write"]
+var dir = app.thumb.getFrameDir(mediaId).path;          // 無ければ作られる。ffmpeg の出力先に使う
+app.thumb.writeFile(mediaId, 'index.json', JSON.stringify({ count: 12 }));
+var text = app.thumb.readFile(mediaId, 'index.json');   // 無ければ null
+if (app.thumb.fileExists(mediaId, '001.webp')) { /* 作り済み */ }
+app.thumb.removeFile(mediaId, 'old.mp4');                // 1 つだけ消す
+```
+
+| API | 内容 |
+|-----|------|
+| `app.thumb.getFrameDir(mediaId)` | フォルダのパス `{ path }` |
+| `app.thumb.writeFile(mediaId, filename, content)` / `readFile(mediaId, filename)` | テキストのファイルを書く / 読む |
+| `app.thumb.fileExists(mediaId, filename)` | あるか。**中身が空（0 バイト）のファイルは `false`** |
+| `app.thumb.removeFile(mediaId, filename)` | 1 つ消す（消したら `true`） |
+
+- `filename` にフォルダの区切りは使えません。
+- **ここはキャッシュです。** 利用者は設定 → サムネイル・プレビュー の「キャッシュの内訳」で、Extension ごとの容量を見て、まとめて消せます。消えても作り直せるものだけを置き、利用者が選んだ値のように消えては困るものは、メタデータに保存します。
+- メディアの記録が消えると、そのメディアのフォルダはコアが消します。Extension をアンインストールすると、その Extension の置き場はすべて消えます。
+- `app.thumb.deleteFrames(mediaId)` と `app.thumb.forceRegenerate(mediaId)` は、そのメディアのキャッシュを**サムネイルも、ほかの Extension の分も**まとめて消します。自分のファイルを 1 つ消したいだけなら `removeFile` を使います。
+
+ffmpeg での使い方は [動画・画像を処理する](/develop/media-processing) を参照してください。
+
 ## Native の `dataDir`
 
 Native Runtime の Extension には、起動時の `initialize` で `dataDir`（`<プロファイル>/ext-data/<Extension の ID>/`）が渡されます。このフォルダは Extension を更新しても、アンインストールしても消えません。ダウンロードしたモデルや大きなキャッシュはここに置きます（参考実装: `wd.tagger`）。
 
-JS の Extension からファイルを直接読み書きする API はありません。ファイルが必要な処理は Native（または Hybrid）で行ってください。
+JS の Extension から、任意のファイルを読み書きする API はありません。使えるのは、[キャッシュの置き場](#cache-dir) のテキストの読み書きと、メディアのファイルの一部を読む `app.media.readBytes`（[動画・画像を処理する](/develop/media-processing#read-bytes)）です。それ以外のファイルが必要な処理は Native（または Hybrid）で行ってください。
 
 ::: info 独自テーブル（`db:schema`）について
 設計上は、Extension が DB に専用テーブルを作れる `db:schema` 権限が予約されていますが、現在は対応する API がありません。型付きの値で検索したいなどの要件があっても、今はメタデータ（`searchFilters`）とストレージを使ってください。
@@ -338,5 +471,6 @@ JS の Extension からファイルを直接読み書きする API はありま�
 ## 関連ページ
 
 - [JS API 一覧](/reference/api#app-metadata-set) — `app.metadata` / `app.storage` / `app.settings` / `app.keychain`
+- [動画・画像を処理する](/develop/media-processing) — ffmpeg・ファイルの読み取り・置き換え
 - [manifest.json リファレンス](/reference/manifest) — `settings`・`searchFilters`
 - [権限一覧](/reference/permissions)

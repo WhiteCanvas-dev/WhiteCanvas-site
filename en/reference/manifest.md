@@ -29,10 +29,13 @@
 | [`runtime`](#entry-nativeentry-runtime) | string | — | Runtime kind for display (`"quickjs"` / `"native"` / `"hybrid"`, etc.) |
 | [`permissions`](#permissions) | string[] | — | Required permissions. Empty if omitted |
 | [`hooks`](#hooks) | string[] | — | Hook names the extension subscribes to |
+| [`workerHooks`](#workerhooks) | string[] | — | Hook names handled in the worker thread. Empty if omitted |
+| `capabilities` | string[] | — | A note of the features the extension provides (for example `"metadata-reader:image/*"`). The core reads it but never uses it, so writing it has no effect |
 | [`provides`](#provides) | string[] | — | API names exposed to other extensions |
 | [`dependsOn`](#dependson) | string[] | — | IDs of extensions this one depends on |
 | [`group`](#group) | string | — | Group name in the extension list (nest with `/`) |
 | [`fileTypes`](#filetypes) | `Record<string, string[]>` | — | File extensions to add to scanning and watching |
+| [`fileSignatures`](#filesignatures) | `Record<string, string[]>` | — | Leading bytes of the file contents (for archive handlers). Empty if omitted |
 | [`searchFilters`](#searchfilters) | object[] | — | Makes metadata searchable as `<token>:<value>` |
 | [`previewOverlay`](#previewoverlay) | `{ label: string, labelKey?: string }` | — | Declares that the extension shows badges in the preview corners |
 | [`metadataLabels`](#metadatalabels) | object | — | Display names for your metadata keys in the right panel |
@@ -41,6 +44,7 @@
 | [`locales`](#locales) | `Record<string, string>` | — | Paths to translation files |
 | [`settings`](#settings) | object | — | Settings schema. The core generates the settings UI from it |
 | [`mediaFilter`](#fields-for-skins) | object | — | **Skins only.** Filter applied automatically to the skin's tab |
+| [`layout`](#fields-for-skins) | object | — | **Skins only.** Initial visibility of the icon rail, left panel, and right panel that the core draws around the skin |
 
 ## Field details
 
@@ -77,7 +81,7 @@ The icon shown in the extension list and as the source (at the start of the titl
 
 The only distinction the core makes is whether it is `"skin"`. With `"skin"`, the package is treated as a skin and its `.wce` is placed in the skins folder. `"extension"` and `"plugin"` mean the same thing, and omitting the field also gives you a regular extension.
 
-`"meta-pack"` and `"bundle"` are **packs** (they install several extensions together). A pack does not run by itself; installing it installs the extensions inside. `entry`, `permissions`, `hooks` and the like are not used even if written.
+`"meta-pack"` and `"bundle"` are **packs** (they install several extensions together). A pack does not run by itself; installing it installs the extensions inside. `entry`, `permissions`, `hooks` and the like are not used even if written. The fields used for display, `name` / `nameKey`, `description` / `descriptionKey`, `locales`, `icon`, and `group`, are used for packs as well (they appear in the confirmation before installing and in the pack's row in the extension list).
 
 | `type` | How you list the contents |
 |------|------|
@@ -117,6 +121,30 @@ List the Hook names you subscribe to with `app.hooks.register`. See [Hooks](/en/
 - Declaring them is optional. Hooks can be registered without being declared
 - If `hooks` lists at least one Hook, registering an undeclared Hook logs a warning (the registration still happens)
 - `app-started` / `locale-changed` / `settings-changed` and your own namespace (`<id>:*` / `ext:<id>:*`, used for things like a context menu `actionHook`) never trigger the warning
+- A Hook that takes a long time can be handled in the worker thread by also listing it in [`workerHooks`](#workerhooks)
+
+### `workerHooks`
+
+List the Hook names to handle in the worker thread.
+
+A JS extension handles Hooks one at a time on a single thread. While a heavy Hook is running (for example generation that calls ffmpeg many times), other Hooks (such as `selection-changed`) have to wait. A Hook listed in `workerHooks` is delivered only to a second runtime that runs the same script (the worker thread), so other Hooks can be handled in the meantime.
+
+```json
+"hooks": ["app-started", "contact-sheet:generate", "contact-sheet:generated"],
+"workerHooks": ["contact-sheet:generate"]
+```
+
+- List a Hook in `hooks` as well as in `workerHooks`
+- Hooks not listed here, `app-started`, thumbnailers registered with [`app.thumb.registerThumbnailer`](/en/reference/api#app-thumb-registerthumbnailer), and APIs registered with [`app.ext.provide`](/en/reference/api#app-ext-provide) run only on the main thread
+- **The two runtimes do not share variables.** When the worker needs to hand something to the main thread, use a core Hook (for example [`contact-sheet:generated`](/en/reference/hooks#hook-contact-sheet-generated)) or `app.storage`
+- The script runs from the top in the worker thread too. Skip things that should happen only once (such as registering menus and panels) with [`app.runtime.isWorker()`](/en/reference/api#app-runtime-isworker)
+
+```js
+if (!app.runtime.isWorker()) {
+  // Registrations that belong on the main thread only
+  app.ui.addContextMenuItem({ label: app.i18n.t('menu.generate'), actionHook: 'my-ext:generate' })
+}
+```
 
 ### `provides`
 
@@ -133,6 +161,14 @@ If another extension already provides the same API name, the first registration 
 ```json
 "provides": ["tagger:wd.info", "tagger:wd.tag", "wd.tagger.models"]
 ```
+
+You can name APIs freely, but there are also contracts with a fixed shape that the core or other extensions look up and call by name.
+
+| API name | Role | Contract |
+|----------|------|----------|
+| `ai-provider:<id>.*` | Provides an AI to ai-chat | "Existing contracts" in [Calling Other Extensions](/en/develop/extension-calls) |
+| `tagger:<id>.*` | Provides image tag estimation to ai-tagger | Same as above |
+| `player:<id>.info` / `.open` / `.command` / `.state` / `.close` | Takes over playback of videos in formats the app cannot play | [Extensions that take over video playback](/en/reference/native-protocol#player-contract) |
 
 See [Calling Other Extensions](/en/develop/extension-calls) for usage.
 
@@ -170,6 +206,20 @@ Declare, per media type, file extensions to add to scanning and file watching.
 - Keys are media types (`"image"` / `"video"` / `"archive"`, etc.); values are arrays of lowercase file extensions without the dot
 - File extensions the core already handles cannot be overridden
 - An extension that declares file extensions under `archive` and has a `nativeEntry` becomes the **archive handler** for that format ([Archive handler contract](/en/reference/native-protocol#archive-handler-contract))
+- An archive handler should declare [`fileSignatures`](#filesignatures) too. Archives whose extension does not match their contents (a `.zip` that is really a RAR, for example) can then be read by the handler that matches the contents
+
+### `fileSignatures`
+
+Declares the leading bytes of the file contents, per media type. For now only `archive` (archive handlers) uses it.
+
+```json
+"fileTypes": { "archive": ["rar", "cbr"] },
+"fileSignatures": { "archive": ["526172211A07"] }
+```
+
+- Keys are media types (only `"archive"` for now); values are arrays of strings with the leading bytes written in hexadecimal. They are compared as a prefix from the start of the file (offset 0). Whitespace is ignored and case does not matter
+- When the core opens an archive, it first picks the extension whose declaration matches the first 16 bytes. If none matches, or the file cannot be read, it picks by the file extension in [`fileTypes`](#filetypes)
+- The official archive handlers declare: archive-zip `504B0304` / `504B0506` / `504B0708`, archive-rar `526172211A07` (shared by RAR 4 and 5), archive-7z `377ABCAF271C`
 
 ### `searchFilters`
 
@@ -222,6 +272,7 @@ Metadata you save with [`app.metadata.set`](/en/reference/api#app-metadata-set) 
 - `labelKey` is a translation key from your extension's `locales`; the translation for the current language is shown (or `label` if there is none)
 - Keys appear in the order you list them. Keys you don't list follow, shown as the raw key
 - Use English keys. Keys are data that search also uses (the `key` in `searchFilters`), so they can't change with the language. Translate the display name here instead
+- Keys that start with `_` are not shown in the right panel or the viewer's detail panel (even if listed in `metadataLabels`). Start the key of an internal value that should not be shown with `_`. When you rename a key, [`app.metadata.renameAll`](/en/reference/api#app-metadata-renameall) carries the saved values over
 
 Save numbers as plain digits and choose how they are shown with `format`. They are formatted the way the app's language writes numbers.
 

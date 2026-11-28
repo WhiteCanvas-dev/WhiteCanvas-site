@@ -21,6 +21,15 @@ There is no installer. The folder you get by extracting the ZIP is WhiteCanvas i
 
 If the WebView2 Runtime is not installed, a message appears when you start it (Windows 11 and an up-to-date Windows 10 already have it).
 
+### SSD recommended {#where-to-put}
+
+**Put the WhiteCanvas folder on an SSD.** Its `profiles` folder holds your library's database (`db.wclibrary`) and the thumbnail cache. Every time you scroll the list, search or tag, WhiteCanvas reads and writes small pieces all over these files (random access). HDDs are slow at this, so browsing and searching get slow.
+
+**Your image and video library (the source folders) is fine on an HDD or NAS.** Source files are read one at a time — when importing, making thumbnails, or opening them in the viewer — and the list itself is drawn from the cached thumbnails.
+
+- To move it later, you can move the whole WhiteCanvas folder ([Carry it with you](#portable)).
+- You can also put just the thumbnail cache on another drive (Settings → Thumbnails & previews → "Cache directory"). An SSD is recommended there too.
+
 ## Updating {#update}
 
 When it starts (once a day), WhiteCanvas checks for a new version and shows a notification if one is out.
@@ -30,6 +39,12 @@ When it starts (once a day), WhiteCanvas checks for a new version and shows a no
 3. Press **Restart and update**. WhiteCanvas closes and starts again with the new version
 
 Your library, settings, thumbnails, and extensions (the `profiles` folder) stay as they are. If replacing the files fails, the previous version is restored. To stop the checks, turn off **Check for updates on startup** in the same place (**Check now** always works).
+
+- The first start after an update may take a while to update the database (several minutes for a large library kept on an HDD). Meanwhile, a small window shows what is being done and how far along it is. Please wait without closing it. A copy of the database is saved automatically before it is updated.
+- Core extensions and bundled extensions are updated together with the app (bundled extensions you removed are not installed again).
+- If WhiteCanvas is also running with another profile, close that one before pressing **Restart and update**.
+
+<!-- shot: app-update.webp — Settings → General, "Updates" (a new version is available; the release notes and "Download" are shown) -->
 
 ### Updating by hand {#manual-update}
 
@@ -42,19 +57,23 @@ If WhiteCanvas is in a folder it cannot write to, such as inside `C:\Program Fil
 Deleting your current `WhiteCanvas` folder also deletes the `profiles` folder inside it (your library, settings, and thumbnails). Always copy over it. The `profiles` folder in the ZIP is empty, so copying over doesn't remove your data.
 :::
 
-## Carry it with you (portable)
+## Carry it with you (portable) {#portable}
 
 The extracted folder has a `profiles` folder, where WhiteCanvas keeps your library (`.wclibrary`), thumbnails, settings, and extensions. You can move the whole folder to a USB drive or another PC.
+
+- **Copying can take a while**: Copying the whole folder is fine, but the thumbnail cache is made of a great many small files (hundreds of thousands for a large library), so the copy can take a long time.
+- **If you move it often, start on a portable SSD**: Keep the WhiteCanvas folder on a portable SSD, and you can use it on another PC just by plugging the drive in, without copying.
+- **Your library's files don't move**: Sources point to files outside the folder (on other drives or a NAS). After moving, connect those drives or the NAS and they show up again (if the drive letter changed, the same drive is picked up automatically).
 
 ## What's in the download
 
 | File | What it is |
 |---|---|
 | `white-canvas.exe` | WhiteCanvas |
-| `ffmpeg.exe` / `ffprobe.exe` | Programs that read video information and make thumbnails (FFmpeg, LGPL 2.1 or later). They are separate from WhiteCanvas; their licenses and where to get their source are in `licenses/ffmpeg/` |
+| `ffmpeg.exe` / `ffprobe.exe` | Programs that read video information, make thumbnails, and convert videos (FFmpeg, LGPL 2.1 or later). They are separate from WhiteCanvas; their licenses and where to get their source are in `licenses/ffmpeg/` |
 | `TERMS.md` / `TERMS.ja.md` | The [Terms of Use](/en/terms) (English / Japanese) |
 | `THIRD-PARTY-NOTICES.txt` | Copyright notices and licenses of the libraries WhiteCanvas uses |
 | `dist.json` | The version and the list of files in the download (used when updating) |
 | `profiles/` | Where your data is kept |
 
-The bundled ffmpeg is built with only what WhiteCanvas needs. The sources and scripts used to build it are in the releases of [WhiteCanvas-ffmpeg](https://github.com/WhiteCanvas-dev/WhiteCanvas-ffmpeg/releases).
+The bundled ffmpeg is built with only what WhiteCanvas needs. Converting to H.264 uses your PC's GPU (NVIDIA NVENC or AMD AMF) or the Windows Media Foundation encoder (x264 is not included). The sources and scripts used to build it are in the releases of [WhiteCanvas-ffmpeg](https://github.com/WhiteCanvas-dev/WhiteCanvas-ffmpeg/releases).

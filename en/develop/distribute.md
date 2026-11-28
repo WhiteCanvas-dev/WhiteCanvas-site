@@ -258,6 +258,7 @@ The README is read from your default branch, so edits show up in the detail view
 The workflow doesn't compile anything. **Commit your built executables to the repository** (for example `bin/windows/plugin.exe`, the path that `nativeEntry` in `manifest.json` points to; see [Building the executable](/en/develop/local#native-build)).
 
 - Your source (such as `native/`) works fine inside the `.wce` but only adds size, so we recommend leaving it out with `.wceignore`. Keeping the source readable in the repository makes it easier for users to trust your extension.
+- An extension that listens on the network or draws inside the app's window should list `net:listen` / `window:embed` in the manifest's `permissions` ([Declared-only permissions](/en/develop/runtimes#declared-permissions)). They are shown to the user in the confirmation before installing.
 - The index lists the OSes in `nativeEntry` as supported platforms. **Browse** and the detail view show an **Includes an executable** badge.
 - Say in your README **that the extension includes Native code, what it does, and where the source is** ([Notes for Native code](/en/develop/local#native-notes)).
 

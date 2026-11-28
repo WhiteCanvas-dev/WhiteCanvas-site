@@ -52,10 +52,17 @@ const IGNORE_UNLISTED_HOOKS = new Map([])
  * カタログに載っているがコアの発火箇所が grep で見つからない Hook。
  * 発火関数を経由せずに呼ばれるものなど、存在は確認済みのものだけを入れる
  */
-const IGNORE_MISSING_HOOKS = new Map([])
+const IGNORE_MISSING_HOOKS = new Map([
+  // app.ffmpeg.start のジョブの知らせ。ffmpeg_jobs.rs が Hook 名と payload の組をチャネルに送り（notify_tx.send(("ffmpeg-job-…", payload))）、
+  // 受け取った側が Hook 名を変数で fire_scoped に渡すので、発火関数の第 2 引数の文字列リテラルとしては見つからない
+  ['ffmpeg-job-progress', 'ffmpeg_jobs.rs がチャネル経由で発火する（Hook 名は変数で渡る）。本体の api-reference §1.5 に記載あり'],
+  ['ffmpeg-job-done', 'ffmpeg_jobs.rs がチャネル経由で発火する（Hook 名は変数で渡る）。本体の api-reference §1.5 に記載あり'],
+])
 
 /** 本体にあるがカタログの bundledExtensions に載せない Extension ID */
-const IGNORE_UNLISTED_EXTENSIONS = new Map([])
+const IGNORE_UNLISTED_EXTENSIONS = new Map([
+  ['archive-pack', 'Pack（type: "bundle"）。入れ物で、自分では動かず API も Hook も使わない（中身の archive-rar・archive-7z は同梱しない公式の extras）'],
+])
 
 /** カタログにあるが本体に無くても警告しない Extension ID */
 const IGNORE_MISSING_EXTENSIONS = new Map([])

@@ -1,6 +1,6 @@
 # Bundled Extensions
 
-The official extensions bundled with WhiteCanvas. Regular extensions link to their GitHub page (one repository per extension); core extensions link to their source in [WhiteCanvas-extensions](https://github.com/WhiteCanvas-dev/WhiteCanvas-extensions). Display names are the names shown in the Extensions list in the app (some are in Japanese).
+The official extensions bundled with WhiteCanvas. Regular extensions link to their GitHub page (one repository per extension); core extensions link to their source in [WhiteCanvas-extensions](https://github.com/WhiteCanvas-dev/WhiteCanvas-extensions). Display names are the names shown in the Extensions list in the app (some are in Japanese). Official extensions that aren't bundled (Remote Viewer, Video Converter and so on) are listed in [Official Extensions](/en/official-extensions).
 
 ## Kinds of extensions
 
@@ -13,16 +13,28 @@ Core extensions do the groundwork other features depend on, such as generating t
 
 ### How the Extensions list is organized
 
-The Extensions list brings related extensions together in two ways.
+The **Installed** list of the Extension panel shows one extension per row. "Group by" lets you choose one of the following.
 
-| Arrangement | Meaning | Examples |
+| Group by | Meaning | Examples |
 |------|------|------|
-| **Group** | Extensions in the same area are listed under one collapsible heading. Each of them works on its own. | AI Meta (A1111 / ComfyUI) under "ai" |
-| **Parent and child** | An extension that needs another one to work (the child) hangs from that extension (the parent) with a branch line. | YouTube Adapter under "Web ブックマーク登録" (Web Bookmark); Claude Provider and OpenAI Compatible Provider under AI Chat; WD Tagger v3 under AI Tagger |
+| **Group** | Extensions in the same area are listed under one heading. Each of them works on its own. | AI Meta (A1111 / ComfyUI) under "ai"; the archive extensions under "archive" |
+| **Pack** | Extensions installed with a [pack](#packs) are listed under a heading for each pack. | The RAR / 7Z archive handlers under "Archive Pack" |
+| **None** | Listed without grouping. | — |
 
-- Inside a group, parent-and-child sets come first, followed by standalone extensions.
-- If the parent is disabled or not installed, the child's row shows a warning. The child is not disabled automatically.
-- You can rename an extension's group with its pencil button. When you move a parent to another group, its children move with it (a child can't be moved on its own).
+Whichever you choose, an extension that needs another one (the main extension) to work (a child) is indented under the main extension.
+
+| Main extension | Children |
+|------|------|
+| Web Bookmarks | YouTube Adapter (and Niconico Adapter and Vimeo Adapter, if you install them from the index) |
+| AI Chat | Claude Provider / OpenAI Compatible Provider |
+| AI Tagger | WD Tagger v3 |
+
+- If the main extension is disabled or not installed, the child's row shows a warning. The child is not disabled automatically.
+- You can rename the group with "Change group" in the details panel that opens when you click a row. When you move a main extension to another group, its children move with it (a child can't be moved on its own).
+- The order is chosen with the icon to the right of the search box: Name / Date added / Enabled / disabled, ascending or descending.
+
+<Shots :items="[{ src: '/screenshots/features/ext-panel.webp', label: 'Extension panel and details panel', mark: [18.5, 13, 21.8, 85], focus: [0, 6, 54, 90] }, { src: '/screenshots/features/ext-panel-pack.webp', label: 'Group by = Pack', focus: [0, 6, 50, 80] }]" />
+
 
 ::: details For extension authors
 Groups come from `group` in the manifest, and parent-and-child sets from `dependsOn`. See [`group`](/en/reference/manifest#group) and [`dependsOn`](/en/reference/manifest#dependson) in the manifest reference.
@@ -57,13 +69,13 @@ See [Choosing a runtime](/en/develop/runtimes) for details.
 
 `thumb-image` · JS · [Source](https://github.com/WhiteCanvas-dev/WhiteCanvas-extensions/tree/main/core/thumb-image)
 
-The entry point for thumbnail generation. It queues media that need thumbnails, and the app generates them in parallel in the background. If disabled, no thumbnails are created for new media.
+The entry point for thumbnail generation. It queues media that need thumbnails, and the app generates them in parallel in the background. If disabled, no thumbnails are created for new media. The size and quality of thumbnails are set in Settings → Thumbnails & previews, and the load while creating them in Settings → Performance ([Thumbnails](/en/guide/features#thumbnails)).
 
 ### Meta Image {#meta-image}
 
 `meta-image` · JS · [Source](https://github.com/WhiteCanvas-dev/WhiteCanvas-extensions/tree/main/core/meta-image)
 
-Reads image width, height, format and EXIF data (capture date, camera, exposure, location and so on) so they can be shown in the right panel. Supports JPEG, PNG, WebP, GIF, TIFF and many more formats.
+Reads image width, height, format and EXIF data (capture date, camera, exposure, location and so on) so they can be shown in the right panel. Supports JPEG, PNG, WebP, GIF, TIFF and many more formats. For images whose extension doesn't match their contents, the format of the contents is recorded.
 
 ### Meta Video {#meta-video}
 
@@ -75,19 +87,28 @@ Reads video duration, resolution, codec, frame rate, bitrate and more, and creat
 
 `video-contact-sheet` · JS · [Source](https://github.com/WhiteCanvas-dev/WhiteCanvas-extensions/tree/main/core/video-contact-sheet)
 
-Generates a "contact sheet" — a grid of frames — for each video and shows it in the right panel. Double-click a frame to start playback from that point. Automatic generation on import can be turned on or off under Settings → Performance, and you can regenerate a sheet from the context menu. Items with a generated sheet show a badge (its position is configurable).
+Generates a "contact sheet" — a grid of frames — for each video and shows it in the right panel. Click a frame to loop 5 seconds from that point, muted, in the preview area; double-click it to play from there in the viewer. Automatic generation on import can be turned on or off with "Auto-generate contact sheets" under Settings → Thumbnails & previews (off by default), and you can create one at any time with "Regenerate Contact Sheet" in the context menu. Items with a generated sheet show a badge (its position is configurable).
+
+- By default, frames are taken at even intervals across the video. In the viewer's [pick mode](/en/guide/features#frame-picker) you can choose the positions of 1–12 frames yourself. The positions you pick are kept when the sheet is regenerated.
+- This contact sheet is also used by hover previews in the list when set to "Cycle contact sheet" (Settings → Display), and by the Cinema and CoverFlow skins.
 
 ### Sprite Video {#sprite-video}
 
 `sprite-video` · JS · [Source](https://github.com/WhiteCanvas-dev/WhiteCanvas-extensions/tree/main/core/sprite-video)
 
-Generates the preview images (sprites) shown when you hover over the seek bar in the viewer. Automatic generation on import can be turned on or off under Settings → Performance (off by default), and you can create sprites at any time with "Regenerate Sprite" in the context menu. Items with generated sprites show a badge. The "Frame density" setting lets you choose how many frames to use: Fine, Normal (default) or Coarse. Normal uses half as many frames as Fine and Coarse a quarter, so they are faster to create (existing sprites change when you regenerate them).
+Generates the preview images (sprites) shown when you hover over the seek bar in the viewer. Automatic generation on import can be turned on or off with "Auto-generate sprites" under Settings → Thumbnails & previews (off by default), and you can create sprites at any time with "Regenerate Sprite" in the context menu. Items with generated sprites show a badge. The "Frame density" setting lets you choose how many frames to use: Fine, Normal (default) or Coarse. Normal uses half as many frames as Fine and Coarse a quarter, so they are faster to create (existing sprites change when you regenerate them).
 
 ### ZIP/CBZ アーカイブハンドラ {#archive-zip}
 
 `archive-zip` · Hybrid · [Source](https://github.com/WhiteCanvas-dev/WhiteCanvas-extensions/tree/main/core/archive-zip)
 
 Virtually expands ZIP and CBZ archives, registering the images and videos inside as individual media. It also handles cover thumbnails, direct reading in the viewer, automatic expansion via source settings, and keeping expanded contents in sync when an archive changes. The Native side does the actual archive reading.
+
+- Pages inside are in natural order, the same as Windows Explorer (`9` → `10` → `100`).
+- ZIP archives with Japanese (Shift_JIS) names are read without garbled characters.
+- ZIP archives with a partly damaged index, ZIP archives containing files without an image extension, and large ZIP archives of several GB can all be read. AVIF images inside archives are supported too.
+- The archive format is decided by the contents, not the extension, so an archive named `.zip` that is actually a RAR is read by the RAR extension.
+- Password-protected archives and archives with no images are not treated as errors; the list shows "Password protected" or "No images".
 
 ### Folder Tree {#folder-tree}
 
@@ -99,7 +120,7 @@ Adds a folder button to the icon bar and shows a folder tree for each source in 
 
 `web-bookmark` · JS · [Source](https://github.com/WhiteCanvas-dev/WhiteCanvas-extensions/tree/main/core/web-bookmark)
 
-Registers web pages and videos in your library from a URL entered via the icon bar button. The page title and thumbnail are fetched on registration. Site-specific support, such as for YouTube, is added by the adapter extensions below.
+Registers web pages and videos in your library from a URL entered via the icon bar button. The page title and thumbnail are fetched on registration. Site-specific support, such as for YouTube, is added by the adapter extensions below. To fetch the information again after registering, use "Refresh Metadata" in the context menu.
 
 ## Regular extensions (auto-installed)
 
@@ -176,7 +197,7 @@ Runs SmilingWolf's WD v3 taggers (classification models for Danbooru-style tags)
 
 `youtube.adapter` · JS · [GitHub](https://github.com/WhiteCanvas-dev/WhiteCanvas-ext-youtube.adapter)
 
-When a YouTube URL is registered as a web bookmark, fetches the uploader, title, description, view count, upload date and more, and adds them to full-text search. Adds the `author:` (uploader) and `site:` (site name) search keys.
+When a YouTube URL is registered as a web bookmark, fetches the uploader, title, description, view count, upload date and more, and adds them to full-text search. Adds the `author:` (uploader) and `site:` (site name) search keys. View counts can be shown in short form (450M views) or with every digit, set in the settings. To fetch the information again, use the button in the YouTube section of the right panel, or "Refresh Metadata" in the context menu.
 
 ### Web Image Adapter {#web-image-adapter}
 
@@ -206,3 +227,6 @@ A pack of the extensions that read archives other than ZIP. ZIP and CBZ are hand
 | 7Z/CB7 Archive Handler | `archive-7z` | `.7z` `.cb7` | Native | [GitHub](https://github.com/WhiteCanvas-dev/WhiteCanvas-ext-archive-7z) |
 
 Like ZIP, both expand an archive virtually and register the images inside as separate media, create a cover thumbnail, and let the viewer read the archive directly. If you don't use a format, remove just that extension. Uninstalling the pack can remove both together.
+
+- **RAR**: Supports archives with Japanese names, archives split into `.part1.rar`, `.part2.rar` and so on, and archives that were cut off partway (read as far as possible).
+- **7Z**: Solid archives (7-Zip's default format) are read on from where the last page left off, instead of being extracted from the beginning on every page turn.

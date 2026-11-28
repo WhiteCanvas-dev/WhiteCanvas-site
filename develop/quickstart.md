@@ -99,7 +99,7 @@ app.hooks.register('app-started', function () {
   });
 });
 
-// メニューが選ばれたときの処理。複数選択時はメディアごとに 1 回ずつ呼ばれる
+// メニューが選ばれたときの処理。複数選択時はメディアごとに 1 回ずつ呼ばれる（payload: { mediaId, mediaType, durationMs }）
 app.hooks.register('my-first-ext:mark', function (payload) {
   app.metadata.set(payload.mediaId, MARK_KEY, 'yes');
   app.notify.post({
@@ -142,7 +142,7 @@ tar --format zip -cf ../my-first-ext.wce *
 ::: tip うまく動かないとき
 - 通知に「未知の権限名」と出る場合は、`permissions` の綴りを確認してください。
 - メニューが出ない場合は、DevTools のコンソールでエラーを確認します（DevTools は[開発用 Extension](/develop/dev-extensions#devtools)です）。`console.log` の出力もここに出ます。
-- インストール時に検索トークンのエラーが出る場合は、`token` が予約語（`tag` / `type` / `rating` など）や他の Extension のトークンと重なっていないか確認してください。
+- インストール時に検索トークンのエラーが出る場合は、`token` が予約語（`tag` / `type` / `rating` など）と重なっていないか確認してください。
 :::
 
 ## 7. 修正して入れ直す
@@ -157,7 +157,7 @@ DevTools の **Dev Installer** を使うと、ZIP にしなくてもソースの
 
 ## 次のステップ
 
-- 複数選択したときに 1 回だけ処理したい → `addContextMenuItem` の `batchActionHook`（[JS API 一覧](/reference/api#app-ui-addcontextmenuitem)）
+- 複数選択したときに 1 回だけ処理したい → `addContextMenuItem` の `batchActionHook`（[右クリックの項目](/develop/ui#context-menu)）
 - 右パネルに独自の欄を出したい → `metadata-panel` Hook（小さな HTML は `app.metadata.set(..., { isHtml: true })`。[データの保存](/develop/data-storage#right-panel)）
 - 設定画面を付けたい → manifest の `settings`（[データの保存](/develop/data-storage#設定)）
 - イベントへの反応や割り込みを詳しく知りたい → [Hook の仕組み](/develop/hooks)

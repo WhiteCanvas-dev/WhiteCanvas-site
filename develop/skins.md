@@ -2,7 +2,7 @@
 
 Skin は、タブのメイン領域の見た目を丸ごと差し替える Extension です。サムネイルの並べ方・ツールバーの構成・配色などを自由に作れます。タブごとに別の Skin を適用できます。
 
-Skin は**見た目専用**です。メディアの検索や表示のための操作はできますが、データを書き換える API は持ちません（[Skin で使える `api`](#skin-で使える-api)）。Skin の HTML / JS / CSS はアプリ本体とは別の環境（sandbox iframe）で動きます。なぜそうなっているかは [Skin はなぜこういう作りなのか](/develop/skin-design) を読んでください。
+Skin は**見た目のためのもの**です。メディアの検索や表示のための操作はできますが、ライブラリの中身を書き換えられるのは**評価とタグの付け外しだけ**です（本体の画面で利用者がその場で直せて、取り消しも簡単なもの）。メモ・ファイル・メタデータ・タグそのもの（名前・色・削除）を書き換える API はありません（[Skin で使える `api`](#skin-で使える-api)）。Skin の HTML / JS / CSS はアプリ本体とは別の環境（sandbox iframe）で動きます。なぜそうなっているかは [Skin はなぜこういう作りなのか](/develop/skin-design) を読んでください。
 
 ## 構成
 
@@ -112,16 +112,32 @@ Skin ランタイムが用意したコンポーネントを、ケバブケース
 
 | コンポーネント | 内容 |
 |-------------|------|
-| `<media-provider>` | 現在のタブの検索条件に合うメディアを渡す（`items` / `totalCount` / `loading` / `error` / `requestItemRange(start, end)`）。描画は Skin が行う。ライブラリが変わると自分で取り直し、件数はステータスバーに自動で出る（[ステータスバーの件数](#ステータスバーの件数)） |
-| `<media-grid>` | 仮想スクロール付きのサムネイル一覧（描画まで含む）。右クリックは `contextmenu` イベント（`item, event`）で Skin に渡す（[右クリックメニュー](#右クリックメニュー)） |
+| `<media-provider>` | 現在のタブの検索条件に合うメディアを渡す（`items` / `totalCount` / `loading` / `error` / `requestItemRange(start, end)`。`items` のまだ読んでいない番号は `null`）。描画は Skin が行う。`query` に検索構文の文字列を渡すと、タブの検索条件と manifest の `mediaFilter` の代わりにそれで引く（例: `query="type:has_video"`）。ライブラリが変わると自分で取り直し、件数はステータスバーに自動で出る（[ステータスバーの件数](#ステータスバーの件数)） |
+| `<media-grid>` | 仮想スクロール付きのサムネイル一覧（描画まで含む）。属性は `items`（必須。`<media-provider>` の `items`）・`mode`（`grid` / `justified` / `masonry`。既定 `grid`）・`grid-columns`（既定 5）・`mosaic-columns`（既定 4）・`row-height`（既定 160）・`gap`（既定 6）・`total-count`・`request-item-range`・`hover-preview`（`"off"` でマウスオーバーのプレビューを外す）。イベントは `select`（`item`。もう一度押して選択を外すと `null`）・`open`（`item`）・`contextmenu`（`item, event`。[右クリックメニュー](#右クリックメニュー)） |
 | `<tool-bar>` | ツールバー（`start` / `center` / `end` のスロット） |
 | `<icon-rail-toggle>` | アイコンパネルを出すバーガー（[アイコンパネルの出し方](#アイコンパネルの出し方)） |
-| `<search-bar>` | 検索欄（タブの検索条件に連動。`standalone` で Skin 独自の検索欄にも使える） |
+| `<search-bar>` | 検索欄（タブの検索条件に連動）。`standalone` を付けるとタブから切り離した Skin 独自の検索欄になり、`v-model` で文字列を受け渡す。ほかに `placeholder`・`allowed-prefixes`（候補に出す頭の語を絞る）・`available-types`（`type:` の選択肢を絞る） |
 | `<type-filter>` | 種別の絞り込み（すべて / 画像 / 動画 / 書庫 / 仮想 / Web ブックマーク / その他） |
-| `<sort-button>` | 並び替え（インポート日時 / パス / ファイル名 / 更新日時 / ファイルサイズ）と昇順 / 降順 |
+| `<sort-button>` | 並び替え（インポート日時 / パス / ファイル名 / 更新日時 / ファイルサイズ / ランダム）と昇順 / 降順。ランダムの間は昇順 / 降順の代わりに「混ぜ直す」のボタンが出る |
 | `<filter-panel>` | フィルター（更新日時: 今日 / 今週 / 今月 / 今年） |
+| `<RatingStars>` | 評価の星（`:media-id` / `:rating` / `@update:rating`）。[評価とタグ](#評価とタグ) |
+| `<TagBar>` | タグ欄（`:overrideMediaId`）。[評価とタグ](#評価とタグ) |
+| `<hover-preview>` | 動画のサムネイルにマウスを乗せたときのプレビュー（`:media-id` / `:media-type`）。[動画のプレビュー](#動画のプレビュー) |
+| `<preview-clip>` | 置いた時点から動画を無音で流すプレビュー（`:media-id` / `:media-type` / `:seconds` / `:start-sec` / `:loop`）。[動画のプレビュー](#動画のプレビュー) |
 
 `<type-filter>`・`<sort-button>`・`<filter-panel>` はデフォルト表示のツールバーと同じ部品で、このタブの検索状態を変えます（`<media-provider>` の一覧もそれに従います）。属性は無く、置くだけで動きます。見た目は Skin の CSS で変えられます（[コアの部品の見た目を CSS で変える](#コアの部品の見た目を-css-で変える)）。
+
+`<RatingStars>` と `<TagBar>` は、既存の Skin にならってパスカルケースで書いています。layout.html は Vue のテンプレートとしてコンパイルされるので、`<rating-stars>` / `<tag-bar>` と書いても同じ部品になります（ほかの部品も同じです）。
+
+`<media-grid>` は、ダブルクリックされると `open` イベントを出したうえで、自分でコアの「開く」（`api.media.open`）を呼びます。`open` を受けて Skin がもう一度 `api.media.open` を呼ぶ必要はありません。
+
+```html
+<media-provider v-slot="{ items, totalCount, requestItemRange }">
+  <media-grid :items="items" :total-count="totalCount" :request-item-range="requestItemRange"
+              mode="justified" :row-height="skinSettings.row_height"
+              @select="onSelect" @contextmenu="onItemContextMenu" />
+</media-provider>
+```
 
 アイコンパネル・左パネル・右パネルはコアが Skin の外側に描きます。manifest の `layout` で初期表示を決め、`api.layout.toggle('iconRail')` などで切り替えます。右パネルに出すメディアは `api.panel.setMedia(item)` で指定します（[右パネル](#右パネル)）。
 
@@ -129,8 +145,8 @@ Skin ランタイムが用意したコンポーネントを、ケバブケース
 
 | 値 | 内容 |
 |----|------|
-| `skinSettings` | 設定値 |
-| `skinFilters` | 現在の絞り込み |
+| `skinSettings` | 設定値。利用者がまだ保存していない項目は、manifest の `settings` の `default` で補って渡されます |
+| `skinFilters` | 現在の絞り込み（`{ id, label, value }` の配列。`id` は `api.search.removeFilter` に渡す） |
 | `skinTextQuery` | 現在の検索文字列 |
 | `iconRailOpen` / `toggleIconRail()` | アイコンパネルの表示状態と、アイコンパネルとサイドパネルをまとめて開閉する関数 |
 | `iconRailDocked` | アイコンパネルが左端に固定で出ているか（[アイコンパネルの出し方](#アイコンパネルの出し方)） |
@@ -168,7 +184,52 @@ Skin ランタイムが用意したコンポーネントを、ケバブケース
 <button v-if="!iconRailDocked" :class="{ open: iconRailOpen }" @click="toggleIconRail()">☰</button>
 ```
 
-サムネイルは `http://thumb.localhost/media/{mediaId}` で表示できます（`?size=l` で大きいサイズ、`?size=full` で元のファイル。[Skin の中で動画・画像・書庫を開く](#skin-の中で動画・画像・書庫を開く)）。
+サムネイルは `http://thumb.localhost/media/{mediaId}` で表示できます（`?size=l` で大きいサイズ（[L サイズのサムネイル](#l-サイズのサムネイル)）、`?size=full` で元のファイル（[Skin の中で動画・画像・書庫を開く](#skin-の中で動画・画像・書庫を開く)））。
+
+### L サイズのサムネイル
+
+`?size=l`（長辺 1280px）は、L サイズがまだ無いと、本体がその場で作ってから返します。作り終わるまで**アプリの窓全体が止まり**、ほかのサムネイルの読み込みも待たされます（動画は ffmpeg で作るので、数秒かかることもあります）。
+
+ヒーローの画像や詳細のように L サイズを次々に出す画面では、先に `api.thumb.ensureLarge(mediaId)` で裏で作らせ、`true` が返ってから `?size=l` を読みます。`false`（作れなかった）のあいだは通常の大きさ（S）を出します。作ってあれば `ensureLarge` はすぐに返ります。
+
+```js
+async function showHero(item) {
+  const ok = await api.thumb.ensureLarge(item.media_id).catch(() => false)
+  heroSrc.value = 'http://thumb.localhost/media/' + item.media_id + (ok ? '?size=l' : '')
+}
+```
+
+### 評価とタグ
+
+`<RatingStars>` と `<TagBar>` は、本体の右パネルと同じ評価の星とタグ欄です。中で `api.media.setRating` / `api.tags.*` を呼ぶので、Skin の作者が使うのと同じ口で書き換えます。
+
+| 部品 | 書き方 | 内容 |
+|------|--------|------|
+| `<RatingStars>` | `<RatingStars :media-id="id" :rating="rating" @update:rating="rating = $event" />` | 押した星で評価を保存します。今と同じ星を押すと未評価に戻します。表示は `rating` に従うので、`@update:rating` で受けた値（`null` は未評価）を Skin の側で入れ直します |
+| `<TagBar>` | `<TagBar :overrideMediaId="id" />` | 付いているタグの表示・× で外す・+ の入力欄で候補から付ける（無い名前は作って付ける）。名前・色の変更はできません。`overrideMediaId` が無いときは案内だけを出します |
+
+本体の右パネルやビューアーで評価・タグを変えると、どちらの部品も読み直します。自前で評価やタグを出している Skin は、`api.events.onMediaRatingChanged` / `onMediaTagsChanged` / `onTagUpdated` で受け取って出し直します（[イベントの購読](#イベントの購読)）。
+
+### 動画のプレビュー
+
+動画を動かして見せる部品は 2 つあります。どちらも親の要素に重ねて出すので、親の要素は `position: relative` か `absolute` にします。`media-type` が `video` のときだけ動きます（省略すると動画として扱います）。
+
+| 部品 | いつ流れるか | 見せ方を決めるのは |
+|------|-------------|------------------|
+| `<hover-preview :media-id :media-type>` | 親の要素にマウスを乗せている間 | 利用者（設定 → 表示 の「マウスを乗せたときの動き」: オフ / プレビュー / コンタクトシートを切り替え）。作者は置くかどうかだけを決めます |
+| `<preview-clip :media-id :media-type :seconds :start-sec :loop>` | 置いた時点から | 作者（置けば流れます。利用者の「マウスを乗せたときの動き」の設定は見ません） |
+
+- **`<hover-preview>`**: 本体の一覧と同じ部品です。`<media-grid>` のセルには既定で入っていて、`<media-grid hover-preview="off">` で外せます
+- **`<preview-clip>`**: サムネイルの位置（`start-sec` を渡せばその位置）から `seconds` 秒（既定 5）を無音でくり返します。同じ動画で `start-sec` だけ替えると、読み込み直さずにその位置へ飛びます。`loop` を `false` にすると、1 回流したら動画が消えて下の絵に戻ります
+- **`<preview-clip>` が止まるとき**: 見えていない間（裏のタブ・最小化）と、アプリのメインの窓にフォーカスが無い間（ビューアーで見ている・ほかのアプリを触っている）は止まります。一覧の中で再生できない動画（`api.media.getPreviewInfo` の `playable` が `false`）では何も出しません
+- **収め方**: `<preview-clip>` の動画の収め方は、CSS 変数 `--preview-clip-fit`（既定 `cover`）か `.preview-clip video` で変えられます
+
+```html
+<div class="hero" style="position: relative">
+  <img :src="heroSrc" />
+  <preview-clip v-if="skinSettings.hero_preview" :media-id="hero.media_id" :media-type="hero.media_type" :seconds="8" />
+</div>
+```
 
 ### 右クリックメニュー
 
@@ -234,6 +295,9 @@ watch(() => items.value.length, (n) => {
 
 `api`・`ref`・`reactive`・`computed`・`watch`・`watchEffect`・`skinFilters`・`skinTextQuery`・`skinSettings`
 
+- **`nextTick` は渡されません**: 描き直しのあとの DOM を触りたいときは、`requestAnimationFrame` で次の描画まで待ちます
+- **`skinSettings` は既定値込み**: 利用者がまだ保存していない項目にも manifest の `default` が入っているので、`skinSettings.grid_columns` のようにそのまま読めます。設定画面で変わると `skinSettings` の中身が書き換わるので、`watch` で受け取れます
+
 ```js
 // 検索条件に一致する件数を表示する
 const total = ref(0)
@@ -283,36 +347,94 @@ Skin に渡される `api` は、コアが決めた**固定の一覧**です。E
 
 | API | 内容 |
 |-----|------|
-| `api.media.search(params)` | メディア検索（最大 500 件。棚のような一覧向け）。manifest の `mediaFilter` が自動で合成される。`mediaType: "has_video"` はローカルの動画 + 動画の長さが取れた Web ブックマーク。`filterGroups`（絞り込みの組の配列）を渡すと、どれかの組に当てはまるものを 1 回でまとめて引き、まとめて並べて `limit` で切る（棚の列に複数の条件を持たせるとき）。ソースは `source` か `libraryId` で指定する |
-| `api.media.searchPaged(params)` | 検索構文の文字列と `limit` / `offset` によるページング検索（大量件数の仮想スクロール向け）。`sortKey` は `imported_at` / `path` / `filename` / `mtime` / `size` / `view_count` / `last_viewed` / `rating`（未評価は末尾）/ `random:<種>`（種で決まる並びなので、ページに分けても重複・抜けが出ない）。フォルダの直下だけなら検索構文に `dir:<ソースの ID>:<パス>` |
-| `api.media.count({ query })` | 件数だけを取得（引数はオブジェクト） |
+| `api.media.search(params)` | メディア検索（棚のような一覧向け）。**1 回に返すのは 500 件まで**で、続きは `offset` で取る。manifest の `mediaFilter` が自動で合成される（`params` の側で上書きできる）。引数は [検索の引数](#検索の引数) |
+| `api.media.searchCount(params)` | `api.media.search` と同じ絞り込み（`filterGroups`・manifest の `mediaFilter` を含む）に当てはまる件数。`search` で全件を読み足す一覧が、先に全体の高さを決めるのに使う |
+| `api.media.searchPaged(params)` | 検索構文の文字列（`query`）と `limit` / `offset` によるページング検索（大量件数の仮想スクロール向け）。`sortKey` は `imported_at` / `path` / `filename` / `mtime` / `size` / `view_count` / `last_viewed` / `rating`（未評価は末尾）/ `random:<種>`（種で決まる並びなので、ページに分けても重複・抜けが出ない）、`sortDir` は `asc` / `desc`。フォルダの直下だけなら検索構文に `dir:<ソースの ID>:<パス>`。manifest の `mediaFilter` は合成されない（要るなら `query` に `type:…` を書く） |
+| `api.media.count({ query, includeAbsent? })` | 検索構文に当てはまる件数だけを取得。**引数はオブジェクト**で、文字列をそのまま渡すと常に 0 が返る。manifest の `mediaFilter` は合成されない（`api.media.search` と対象をそろえるなら `searchCount`） |
 | `api.media.open(mediaId)` / `api.media.openViewer(...)` | メディアを開く（`open` は「設定 → 開き方」に従う。デフォルト表示のダブルクリックと同じ） |
 | `api.media.getMetadata(mediaId)` / `api.media.getByIds(ids)` | 詳細情報の取得 |
+| `api.media.getExtInfo(mediaId)` | アイテムごとに Extension が持っている情報（YouTube の再生数など）。`[{ extensionId, name, fields: [{ key, label, value, raw }] }]` で、`label` は表示名（表示言語）、`value` は整形した値（例: `4.5億 回`）、`raw` は保存してある値。本体の右パネルと同じ名前・同じ形の値になる。表示用の HTML と `_` で始まるキーは含めない。**呼ぶたびに本体が Extension に問い合わせる**ので、一覧の全部のカードでは呼ばず、選んだ・止まったアイテムで呼ぶ |
+| `api.media.getPreviewInfo(mediaId)` | 動画のプレビューに要るもの（読み取りだけ）。`{ durationSec, startSec, playable, frames: [{ timeSec, url }] }`。`startSec` はサムネイルの位置、`playable` は Skin の中の `<video>` で再生できるか、`frames` は作ってあるコンタクトシートのコマ。`<hover-preview>` / `<preview-clip>` を置くだけなら自分で呼ぶ必要は無い |
+| `api.media.setRating(mediaId, rating)` | 評価を変える（1〜5 の整数、`null` で未評価）。Extension の `app.media.setRating` と同じ処理で、本体の右パネル・ビューアーにも反映される |
 | `api.media.recordView(mediaId)` | 閲覧を記録する（閲覧回数と最後に見た日時）。Skin 独自のプレーヤーで開いたときに呼ぶ |
-| `api.media.playbackInfo(mediaId)` | 動画をそのまま再生できるかの判断に使う情報（`{ actual_format, has_remux_cache }`） |
-| `api.media.remux(mediaId)` | 動画を再生できる形式に変換してキャッシュに置く（元のファイルは書き換えない） |
-| `api.archive.listPages(mediaId)` / `api.archive.readPage(mediaId, entryPath)` | 書庫の画像ページの一覧（パス順） / そのページの画像（data URL） |
-| `api.viewer.getSettings()` / `api.viewer.saveVolume(volume)` | コアのビューアー設定（音量・シークの刻み・読み方向・見開きなど）の取得 / 「前回の音量」をビューアーと共有して保存（設定そのものは変えない） |
+| `api.webBookmark.getSiteBadge(mediaId)` | Web ブックマークのサイトのバッジ（YouTube などの Adapter が登録したもの）。`{ name, svgIcon }` か `null`（Web ブックマークでない・どのサイトにも当たらない）。`svgIcon` は本体が無害化済みなので `v-html` で出してよい。`<media-grid>` のセルは自分で出す |
+| `api.archive.listPages(mediaId)` / `api.archive.readPage(mediaId, entryPath)` | 書庫の画像ページの一覧 / そのページの画像（data URL）。一覧は本体のビューアーと同じページ順（パスの自然順。`9` → `10` → `100`）で返るので、**Skin の側で並べ替えない**（`sort()` するとバイト順に戻る） |
+| `api.viewer.getSettings()` / `api.viewer.saveVolume(volume)` | コアのビューアー設定（音量・シークの刻み・読み方向・見開き）の取得（項目は [Skin の中で動画・画像・書庫を開く](#skin-の中で動画・画像・書庫を開く)） / 「前回の音量」（0〜1）をビューアーと共有して保存（設定そのものは変えない） |
 | `api.thumb.regenerateSingle(mediaId)` | サムネイル 1 件の再生成 |
-| `api.tags.list()` / `api.source.list()` / `api.source.folderList(libraryId?)` | タグ・ソース・フォルダの一覧。ソースの `relative_root` は、フォルダの `storagePath` のうちソースより上の部分（パンくずなどに使う）。`folderList` はソースの全ファイルを読んで作るので、ツリー全体を作るときに 1 回だけ呼ぶ |
+| `api.thumb.ensureLarge(mediaId)` | L サイズ（`?size=l`）を裏で作る。作れたら（作ってあれば）`true`（[L サイズのサムネイル](#l-サイズのサムネイル)） |
+| `api.tags.list()` | タグの一覧 |
+| `api.tags.listForMedia(mediaId)` | そのメディアに付いているタグ（`[{ tagId, name, parentTagId, path, source, color }]`。`path` は `親/子` のパス） |
+| `api.tags.add(mediaId, tagName)` / `api.tags.remove(mediaId, tagName)` | タグを付ける / 外す。`tagName` は `親/子` のパスも可。`add` は無ければ作り、祖先も付ける。出どころは利用者の操作として `user` になる。名前の誤りは本体が通知で知らせ、Promise は失敗する。`remove` に名前だけを渡して同じ名前のタグが 2 つ以上あると、`tag_name:ambiguous` で断られる（パスで指定する） |
+| `api.source.list()` / `api.source.folderList(libraryId?)` | ソース・フォルダの一覧。ソースの `relative_root` は、フォルダの `storagePath` のうちソースより上の部分（パンくずなどに使う）。`folderList` はソースの全ファイルを読んで作るので、ツリー全体を作るときに 1 回だけ呼ぶ |
 | `api.source.childFolders(libraryId, storagePath?)` | フォルダの直下のフォルダだけ（`storagePath` を省くとソースの直下）。配下の量によらず速いので、フォルダを辿る画面は移動のたびにこちらを使う |
-| `api.search.availableFilters()` / `api.search.clear()` | Extension が追加した検索トークンの一覧 / このタブの検索条件をクリア |
-| `api.search.addFilter({ label, value })` / `api.search.removeFilter(id)` | このタブの絞り込み（検索バーの pill）を足す / 外す。フォルダツリーで選んだのと同じ値（`folder:…` / `library:…`）を置けば、Skin の中の移動とフォルダツリーがそろう |
-| `api.search.setSort({ sortKey?, sortDir? })` | このタブの並び順を変える。`sortKey` は `imported_at` / `path` / `filename` / `mtime` / `size`、`sortDir` は `asc` / `desc`（`<sort-button>` と同じ） |
+| `api.search.availableFilters()` | Extension が追加した検索トークンの一覧（`[{ token, label, extensionName }]`）。`api.media.search` の `metaFilters` にそのまま使える |
+| `api.search.clear()` | このタブの検索文字列と絞り込みをすべてクリア（検索バーの × と同じ） |
+| `api.search.addFilter({ label, value })` / `api.search.removeFilter(id)` | このタブの絞り込み（検索バーの pill）を足す / 外す。`value` は検索構文の語で、同じ値があれば足さない。`id` は `skinFilters` の要素の `id`。フォルダツリーで選んだのと同じ値（`folder:…` / `library:…`）を置けば、Skin の中の移動とフォルダツリーがそろう |
+| `api.search.setSort({ sortKey?, sortDir? })` | このタブの並び順を変える。`sortKey` は `imported_at` / `path` / `filename` / `mtime` / `size` / `random:<種>`（種は整数）、`sortDir` は `asc` / `desc`（`<sort-button>` と同じ。それ以外は失敗する）。`path` / `filename` はエクスプローラーと同じ自然順 |
 | `api.storage.get(key)` / `api.storage.set(key, value)` | この Skin 専用の保存領域（文字列） |
 | `api.hooks.notifyMediaFocused(mediaId)` | 選択中のメディアが変わったことを Extension に知らせる（`media-focused` Hook） |
-| `api.events.onThumbGenerated(cb)` など | サムネイル再生成・評価の変更・閲覧の記録・コンタクトシート更新の購読 |
-| `api.events.onLibraryChanged(cb)` | ライブラリの中身が変わったことの購読。自前で取った一覧を取り直すきっかけ（[自前で取った一覧の更新](#自前で取った一覧の更新)） |
+| `api.events.*` | 本体で起きたことの購読（[イベントの購読](#イベントの購読)） |
 | `api.layout.set({ iconRail?, leftPanel?, rightPanel? })` / `api.layout.toggle(part)` | コアが Skin の外側に描くアイコンパネル・左パネル・右パネルの表示切替 |
-| `api.panel.setMedia(item \| null, { open? })` | コアの右パネルに表示するメディア。`open: false` なら自動では開かない（[右パネル](#右パネル)） |
+| `api.panel.setMedia(item \| null, { open? })` | コアの右パネルに表示するメディア（`item` は `media_id` を持つオブジェクトか ID の文字列。中身はコアが取り直す）。`null` で空にする。`open: false` なら自動では開かない（[右パネル](#右パネル)） |
 | `api.ui.showContextMenu({ mediaId, x, y })` | コアの右クリックメニューを iframe の外側に出す（[右クリックメニュー](#右クリックメニュー)） |
 | `api.ui.setItemCount(count \| null)` | ステータスバーに出す件数を決める。`null` で出さない（[ステータスバーの件数](#ステータスバーの件数)） |
 | `api.i18n.t(key, params?)` / `api.i18n.locale` | Skin 自身の翻訳と表示言語（同期。[Skin 自身の翻訳](#skin-自身の翻訳)） |
 | `api.currentTabId` | この Skin が表示されているタブの ID |
 
+### 検索の引数
+
+`api.media.search` / `api.media.searchCount` に渡すオブジェクトの項目です。
+
+| 項目 | 内容 |
+|------|------|
+| `sort` | `imported`（取り込み日時。既定）/ `view_count` / `last_viewed`（未閲覧は末尾）/ `name`（ファイル名。エクスプローラーと同じ自然順）/ `rating` / `random` |
+| `order` | `asc` / `desc`（既定 `desc`） |
+| `limit` / `offset` | 件数（既定 50・最大 500）と、何件目から取るか。500 件を超える一覧は `offset` をずらして読み足す |
+| `seed` | `sort: 'random'` のときの種（整数）。渡すと種で決まる並びになり、`offset` でページに分けても重複・抜けが出ない。渡さなければ呼ぶたびに並びが変わる |
+| `mediaType` | `image` / `video` / `archive` / `web_bookmark` / `has_video`（ローカルの動画 + 動画の長さが取れた Web ブックマーク）/ `virtual`（書庫の中のアイテム）/ `other`。配列で渡すとどれか（`image` / `video` / `archive` / `web_bookmark` の中から） |
+| `mediaTypeAnd` | `mediaType` に AND で足す種類（`virtual` など） |
+| `hasDuration` | `true` で動画の長さを持つものだけ |
+| `tags` | タグ名の配列。すべてが付いているもの |
+| `ratingMin` / `ratingMax` | 評価の範囲（未評価は 0 として比べる） |
+| `date` | 更新日時: `today` / `week` / `month` / `year` |
+| `source`（= `libraryId`） | ソースの ID |
+| `folder` | `<ソースの ID>:<パス>` ならそのフォルダの中（サブフォルダを含む。フォルダの境目で引くので、`Photos` で `Photos2` は当たらない）。パスだけなら、頭が一致するもの |
+| `metaFilters` | Extension の検索トークン（`[{ token, value }]`。`token` は `api.search.availableFilters()` の `token`） |
+| `text` | 検索バーと同じ検索構文の文字列（`filename:`・`tag:`・`-語`・OR など） |
+| `filterGroups` | 上の絞り込みの項目を持つオブジェクトの配列。どれかの組に当てはまるものを 1 回でまとめて引き、まとめて並べて `limit` で切る（棚の列に複数の条件を持たせるとき）。いちばん上に書いた絞り込みとは AND |
+
+```js
+// 「すべて見る」で 200 件ずつ読み足す
+const params = { mediaType: 'video', sort: 'random', seed: 12345 }
+const total = await api.media.searchCount(params)
+const page = await api.media.search({ ...params, limit: 200, offset: loaded.length })
+```
+
+### イベントの購読
+
+`api.events.*` は、どれも `Promise<解除の関数>` を返します。
+
+| API | いつ届くか | `cb` に渡るもの |
+|-----|-----------|----------------|
+| `onThumbGenerated(cb)` | サムネイル（手で選んだものを含む）が作り直された | `mediaId` |
+| `onMediaRatingChanged(cb)` | 評価が変わった（本体の右パネル・ビューアー・Skin のどこから変えても） | `{ mediaId, rating }`。200 件を超える一括の評価では 1 回だけ `{ mediaId: '', rating, bulk: true }` が届く（対象は届かないので、表示中のものを取り直す） |
+| `onMediaViewed(cb)` | 閲覧が記録された | `{ mediaId, viewCount, lastViewedAt }` |
+| `onContactSheetUpdate(cb)` | コンタクトシートが更新された | `{ mediaId, frames }` |
+| `onLibraryChanged(cb)` | ライブラリの中身が変わった（取り込み・監視・削除・ソースの追加と削除・書庫の展開など） | なし。[自前で取った一覧の更新](#自前で取った一覧の更新) |
+| `onMediaTagsChanged(cb)` | メディアのタグが付け外しされた | `{ mediaId, bulk? }`。`bulk` のときは `mediaId` が空なので、表示中のものを読み直す |
+| `onTagUpdated(cb)` | タグそのもの（名前・色・作成・削除）が変わった | なし |
+
+```js
+const stop = await api.events.onMediaRatingChanged(({ mediaId, rating, bulk }) => {
+  if (bulk) refreshVisible()
+  else if (detail.value?.media_id === mediaId) detail.value.rating = rating
+})
+// 要らなくなったら stop() で解除する
+```
+
 一覧に無い機能が必要な場合:
 
-- **データの書き込みが必要** → 別に Extension を作り、メニューや Hook で処理します。Skin から `media-focused` を知らせれば、Extension 側がプレビューのバッジなどを出せます。
+- **評価・タグの付け外し以外の書き込みが必要** → 別に Extension を作り、メニューや Hook で処理します。ファイルの操作（ゴミ箱・移動・名前の変更など）は `api.ui.showContextMenu` で本体の右クリックメニューに任せられます。Skin から `media-focused` を知らせれば、Extension 側がプレビューのバッジなどを出せます。
 - **読み取り・イベントの購読が足りない** → `window.__TAURI__` などに手を伸ばさず、コアへの機能追加を要望してください。
 
 ## Skin の中で動画・画像・書庫を開く
@@ -321,25 +443,35 @@ Skin に渡される `api` は、コアが決めた**固定の一覧**です。E
 
 | 種類 | 開き方 |
 |------|--------|
-| 動画 | `<video src="http://thumb.localhost/media/{mediaId}?size=full">`。Range に対応しているのでシークできます。変換済みのものがあれば自動でそちらが返ります |
-| 画像 | `<img src="http://thumb.localhost/media/{mediaId}?size=full">`（書庫の中の画像も、コアが取り出して返します） |
-| 書庫 | `api.archive.listPages(mediaId)` でページの一覧を取り、`api.archive.readPage(mediaId, entryPath)` で 1 ページずつ読みます |
+| 動画 | `<video src="http://thumb.localhost/media/{mediaId}?size=full">`。いつも元のファイルが返ります。Range に対応しているのでシークできます |
+| 画像 | `<img src="http://thumb.localhost/media/{mediaId}?size=full">`（書庫の中の画像も、コアが書庫から取り出して返します）。Range の無い画像の要求には、ファイル全体を返します。**256MB を超える画像**は元のファイルを返さず、L サイズ（長辺 1280px。無ければその場で作る）で代えます |
+| 書庫 | `api.archive.listPages(mediaId)` でページの一覧を取り、`api.archive.readPage(mediaId, entryPath)` で 1 ページずつ読みます。一覧はページ順で返るので、並べ替えずにそのまま使います |
 | Web ブックマーク | `?size=full` の対象外です。コアの「開く」（`api.media.open`）に任せます |
 
 あわせて次のことを行うと、コアのビューアーと同じ使い心地になります。
 
-- **再生できるかを確かめる**: 先に `api.media.playbackInfo(mediaId)` を見ます。`actual_format` が `mpegts` で `has_remux_cache` が `false` なら、そのままでは再生できません。ユーザーに `api.media.remux(mediaId)` での変換を案内します。変換結果はキャッシュに作られ、元のファイルは書き換えません。終わると `?size=full` が変換後の動画を返します（書庫の中の動画は変換の対象外です）
+- **再生できるかを確かめる**: 中身が MPEG-TS の動画などは、Skin の中の `<video>` では再生できません。先に `api.media.getPreviewInfo(mediaId)` を見て、`playable` が `false` なら Skin の中では開かず、デフォルトのビューアー（`api.media.open`）で開くよう案内します
 - **閲覧を記録する**: 開いたら `api.media.recordView(mediaId)` を呼びます（書庫のページ送りでは呼びません）
-- **ビューアー設定に合わせる**: 音量・シークの刻み・読み方向・見開きの初期値は `api.viewer.getSettings()` で取れます。「前回の音量を引き継ぐ」設定のときは、音量を変えたら `api.viewer.saveVolume(volume)` でビューアーと共有します
+- **ビューアー設定に合わせる**: `api.viewer.getSettings()` で、コアのビューアーと同じ設定が取れます（下の表）。「前回の音量を引き継ぐ」設定のときは、音量を変えたら `api.viewer.saveVolume(volume)` でビューアーと共有します
 - **全画面**: iframe の中の要素は Fullscreen API（`element.requestFullscreen()`）で全画面にできます。**Esc では解けない**ので、Skin が自分でキー操作を受けて `document.exitFullscreen()` を呼びます
+
+| `api.viewer.getSettings()` の項目 | 内容 |
+|------|------|
+| `volumeMode` | `'default'`（毎回既定の音量）/ `'inherit'`（前回の音量を引き継ぐ） |
+| `defaultVolume` / `lastVolume` | 既定の音量 / 前回の音量（0〜1。前回が無ければ `null`） |
+| `initialVolume` | 開いたときの音量（`inherit` なら前回、無ければ既定。コアのビューアーと同じ決まり） |
+| `volumeStep` | ホイール 1 回の音量の変化（0.01〜0.1） |
+| `seekStepSec` | シークの刻み（秒） |
+| `readingDirection` | 書庫の読み方向（`'rtl'` 右綴じ / `'ltr'` 左綴じ） |
+| `defaultSpread` | 書庫を見開きで開くか |
 
 ```js
 async function openPlayer(item) {
   if (item.media_type === 'web_bookmark') return api.media.open(item.media_id)
   if (item.media_type === 'video') {
-    const info = await api.media.playbackInfo(item.media_id)
-    if (info.actual_format === 'mpegts' && !info.has_remux_cache) {
-      needsRemux.value = true   // 「変換して再生」を案内し、押されたら api.media.remux を呼ぶ
+    const info = await api.media.getPreviewInfo(item.media_id)
+    if (!info.playable) {
+      unplayable.value = true   // 「デフォルトのビューアーで開く」を案内し、押されたら api.media.open を呼ぶ
       return
     }
   }
@@ -366,6 +498,7 @@ Skin の HTML / JS / CSS はアプリ本体とは別の環境（`sandbox` 属性
 | `localStorage` | `api.storage` |
 | layout.html の `<script>` | `setup/` か `skin/` に置く |
 | 本体のツールチップ（`data-tooltip` など） | iframe の中には本体のツールチップの層が届かない。`title` 属性か、Skin 自身の CSS で出す |
+| 表に無い本体の部品（デフォルト表示の画面の部品など） | layout.html で使えるのは [主なコンポーネント](#layout-html) の表の部品だけ。ほかの名前を書いてもエラーにはならず、中身の無い要素として出るだけなので、表示されないときは名前を確かめる |
 
 理由は [Skin はなぜこういう作りなのか](/develop/skin-design) にまとめています。
 
@@ -468,8 +601,8 @@ Skin の配色は、Skin の外側にコアが描くタブバー・アイコン�
 | Skin | 場所 | 内容 |
 |------|------|------|
 | `skin-hello` | [WhiteCanvas-samples](https://github.com/WhiteCanvas-dev/WhiteCanvas-samples/tree/main/skin-hello) | 最小構成のサンプル。`<media-provider>` を自前のグリッドで描画し、件数表示・ビューアー起動・`api.storage`・コアの右クリックメニューを使う |
-| `skin-cinema` | [WhiteCanvas-skin-cinema](https://github.com/WhiteCanvas-dev/WhiteCanvas-skin-cinema) | 動画向けの Skin。横スクロールの棚・仮想スクロール・独自の詳細モーダル。棚ごとの絞り込みを `filterGroups` でまとめて 1 回で引く・並び替え |
+| `skin-cinema` | [WhiteCanvas-skin-cinema](https://github.com/WhiteCanvas-dev/WhiteCanvas-skin-cinema) | 動画向けの Skin。横スクロールの棚・仮想スクロール・独自の詳細モーダル。棚ごとの絞り込みを `filterGroups` でまとめて 1 回で引く・並び替え・「すべて見る」を `searchCount` と `offset` で読み足す・ヒーローの L サイズを `api.thumb.ensureLarge` で作ってから出す・`<preview-clip>`（ヒーローと詳細）と `<hover-preview>`（カード）・`<RatingStars>` / `<TagBar>` |
 | `skin-archive` | [WhiteCanvas-skin-archive](https://github.com/WhiteCanvas-dev/WhiteCanvas-skin-archive) | 書庫（漫画など）と画像向けの本棚風 Skin。`api.source.childFolders` と `dir:` でフォルダの直下だけを引いて辿る・`api.search.addFilter` でフォルダツリーと同じ絞り込みにそろえる・`api.storage` に保存するお気に入り（手動の並び・まとめ）・ポインターのイベントでのドラッグ & ドロップ |
-| `skin-coverflow` | [WhiteCanvas-skin-coverflow](https://github.com/WhiteCanvas-dev/WhiteCanvas-skin-coverflow) | 3D で横に流れるカバーフロー。中央の前後だけを取得・描画する作り、Skin 自身の翻訳、コアの部品（種別・並び替え・フィルター）の見た目の上書き、Skin 独自のプレーヤーの参照実装 |
+| `skin-coverflow` | [WhiteCanvas-skin-coverflow](https://github.com/WhiteCanvas-dev/WhiteCanvas-skin-coverflow) | 3D で横に流れるカバーフロー。中央の前後だけを取得・描画する作り、Skin 自身の翻訳、コアの部品（種別・並び替え・フィルター）の見た目の上書き、Skin 独自のプレーヤーの参照実装（`getPreviewInfo` の `playable` で再生できるかを見る）。中央のアイテムの情報の板に `api.media.getExtInfo`・`api.webBookmark.getSiteBadge`・`getPreviewInfo` のコマを使う |
 
 `skin-cinema`・`skin-archive`・`skin-coverflow` はアプリに同梱されていませんが、Extension 欄の **探す** から入れられます。`skin-hello` は、サンプル集の README の手順で `.wce` を作ってインストールします。

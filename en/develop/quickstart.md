@@ -99,7 +99,7 @@ app.hooks.register('app-started', function () {
   });
 });
 
-// Runs when the menu item is chosen. With several items selected, it runs once per item
+// Runs when the menu item is chosen. With several items selected, it runs once per item (payload: { mediaId, mediaType, durationMs })
 app.hooks.register('my-first-ext:mark', function (payload) {
   app.metadata.set(payload.mediaId, MARK_KEY, 'yes');
   app.notify.post({
@@ -142,7 +142,7 @@ See [Running Locally](/en/develop/local) for more.
 ::: tip If something doesn't work
 - If a notification mentions an unknown permission name, check the spelling in `permissions`.
 - If the menu item doesn't show up, check the DevTools console for errors (DevTools is one of the [extensions for development](/en/develop/dev-extensions#devtools)). Your `console.log` output appears there too.
-- If installation fails with a search-token error, make sure your `token` doesn't clash with a reserved word (`tag`, `type`, `rating`, ...) or with another extension's token.
+- If installation fails with a search-token error, make sure your `token` doesn't clash with a reserved word (`tag`, `type`, `rating`, ...).
 :::
 
 ## 7. Make changes and reinstall
@@ -157,7 +157,7 @@ The **Dev Installer** in DevTools can reinstall straight from the source folder 
 
 ## Next steps
 
-- Handle a multi-selection in one call → `batchActionHook` on `addContextMenuItem` ([JS API](/en/reference/api#app-ui-addcontextmenuitem))
+- Handle a multi-selection in one call → `batchActionHook` on `addContextMenuItem` ([Context menu items](/en/develop/ui#context-menu))
 - Show your own section in the right panel → the `metadata-panel` hook (`app.metadata.set(..., { isHtml: true })` for small HTML; [Storing Data](/en/develop/data-storage#right-panel))
 - Add a settings screen → `settings` in the manifest ([Storing Data](/en/develop/data-storage#settings))
 - Learn more about reacting to and intercepting events → [How Hooks Work](/en/develop/hooks)

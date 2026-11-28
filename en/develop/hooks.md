@@ -56,7 +56,7 @@ A context menu item's `actionHook` and `batchActionHook` are names you pick. Whe
 | **Collecting** | Called one at a time; return values are collected (only `metadata-panel` is sent to all extensions at once) | Used by the core | `media-import-tag` (`{ tags }`), `web-bookmark:thumbnail-fallback` (`{ candidates }`), `metadata-panel` (`{ html }` / `{ fields }`) |
 | **Interceptor** | Called one at a time; stops as soon as one returns `false` | `false` stops the operation | `tag-assign-pre` (reject a tag), `viewer-open` (keep the built-in viewer closed) |
 | **Pipeline** | Called one at a time; each return value becomes the next handler's input | Becomes the next input | `tag-list-filter` (filter tag suggestions) |
-| **Targeted** | Delivered only to the extension concerned | Ignored | `settings-changed` |
+| **Targeted** | Delivered only to the extension concerned | Ignored | `settings-changed`, `ffmpeg-job-progress` / `ffmpeg-job-done` (to the extension that called `app.ffmpeg.start`), a notification button's hook (`action.hook` of `app.notify.post`) |
 
 The [Hooks reference](/en/reference/hooks) lists which kind each hook is and what it can return.
 
@@ -80,13 +80,16 @@ The core waits a fixed amount of time, set per hook, for each handler to finish.
 | `metadata-panel` | 3 seconds in total (one wait for everyone's answers, not per extension) |
 | `app-started`, `app-quit`, `settings-changed`, `locale-changed`, `tag-assign-pre`, `tag-list-filter`, `viewer-open` | 5 seconds |
 | Hooks fired by UI actions (`selection-changed`, `media-focused`, `panel-action`, `preview-action`, `modal-action`, ...) | 10 seconds |
-| Media hooks such as `media-indexed` and `media-import-tag` | 30–60 seconds |
+| `ffmpeg-job-progress`, `ffmpeg-job-done` | 10 seconds |
+| Media hooks such as `media-indexed`, `media-import-tag`, and `contact-sheet:generated` | 30–60 seconds |
 | Context menu `actionHook`s | 60 seconds |
+| `contact-sheet:generate` | 120 seconds |
+| `sprite-video:generate` | Cut off if no progress (`sprite-video:progress`) arrives for 120 seconds |
 | `thumb-generated` | 300 seconds |
 
 - A timeout doesn't abort the handler itself. Your extension's next hook still waits until it finishes.
 - An interceptor that times out counts as "pass" (nothing is blocked).
-- Split long work into smaller handlers, or hand it to the [Native Runtime](/en/develop/runtimes).
+- Split long work into smaller handlers, or hand it to the [Native Runtime](/en/develop/runtimes). Run long ffmpeg conversions in the background with `app.ffmpeg.start` ([Processing Video and Images](/en/develop/media-processing#ffmpeg-start)), and to run only heavy hooks on a separate thread, use the manifest's `workerHooks` ([Worker thread](/en/develop/runtimes#worker-hooks)).
 
 ## Changing behavior with return values
 
@@ -112,6 +115,8 @@ var ids = p.mediaIds || [p.mediaId];
 ```
 
 Returning `false` from `tag-assign-pre` skips that tag for every item in the batch; you cannot reject individual items.
+
+`media-deleted` always arrives with `mediaIds` (50 at a time in bulk operations). `media-moved` isn't batched; it arrives once per item with `mediaId`.
 
 A context menu item with a `batchActionHook` is called once with `{ mediaIds }`. Without one, `actionHook` is called once per item (the core runs them in the background, shows progress, and lets the user stop partway). Add a `batchActionHook` to any item that may be used on thousands of items.
 :::
@@ -161,6 +166,88 @@ app.hooks.register('tag-list-filter', function (p) {
 });
 ```
 
+## Notes per hook {#hook-notes}
+
+Every payload field is in the [Hooks reference](/en/reference/hooks). This section collects only the points that are easy to get wrong.
+
+### `media-indexed` {#media-indexed}
+
+Arrives when media is registered (by a scan, folder watching, or virtual expansion) and when it is reread, for example through "Refresh Metadata" in the right-click menu. The payload is `{ mediaId, mediaType, isVirtual?, pngChunks? }`.
+
+- **Files inside an archive (virtual children)** arrive with `isVirtual: true`, and their PNG text is in `pngChunks`. Use that first, since it saves reopening the archive. Read the content with `app.archive.readEntry(mediaId)` only when it isn't enough.
+- **If you need an image's actual size, read it yourself with `app.image.readExif(mediaId)`.** `media-indexed` for the same item reaches extensions at the same time, so `app.media.get(mediaId).width`, which another extension (`meta-image`) saves, may not be filled in yet. For virtual children the core saves it before firing, so `app.media.get` is fine.
+- During a scan, `media-indexed` for several media items arrives in parallel. Handlers within one extension run one at a time, but the order in which items arrive isn't defined.
+- When a file of an expanded archive is rewritten, the hook arrives for the archive itself with `mediaType: 'archive'`. Web bookmarks receive it with `mediaType: 'web_bookmark'` only on "Refresh Metadata" in the right-click menu ([Refreshing the information](/en/develop/web-sites#refresh)).
+
+```js
+// manifest: "permissions": ["media:read"]
+app.hooks.register('media-indexed', function (p) {
+  if (p.mediaType !== 'image') return;
+  var text = p.isVirtual
+    ? (p.pngChunks && p.pngChunks['parameters'])        // Inside an archive: use the value passed in
+    : app.aiMeta.readChunk(p.mediaId, 'parameters');    // A normal file: read the PNG text
+  if (!text) return;
+  // Parse and save it here
+});
+```
+
+### `media-updated` / `media-moved` / `media-deleted` {#media-lifecycle}
+
+| Hook | Payload | When it arrives |
+|------|---------|-----------------|
+| `media-updated` | `{ mediaId, changed, ...new values }` (`mediaIds` for a bulk rating) | Rating (`changed: ['rating']`, `rating`), memo (`changed: ['memo']`), view history (`changed: ['view_count', 'last_viewed_at']`, `viewCount`, `lastViewedAt`) |
+| `media-moved` | `{ mediaId, oldPath, newPath }` | After a file is moved or renamed. Also when `app.media.replaceFile` changes the extension |
+| `media-deleted` | `{ mediaIds, permanent }` | After deletion (`permanent: false` when moved to the trash) |
+
+When a media item's record is deleted, the core deletes that item's cache (including files in the [cache folder](/en/develop/data-storage#cache-dir)). You don't need to delete your own cache on `media-deleted`.
+
+### `library-changed` {#library-changed}
+
+Arrives when a source is added or removed, when a scan finishes, and on changes seen by folder watching (one call per second's worth of changes). Use it as the cue to reload lists and trees. The payload's `reason` is set only in these cases.
+
+| `reason` | When it arrives | What to do |
+|----------|-----------------|------------|
+| `"sources-reordered"` | The sources were reordered in Settings → Sources | Nothing inside changed, so reload just `app.source.list()` and reorder (don't reload heavy folder lists) |
+| `"media-replaced"` | A file was swapped with `app.media.replaceFile` | Same as any other change |
+| (none) | Anything else | Reload |
+
+### UI actions (`panel-action` / `modal-action` / `preview-action`) {#ui-action-hooks}
+
+Actions in HTML an extension provided arrive through a fixed hook per placement. Each is delivered to every subscribed extension, so **check at the top of the handler that it's yours**.
+
+| Hook | Where the HTML is | Payload | How to check it's yours |
+|------|-------------------|---------|-------------------------|
+| `panel-action` | Side panel | `{ panelId, extensionId, action, nodeId, hasChildren, filterValue, label, dataset, inputs }` | `panelId` |
+| `modal-action` | Modal | `{ extensionId, action, nodeId, inputs }` | `extensionId` |
+| `preview-action` | Your section in the right panel or the viewer's detail panel, preview badges | `{ extensionId, mediaId, action, nodeId, hasChildren, filterValue, label }` | `extensionId` |
+
+- `inputs` holds the current values of form controls that have a `name` (checkboxes are booleans). `dataset` holds every `data-*` of the clicked element (`data-library-id` → `libraryId`).
+- When an attribute is missing, `nodeId` / `filterValue` / `label` are empty strings in `panel-action` and `null` in `preview-action`.
+- `preview-action`'s `mediaId` is the media whose section was clicked. When your handler finishes, the app reloads the right panel, so values you `app.metadata.set` inside it show up right away.
+
+For how to write the HTML, see [HTML rules for side panels and modals](/en/develop/ui#ext-html).
+
+### `viewer-open` {#viewer-open}
+
+An interceptor hook that arrives with `{ mediaId, itemIds, currentIndex }` just before the built-in viewer opens. **Return `false` and the built-in viewer doesn't open** (your extension takes over the display). Anything other than `false` (including objects such as `{ blocked: true }`) lets it through.
+
+If all you want is to take over videos in formats that can't be played, don't intercept `viewer-open`; use the player contract, which draws only the video inside the viewer ([Building Providers](/en/develop/providers#player)).
+
+### `ffmpeg-job-progress` / `ffmpeg-job-done` {#ffmpeg-job}
+
+Progress and completion of ffmpeg runs started in the background with `app.ffmpeg.start`. They arrive **only for the extension that started them** (list them in the manifest's `hooks`).
+
+| Hook | Payload |
+|------|---------|
+| `ffmpeg-job-progress` | `{ jobId, outTimeMs, progressPct, speed, meta }`. At most once per second. `progressPct` is 0–1 only when you passed `durationMs` to `start` (otherwise `null`) |
+| `ffmpeg-job-done` | `{ jobId, ok, canceled, exitCode, error, meta }`. `error` is the tail of standard error (`"canceled"` when stopped). Arrives after any progress |
+
+For how to use them, see [Processing Video and Images](/en/develop/media-processing#ffmpeg-start).
+
+### Generation queue hooks {#queue-hooks}
+
+`sprite-video:generate` / `contact-sheet:generate` are collecting hooks through which the core's generation queues ask "make this one item"; the official `sprite-video` / `video-contact-sheet` handle them. When the contact sheet queue finishes an item, the notification hook `contact-sheet:generated` (`{ mediaId }`) arrives. The rules for return values are in [Building Providers](/en/develop/providers#queues).
+
 ## General rules
 
 | Rule | Details |
@@ -169,10 +256,13 @@ app.hooks.register('tag-list-filter', function (p) {
 | Payload keys are camelCase | `mediaId`, `mediaIds`, `libraryId`, ... |
 | Handle exceptions in the handler | Uncaught exceptions are logged to the DevTools console and only that handler is skipped. Three within 30 seconds disable the extension automatically |
 | Extensions can't fire hooks | Only the core fires hooks. To connect extensions, use `provides` and `app.ext.call` |
+| Handlers within one extension run in order on one thread | Other hooks wait while a heavy one runs. To split them, use the manifest's `workerHooks` ([Worker thread](/en/develop/runtimes#worker-hooks)) |
 | Hooks marked "not fired" are never called | Some hook names are reserved but not currently fired by the core. Check the [Hooks reference](/en/reference/hooks) |
 
 ## Related pages
 
 - [Hooks reference](/en/reference/hooks): payloads and return values for every hook
 - [Calling Other Extensions](/en/develop/extension-calls): calling another extension's functionality directly instead of through hooks
+- [Building Providers](/en/develop/providers): extensions that take on a feature in a fixed shape, such as generation queues and players
+- [Adding to the UI](/en/develop/ui): writing the HTML whose actions arrive as `panel-action` / `modal-action` / `preview-action`
 - [JS API](/en/reference/api#app-hooks-register): `app.hooks.register`

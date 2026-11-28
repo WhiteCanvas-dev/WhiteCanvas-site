@@ -159,6 +159,8 @@ try {
 - 検索で絞り込みたい値には、`searchFilters` に `token` を宣言します。ほかの Extension がすでに使っている `token`（例: youtube.adapter の `author:`）を宣言すると、検索はどちらの値でも引けます。投稿者のように意味が同じ値なら、同じ `token` にそろえるとユーザーは 1 つの書き方で探せます。
 - 動画の Skin などが使う `type:has_video` の絞り込みには、動画の長さが取れた Web ブックマークだけが入ります。長さが分かるなら `app.media.setDuration(mediaId, 秒数)`（権限 `media:write`）で書きます。
 - 全文検索に載せたいテキストは `app.extSearchText.add(mediaId, text)`（権限 `search:write`）で登録します。
+- 再生数のような数は、数字のまま書きます。「4.5億 回」のような見せ方は、`metadataLabels` の `format` と `value` で付けます（[右パネルに表示する](/develop/data-storage#right-panel)）。
+- 登録したバッジは、Skin からも `api.webBookmark.getSiteBadge(mediaId)` で読めます（`<media-grid>` のセルには自動で出ます）。
 
 ## 情報を取り直す {#refresh}
 
@@ -225,7 +227,7 @@ app.hooks.register('web-bookmark:thumbnail-fallback', function (payload) {
 
 ## 注意
 
-- **値が付くのは、入れたあとで登録したブックマークだけです。** Extension から既存のブックマークの URL を読む API が無いため、入れる前に登録したブックマークには `site` などの値を後から書けません。バッジは URL を見て出すので、既存のブックマークにも出ます。
+- **値が自動で付くのは、入れたあとで登録したブックマークだけです。** 入れる前に登録したブックマークには、`web-bookmark:registered` が届きません。[情報を取り直す](#refresh) の形（`media-indexed` も受ける）にしておくと、利用者が右クリックの「メタデータを再取得」を選んだときに `site` などの値が付きます。バッジは URL を見て出すので、既存のブックマークにも出ます。
 - アンインストールすると、その Extension が書いたメタデータ（`site` を含む）はすべて消えます。
 
 ## 公式のアダプター

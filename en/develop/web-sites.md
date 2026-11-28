@@ -159,6 +159,8 @@ try {
 - To filter by a value, declare a `token` for it in `searchFilters`. If you declare a `token` another extension already uses (for example, youtube.adapter's `author:`), search matches values from both. For values that mean the same thing, such as the uploader, sharing the `token` lets users search all sites with one syntax.
 - The `type:has_video` filter (used by video skins and others) only includes web bookmarks whose video length is known. If you know the length, write it with `app.media.setDuration(mediaId, seconds)` (permission `media:write`).
 - Register text for full-text search with `app.extSearchText.add(mediaId, text)` (permission `search:write`).
+- Write numbers such as view counts as plain numbers. Give them a look such as "450M views" with `format` and `value` in `metadataLabels` ([Showing it in the right panel](/en/develop/data-storage#right-panel)).
+- Skins can also read the badge you registered with `api.webBookmark.getSiteBadge(mediaId)` (it appears automatically on `<media-grid>` cells).
 
 ## Refreshing the information {#refresh}
 
@@ -225,7 +227,7 @@ app.hooks.register('web-bookmark:thumbnail-fallback', function (payload) {
 
 ## Things to know
 
-- **Only bookmarks registered after installation get values.** There is no API for extensions to read the URLs of existing bookmarks, so you can't add `site` or other values to bookmarks registered before your adapter was installed. The badge is chosen from the URL, so existing bookmarks do show it.
+- **Only bookmarks registered after installation get values automatically.** Bookmarks registered before your adapter was installed never receive `web-bookmark:registered`. If you follow the shape in [Refreshing the information](#refresh) (also handling `media-indexed`), `site` and other values are added when the user chooses "Refresh Metadata" in the right-click menu. The badge is chosen from the URL, so existing bookmarks do show it.
 - Uninstalling the extension deletes all the metadata it wrote, including `site`.
 
 ## The official adapters
