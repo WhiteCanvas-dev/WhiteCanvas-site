@@ -2,6 +2,7 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { createMarkdownRenderer, defineConfig, disposeMdItInstance, type DefaultTheme } from 'vitepress'
+import llmstxt from 'vitepress-plugin-llms'
 
 const SRC_DIR = fileURLToPath(new URL('../', import.meta.url))
 
@@ -63,6 +64,8 @@ async function withHeadingLookup<T>(build: (lookup: HeadingLookup) => T): Promis
       if (!existsSync(file)) return undefined
       // frontmatter は VitePress が本文から外してから解析するので、ここでも外す（残すと `---` が見出し扱いになる）
       const src = readFileSync(file, 'utf8').replace(/^---\r?\n[\s\S]*?\r?\n---\r?\n/, '')
+        // AI だけに見せる文（<llm-only>。vitepress-plugin-llms）の中の見出しは、画面に無いのでサイドバーに出さない
+        .replace(/<llm-only>[\s\S]*?<\/llm-only>/g, '')
       const tokens = md.parse(src, { path: file, relativePath })
       const items: DefaultTheme.SidebarItem[] = []
       tokens.forEach((token, i) => {
@@ -89,8 +92,16 @@ async function withHeadingLookup<T>(build: (lookup: HeadingLookup) => T): Promis
 // ja と en でページ構成を揃えるため、サイドバーは「パスの接頭辞 + 各言語の見出し」から組み立てる
 interface SidebarLabels {
   guide: string
+  usage: string
+  extensionsAndTerms: string
   whatIs: string
-  features: string
+  library: string
+  browsing: string
+  thumbnails: string
+  viewer: string
+  files: string
+  moreFeatures: string
+  skinApi: string
   screens: string
   glossary: string
   bundled: string
@@ -132,7 +143,23 @@ function sidebar(prefix: string, l: SidebarLabels, headings: HeadingLookup): Def
       items: [
         page(l.whatIs, `${prefix}/guide/what-is-whitecanvas`),
         page(l.screens, `${prefix}/guide/screens`),
-        page(l.features, `${prefix}/guide/features`),
+      ],
+    },
+    {
+      // 使い方を話題ごとに分けたページ（機能の一覧はサイドバーのこの欄が兼ねる）
+      text: l.usage,
+      items: [
+        page(l.library, `${prefix}/guide/library`),
+        page(l.browsing, `${prefix}/guide/browsing`),
+        page(l.thumbnails, `${prefix}/guide/thumbnails`),
+        page(l.viewer, `${prefix}/guide/viewer`),
+        page(l.files, `${prefix}/guide/files`),
+        page(l.moreFeatures, `${prefix}/guide/more-features`),
+      ],
+    },
+    {
+      text: l.extensionsAndTerms,
+      items: [
         page(l.extensions, `${prefix}/guide/extensions`),
         page(l.remoteViewer, `${prefix}/guide/remote-viewer`),
         page(l.glossary, `${prefix}/guide/glossary`),
@@ -157,6 +184,7 @@ function sidebar(prefix: string, l: SidebarLabels, headings: HeadingLookup): Def
         page(l.webSites, `${prefix}/develop/web-sites`),
         page(l.i18n, `${prefix}/develop/i18n`),
         page(l.skins, `${prefix}/develop/skins`),
+        page(l.skinApi, `${prefix}/develop/skin-api`),
         page(l.skinDesign, `${prefix}/develop/skin-design`),
         page(l.local, `${prefix}/develop/local`),
         page(l.distribute, `${prefix}/develop/distribute`),
@@ -173,20 +201,32 @@ function sidebar(prefix: string, l: SidebarLabels, headings: HeadingLookup): Def
       ],
     },
   ]
-  // トップとダウンロード以外のページでは、どこから読んでも全体が見渡せるよう同じサイドバーを出す
+  // ガイド・開発・リファレンスで別のサイドバーにする。どのページにも全ページの目次が入ると、
+  // AI に読ませたときに毎回その分を読むことになる（1 ページあたり約 3,000 文字）。行き来は上のメニューと本文のリンクで
+  const guide = items.filter((g) => g.text === l.guide || g.text === l.usage || g.text === l.extensionsAndTerms)
+  const develop = items.filter((g) => g.text === l.develop)
+  const reference = items.filter((g) => g.text === l.reference)
   return {
-    [`${prefix}/guide/`]: items,
-    [`${prefix}/develop/`]: items,
-    [`${prefix}/reference/`]: items,
-    [`${prefix}/bundled-extensions`]: items,
-    [`${prefix}/official-extensions`]: items,
+    [`${prefix}/guide/`]: guide,
+    [`${prefix}/bundled-extensions`]: guide,
+    [`${prefix}/official-extensions`]: guide,
+    [`${prefix}/develop/`]: develop,
+    [`${prefix}/reference/`]: reference,
   }
 }
 
 const jaLabels: SidebarLabels = {
   guide: 'はじめに',
+  usage: '使い方',
+  extensionsAndTerms: 'Extension・用語',
   whatIs: 'WhiteCanvas とは',
-  features: 'できること',
+  library: 'ライブラリとソース',
+  browsing: '一覧・検索・タグ',
+  thumbnails: 'サムネイルとプレビュー',
+  viewer: 'ビューアー',
+  files: 'ファイルとデータの管理',
+  moreFeatures: 'そのほかの機能',
+  skinApi: 'Skin の API と CSS',
   screens: '各画面の説明',
   glossary: '用語集',
   bundled: '同梱 Extension',
@@ -221,8 +261,16 @@ const jaLabels: SidebarLabels = {
 
 const enLabels: SidebarLabels = {
   guide: 'Introduction',
+  usage: 'Using WhiteCanvas',
+  extensionsAndTerms: 'Extensions and terms',
   whatIs: 'What is WhiteCanvas?',
-  features: 'Features',
+  library: 'Library and sources',
+  browsing: 'Browsing, search and tags',
+  thumbnails: 'Thumbnails and previews',
+  viewer: 'Viewer',
+  files: 'Files and data',
+  moreFeatures: 'Other features',
+  skinApi: 'Skin API and CSS',
   screens: 'Screen Guide',
   glossary: 'Glossary',
   bundled: 'Bundled Extensions',
@@ -268,6 +316,22 @@ export default async () => {
     // 書き方メモ（changelog/README.md など）はページにしない
     srcExclude: ['**/README.md', ...draftChangelogFiles()],
     markdown: MARKDOWN_OPTIONS,
+
+    // AI に読ませる人向けに、各ページの .md を出す。日本語のページだけで作る（英語も入れると同じ内容が 2 回入り、読む量が倍になる）。
+    // まとめたファイル（llms.txt・llms-guide.txt・llms-develop.txt・llms-full.txt）は、使う人と作る人で欲しいものが違うので、
+    // 分けて scripts/build-llms.mjs が書く（プラグインは 1 つにまとめることしかできず、並びも名前順なので、ここでは止める）。
+    // JS API・Hook の一覧は画面では部品で出しているので、AI 向けの文を <llm-only> に書き込んで渡す（scripts/gen-llm-catalog.mjs）
+    vite: {
+      plugins: [
+        llmstxt({
+          title: 'WhiteCanvas',
+          description: 'AI 生成画像・動画のための統合メディア管理アプリ WhiteCanvas の使い方（ガイド）と、Extension・Skin の作り方（開発・リファレンス）',
+          ignoreFiles: ['en/**', 'changelog/**', 'terms.md'],
+          generateLLMsTxt: false,
+          generateLLMsFullTxt: false,
+        }),
+      ],
+    },
 
     head: [
       // タブのアイコンは簡略版（月だけ）。SVG に対応したブラウザは SVG を、それ以外は ICO（16〜48px）を使う

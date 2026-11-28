@@ -91,6 +91,6 @@ Skin がコアに届く経路は、iframe の中のランタイムが `postMessa
 
 ## 困ったとき
 
-- **読み取りやイベントの購読が足りない** → `api` はコア側のコード変更でしか増やせません。何が必要かを添えて要望してください（[Skin で使える `api`](/develop/skins#skin-で使える-api)）
-- **評価・タグ以外の書き込みや、重い処理が必要** → 別に Extension を作り、Skin からは `api.hooks.notifyMediaFocused` で知らせます。Extension が保存した値は、`api.media.getExtInfo` で読めます（[Skin で使える `api`](/develop/skins#skin-で使える-api)）
+- **読み取りやイベントの購読が足りない** → `api` はコア側のコード変更でしか増やせません。何が必要かを添えて要望してください（[Skin で使える `api`](./skin-api#skin-で使える-api)）
+- **評価・タグ以外の書き込みや、重い処理が必要** → 別に Extension を作り、Skin からは `api.hooks.notifyMediaFocused` で知らせます。Extension が保存した値は、`api.media.getExtInfo` で読めます（[Skin で使える `api`](./skin-api#skin-で使える-api)）
 - **動かない書き方がある** → インストール時の警告（動かない書き方の検出）と、[Skin でできないこと](/develop/skins#skin-でできないこと) を確認してください

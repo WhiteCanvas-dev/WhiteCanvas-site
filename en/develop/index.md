@@ -40,7 +40,7 @@ For details on individual APIs and hooks, see the [JS API](/en/reference/api) an
 
 Core extensions are built exactly like regular ones; there is no special flag in their manifest. The app keeps its own list of which extensions count as core. See [Bundled Extensions](/en/bundled-extensions) for everything that ships with the app.
 
-Skins and extensions are told apart by the manifest's `type` field: `"skin"` means a skin, anything else is an extension. Skins are a layer for the look; the only library content they can change is ratings and adding or removing tags ([The `api` available to skins](/en/develop/skins#the-api-available-to-skins)).
+Skins and extensions are told apart by the manifest's `type` field: `"skin"` means a skin, anything else is an extension. Skins are a layer for the look; the only library content they can change is ratings and adding or removing tags ([The `api` available to skins](/en/develop/skin-api#the-api-available-to-skins)).
 
 ## `.wce` files
 
@@ -172,6 +172,17 @@ You can read the source of working extensions here.
 | [Supporting a Website](/en/develop/web-sites) | Site adapters that add a badge, `site:`, and extra information |
 | [Localization](/en/develop/i18n) | Translation files and `app.i18n` |
 | [Building Skins](/en/develop/skins) | Skins that change the look |
+| [Skin API and CSS](/en/develop/skin-api) | The `api` available to skins, and changing colors and core components with CSS |
 | [Why Skins Are Built This Way](/en/develop/skin-design) | Why skins run in an iframe and reach the core only through `api` |
 | [Running Locally](/en/develop/local) | Installing, reinstalling, and building `.wce` files |
 | [Distributing](/en/develop/distribute) | Listing in the index so your extension appears in the app's Browse (recommended), and sharing by hand |
+
+## Reading with AI {#for-ai}
+
+To ask an AI (ChatGPT, Claude and so on) about building extensions and skins, give it these files instead of the pages. They leave out menus and other clutter. **They are generated from the Japanese pages** (the AI can answer in English).
+
+- <a href="/WhiteCanvas-site/llms-develop.txt">llms-develop.txt</a>: development and the reference (building extensions and skins, about 300K characters)
+- <a href="/WhiteCanvas-site/llms-guide.txt">llms-guide.txt</a>: the guide only (how to use the app, about 80K characters). Enough if you just use it
+- <a href="/WhiteCanvas-site/llms-full.txt">llms-full.txt</a>: every page (about 390K characters)
+- <a href="/WhiteCanvas-site/llms.txt">llms.txt</a>: the files above and the list of pages, for letting the AI pick only the pages it needs
+- Change `.html` to `.md` in a page's URL to read just that page as Markdown (for example <a href="/WhiteCanvas-site/develop/hooks.md">develop/hooks.md</a>)

@@ -80,7 +80,7 @@ Browse from a source through its folders, and see what's in the current folder i
 | **Videos** | Folders and videos as 16:9 thumbnails, like a video site |
 | **Bookshelf** | Folders, archives and images, like a bookshelf |
 
-- The search box uses the same [search syntax](./features#search-syntax) as the app. Inside a folder it searches that folder; in the list of sources it searches the whole library.
+- The search box uses the same [search syntax](./browsing#search-syntax) as the app. Inside a folder it searches that folder; in the list of sources it searches the whole library.
 - You can sort too.
 
 ## Videos {#video}
@@ -151,4 +151,4 @@ Open Remote Viewer in Safari and choose "Add to Home Screen" from the share butt
 
 - [Official Extensions](/en/official-extensions) — official extensions that aren't bundled
 - [Installing Extensions](./extensions) — installing, updating and managing
-- [Videos that can't be played](./features#unplayable-videos) — video formats the app can't play by itself
+- [Videos that can't be played](./viewer#unplayable-videos) — video formats the app can't play by itself

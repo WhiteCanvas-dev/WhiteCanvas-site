@@ -40,7 +40,7 @@ WhiteCanvas は「コアは小さく、機能は Extension で足す」という
 
 コア Extension も仕組みは普通の Extension と同じで、manifest に特別なフラグはありません。どれがコアかはアプリ側の一覧で決まります。アプリに同梱されている Extension の一覧は [同梱 Extension](/bundled-extensions) を参照してください。
 
-Skin と Extension は manifest の `type` で区別します（`"skin"` なら Skin、それ以外は Extension）。Skin は見た目のための層で、ライブラリの中身のうち書き換えられるのは、評価とタグの付け外しだけです（[Skin で使える `api`](/develop/skins#skin-で使える-api)）。
+Skin と Extension は manifest の `type` で区別します（`"skin"` なら Skin、それ以外は Extension）。Skin は見た目のための層で、ライブラリの中身のうち書き換えられるのは、評価とタグの付け外しだけです（[Skin で使える `api`](/develop/skin-api#skin-で使える-api)）。
 
 ## `.wce` ファイル
 
@@ -172,6 +172,17 @@ try {
 | [Web サイトに対応する](/develop/web-sites) | サイトのアダプターでバッジ・`site:`・追加の情報を付ける |
 | [多言語対応](/develop/i18n) | 翻訳ファイルと `app.i18n` |
 | [Skin の作り方](/develop/skins) | 見た目を変える Skin |
+| [Skin の API と CSS](/develop/skin-api) | Skin から使える `api` と、色・部品の見た目を CSS で変える方法 |
 | [Skin はなぜこういう作りなのか](/develop/skin-design) | Skin が iframe の中で動き、`api` だけでコアに触れる理由 |
 | [手元で動かす](/develop/local) | 入れ方・入れ直し方・`.wce` の作り方 |
 | [配布する](/develop/distribute) | 一覧に載せてアプリの「探す」に出す方法（推奨）と、手で配る方法 |
+
+## AI に読ませる {#for-ai}
+
+Extension・Skin の作り方を AI（ChatGPT・Claude など）に聞くときは、ページの代わりに次のファイルを渡すと、余計なもの（メニューなど）が入らず読みやすくなります。
+
+- <a href="/WhiteCanvas-site/llms-develop.txt">llms-develop.txt</a>：開発とリファレンス（Extension・Skin の作り方。約 30 万文字）
+- <a href="/WhiteCanvas-site/llms-guide.txt">llms-guide.txt</a>：ガイド（使い方）だけ（約 8 万文字）。使うだけならこれ
+- <a href="/WhiteCanvas-site/llms-full.txt">llms-full.txt</a>：すべてのページ（約 39 万文字）
+- <a href="/WhiteCanvas-site/llms.txt">llms.txt</a>：上のファイルとページの一覧。AI に必要なページだけを選んで読ませるとき
+- 各ページの URL の `.html` を `.md` に変えると、そのページだけを Markdown で読めます（例: <a href="/WhiteCanvas-site/develop/hooks.md">develop/hooks.md</a>）

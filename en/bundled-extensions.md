@@ -69,7 +69,7 @@ See [Choosing a runtime](/en/develop/runtimes) for details.
 
 `thumb-image` · JS · [Source](https://github.com/WhiteCanvas-dev/WhiteCanvas-extensions/tree/main/core/thumb-image)
 
-The entry point for thumbnail generation. It queues media that need thumbnails, and the app generates them in parallel in the background. If disabled, no thumbnails are created for new media. The size and quality of thumbnails are set in Settings → Thumbnails & previews, and the load while creating them in Settings → Performance ([Thumbnails](/en/guide/features#thumbnails)).
+The entry point for thumbnail generation. It queues media that need thumbnails, and the app generates them in parallel in the background. If disabled, no thumbnails are created for new media. The size and quality of thumbnails are set in Settings → Thumbnails & previews, and the load while creating them in Settings → Performance ([Thumbnails](/en/guide/thumbnails#thumbnails)).
 
 ### Meta Image {#meta-image}
 
@@ -89,7 +89,7 @@ Reads video duration, resolution, codec, frame rate, bitrate and more, and creat
 
 Generates a "contact sheet" — a grid of frames — for each video and shows it in the right panel. Click a frame to loop 5 seconds from that point, muted, in the preview area; double-click it to play from there in the viewer. Automatic generation on import can be turned on or off with "Auto-generate contact sheets" under Settings → Thumbnails & previews (off by default), and you can create one at any time with "Regenerate Contact Sheet" in the context menu. Items with a generated sheet show a badge (its position is configurable).
 
-- By default, frames are taken at even intervals across the video. In the viewer's [pick mode](/en/guide/features#frame-picker) you can choose the positions of 1–12 frames yourself. The positions you pick are kept when the sheet is regenerated.
+- By default, frames are taken at even intervals across the video. In the viewer's [pick mode](/en/guide/viewer#frame-picker) you can choose the positions of 1–12 frames yourself. The positions you pick are kept when the sheet is regenerated.
 - This contact sheet is also used by hover previews in the list when set to "Cycle contact sheet" (Settings → Display), and by the Cinema and CoverFlow skins.
 
 ### Sprite Video {#sprite-video}

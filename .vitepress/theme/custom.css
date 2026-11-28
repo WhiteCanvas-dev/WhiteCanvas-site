@@ -116,21 +116,23 @@ html:not(.dark) .vp-code {
 
 /*
  * サイドバーのページ内見出しは、いま読んでいる位置の項目に色を付ける（sidebarScrollSpy.ts が data 属性を付ける）。
- * VitePress 標準の is-active は URL の # で決まり、スクロールしても残り続けるので、見出し項目では打ち消す
+ * VitePress 標準の is-active は URL の # で決まり、スクロールしても残り続けるので、見出し項目では打ち消す。
+ * VitePress のルールは scoped（[data-v-…]）で詳細度が 1 つ高いので、.VPSidebar を前に付けて上回る
+ * （付けないと、サイドバーの見出しを押したあと、その項目に印が残り続ける）
  */
-.VPSidebarItem.level-2.is-active > .item .link > .text {
+.VPSidebar .VPSidebarItem.level-2.is-active:not([data-scroll-active]) > .item .link > .text {
   color: var(--vp-c-text-2);
 }
 
-.VPSidebarItem.level-2.is-active > .item > .indicator {
+.VPSidebar .VPSidebarItem.level-2.is-active:not([data-scroll-active]) > .item > .indicator {
   background-color: transparent;
 }
 
-.VPSidebarItem.level-2[data-scroll-active] > .item .link > .text {
+.VPSidebar .VPSidebarItem.level-2[data-scroll-active] > .item .link > .text {
   color: var(--vp-c-brand-1);
 }
 
-.VPSidebarItem.level-2[data-scroll-active] > .item > .indicator {
+.VPSidebar .VPSidebarItem.level-2[data-scroll-active] > .item > .indicator {
   background-color: var(--vp-c-brand-1);
 }
 

@@ -4,11 +4,16 @@ WhiteCanvas は、パソコンや NAS に置いてある画像・動画・書庫
 
 ## 何のためのアプリか
 
-- **WhiteBrowser の後継**：動画管理アプリ WhiteBrowser の考え方（軽い・拡張できる・ローカル中心）を、現代の技術で作り直したアプリです。動画のコンタクトシートやシークバーのプレビューなど、動画コレクション向けの機能も揃えています。
+写真やイラスト、動画、漫画の書庫など、集めるものの種類ごとに優れた管理アプリはありますが、別々のアプリを使い分けることになり、まとめて扱えるものは見当たりませんでした。WhiteCanvas は、手元の画像・動画・書庫を 1 つのライブラリにまとめ、同じ方法で探して、整理して、開けるようにするためのアプリです。
+
+- **画像・動画・書庫をひとつに**：画像・動画・書庫（ZIP・RAR・7Z）・Web ブックマーク（YouTube など）を同じグリッドで扱えます。
+- **動画の機能も揃える**：動画のコンタクトシートやシークバーのプレビューなど、動画のコレクションを見渡すための機能も揃えています。
 - **AI 生成画像に強い**：Stable Diffusion WebUI（A1111）や ComfyUI が PNG に書き込むプロンプト・モデル・生成パラメータを読み取り、`prompt:` や `model:` で検索できます。AI によるタグ提案（Danbooru 形式）にも対応しています。
 - **数十万件・NAS 対応**：数十万件のライブラリでも重くならないように、SQLite のインデックスと全文検索、仮想スクロール、バックグラウンドでのサムネイル生成を組み合わせています。NAS 上のフォルダもソースとして登録できます。
-- **画像・動画・書庫をひとつに**：画像・動画・書庫（ZIP・RAR・7Z）・Web ブックマーク（YouTube など）を同じグリッドで扱えます。
-- **スマホやほかの PC からも**：Extension の Remote Viewer を入れると、同じネットワークの中のスマホ・タブレット・別の PC のブラウザから、ライブラリを見られます（[Remote Viewer](/guide/remote-viewer)）。
+- **欲しい機能は Extension で足せる**：アプリ本体は小さく保ち、足りない機能は Extension で追加します。[公式の一覧](/official-extensions)から入れられるほか、[自分で作る](/develop/)こともできます。たとえば次のような Extension があります。
+  - [Remote Viewer](/guide/remote-viewer)：同じネットワークの中のスマホ・タブレット・別の PC のブラウザから、ライブラリを見る
+  - [Video Converter](/official-extensions#video-convert)：アプリで再生できない形式の動画を、再生できる形式に変換する
+  - [Duplicate Finder](/official-extensions#dup-finder)：同じ中身のファイルを探して、まとめて片付ける
 
 ::: info 対応 OS
 現在の配布対象は Windows（x64）です。
@@ -71,10 +76,20 @@ Extension が Native を含むかは、[同梱 Extension](/bundled-extensions) �
 
 ## 次に読む
 
-- [できること](/guide/features) — 機能の一覧
+- [ライブラリとソース](/guide/library) — 「使い方」の最初のページ
 - [用語集](/guide/glossary) — ライブラリ・ソース・Extension などの用語
 - [各画面の説明](/guide/screens) — 画面のどこに何があるか
 - [同梱 Extension](/bundled-extensions) — 入っている Extension と、その役割
 - [公式の Extension](/official-extensions) — 一覧から入れられる Extension
 - [Extension 開発](/develop/) — 自分で Extension を作りたい方へ
 - [ダウンロード](/download)
+
+## AI に読ませる {#for-ai}
+
+使い方を AI（ChatGPT・Claude など）に聞くときは、ページの代わりに次のファイルを渡すと、余計なもの（メニューなど）が入らず読みやすくなります。
+
+- <a href="/WhiteCanvas-site/llms-guide.txt">llms-guide.txt</a>：ガイド（使い方）だけ（約 8 万文字）。使うだけならこれ
+- <a href="/WhiteCanvas-site/llms-develop.txt">llms-develop.txt</a>：開発とリファレンス（Extension・Skin の作り方。約 30 万文字）
+- <a href="/WhiteCanvas-site/llms-full.txt">llms-full.txt</a>：すべてのページ（約 39 万文字）
+- <a href="/WhiteCanvas-site/llms.txt">llms.txt</a>：上のファイルとページの一覧。AI に必要なページだけを選んで読ませるとき
+- 各ページの URL の `.html` を `.md` に変えると、そのページだけを Markdown で読めます（例: <a href="/WhiteCanvas-site/guide/thumbnails.md">guide/thumbnails.md</a>）

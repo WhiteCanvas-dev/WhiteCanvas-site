@@ -91,6 +91,6 @@ And what you gain is **freedom to distribute**. Because "a skin only changes the
 
 ## When you get stuck
 
-- **A read or event subscription is missing** → the `api` can only grow through changes in the core. Ask for it, with what you need it for ([The `api` available to skins](/en/develop/skins#the-api-available-to-skins))
-- **You need writes other than ratings and tags, or heavy work** → build a separate extension and notify it from the skin with `api.hooks.notifyMediaFocused`. Values the extension saved can be read with `api.media.getExtInfo` ([The `api` available to skins](/en/develop/skins#the-api-available-to-skins))
+- **A read or event subscription is missing** → the `api` can only grow through changes in the core. Ask for it, with what you need it for ([The `api` available to skins](./skin-api#the-api-available-to-skins))
+- **You need writes other than ratings and tags, or heavy work** → build a separate extension and notify it from the skin with `api.hooks.notifyMediaFocused`. Values the extension saved can be read with `api.media.getExtInfo` ([The `api` available to skins](./skin-api#the-api-available-to-skins))
 - **Something doesn't work** → check the install-time warning (detection of patterns that don't work) and [What skins cannot do](/en/develop/skins#what-skins-cannot-do)

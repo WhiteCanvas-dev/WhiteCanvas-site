@@ -1,8 +1,11 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { withBase } from 'vitepress'
+import ZoomOverlay from './ZoomOverlay.vue'
 
-// スクリーンショットの表示部品。1 枚ならそのまま、複数ならタブで切り替える（拡大表示はしない）。
+// スクリーンショットの表示部品。1 枚ならそのまま、複数ならタブで切り替える。
+// `zoom` を付けると、押したときに画像の全体を拡大して出す（ガイド・リファレンスのページ。theme/index.ts で付けて登録する。
+// トップは Shots を直に読み込むので付かない）。スライドショーでは拡大しない。
 // `auto` を付けるとスライドショー（クロスフェードで自動的に進み、下に点の目印。ホバー中は止まる）。
 // Markdown からは 1 行で書く（タグが複数行になると markdown-it が HTML ブロックとして扱わない）:
 //   <Shots dir="/screenshots/features/" :items="[{ src: 'view-grid.webp', label: 'グリッド' }]" />
@@ -34,6 +37,8 @@ const props = defineProps<{
   auto?: number
   /** 画像の縦横比（幅 ÷ 高さ）。既定は 16:10 のスクリーンショット。1 枚だけ違うなら Shot.ratio で */
   ratio?: number
+  /** 押したときに拡大して出す */
+  zoom?: boolean
 }>()
 
 /** 枠の縦横比。どの項目も同じ高さに見えるよう、出す範囲にかかわらずこの比率で固定する */
@@ -115,6 +120,16 @@ function select(i: number): void {
   startAuto()
 }
 
+// ── 拡大表示 ──
+const zoomOpen = ref(false)
+const canZoom = computed(() => !!props.zoom && !slideshow.value)
+function openZoom(): void {
+  if (canZoom.value) zoomOpen.value = true
+}
+function stepZoom(d: number): void {
+  idx.value = (idx.value + d + shots.value.length) % shots.value.length
+}
+
 onMounted(startAuto)
 onBeforeUnmount(stopAuto)
 </script>
@@ -123,9 +138,13 @@ onBeforeUnmount(stopAuto)
   <figure class="shots" :class="{ 'shots--slideshow': slideshow }">
     <div
       class="shots-frame"
-      :class="{ 'shots-frame--focus': !slideshow && current.focus }"
+      :class="{ 'shots-frame--focus': !slideshow && current.focus, 'shots-frame--zoom': canZoom }"
+      :role="canZoom ? 'button' : undefined"
+      :tabindex="canZoom ? 0 : undefined"
       @mouseenter="hovering = true"
       @mouseleave="hovering = false"
+      @click="openZoom"
+      @keydown.enter.prevent="openZoom"
     >
       <!-- スライドショーは全枚を重ねておき、不透明度でクロスフェードする -->
       <template v-if="slideshow">
@@ -174,12 +193,34 @@ onBeforeUnmount(stopAuto)
       </button>
     </div>
     <figcaption v-if="caption" class="shots-caption">{{ caption }}</figcaption>
+    <ZoomOverlay
+      v-if="canZoom"
+      :open="zoomOpen"
+      :src="current.url"
+      :alt="current.alt"
+      :label="current.label"
+      :ratio="current.ratio ?? ratio ?? 1.6"
+      :mark="current.mark"
+      :count="shots.length"
+      :index="idx"
+      @close="zoomOpen = false"
+      @prev="stepZoom(-1)"
+      @next="stepZoom(1)"
+    />
   </figure>
 </template>
 
 <style scoped>
 .shots {
   margin: 20px 0;
+}
+
+/* 押すと拡大できる枠 */
+.shots-frame--zoom {
+  cursor: zoom-in;
+}
+.shots-frame--zoom:hover {
+  border-color: var(--vp-c-brand-1);
 }
 
 /* 枠は常に 16:10。どの項目も同じ高さになり、中身（全体 / ズーム / スライド）は枠いっぱいに敷く */
