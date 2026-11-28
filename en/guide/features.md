@@ -554,6 +554,7 @@ In Settings → Tags, select several tags with `Ctrl` + click or `Shift` + click
 
 Settings worth knowing about when you use a library of tens or hundreds of thousands of items, or one stored on an HDD or NAS.
 
+- **Put the app on an SSD**: Put the WhiteCanvas folder (which holds the database and the thumbnail cache) on an SSD. Your library (the source folders) is fine on an HDD or NAS ([Put it on an SSD](/en/download#where-to-put)).
 - **Start with the "Low" generation load**: If you use your PC while thumbnails are being made, keep the [Generation load](#generation-load) in Settings → Performance at the default "Low". Switch to "High" only when you want everything made quickly.
 - **Sprites and contact sheets only for the videos you want**: Neither is created automatically by default. With many videos it takes a while until all of them are generated ([Video previews](#video-previews)).
 - **Thumbnail size and quality**: Each thumbnail is small, but with hundreds of thousands of items the cache gets large. Check its size under "Cache breakdown" in Settings → Thumbnails & previews; if it bothers you, set "Thumbnail quality" to "Smaller", or lower the size and use "Regenerate all at the current size and quality".
