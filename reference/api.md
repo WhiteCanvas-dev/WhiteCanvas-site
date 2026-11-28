@@ -15,3 +15,1575 @@ API はすべて同期呼び出しです（`await` は不要）。権限が必�
 :::
 
 <ExtensionApiCatalog mode="api" />
+
+<!-- llm-catalog:start（scripts/gen-llm-catalog.mjs が書く。手で直さない） -->
+<llm-only>
+
+## API の一覧（AI 向け）
+
+### app.media
+
+メディアの検索・取得と、評価・メモなどの属性の書き込み
+
+#### `app.media.search(filter)`
+
+- 権限: `media:read`
+- 戻り値: MediaItem[]
+
+条件を指定してメディアを検索する。ソート・タグ・評価・フォルダ・全文検索で絞り込める。`sort` は `imported` / `view_count` / `last_viewed` / `name` / `rating` / `random`（`name` はエクスプローラーと同じ自然順で `第10巻` < `第100巻`。大文字小文字は区別しない）。`MediaItem` の項目は `media_id` / `filename` / `media_type` / `thumb_status` / `width` / `height` / `view_count` / `last_viewed_at` / `library_id` / `file_size`（バイト） / `hash`（内容のハッシュ。未計算なら null） / `mtime` / `rating` / `source_url`（Web ブックマークの URL。ファイルは null） / `thumb_note`（表紙を作れなかった理由のうちエラーでないもの。`encrypted` = パスワード付き / `no_image` = 画像なし）。
+
+```js
+const items = app.media.search({
+  mediaType: 'image',
+  ratingMin: 4,
+  sort: 'last_viewed',
+  limit: 50,
+})
+items.forEach(m => console.log(m.filename, m.view_count))
+```
+
+#### `app.media.list(filter)`
+
+- 権限: `media:read`
+- 戻り値: MediaItem[]
+
+メディア一覧を取得する。`search` と同じ filter を受け取る。
+
+```js
+const page = app.media.list({ limit: 100, offset: 0 })
+```
+
+#### `app.media.get(mediaId)`
+
+- 権限: `media:read`
+- 戻り値: MediaItem | null
+
+メディアを 1 件取得する。見つからなければ null。
+
+```js
+const m = app.media.get(payload.mediaId)
+if (m && m.media_type === 'video') {
+  // 動画だけ処理する
+}
+```
+
+#### `app.media.getFilePath(mediaId)`
+
+- 権限: `media:read`
+- 戻り値: { path: string }
+
+メディアファイルの絶対パスを返す。ffmpeg や Native 処理に渡す用途。
+
+```js
+const { path } = app.media.getFilePath(mediaId)
+app.ffmpeg.exec(['-i', path, '-f', 'null', '-'])
+```
+
+#### `app.media.setRating(mediaId, rating)`
+
+- 権限: `media:write`
+
+星評価（1〜5）を設定する。null で未評価に戻す。`media-updated` Hook が発火し、UI にもすぐ反映される。
+
+```js
+app.media.setRating(mediaId, 5)
+app.media.setRating(mediaId, null) // 未評価に戻す
+```
+
+#### `app.media.setMemo(mediaId, memo)`
+
+- 権限: `media:write`
+
+メモを設定する。全文検索（`memo:` 含む）にも反映される。null / 空文字でクリア。
+
+```js
+app.media.setMemo(mediaId, 'あとで見直す')
+```
+
+#### `app.media.saveVideoDetail(mediaId, meta)`
+
+- 権限: `media:write`
+
+動画の詳細メタデータ（再生時間・解像度・コーデック等）を保存する。
+
+```js
+app.media.saveVideoDetail(mediaId, {
+  durationMs: 125000,
+  width: 1920, height: 1080,
+  codec: 'h264', frameRate: 29.97,
+})
+```
+
+#### `app.media.setDuration(mediaId, seconds)`
+
+- 権限: `media:write`
+
+再生時間だけを更新する。ffprobe を通らない Web ブックマーク向け。
+
+```js
+app.media.setDuration(mediaId, 342)
+```
+
+#### `app.media.groupBy(field, opts?)`
+
+- 権限: `media:read`
+- 戻り値: { key, mediaIds }[]（key はサイズなら数値、ハッシュなら文字列）
+
+同じ値を持つメディアの組を返す。`field` は `"file_size"` か `"hash"`。集計はコアのデータベースで行うので、数十万件でも JS で 1 件ずつ比べずに済む。対象は実ファイルのあるメディアだけ（ゴミ箱・書庫内のバーチャル子・Web ブックマーク・見つからないファイルは除く）。`opts` は `{ minCount?（既定 2）, minSize?（既定 1。0 バイトのファイルを除く）, libraryIds?, mediaIds? }`。
+
+```js
+// サイズが同じファイルで前絞りしてから、ハッシュで確かめる
+const ids = app.media.groupBy('file_size').flatMap(g => g.mediaIds)
+for (let i = 0; i < ids.length; i += 200) app.media.computeHash(ids.slice(i, i + 200))
+const dups = app.media.groupBy('hash', { mediaIds: ids })
+```
+
+#### `app.media.computeHash(mediaIds)`
+
+- 権限: `media:read`
+- 戻り値: { mediaId, hash, error? }[]
+
+ファイルの内容のハッシュ（xxHash3）を計算して保存する。計算済みならファイルを読まずに返す。1 回 200 件まで（大きな動画は 1 件で数秒かかるので、小分けにして進捗を出す）。書庫内のバーチャル子・見つからないファイルは `hash: null` と `error` が返る。ファイルの内容が変わると保存したハッシュは消えるので、古い値が返ることはない。
+
+```js
+const results = app.media.computeHash(batch)
+results.filter(r => r.error).forEach(r => console.warn(r.mediaId, r.error))
+```
+
+#### `app.media.delete(mediaIds, opts?)`
+
+- 権限: `media:delete`
+- 戻り値: { deleted }
+
+メディアを削除する。既定はアプリ内のゴミ箱へ移動（元に戻せる）、`opts.permanent: true` でゴミ箱を経由せず実ファイルも消す。UI から削除したときと同じく `media-deleted` Hook が発火する。
+
+```js
+app.media.delete(ids)                      // ゴミ箱へ
+app.media.delete(ids, { permanent: true })  // 完全に削除
+```
+
+#### `app.media.query(opts)`
+
+- 権限: `media:read`
+- 戻り値: { items: MediaItem[], total }（total は条件に合う総件数）
+
+アプリの検索バーと同じ検索構文で引く。`opts` は `{ query?, sort?, order?, limit?（既定 50・最大 500）, offset?, includeAbsent?（既定 false）, libraryIds?, excludeTags?, mediaIds? }`。`query` は検索バーと同じ構文（`tag:` / `type:` / `dir:` / Extension の `searchFilters` など）。`libraryIds` はそのソースだけに絞り、`excludeTags` はその名前のタグ（子タグは含まない）が付いたものを除き、`mediaIds` はその ID だけに絞る。`sort` / `order` は本体の一覧と同じ。`app.media.search`（独自のフィルター・総件数なし）と違い、本体の一覧と同じ結果になる。`items` の各項目には `MediaItem` に加えて `file_size`・`mtime`・`imported_at` が入る。
+
+```js
+const { items, total } = app.media.query({
+  query: 'type:image tag:風景',
+  limit: 50,
+  offset: 0,
+})
+```
+
+#### `app.media.recordView(mediaId)`
+
+- 権限: `media:write`
+
+閲覧を記録する（閲覧回数を 1 増やし、最終閲覧日時を今にする）。本体のビューアーで開いたときと同じく `media-updated` Hook が届く。Extension が自分の画面でメディアを見せたときに使う。
+
+```js
+app.media.recordView(mediaId)
+```
+
+#### `app.media.readBytes(mediaId, offset, length, opts?)`
+
+- 権限: `media:read`
+- 戻り値: { data, read, size }
+
+メディアのファイルの一部を読む。`length` は 64KB まで。`offset` がファイルの終わり以降なら `read: 0`。`opts.encoding` は `base64`（既定）か `hex`。書庫の中身（バーチャル子）・不在のものは断る。ファイルの見出し（mp4 の箱など）を調べるための口で、ファイルを丸ごと読むのには使わない。
+
+```js
+const head = app.media.readBytes(mediaId, 0, 4096, { encoding: 'hex' })
+console.log(head.read, head.size)
+```
+
+#### `app.media.playbackInfo(mediaId)`
+
+- 権限: `media:read`
+- 戻り値: { actualFormat, codec, audioCodec, durationMs, width, height }
+
+動画の再生の情報を返す。`actualFormat` は ffprobe の形式名（`mov` / `mpegts` など）。`codec` / `audioCodec` / `durationMs` / `width` / `height` は、取れていなければ null。
+
+```js
+const info = app.media.playbackInfo(mediaId)
+if (info.actualFormat === 'mpegts') { /* ブラウザでは再生できない */ }
+```
+
+#### `app.media.replaceFile(mediaId, path)`
+
+- 権限: `media:replace`
+- 戻り値: { relativePath, filename, trashMediaId }
+
+メディアのファイルを、記録を保ったまま差し替える。`path` は、呼んだ Extension のそのメディアの置き場（`app.thumb.getFrameDir`）の中のファイルだけ。置く名前は、元の名前の拡張子だけを `path` の拡張子にしたもの。元のファイルはゴミ箱へ入り、記録は同じ `media_id` のまま新しいファイルが引き継ぐ（タグ・評価・メモ・メタデータ・閲覧履歴・サムネイルなど）。同じフォルダに同じ名前の別のファイルがあれば断る（上書きも改名もしない）。渡したファイルは差し替えたら消える。`media-indexed`・`media-moved`・`library-changed`（`reason: "media-replaced"`）が届く。断る理由は `replace:<exists|offline|missing|virtual|source|copy|trash|place|db>: …` の形のエラーになる。
+
+```js
+const { path: dir } = app.thumb.getFrameDir(mediaId)
+try {
+  app.media.replaceFile(mediaId, dir + '/converted.mp4')
+} catch (e) {
+  if (e.message.indexOf('replace:exists') >= 0) { /* 同じ名前のファイルがある */ }
+}
+```
+
+#### `app.media.saveCopyAs(mediaId, path, name)`
+
+- 権限: `media:replace`
+- 戻り値: { relativePath, filename, mediaId }（mediaId は新しい記録）
+
+変換したファイルを、元のファイルの隣に別の名前で置く（元のファイルと記録はそのまま）。`path` は `replaceFile` と同じく、呼んだ Extension のそのメディアの置き場の中のファイル。`name` はファイル名だけ（拡張子が無ければ `path` のものを足す）。置いたファイルはすぐ記録に入り（サムネイルのキュー・`media-indexed` も）、元のタグ・評価・メモを写す。同じ名前のファイルがあれば断る（`replace:exists`）。渡したファイルは置いたら消える。断る理由は `replace:<exists|name|offline|missing|virtual|source|copy|place|register|copyTags>: …` の形のエラーになる。
+
+```js
+const { path: dir } = app.thumb.getFrameDir(mediaId)
+const saved = app.media.saveCopyAs(mediaId, dir + '/converted.mp4', 'movie (converted).mp4')
+```
+
+### app.metadata
+
+Extension 専用の KV メタデータ。右パネルへの小さな HTML の表示にも使う
+
+#### `app.metadata.set(mediaId, key, value, opts?)`
+
+- 権限: `metadata:write`
+
+メディアに KV を書き込む。名前空間 `ext:<id>` は自動で付く。`isHtml: true` で右パネル・ビューアーに HTML セクションとして描画される。保存済みのデータから作り直せる大きな HTML は保存せず、`metadata-panel` Hook で返す。`_` で始まるキーは右パネルと Skin の `api.media.getExtInfo` に出ないので、画面に出さない内部用の値は `_` で始める。
+
+```js
+app.metadata.set(mediaId, 'views', '12,345')
+
+// 右パネルに HTML として表示する
+app.metadata.set(mediaId, 'panel', '<div class="info">再生数 12,345</div>', { isHtml: true })
+```
+
+#### `app.metadata.get(mediaId, key)`
+
+- 権限: 不要
+- 戻り値: string | null
+
+自 Extension の名前空間にある値を取得する。未設定なら null。
+
+```js
+const flag = app.metadata.get(mediaId, 'flag') // 'positive' | 'negative' | null
+```
+
+#### `app.metadata.remove(mediaId, key)`
+
+- 権限: `metadata:write`
+
+KV を削除して「未設定」に戻す。
+
+```js
+app.metadata.remove(mediaId, 'flag')
+```
+
+#### `app.metadata.removeAll(key)`
+
+- 権限: `metadata:write`
+
+自分の名前空間のそのキーの行を、すべてのメディアから消す。すぐ返り、コアが裏で少しずつ消す（途中でアプリを閉じても次の起動で続ける）ので、頼むのは 1 回でよい。保存をやめたキーの片付けに使う。
+
+```js
+// 前の版が 1 枚ごとに保存していたパネルの HTML を、1 回だけ片付ける
+app.hooks.register('app-started', () => {
+  if (app.storage.get('legacy_panel_removed') === '1') return
+  app.metadata.removeAll('panel')
+  app.storage.set('legacy_panel_removed', '1')
+})
+```
+
+#### `app.metadata.renameAll(from, to)`
+
+- 権限: `metadata:write`
+- 戻り値: number（付け替えた行の数）
+
+自分の名前空間のキー `from` の行を、すべてのメディアで `to` に付け替える。同じメディアに `to` の行がもうあれば、`to` を残して `from` を消す。済んでいれば当たる行が無いだけなので、`app-started` で毎回呼んでよい。キーの名前を変えるときに、保存済みの値を引き継ぐために使う。
+
+```js
+// 右パネルに出ていたキーを、内部用（_ で始まる）の名前に変える
+app.hooks.register('app-started', () => {
+  app.metadata.renameAll('frame_times', '_frame_times')
+})
+```
+
+### app.tags
+
+タグの一覧・付与・削除
+
+#### `app.tags.list(opts?)`
+
+- 権限: 不要
+- 戻り値: { name, mediaCount }[]
+
+タグ一覧を返す。`query` で名前の部分一致検索。
+
+```js
+const tags = app.tags.list({ query: 'cat', limit: 20 })
+```
+
+#### `app.tags.listForMedia(mediaId)`
+
+- 権限: 不要
+- 戻り値: { tagId, name, parentTagId, path, source }[]
+
+メディアに付与済みのタグを返す。`path` は `親/子` 形式。
+
+```js
+const assigned = app.tags.listForMedia(mediaId).map(t => t.path)
+```
+
+#### `app.tags.add(mediaId, tagName)`
+
+- 権限: `tags:write`
+
+タグを付与する（無ければ作成）。`親/子` のパス指定も可能で、祖先タグもカスケード付与される。
+
+```js
+app.tags.add(mediaId, 'character/miku')
+```
+
+#### `app.tags.remove(mediaId, tagName)`
+
+- 権限: `tags:write`
+
+タグを外す。
+
+```js
+app.tags.remove(mediaId, 'wip')
+```
+
+### app.search
+
+検索バー・フィルターピル・サジェストの操作
+
+#### `app.search.setFilter({ label, value })`
+
+- 権限: 不要
+
+アクティブなタブにフィルターピルを追加して絞り込む。
+
+```js
+app.search.setFilter({ label: 'photos', value: 'folder:123:/photos' })
+```
+
+#### `app.search.clearFilter(prefix)`
+
+- 権限: 不要
+
+指定プレフィックスで始まるフィルターをすべて外す。
+
+```js
+app.search.clearFilter('folder')
+```
+
+#### `app.search.setQuery(query)`
+
+- 権限: `search:query`
+
+アクティブなメディアタブの検索欄にクエリを入れて検索させる。空文字でクリア。
+
+```js
+app.search.setQuery('tag:landscape rating:>=4')
+```
+
+#### `app.search.registerSuggestions(prefix, label, items)`
+
+- 権限: 不要
+
+検索バーのオートコンプリートに独自プレフィックスと候補を登録する。同じ prefix で呼ぶと上書き。
+
+```js
+app.search.registerSuggestions('eval', 'クイック評価', [
+  { value: 'positive', label: '👍 positive' },
+  { value: 'negative', label: '👎 negative' },
+])
+```
+
+#### `app.search.setPrompt(mediaId, positive, negative)`
+
+- 権限: `media:write`
+
+AI 生成のプロンプトを全文検索インデックス（`prompt:` / `negative:`）に登録する。
+
+```js
+app.search.setPrompt(mediaId, parsed.prompt, parsed.negativePrompt)
+```
+
+### app.extSearchText
+
+Extension 由来のテキストを全文検索に載せる
+
+#### `app.extSearchText.add(mediaId, text)`
+
+- 権限: `search:write`
+
+OCR 結果や動画概要などを全文検索の対象にする。1〜2 文字のクエリでもヒットする。
+
+```js
+app.extSearchText.add(mediaId, info.description)
+```
+
+### app.ui
+
+右クリックメニュー・サイドパネル・プレビュー・モーダルなどの UI 拡張
+
+#### `app.ui.addContextMenuItem(item)`
+
+- 権限: 不要
+
+メディアの右クリックメニューに項目を追加する。クリックで `actionHook` に指定した Hook が呼ばれる。`item` は `{ label, actionHook, mediaType?, group?, children?, batchActionHook?, batchNotify?, sortOrder? }`。複数選択のとき、`batchActionHook` があれば `{ mediaIds }` で 1 回だけ呼ばれ、無ければ `actionHook` が 1 件ずつ呼ばれる（何千件も選ばれうる項目には `batchActionHook` を付ける）。`sortOrder` は親・`children` の両方で並び順の指定に使える。
+
+```js
+app.ui.addContextMenuItem({
+  label: app.i18n.t('menu.suggest'),
+  actionHook: 'my-ext:suggest',
+  mediaType: 'image',
+})
+app.hooks.register('my-ext:suggest', p => { /* p.mediaId */ })
+```
+
+#### `app.ui.registerNavItem({ id, icon, tooltip, page? })`
+
+- 権限: 不要
+
+左端の IconRail にアイコンを追加する。`page` を書くとクリックで manifest の `pages` のページタブを開き、書かなければ `registerSidePanel` で確保したサイドパネルを開閉する。入りきらない項目は一番下の「…」に畳まれ、ユーザーは右クリックで隠せる。`page` を持つ項目（押したらその場で何かが起きる項目）は、ユーザーが検索バーの横に移せる（サイドパネルを開く項目は移せない。判定はコアが行う）。並び・隠す・置き場所はユーザーが決め、Extension からは変えられない。
+
+```js
+// サイドパネルを開く項目
+app.ui.registerNavItem({ id: 'my-panel', icon: '<svg>…</svg>', tooltip: 'My Panel' })
+// ページタブを開く項目
+app.ui.registerNavItem({ id: 'my-page', icon: '<svg>…</svg>', tooltip: 'My Page', page: 'main' })
+```
+
+#### `app.ui.registerSidePanel({ id })`
+
+- 権限: 不要
+
+サイドパネルの描画先を確保する。id は `registerNavItem` と同じ値。
+
+```js
+app.ui.registerSidePanel({ id: 'my-panel' })
+```
+
+#### `app.ui.setSidePanelHtml(id, html)`
+
+- 権限: 不要
+
+サイドパネルに HTML を描画する。`[data-action]` のクリックやフォーム入力は `panel-action` Hook で受け取る。要素に `data-context-menu='[{"label":"…","action":"…"}]'` を書くと、右クリックで本体がメニューを出し、選んだ項目の `action` で `panel-action` を発火する（その要素の `data-*` は `dataset` で渡る）。呼んだ時点で画面へ送るので、重い処理の前に「読み込み中」を描いておける。
+
+```js
+app.ui.setSidePanelHtml('my-panel', `
+  <button data-action="refresh">再読み込み</button>
+`)
+app.hooks.register('panel-action', p => {
+  if (p.action === 'refresh') render()
+})
+```
+
+#### `app.ui.showModal({ html, title? })`
+
+- 権限: 不要
+
+Extension の HTML をモーダルで表示する。操作は `modal-action` Hook で受け取り、入力値は `inputs` に入る。
+
+```js
+app.ui.showModal({
+  title: '確認',
+  html: '<input name="q"><button data-action="ok">OK</button>',
+})
+app.hooks.register('modal-action', p => {
+  if (p.action === 'ok') { console.log(p.inputs.q); app.ui.closeModal() }
+})
+```
+
+#### `app.ui.closeModal()`
+
+- 権限: 不要
+
+自分が開いたモーダルを閉じる。
+
+```js
+app.ui.closeModal()
+```
+
+#### `app.ui.showMediaListDialog({ mediaIds, title? })`
+
+- 権限: 不要
+
+指定メディアのサムネイル一覧をダイアログで表示する（重複候補の提示など）。
+
+```js
+app.ui.showMediaListDialog({ mediaIds: dupIds, title: '重複候補' })
+```
+
+#### `app.ui.setPreview(content)`
+
+- 権限: 不要
+
+右パネルのプレビューを画像・動画・HTML に置き換える。メディアを切り替えると自動で戻る。
+
+```js
+app.ui.setPreview({ type: 'image', url: frameUrl })
+```
+
+#### `app.ui.clearPreview()`
+
+- 権限: 不要
+
+プレビューを既定の表示に戻す。
+
+```js
+app.ui.clearPreview()
+```
+
+#### `app.ui.setPreviewOverlay({ position, html })`
+
+- 権限: 不要
+
+プレビューの四隅にバッジなどの HTML を重ねる。`media-focused` Hook を起点に描くのが定番。
+
+```js
+app.hooks.register('media-focused', p => {
+  app.ui.setPreviewOverlay({ position: 'top-right', html: '<span>👍</span>' })
+})
+```
+
+#### `app.ui.clearPreviewOverlay()`
+
+- 権限: 不要
+
+自分が重ねたプレビューオーバーレイを外す。
+
+```js
+app.ui.clearPreviewOverlay()
+```
+
+#### `app.ui.setContactSheet({ mediaId, frames })`
+
+- 権限: 不要
+
+右パネル・ビューアーの「コンタクトシート」セクションにフレーム一覧を表示する。空配列で非表示。
+
+```js
+app.ui.setContactSheet({
+  mediaId,
+  frames: [{ timestamp: 12.5, x: 0, y: 0, w: 320, h: 180 }],
+})
+```
+
+#### `app.ui.registerMetaSection({ id, label })`
+
+- 権限: 不要
+
+メタデータパネルに独自セクションを追加する。
+
+```js
+app.ui.registerMetaSection({ id: 'stats', label: '統計' })
+```
+
+#### `app.ui.updateMetaSection({ id, mediaId, rows })`
+
+- 権限: 不要
+
+登録したセクションの中身を更新する。表示中のメディアと一致するときだけ描画される。
+
+```js
+app.ui.updateMetaSection({
+  id: 'stats', mediaId,
+  rows: [{ label: '再生数', value: '1,234' }],
+})
+```
+
+#### `app.ui.highlightNode(nodeId)`
+
+- 権限: 不要
+
+Extension HTML 内の `[data-node-id]` 要素を選択状態にする（ツリーの選択表示など）。
+
+```js
+app.ui.highlightNode(payload.nodeId)
+```
+
+### app.tabs
+
+URL タブ（localhost のツールを iframe で開く）と、Extension のページタブ
+
+#### `app.tabs.openUrl(url, title?)`
+
+- 権限: `tabs:open-url`
+
+localhost の URL をアプリ内のタブとして開く。
+
+```js
+app.tabs.openUrl('http://127.0.0.1:7860', 'SD WebUI')
+```
+
+#### `app.tabs.registerUrlSuggestion({ label, url })`
+
+- 権限: 不要
+
+「+」右クリックの URL 入力ダイアログに候補を出す。`app-started` 内で呼ぶ。
+
+```js
+app.tabs.registerUrlSuggestion({ label: 'ComfyUI', url: 'http://127.0.0.1:8188' })
+```
+
+#### `app.tabs.openPage(pageId, opts?)`
+
+- 権限: 不要
+
+manifest の `pages` で宣言した自分のページをタブで開く。`opts` は `{ title?, params? }`。同じページのタブがあれば新しく開かずに前に出し、`params` を渡し直す（ページ側は `wcPage.on('params', …)` で受け取る）。宣言の無いページを指定するとエラー。
+
+```js
+app.tabs.openPage('main', { params: { libraryId } })
+```
+
+#### `app.tabs.postToPage(pageId, event, payload?)`
+
+- 権限: 不要
+
+開いている自分のページへイベントを送る（ページ側は `wcPage.on(event, cb)`）。ページが開いていなければ何もしない。
+
+```js
+app.tabs.postToPage('main', 'progress', { done: 120, total: 800 })
+```
+
+### app.notify
+
+通知センター
+
+#### `app.notify.post({ id?, type?, title, body?, errorDetail?, progress?, details?, action? })`
+
+- 権限: 不要
+
+通知センターに通知を出す。`type` は `info`（既定） / `success` / `warning` / `error` / `progress`。`id` を付けると、同じ `id` の `post` / `update` で上書きでき、`dismiss` で消せる（`id` は Extension ごとに分かれるので他の Extension と衝突しない）。`progress` は `{ current, total }`、`details` は文字列の配列（最大 1000 件。一覧・コピーできる）、`action` は `{ label, hook, params? }` のボタンで、押すと自分の Extension の Hook `hook` が `params` を payload にして発火する。通知には出どころとして manifest の `icon` と `name` が表示される。
+
+```js
+app.notify.post({
+  id: 'scan',
+  type: 'progress',
+  title: '重複を検索中',
+  progress: { current: 120, total: 800 },
+})
+```
+
+#### `app.notify.update(id, patch)`
+
+- 権限: 不要
+
+`id` を付けて出した自分の通知に、`patch` の項目だけを重ねる（`title` / `body` / `type` / `errorDetail` / `progress` / `details` / `action`。`null` でその項目を消す）。`type` が `progress` から他に変わると、トーストが出て未読に戻る。知らない `id` で `title` があれば `post` と同じ扱い。
+
+```js
+app.notify.update('scan', {
+  type: 'success',
+  title: '重複が 12 組見つかりました',
+  progress: null,
+  action: { label: '結果を開く', hook: 'my-ext:open-result' },
+})
+app.hooks.register('my-ext:open-result', () => app.tabs.openPage('main'))
+```
+
+#### `app.notify.dismiss(id)`
+
+- 権限: 不要
+
+`id` を付けて出した自分の通知を消す。
+
+```js
+app.notify.dismiss('scan')
+```
+
+### app.hooks
+
+Hook（コアのイベント）の購読
+
+#### `app.hooks.register(name, handler)`
+
+- 権限: 不要
+
+Hook を購読する。発火はコアのみ。一部の Hook は戻り値で処理を止めたり結果を返したりできる（Hook 一覧を参照）。
+
+```js
+app.hooks.register('media-indexed', p => {
+  if (p.mediaType !== 'image') return
+  // メタデータ抽出など
+})
+```
+
+### app.event
+
+Skin・コア UI へのイベント送信
+
+#### `app.event.emit(name, payload)`
+
+- 権限: 不要
+
+WebView 全体にイベントを送る。名前は `ext:<自分のID>:` か `<自分のID>:` で始める必要がある。Skin 側で listen して受け取る。
+
+```js
+app.event.emit('ext:my-ext:progress', { done: 3, total: 10 })
+```
+
+### app.settings
+
+manifest の settings で宣言した設定値
+
+#### `app.settings.get(key)`
+
+- 権限: 不要
+- 戻り値: any
+
+設定値を 1 件取得する。常に最新値を返す。
+
+```js
+const threshold = app.settings.get('threshold') ?? 0.35
+```
+
+#### `app.settings.set(key, value)`
+
+- 権限: 不要
+
+設定値を保存する。
+
+```js
+app.settings.set('lastModel', 'wd-eva02-large')
+```
+
+#### `app.settings.getAll()`
+
+- 権限: 不要
+- 戻り値: Record<string, any>
+
+自分の設定値をまとめて取得する。
+
+```js
+const s = app.settings.getAll()
+```
+
+#### `app.settings.onChange(handler)`
+
+- 権限: 不要
+
+設定が保存されたときに呼ばれる。再描画を即時に反映する定番パターン。
+
+```js
+app.settings.onChange(() => renderOverlay())
+```
+
+### app.storage
+
+Extension ごとの永続 KV（Skin の api.storage と同じ領域）
+
+#### `app.storage.get(key)`
+
+- 権限: 不要
+- 戻り値: string | null
+
+文字列を取得する。未設定なら null。
+
+```js
+const history = JSON.parse(app.storage.get('history') || '[]')
+```
+
+#### `app.storage.set(key, value)`
+
+- 権限: 不要
+
+文字列を保存する（上書き）。
+
+```js
+app.storage.set('history', JSON.stringify(history))
+```
+
+#### `app.storage.remove(key)`
+
+- 権限: 不要
+
+キーを削除する。
+
+```js
+app.storage.remove('history')
+```
+
+### app.keychain
+
+API キーなどの機密値を OS のキーストアに保存
+
+#### `app.keychain.get(key)`
+
+- 権限: `keychain:read`
+- 戻り値: string | null
+
+機密値を取得する。名前空間はプロファイル × Extension ごとで、他の Extension からは読めない。
+
+```js
+const apiKey = app.keychain.get('apiKey')
+```
+
+#### `app.keychain.set(key, value)`
+
+- 権限: `keychain:write`
+
+機密値を保存する。設定スキーマの `type: "secret"` を使えば UI からの入力も自動で keychain に入る。
+
+```js
+app.keychain.set('apiKey', value)
+```
+
+#### `app.keychain.remove(key)`
+
+- 権限: `keychain:write`
+
+機密値を削除する。
+
+```js
+app.keychain.remove('apiKey')
+```
+
+### app.net / app.http
+
+HTTP 通信（通常の fetch とストリーミング受信）
+
+#### `app.net.fetch(url, options?)`
+
+- 権限: `net:fetch / net:fetch:<host>`
+- 戻り値: { ok, status, headers, body }
+
+任意メソッドの HTTP リクエスト。body にオブジェクトを渡すと JSON にして送る。
+
+```js
+const res = app.net.fetch('https://api.example.com/v1/items', {
+  method: 'POST',
+  headers: { Authorization: 'Bearer ' + key },
+  body: { query: 'cat' },
+})
+if (res.ok) JSON.parse(res.body)
+```
+
+#### `app.net.stream(url, options, onChunk)`
+
+- 権限: `net:fetch / net:fetch:<host>`
+- 戻り値: { ok, status, headers }
+
+SSE / chunked のレスポンスを逐次受け取る。LLM のストリーミング応答向け。`onChunk` が false を返すと中断。
+
+```js
+app.net.stream(url, { method: 'POST', body, sse: true }, chunk => {
+  appendText(chunk.data)
+  return !cancelled // false で中断
+})
+```
+
+#### `app.http.get(url)`
+
+- 権限: `http:get`
+- 戻り値: { ok, status, body }
+
+シンプルな HTTP GET（タイムアウト 10 秒）。OGP や公開 API の取得向け。
+
+```js
+const res = app.http.get('https://www.youtube.com/oembed?url=' + encodeURIComponent(url))
+```
+
+### app.ext
+
+Extension 間の API 呼び出し（provides レジストリ）
+
+#### `app.ext.provide(api, handler)`
+
+- 権限: 不要
+
+他の Extension に API を公開する。manifest の `provides` に宣言が必要。`ctx.emit()` でストリーミング応答も返せる。
+
+```js
+// manifest: "provides": ["tagger:my.info", "tagger:my.tag"]
+app.ext.provide('tagger:my.tag', (params, ctx) => {
+  return { tags: [{ name: 'cat', score: 0.92 }] }
+})
+```
+
+#### `app.ext.call(api, params, opts?)`
+
+- 権限: `ext:call`
+- 戻り値: any
+
+他 Extension の公開 API を呼ぶ。提供元が無効なら `ExtensionNotAvailable`。`onChunk` で逐次受信できる。
+
+```js
+const res = app.ext.call('ai-provider:claude.chat', { messages }, {
+  onChunk: c => appendText(c.text),
+})
+```
+
+#### `app.ext.list(prefix?)`
+
+- 権限: 不要
+- 戻り値: { api, extensionId, runtime }[]
+
+現在提供中の公開 API を前方一致で列挙する（インストール済みプロバイダーの検出など）。
+
+```js
+const providers = app.ext.list('ai-provider:')
+```
+
+### app.native
+
+ハイブリッド Extension の JS から自分の Native バイナリを呼ぶ
+
+#### `app.native.call(method, params?, opts?)`
+
+- 権限: 不要
+- 戻り値: any
+
+自分の `nativeEntry` の JSON-RPC メソッドを呼んで結果を返す。未起動なら起動する。
+
+```js
+const result = app.native.call('infer', {
+  path, model: app.settings.get('model'),
+}, { timeoutMs: 120000 })
+```
+
+### app.mcp
+
+内蔵 MCP サーバーのツール層を直接使う
+
+#### `app.mcp.listTools()`
+
+- 権限: 不要
+- 戻り値: { name, description, inputSchema }[]
+
+MCP ツールの定義一覧を返す。LLM の function calling に渡す用途。
+
+```js
+const tools = app.mcp.listTools()
+```
+
+#### `app.mcp.callTool(name, args?)`
+
+- 権限: `mcp:call`
+- 戻り値: CallToolResult
+
+MCP ツールを HTTP を経由せずに実行する。公開範囲・書き込み許可は MCP 設定に従う。
+
+```js
+const r = app.mcp.callTool('search_media', { query: 'tag:cat', limit: 10 })
+```
+
+### app.thumb
+
+サムネイル生成キューとフレームキャッシュ
+
+#### `app.thumb.generate(mediaId)`
+
+- 権限: `thumb:write`
+
+1 件をサムネイル生成キューに積む。
+
+```js
+app.thumb.generate(mediaId)
+```
+
+#### `app.thumb.generatePending()`
+
+- 権限: `thumb:write`
+- 戻り値: number
+
+未生成のメディアを一括でキューに積み、件数を返す。
+
+```js
+const n = app.thumb.generatePending()
+```
+
+#### `app.thumb.getStatus(mediaId)`
+
+- 権限: `media:read`
+- 戻り値: string | null
+
+サムネイルの生成状態を返す。
+
+```js
+if (app.thumb.getStatus(mediaId) === 'failed') { /* … */ }
+```
+
+#### `app.thumb.forceRegenerate(mediaId)`
+
+- 権限: `thumb:write`
+
+サムネイルとフレームキャッシュを消して作り直す。
+
+```js
+app.thumb.forceRegenerate(mediaId)
+```
+
+#### `app.thumb.generateFromUrl(mediaId, url)`
+
+- 権限: `thumb:write + http:get`
+
+URL の画像をダウンロードしてサムネイルにする。
+
+```js
+app.thumb.generateFromUrl(mediaId, 'https://example.com/og.jpg')
+```
+
+#### `app.thumb.registerThumbnailer(cap, handler)`
+
+- 権限: 不要
+
+特定の種類のサムネイル生成を自前の実装に差し替える（Service 登録）。
+
+```js
+app.thumb.registerThumbnailer('thumbnailer:pdf', p => {
+  // 生成できなければコアに委譲
+  return app.thumb.generateCore(p.mediaId)
+})
+```
+
+#### `app.thumb.generateCore(mediaId)`
+
+- 権限: `thumb:write`
+- 戻り値: any
+
+コア内蔵のサムネイル生成を明示的に呼ぶ（`registerThumbnailer` からの委譲用）。
+
+```js
+return app.thumb.generateCore(mediaId)
+```
+
+#### `app.thumb.getFrameDir(mediaId)`
+
+- 権限: `thumb:write`
+- 戻り値: { path: string }
+
+呼んだ Extension の、メディアごとの置き場（フレームキャッシュ）のディレクトリを返す（無ければ作る）。ffmpeg の出力先に使う。`writeFile` / `readFile` / `fileExists` / `removeFile` も同じフォルダを見る。Extension ごとに分かれているので、ほかの Extension が作ったファイルは見えない。
+
+```js
+const { path: dir } = app.thumb.getFrameDir(mediaId)
+app.ffmpeg.exec(['-i', src, '-vf', 'fps=1', dir + '/f_%03d.jpg'])
+```
+
+#### `app.thumb.writeFile(mediaId, filename, content)`
+
+- 権限: `thumb:write`
+
+フレームキャッシュにテキストファイル（VTT / JSON 等）を書く。
+
+```js
+app.thumb.writeFile(mediaId, 'sprite.vtt', vtt)
+```
+
+#### `app.thumb.readFile(mediaId, filename)`
+
+- 権限: `thumb:write`
+- 戻り値: string | null
+
+フレームキャッシュのテキストファイルを読む。無ければ null。
+
+```js
+const json = app.thumb.readFile(mediaId, 'frames.json')
+```
+
+#### `app.thumb.fileExists(mediaId, filename)`
+
+- 権限: `thumb:write`
+- 戻り値: boolean
+
+フレームキャッシュにファイルがあるか確認する。中身が空（0 バイト）のファイルは `false`（ffmpeg が 1 枚も書き出せなかったときに、空のファイルだけ残るため）。
+
+```js
+if (!app.thumb.fileExists(mediaId, 'sprite.jpg')) generate()
+```
+
+#### `app.thumb.deleteFrames(mediaId)`
+
+- 権限: `thumb:write`
+
+サムネイル・フレームキャッシュを削除する（`media-deleted` でのクリーンアップ用）。
+
+```js
+app.hooks.register('media-deleted', p => p.mediaIds.forEach(app.thumb.deleteFrames))
+```
+
+#### `app.thumb.removeFile(mediaId, filename)`
+
+- 権限: `thumb:write`
+- 戻り値: boolean（消したら true・無ければ false）
+
+フレームキャッシュのファイルを 1 つ消す（`deleteFrames` はサムネイルまで消すので、作ったファイルを 1 つだけ捨てるときはこちら）。`filename` にパス区切り文字は使えない。
+
+```js
+app.thumb.removeFile(mediaId, 'converted.mp4')
+```
+
+#### `app.thumb.getPath(mediaId, size?)`
+
+- 権限: `media:read`
+- 戻り値: { path, exists }
+
+サムネイルのファイルのパスを返す。`size` は `"s"`（既定）か `"l"`。まだ作られていなければ `exists: false`。Extension が自分でサムネイルを配信するときに使う。
+
+```js
+const t = app.thumb.getPath(mediaId, 'l')
+if (t.exists) serve(t.path)
+```
+
+### app.spriteQueue / app.contactSheetQueue
+
+スプライト・コンタクトシートの生成キュー
+
+#### `app.spriteQueue.add(mediaId)`
+
+- 権限: `thumb:write`
+
+スプライト生成キューに 1 件積む。処理は `sprite-video:generate` Hook 経由で行われる。
+
+```js
+app.spriteQueue.add(mediaId)
+```
+
+#### `app.spriteQueue.isPaused()`
+
+- 権限: 不要
+- 戻り値: boolean
+
+スプライト生成キューが一時停止中か。
+
+```js
+if (app.spriteQueue.isPaused()) return { paused: true }
+```
+
+#### `app.contactSheetQueue.add(mediaId)`
+
+- 権限: `thumb:write`
+
+コンタクトシート生成キューに 1 件積む。
+
+```js
+app.contactSheetQueue.add(mediaId)
+```
+
+#### `app.contactSheetQueue.isPaused()`
+
+- 権限: 不要
+- 戻り値: boolean
+
+コンタクトシート生成キューが一時停止中か。
+
+```js
+app.contactSheetQueue.isPaused()
+```
+
+### app.ffmpeg
+
+同梱の ffmpeg / ffprobe を実行
+
+#### `app.ffmpeg.exec(args, options?)`
+
+- 権限: `ffmpeg:exec`
+- 戻り値: { stdout, stderr, exit_code }
+
+ffmpeg または ffprobe を実行する。出力先はライブラリかサムネイルキャッシュ領域に限られる。`options` は `binary`（`ffmpeg` / `ffprobe`）・`timeout_ms`（既定 60 秒。超えるとプロセスを止めてエラーにする。`progressEvent` を渡したときだけは待つのをやめるだけで止めない）・`useGpu`（設定済みの GPU デコードを使い、失敗したら CPU に戻る）・`progressEvent` / `durationMs` / `progressMeta`（進捗を Tauri イベントで受け取る）。
+
+```js
+const r = app.ffmpeg.exec(
+  ['-v', 'quiet', '-print_format', 'json', '-show_format', '-show_streams', path],
+  { binary: 'ffprobe' },
+)
+const info = JSON.parse(r.stdout)
+```
+
+#### `app.ffmpeg.start(args, options?)`
+
+- 権限: `ffmpeg:exec`
+- 戻り値: { jobId }
+
+ffmpeg を裏で起動して、すぐ `{ jobId }` を返す（数分〜数十分かかる変換向け。`exec` は終わるまで戻らず、その間 Extension の JS が止まる）。出力先の制限は `exec` と同じ。`options` は `durationMs`（入力の長さ。渡すと進み具合を割合で返す）・`limitThreads`（既定 `true`。アプリの生成の負荷の設定のスレッド数を付ける）・`meta`（知らせにそのまま付く）。進み具合は `ffmpeg-job-progress`、終わりは `ffmpeg-job-done` の Hook で、起動した Extension にだけ届く。Extension を無効にした・消した・アプリを終えたときは止まる。
+
+```js
+const { jobId } = app.ffmpeg.start(
+  ['-i', src, '-c', 'copy', out],
+  { durationMs, meta: { mediaId } },
+)
+app.hooks.register('ffmpeg-job-progress', p => { /* p.jobId, p.progressPct */ })
+app.hooks.register('ffmpeg-job-done', p => { if (p.ok) { /* p.meta.mediaId */ } })
+```
+
+#### `app.ffmpeg.cancel(jobId)`
+
+- 権限: `ffmpeg:exec`
+- 戻り値: boolean（止めたら true）
+
+`app.ffmpeg.start` で起動したジョブを止める。止めると `ffmpeg-job-done` が `canceled: true` で届く。ほかの Extension のジョブ・終わったジョブは `false`。
+
+```js
+app.ffmpeg.cancel(jobId)
+```
+
+#### `app.ffmpeg.running()`
+
+- 権限: `ffmpeg:exec`
+- 戻り値: jobId の配列
+
+動いているジョブの ID の一覧を返す（この Extension が起動した分）。
+
+```js
+const jobs = app.ffmpeg.running()
+```
+
+#### `app.ffmpeg.h264Encoders(options?)`
+
+- 権限: `ffmpeg:exec`
+- 戻り値: { available, checkedAt }
+
+この PC で使える H.264 のエンコーダーを返す。`available` は使える順（GPU が先）の名前: `h264_nvenc`（NVIDIA）/ `h264_amf`（AMD）/ `h264_mf_hw`（Media Foundation を GPU で。引数は `-c:v h264_mf -hw_encoding 1`）/ `h264_mf`（Media Foundation。CPU）。コアが実際に少しエンコードして確かめ、結果を覚えておく（2 回目からはすぐ返る）。`options.force: true` で試し直す。同梱の ffmpeg に x264 は入っていない。
+
+```js
+const { available } = app.ffmpeg.h264Encoders()
+const encoder = available[0] // 使えるものが無ければ undefined
+```
+
+#### `app.ffmpeg.extractFrames(mediaId, count, maxWidth)`（非推奨）
+
+- 権限: `ffmpeg:exec`
+
+旧 API。`app.ffmpeg.exec` + `app.thumb.getFrameDir` を使う。
+
+```js
+// 非推奨: app.ffmpeg.exec を使う
+```
+
+### app.image
+
+画像の EXIF・寸法
+
+#### `app.image.readExif(mediaId)`
+
+- 権限: `media:read`
+- 戻り値: { width, height, format, colorSpace, hasAlpha, bitDepth, exif }
+
+画像の寸法・フォーマット・EXIF を読み取る。
+
+```js
+const info = app.image.readExif(mediaId)
+```
+
+#### `app.image.saveDetail(mediaId, meta)`
+
+- 権限: `media:write`
+
+画像の詳細メタデータを保存する。
+
+```js
+app.image.saveDetail(mediaId, app.image.readExif(mediaId))
+```
+
+#### `app.image.resized(mediaId, maxEdge?)`
+
+- 権限: `media:read`
+- 戻り値: { path, data?, mime, width, height, resized }（resized は縮小・変換したか）
+
+画像をブラウザで出せる形にしてパスを返す。そのまま出せる形式（jpg・png・gif・webp・bmp・avif）で長辺が `maxEdge` 以内なら元のファイルのパス、そうでなければ長辺を `maxEdge` に縮めた WebP を作ってそのパスを返す。`maxEdge` は 256〜16384（範囲外は収める。省略すると形式の変換だけ）。形式は拡張子ではなく中身で判定する。書庫の中の画像（バーチャル子）も扱える。Native から呼ぶとき（Native Runtime プロトコルの「Native から本体の `app.*` を呼ぶ」）は、params に `inline: true` を足すと、縮めずに済む書庫の中身はファイルに書かずに中身（`data`。base64）で返し、`path` は空になる（JS の呼び出しでは渡せない）。作ったものはキャッシュに置かれ、2 回目からは作り済みのものを返す（合計 1GB まで。超えたら古いものから消える）。
+
+```js
+const img = app.image.resized(mediaId, 1920)
+serve(img.path, img.mime)
+```
+
+### app.aiMeta
+
+AI 生成画像のメタデータ（PNG チャンク読み取り・統一スキーマでの保存と読み戻し）
+
+#### `app.aiMeta.readChunk(mediaId, keyword)`
+
+- 権限: `media:read`
+- 戻り値: string | null
+
+PNG の tEXt / iTXt チャンクを文字列で返す。
+
+```js
+const params = app.aiMeta.readChunk(mediaId, 'parameters') // A1111
+const workflow = app.aiMeta.readChunk(mediaId, 'prompt')   // ComfyUI
+```
+
+#### `app.aiMeta.save(mediaId, data, generator?)`
+
+- 権限: `media:write`
+
+プロンプト・モデル・生成パラメータを統一スキーマで保存する。`model:` 検索などに使われる。
+
+```js
+app.aiMeta.save(mediaId, {
+  positivePrompt, negativePrompt, modelName: 'animagine-xl', steps: 28, cfgScale: 7, seed,
+}, 'a1111')
+```
+
+#### `app.aiMeta.get(mediaId)`
+
+- 権限: `media:read`
+- 戻り値: { generator, positivePrompt, negativePrompt, modelName, modelHash, seed, steps, cfgScale, sampler, loraList, embeddingList, clipSkip, width, height, hiresUpscale, hiresSteps, hiresUpscaler, hiresDenoising } | null
+
+`app.aiMeta.save` で保存した内容を返す。`save` に渡した形（無い値は null）に `generator` を足したもの。保存先は AI メタの Extension で共用なので、`generator` で自分が保存したものかを確かめる。右パネルの HTML を保存せず、`metadata-panel` Hook で組み立てるために使う。
+
+```js
+app.hooks.register('metadata-panel', p => {
+  const meta = app.aiMeta.get(p.mediaId)
+  if (!meta || meta.generator !== 'a1111') return null // 自分が保存したものだけを出す
+  return { html: buildPanelHtml(meta) }
+})
+```
+
+### app.archive
+
+書庫（ZIP / 7Z / RAR）のエントリとバーチャル展開
+
+#### `app.archive.listEntries(mediaId)`
+
+- 権限: `archive:read`
+- 戻り値: { entryPath, size, mediaType, hasImage, hasVideo }[]
+
+書庫のエントリ一覧を返す。処理は対応フォーマットの Native Extension に委譲される。ページ順（エントリのパスの自然順。エクスプローラーと同じで `9.jpg` < `10.jpg` < `100.jpg`）で返すので、ページとして使うときは並べ替えない（`sort()` はバイト順に戻る）。
+
+```js
+const entries = app.archive.listEntries(mediaId).filter(e => e.hasImage)
+```
+
+#### `app.archive.expandVirtual(parentId, entries)`
+
+- 権限: `archive:read`
+- 戻り値: { added, restored, stale, absent }
+
+書庫の中身をバーチャルな子メディアとして登録する（展開済みなら差分同期）。
+
+```js
+app.archive.expandVirtual(mediaId, app.archive.listEntries(mediaId))
+```
+
+#### `app.archive.syncVirtual(parentId)`
+
+- 権限: `archive:read`
+- 戻り値: object | null
+
+展開済みの書庫を取り直して差分同期する。親書庫の更新時に呼ぶ。
+
+```js
+app.hooks.register('media-indexed', p => {
+  if (p.mediaType === 'archive') app.archive.syncVirtual(p.mediaId)
+})
+```
+
+#### `app.archive.readEntry(mediaId)`
+
+- 権限: `archive:read`
+- 戻り値: string
+
+バーチャル子メディアの元バイト列を base64 で返す。
+
+```js
+const b64 = app.archive.readEntry(childMediaId)
+```
+
+#### `app.archive.extractEntry(archiveMediaId, entryPath, { maxEdge? })`
+
+- 権限: `archive:read`
+- 戻り値: { path, data?, mime, width, height, resized }
+
+書庫の中のエントリを、キャッシュのファイルに書いてパスを返す。展開していない書庫も読める（`entryPath` は `listEntries` の `entryPath`）。`readEntry` と違い中身を JSON に載せないので、大きなページでも重くならない。`maxEdge` を渡すと、画像は `app.image.resized` と同じ決まりで縮小版にする。Native から呼ぶときは、params に `inline: true` を足すと、縮めずに済む中身はファイルに書かずに中身（`data`。base64）で返し、`path` は空になる（JS の呼び出しでは渡せない）。画像でないエントリは `width` / `height` が null で、`mime` は拡張子から決まる。
+
+```js
+const pages = app.archive.listEntries(archiveId).filter(e => e.hasImage)
+const page = app.archive.extractEntry(archiveId, pages[0].entryPath, { maxEdge: 1920 })
+```
+
+### app.webBookmark
+
+Web ブックマーク（URL をメディアとして登録）
+
+#### `app.webBookmark.register({ url, title, thumbnailUrl? })`
+
+- 権限: `media:write`
+- 戻り値: string
+
+URL を Web ブックマークとして登録し mediaId を返す。登録済みなら既存の ID。
+
+```js
+const id = app.webBookmark.register({ url, title: 'My video' })
+```
+
+#### `app.webBookmark.registerSite({ pattern, name, svgIcon })`
+
+- 権限: 不要
+
+サイトのバッジ（サムネ右上のロゴ）を登録する。pattern は URL に含まれる文字列（部分一致）。
+
+```js
+app.webBookmark.registerSite({
+  pattern: 'youtube.com',
+  name: 'YouTube',
+  svgIcon: '<svg>…</svg>',
+})
+```
+
+#### `app.webBookmark.refetchMeta(mediaId, opts?)`
+
+- 権限: `media:write`
+- 戻り値: object
+
+OGP を取り直してタイトル・サムネイルを更新する。
+
+```js
+app.webBookmark.refetchMeta(mediaId, { thumbWidth: 640, thumbHeight: 360 })
+```
+
+### app.source / app.config
+
+ソース（監視フォルダ）とコア設定の読み取り
+
+#### `app.source.list()`
+
+- 権限: 不要
+- 戻り値: Source[]
+
+登録済みソースの一覧を返す。`relative_root` は、ストレージ（ドライブ・共有）の直下からソースのフォルダまでの相対パス（ストレージの直下がソースなら空）。フォルダの `storagePath` は `<relative_root>\<ソースの中のパス>`。
+
+```js
+const auto = app.source.list().filter(s => s.virtual_expansion === 'auto')
+```
+
+#### `app.source.folderList(libraryId?)`
+
+- 権限: 不要
+- 戻り値: Folder[]
+
+ソース配下のフォルダ一覧を返す。ソースの全ファイルを読んで作るので、ツリー全体を作るときに使う（移動のたびに呼ばない）。
+
+```js
+const folders = app.source.folderList(libraryId)
+```
+
+#### `app.source.childFolders({ libraryId, storagePath? })`
+
+- 権限: 不要
+- 戻り値: { libraryId, name, relPath, storagePath }[]
+
+フォルダの直下のフォルダだけを、名前の順で返す（`storagePath` を省くとソースの直下）。配下の量によらず、子フォルダの数だけ索引を引く。数え方は `folderList` と同じ。
+
+```js
+const children = app.source.childFolders({ libraryId, storagePath: folder.storagePath })
+```
+
+#### `app.source.scan({ libraryId, folder? })`
+
+- 権限: `source:scan`
+- 戻り値: { started: true }
+
+ソース、またはソースの中のフォルダ（`folder` は `folderList` の `storagePath`）を確かめ直す。裏で始めてすぐ返し、進み具合と完了は本体が通知に出す。終わると `library-changed` と `library-scan-completed`（payload に `folder`）が届く。フォルダ単位のときは NAS mtime 信頼モードを使わずに全部を確かめる。
+
+```js
+app.source.scan({ libraryId, folder: p.dataset.storagePath })
+```
+
+#### `app.config.getSpriteAutoGenerate()`
+
+- 権限: 不要
+- 戻り値: boolean
+
+「スプライト自動生成」設定を返す。
+
+```js
+if (app.config.getSpriteAutoGenerate()) app.spriteQueue.add(id)
+```
+
+#### `app.config.getContactSheetAutoGenerate()`
+
+- 権限: 不要
+- 戻り値: boolean
+
+「コンタクトシート自動生成」設定を返す。
+
+```js
+app.config.getContactSheetAutoGenerate()
+```
+
+### app.i18n
+
+Extension の多言語化
+
+#### `app.i18n.registerLocale(locale, messages, { label? })`
+
+- 権限: 不要
+
+翻訳メッセージを登録する。manifest の `locales` を宣言すれば自動で読み込まれる。
+
+```js
+app.i18n.registerLocale('ja', { menu: { suggest: 'AI でタグを提案...' } })
+```
+
+#### `app.i18n.t(key)`
+
+- 権限: 不要
+- 戻り値: string
+
+現在の言語で翻訳文字列を返す。
+
+```js
+app.ui.addContextMenuItem({ label: app.i18n.t('menu.suggest'), actionHook: 'x' })
+```
+
+#### `app.i18n.locale()`
+
+- 権限: 不要
+- 戻り値: 'ja' | 'en'
+
+現在の言語（`ja` / `en`）を返す。切り替えは `locale-changed` Hook で検知する。
+
+```js
+const isJa = app.i18n.locale() === 'ja'
+```
+
+### app.viewer
+
+本体のビューアーの設定の読み取り
+
+#### `app.viewer.getSettings()`
+
+- 権限: 不要
+- 戻り値: { spread, readingDirection: "rtl" | "ltr" }
+
+本体のビューアーの設定のうち、書庫の見開きの既定と読む向きを返す。Extension が自分の画面で書庫を読ませるときの既定に使う。
+
+```js
+const { spread, readingDirection } = app.viewer.getSettings()
+```
+
+### app.runtime
+
+自分が動いているランタイムの情報
+
+#### `app.runtime.isWorker()`
+
+- 権限: 不要
+- 戻り値: boolean
+
+作業用スレッド（manifest の `workerHooks` に書いた Hook を処理する、同じスクリプトのもう 1 つのランタイム）で動いていれば `true`。スクリプトは作業用スレッドでも最初から動くので、一度だけしたい処理（メニューやパネルの登録など）をこれで飛ばす。
+
+```js
+if (!app.runtime.isWorker()) {
+  app.ui.addContextMenuItem({ label: app.i18n.t('menu.generate'), actionHook: 'my-ext:generate' })
+}
+```
+
+### app.meta
+
+旧メタデータ抽出 API（非推奨）
+
+#### `app.meta.extractImage(mediaId) / extractVideo(mediaId)`（非推奨）
+
+- 権限: `media:read`
+
+旧 API。`app.image.readExif` + `saveDetail`、`app.ffmpeg.exec` + `saveVideoDetail` を使う。
+
+```js
+// 非推奨
+```
+
+</llm-only>
+<!-- llm-catalog:end -->

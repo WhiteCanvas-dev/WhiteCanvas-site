@@ -78,3 +78,11 @@ Extension が Native を含むかは、[同梱 Extension](/bundled-extensions) �
 - [公式の Extension](/official-extensions) — 一覧から入れられる Extension
 - [Extension 開発](/develop/) — 自分で Extension を作りたい方へ
 - [ダウンロード](/download)
+
+## AI に読ませる {#for-ai}
+
+使い方を AI（ChatGPT・Claude など）に読ませるときは、ページの代わりに次のファイルを渡すと、余計なもの（メニューなど）が入らず読みやすくなります。
+
+- <a href="/WhiteCanvas-site/llms-full.txt">llms-full.txt</a>：すべてのページの本文を 1 つにまとめたもの（約 20 万トークン）
+- <a href="/WhiteCanvas-site/llms.txt">llms.txt</a>：ページの一覧と説明。AI に必要なページだけを選んで読ませるとき
+- 各ページの URL の `.html` を `.md` に変えると、そのページだけを Markdown で読めます（例: <a href="/WhiteCanvas-site/guide/thumbnails.md">guide/thumbnails.md</a>）

@@ -6,7 +6,8 @@
     "dev": "vitepress dev",
     "sync-api": "node scripts/sync-extension-api.mjs",
     "sync-template": "node scripts/sync-extension-template.mjs",
-    "prebuild": "npm run sync-api && npm run sync-template",
+    "prebuild": "npm run sync-api && npm run sync-template && npm run llm-catalog",
+    "llm-catalog": "node scripts/gen-llm-catalog.mjs",
     "build": "vitepress build",
     "postbuild": "npm run check-anchors",
     "check-anchors": "node scripts/check-anchors.mjs",
@@ -25,6 +26,7 @@
   },
   "homepage": "https://github.com/WhiteCanvas-dev/WhiteCanvas-site#readme",
   "devDependencies": {
-    "vitepress": "^1.6.4"
+    "vitepress": "^1.6.4",
+    "vitepress-plugin-llms": "1.15.0"
   }
 }

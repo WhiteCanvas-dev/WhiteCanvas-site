@@ -78,3 +78,11 @@ You can tell whether an extension includes Native code from the [Bundled Extensi
 - [Official Extensions](/en/official-extensions) — extensions you can install from the index
 - [Extension development](/en/develop/) — build your own extension
 - [Download](/en/download)
+
+## Reading with AI {#for-ai}
+
+To have an AI (ChatGPT, Claude and so on) read this guide, give it these files instead of the pages. They leave out menus and other clutter. **They are generated from the Japanese pages** (the AI can answer in English).
+
+- <a href="/WhiteCanvas-site/llms-full.txt">llms-full.txt</a>: the text of every page in one file (about 200K tokens)
+- <a href="/WhiteCanvas-site/llms.txt">llms.txt</a>: the list of pages with descriptions, for letting the AI pick only the pages it needs
+- Change `.html` to `.md` in a page's URL to read just that page as Markdown (for example <a href="/WhiteCanvas-site/guide/thumbnails.md">guide/thumbnails.md</a>)

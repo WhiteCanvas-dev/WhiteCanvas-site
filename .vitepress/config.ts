@@ -2,6 +2,7 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { createMarkdownRenderer, defineConfig, disposeMdItInstance, type DefaultTheme } from 'vitepress'
+import llmstxt from 'vitepress-plugin-llms'
 
 const SRC_DIR = fileURLToPath(new URL('../', import.meta.url))
 
@@ -63,6 +64,8 @@ async function withHeadingLookup<T>(build: (lookup: HeadingLookup) => T): Promis
       if (!existsSync(file)) return undefined
       // frontmatter は VitePress が本文から外してから解析するので、ここでも外す（残すと `---` が見出し扱いになる）
       const src = readFileSync(file, 'utf8').replace(/^---\r?\n[\s\S]*?\r?\n---\r?\n/, '')
+        // AI だけに見せる文（<llm-only>。vitepress-plugin-llms）の中の見出しは、画面に無いのでサイドバーに出さない
+        .replace(/<llm-only>[\s\S]*?<\/llm-only>/g, '')
       const tokens = md.parse(src, { path: file, relativePath })
       const items: DefaultTheme.SidebarItem[] = []
       tokens.forEach((token, i) => {
@@ -200,13 +203,17 @@ function sidebar(prefix: string, l: SidebarLabels, headings: HeadingLookup): Def
       ],
     },
   ]
-  // トップとダウンロード以外のページでは、どこから読んでも全体が見渡せるよう同じサイドバーを出す
+  // ガイド・開発・リファレンスで別のサイドバーにする。どのページにも全ページの目次が入ると、
+  // AI に読ませたときに毎回その分を読むことになる（1 ページあたり約 3,000 文字）。行き来は上のメニューと本文のリンクで
+  const guide = items.filter((g) => g.text === l.guide || g.text === l.usage || g.text === l.extensionsAndTerms)
+  const develop = items.filter((g) => g.text === l.develop)
+  const reference = items.filter((g) => g.text === l.reference)
   return {
-    [`${prefix}/guide/`]: items,
-    [`${prefix}/develop/`]: items,
-    [`${prefix}/reference/`]: items,
-    [`${prefix}/bundled-extensions`]: items,
-    [`${prefix}/official-extensions`]: items,
+    [`${prefix}/guide/`]: guide,
+    [`${prefix}/bundled-extensions`]: guide,
+    [`${prefix}/official-extensions`]: guide,
+    [`${prefix}/develop/`]: develop,
+    [`${prefix}/reference/`]: reference,
   }
 }
 
@@ -313,6 +320,19 @@ export default async () => {
     // 書き方メモ（changelog/README.md など）はページにしない
     srcExclude: ['**/README.md', ...draftChangelogFiles()],
     markdown: MARKDOWN_OPTIONS,
+
+    // AI に読ませる人向けに、/llms.txt（ページの一覧）・/llms-full.txt（全ページの本文を 1 つに）・各ページの .md を出す。
+    // 出力はサイトの一番上に 1 つだけなので、日本語のページだけで作る（英語も入れると同じ内容が 2 回入り、読む量が倍になる）。
+    // JS API・Hook の一覧は画面では部品で出しているので、AI 向けの文を <llm-only> に書き込んで渡す（scripts/gen-llm-catalog.mjs）
+    vite: {
+      plugins: [
+        llmstxt({
+          title: 'WhiteCanvas',
+          description: 'AI 生成画像・動画のための統合メディア管理アプリ WhiteCanvas の使い方（ガイド）と、Extension・Skin の作り方（開発・リファレンス）',
+          ignoreFiles: ['en/**', 'changelog/**', 'terms.md'],
+        }),
+      ],
+    },
 
     head: [
       // タブのアイコンは簡略版（月だけ）。SVG に対応したブラウザは SVG を、それ以外は ICO（16〜48px）を使う

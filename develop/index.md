@@ -172,6 +172,15 @@ try {
 | [Web サイトに対応する](/develop/web-sites) | サイトのアダプターでバッジ・`site:`・追加の情報を付ける |
 | [多言語対応](/develop/i18n) | 翻訳ファイルと `app.i18n` |
 | [Skin の作り方](/develop/skins) | 見た目を変える Skin |
+| [Skin の API と CSS](/develop/skin-api) | Skin から使える `api` と、色・部品の見た目を CSS で変える方法 |
 | [Skin はなぜこういう作りなのか](/develop/skin-design) | Skin が iframe の中で動き、`api` だけでコアに触れる理由 |
 | [手元で動かす](/develop/local) | 入れ方・入れ直し方・`.wce` の作り方 |
 | [配布する](/develop/distribute) | 一覧に載せてアプリの「探す」に出す方法（推奨）と、手で配る方法 |
+
+## AI に読ませる {#for-ai}
+
+Extension・Skin の作り方とリファレンスを AI（ChatGPT・Claude など）に読ませるときは、ページの代わりに次のファイルを渡すと、余計なもの（メニューなど）が入らず読みやすくなります。
+
+- <a href="/WhiteCanvas-site/llms-full.txt">llms-full.txt</a>：すべてのページの本文を 1 つにまとめたもの（約 20 万トークン）
+- <a href="/WhiteCanvas-site/llms.txt">llms.txt</a>：ページの一覧と説明。AI に必要なページだけを選んで読ませるとき
+- 各ページの URL の `.html` を `.md` に変えると、そのページだけを Markdown で読めます（例: <a href="/WhiteCanvas-site/guide/thumbnails.md">guide/thumbnails.md</a>）

@@ -172,6 +172,15 @@ You can read the source of working extensions here.
 | [Supporting a Website](/en/develop/web-sites) | Site adapters that add a badge, `site:`, and extra information |
 | [Localization](/en/develop/i18n) | Translation files and `app.i18n` |
 | [Building Skins](/en/develop/skins) | Skins that change the look |
+| [Skin API and CSS](/en/develop/skin-api) | The `api` available to skins, and changing colors and core components with CSS |
 | [Why Skins Are Built This Way](/en/develop/skin-design) | Why skins run in an iframe and reach the core only through `api` |
 | [Running Locally](/en/develop/local) | Installing, reinstalling, and building `.wce` files |
 | [Distributing](/en/develop/distribute) | Listing in the index so your extension appears in the app's Browse (recommended), and sharing by hand |
+
+## Reading with AI {#for-ai}
+
+To have an AI (ChatGPT, Claude and so on) read the extension and skin docs and the reference, give it these files instead of the pages. They leave out menus and other clutter. **They are generated from the Japanese pages** (the AI can answer in English).
+
+- <a href="/WhiteCanvas-site/llms-full.txt">llms-full.txt</a>: the text of every page in one file (about 200K tokens)
+- <a href="/WhiteCanvas-site/llms.txt">llms.txt</a>: the list of pages with descriptions, for letting the AI pick only the pages it needs
+- Change `.html` to `.md` in a page's URL to read just that page as Markdown (for example <a href="/WhiteCanvas-site/guide/thumbnails.md">guide/thumbnails.md</a>)
