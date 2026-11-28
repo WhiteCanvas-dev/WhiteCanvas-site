@@ -68,9 +68,6 @@ const SPECS = [
   ['## Skin', '## Skins', null, [
     S('skin-coverflow.webp', 'CoverFlow', 'CoverFlow'), S('skin-cinema.webp', 'Cinema', 'Cinema'), S('skin-archive.webp', 'Archive Shelf', 'Archive Shelf'),
   ]],
-  ['## バックアップと設定の移行', '## Backup and moving settings', null, [
-    S('backup.webp', 'バックアップの設定', 'Backup settings', [14.5, 6.5, 38.5, 37.5]),
-  ]],
   ['## 通知', '## Notifications', null, [
     S('notifications.webp', '通知センター', 'Notification center', [77.5, 3.4, 22, 22.5]),
   ]],
