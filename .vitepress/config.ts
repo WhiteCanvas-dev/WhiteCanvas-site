@@ -95,7 +95,6 @@ interface SidebarLabels {
   usage: string
   extensionsAndTerms: string
   whatIs: string
-  features: string
   library: string
   browsing: string
   thumbnails: string
@@ -144,11 +143,10 @@ function sidebar(prefix: string, l: SidebarLabels, headings: HeadingLookup): Def
       items: [
         page(l.whatIs, `${prefix}/guide/what-is-whitecanvas`),
         page(l.screens, `${prefix}/guide/screens`),
-        page(l.features, `${prefix}/guide/features`),
       ],
     },
     {
-      // できることを話題ごとに分けたページ
+      // 使い方を話題ごとに分けたページ（機能の一覧はサイドバーのこの欄が兼ねる）
       text: l.usage,
       items: [
         page(l.library, `${prefix}/guide/library`),
@@ -222,7 +220,6 @@ const jaLabels: SidebarLabels = {
   usage: '使い方',
   extensionsAndTerms: 'Extension・用語',
   whatIs: 'WhiteCanvas とは',
-  features: 'できること',
   library: 'ライブラリとソース',
   browsing: '一覧・検索・タグ',
   thumbnails: 'サムネイルとプレビュー',
@@ -267,7 +264,6 @@ const enLabels: SidebarLabels = {
   usage: 'Using WhiteCanvas',
   extensionsAndTerms: 'Extensions and terms',
   whatIs: 'What is WhiteCanvas?',
-  features: 'Features',
   library: 'Library and sources',
   browsing: 'Browsing, search and tags',
   thumbnails: 'Thumbnails and previews',

@@ -71,7 +71,7 @@ You can tell whether an extension includes Native code from the [Bundled Extensi
 
 ## Where to go next
 
-- [Features](/en/guide/features) — what WhiteCanvas can do
+- [Library and sources](/en/guide/library) — the first page of "Using WhiteCanvas"
 - [Glossary](/en/guide/glossary) — libraries, sources, extensions and more
 - [Screen Guide](/en/guide/screens) — what is where on each screen
 - [Bundled Extensions](/en/bundled-extensions) — the extensions that come with the app
@@ -83,7 +83,7 @@ You can tell whether an extension includes Native code from the [Bundled Extensi
 
 To ask an AI (ChatGPT, Claude and so on) about WhiteCanvas, give it these files instead of the pages. They leave out menus and other clutter. **They are generated from the Japanese pages** (the AI can answer in English).
 
-- <a href="/WhiteCanvas-site/llms-guide.txt">llms-guide.txt</a>: the guide only (how to use the app, about 90K characters). Enough if you just use it
+- <a href="/WhiteCanvas-site/llms-guide.txt">llms-guide.txt</a>: the guide only (how to use the app, about 80K characters). Enough if you just use it
 - <a href="/WhiteCanvas-site/llms-develop.txt">llms-develop.txt</a>: development and the reference (building extensions and skins, about 300K characters)
 - <a href="/WhiteCanvas-site/llms-full.txt">llms-full.txt</a>: every page (about 390K characters)
 - <a href="/WhiteCanvas-site/llms.txt">llms.txt</a>: the files above and the list of pages, for letting the AI pick only the pages it needs

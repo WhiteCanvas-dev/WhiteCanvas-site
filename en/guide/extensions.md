@@ -201,5 +201,5 @@ The main settings of each skin:
 - [Bundled Extensions](/en/bundled-extensions): the extensions that ship with the app
 - [Official Extensions](/en/official-extensions): official extensions that aren't bundled, installed from the index
 - [Remote Viewer](./remote-viewer): view your library from a browser on a phone or another PC
-- [Features](./features): what WhiteCanvas can do
+- [Other features](./more-features#bundled-extension-features): what the bundled extensions can do
 - If you build extensions, see [Extension Development](/en/develop/)

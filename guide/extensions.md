@@ -201,5 +201,5 @@ Skin ごとの主な設定は次のとおりです。
 - [同梱 Extension](/bundled-extensions) — アプリに同梱している Extension の一覧
 - [公式の Extension](/official-extensions) — 一覧から入れられる、同梱していない公式の Extension
 - [Remote Viewer](./remote-viewer) — スマホやほかの PC のブラウザからライブラリを見る
-- [できること](./features) — WhiteCanvas の主な機能
+- [そのほかの機能](./more-features#bundled-extension-features) — 同梱 Extension でできること
 - Extension を作る人は [Extension 開発](/develop/) へ

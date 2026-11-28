@@ -332,7 +332,7 @@ const ja: Copy = {
   },
   more: {
     title: 'そのほかの機能',
-    link: { text: 'さらに詳しく', href: '/guide/features' },
+    link: { text: 'さらに詳しく', href: '/guide/more-features' },
     items: [
       { title: 'Web ブックマーク', body: 'YouTube などの動画も、ライブラリに並べて管理。', href: '/guide/more-features#web-ブックマーク' },
       { title: 'AI でタグを提案', body: 'パソコンの中の AI が画像を見て、付けるタグを提案。', href: '/guide/more-features#ai-タグ付け' },
@@ -553,7 +553,7 @@ const en: Copy = {
   },
   more: {
     title: 'More features',
-    link: { text: 'Learn more', href: '/en/guide/features' },
+    link: { text: 'Learn more', href: '/en/guide/more-features' },
     items: [
       { title: 'Web bookmarks', body: 'Keep YouTube and other online videos in your library too.', href: '/en/guide/more-features#web-bookmarks' },
       { title: 'AI tag suggestions', body: 'An AI on your PC looks at images and suggests tags.', href: '/en/guide/more-features#ai-tagging' },
@@ -703,7 +703,7 @@ function renderInline(text: string): string {
       <p class="lead">{{ copy.lead }}</p>
       <div class="actions">
         <a class="btn primary" :href="withBase(`${prefix}/download`)">{{ copy.download }}</a>
-        <a class="btn ghost" :href="withBase(`${prefix}/guide/features`)">{{ copy.guide }} →</a>
+        <a class="btn ghost" :href="withBase(`${prefix}/guide/what-is-whitecanvas`)">{{ copy.guide }} →</a>
       </div>
       <HeroFlow :items="heroItems" />
     </header>
