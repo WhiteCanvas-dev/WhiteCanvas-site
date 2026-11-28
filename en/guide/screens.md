@@ -159,10 +159,11 @@ The gear in the icon bar (or `Ctrl` + `,`) opens the Settings tab. Choose a sect
 | Extension | The extension list and details (settings, permissions, updates, uninstalling), and Extension lists (adding lists other than the official one) |
 | Skin | Color theme of the default view, per-skin settings, how the icon panel is shown |
 | Profile | Create and delete profiles, change the default, open in a new window |
-| Backup | Full backup and restore, automatic backup, settings export / import, database integrity check, database optimization |
+| Backup | Full backup and restore, automatic backup, settings export / import |
+| Database | Database optimization (size, free space and the last result) and the periodic integrity check |
 | MCP Server | On / off, access token, sources to expose, tags hidden from AI, whether writes are allowed, connection settings |
 
 - Most settings apply right away (or when you click "Save"). Only the cache location takes effect after restarting the app.
 - Settings are saved per profile (the display language is shared by all profiles).
 
-<Shots :items="[{ src: '/screenshots/features/settings-thumbnail.webp', label: 'Settings → Thumbnails & previews' }, { src: '/screenshots/features/settings-performance.webp', label: 'Settings → Performance' }, { src: '/screenshots/features/settings-display.webp', label: 'Settings → Display' }, { src: '/screenshots/features/settings-sources.webp', label: 'Settings → Sources' }, { src: '/screenshots/features/settings-tags.webp', label: 'Settings → Tags' }, { src: '/screenshots/features/settings-extension.webp', label: 'Settings → Extension' }, { src: '/screenshots/features/settings-skin.webp', label: 'Settings → Skin' }, { src: '/screenshots/features/settings-backup.webp', label: 'Settings → Backup' }]" />
+<Shots :items="[{ src: '/screenshots/features/settings-thumbnail.webp', label: 'Settings → Thumbnails & previews' }, { src: '/screenshots/features/settings-performance.webp', label: 'Settings → Performance' }, { src: '/screenshots/features/settings-display.webp', label: 'Settings → Display' }, { src: '/screenshots/features/settings-sources.webp', label: 'Settings → Sources' }, { src: '/screenshots/features/settings-tags.webp', label: 'Settings → Tags' }, { src: '/screenshots/features/settings-extension.webp', label: 'Settings → Extension' }, { src: '/screenshots/features/settings-skin.webp', label: 'Settings → Skin' }, { src: '/screenshots/features/settings-backup.webp', label: 'Settings → Backup' }, { src: '/screenshots/features/settings-database.webp', label: 'Settings → Database' }]" />

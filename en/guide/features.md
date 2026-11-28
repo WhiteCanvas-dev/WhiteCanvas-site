@@ -486,15 +486,15 @@ Apply a skin to change the look and layout of a tab. Skins aren't bundled with t
 - **Full backup (`.wcb`)**: Save the database, optionally together with thumbnails, extensions and settings. A restore takes effect after restarting the app.
 - **Automatic backup**: Back up on a schedule and keep a fixed number of generations.
 - **Settings export**: Export just the app settings, extension settings and tags as JSON — without the database — and bring them into another profile.
-- **Database health check**: Once every 7 days, after the startup scan finishes, the database gets a quick check in the background, and if something is wrong you are guided to restore from a backup (turn it off with "Check database integrity regularly" in Settings → Backup). Before an update changes the database structure, a copy is kept automatically.
-- **Optimizing the database**: Deleting files or metadata does not make the database file (`db.wclibrary`) smaller (the freed space stays in the file and is reused by later writes). To shrink it, use "Optimize database" in Settings → Backup.
+- **Database health check**: Once every 7 days, after the startup scan finishes, the database gets a quick check in the background, and if something is wrong you are guided to restore from a backup (turn it off with "Check database integrity regularly" in Settings → Database). Before an update changes the database structure, a copy is kept automatically.
+- **Optimizing the database**: Deleting files or metadata does not make the database file (`db.wclibrary`) smaller (the freed space stays in the file and is reused by later writes). To shrink it, use "Optimize database" in Settings → Database.
   - It shows the "Database size" and the "Unused space" (roughly how much optimizing can reclaim).
   - "**Optimize on next start**" schedules it (undo with "Cancel schedule"). "**Restart and optimize now**" closes and restarts the app and optimizes before opening the library.
   - On an HDD it can take a few minutes. Meanwhile, the small window at startup shows the progress. It can't run when there isn't enough free disk space.
   - A notification tells you when the unused space has grown large.
 - **What backups don't include**: Settings exports don't include the record of the packs you installed (the extensions inside are included).
 
-<Shots :items="[{ src: '/screenshots/features/settings-backup.webp', label: 'Settings → Backup' }]" />
+<Shots :items="[{ src: '/screenshots/features/settings-backup.webp', label: 'Settings → Backup' }, { src: '/screenshots/features/settings-database.webp', label: 'Settings → Database' }]" />
 
 <Shots dir="/screenshots/features/" :items="[{ src: 'backup.webp', label: 'Backup settings', mark: [14.5, 6.5, 38.5, 37.5] }]" />
 
@@ -552,7 +552,7 @@ Settings worth knowing about when you use a library of tens or hundreds of thous
 - **Cache location and limit**: The cache can be placed on another drive. If you set a limit (in GB), generation stops when the cache reaches it ([Thumbnail cache](#thumbnail-cache)).
 - **Scanning a NAS**: For a source on a NAS, turning on "NAS mtime trust mode" in the source's settings makes the scan at launch faster, because folders that haven't changed are not read again ([Library and sources](#library-and-sources)). You can also choose a folder and rescan only what's inside it.
 - **Acting on many items**: You can select over a hundred thousand items and add tags, set ratings or move them to the trash. Progress is shown and you can stop partway ([Selecting many items and bulk operations](#bulk-operations)).
-- **Optimizing the database**: Deleting records does not make the database file smaller; the unused space stays inside the file. Repeated additions and deletions also scatter the data across the file (fragmentation), which can slow down reading, especially on an HDD. "Optimize database" in Settings → Backup rebuilds the database, reclaiming the unused space and putting the data back in order. The file gets smaller and reading gets faster. Use it after deleting a lot, or when things feel slow. It runs at the next startup (you can also restart and run it right away).
+- **Optimizing the database**: Deleting records does not make the database file smaller; the unused space stays inside the file. Repeated additions and deletions also scatter the data across the file (fragmentation), which can slow down reading, especially on an HDD. "Optimize database" in Settings → Database rebuilds the database, reclaiming the unused space and putting the data back in order. The file gets smaller and reading gets faster. Use it after deleting a lot, or when things feel slow. It runs at the next startup (you can also restart and run it right away).
 - **External drives**: If you start the app without the drive connected, its files stay as "root missing" and their tags and ratings are kept. If the drive letter changes, the same drive is picked up automatically.
 - **Failed files**: Files whose thumbnails couldn't be made are grouped by reason in the "Errors" tab of the [queue monitor](#queue-monitor). Ones that can't be fixed can be removed from the list with "Ignore".
 

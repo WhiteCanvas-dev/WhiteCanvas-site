@@ -159,10 +159,11 @@ WhiteCanvas の画面の各部分が何をするものかを、番号つきで�
 | Extension | Extension の一覧と詳細（設定・権限・更新・アンインストール）・Extension の一覧（公式以外の一覧を足す） |
 | スキン | デフォルト表示のカラーテーマ・Skin ごとの設定・アイコンパネルの出し方 |
 | プロファイル | プロファイルの作成・削除・既定の変更・別ウィンドウで開く |
-| バックアップ | フルバックアップと復元・自動バックアップ・設定のエクスポート / インポート・DB の整合性の確認・データベースの最適化 |
+| バックアップ | フルバックアップと復元・自動バックアップ・設定のエクスポート / インポート |
+| データベース | データベースの最適化（DB の大きさ・空き・前回の結果）・DB の整合性の定期的な確認 |
 | MCP サーバー | 有効 / 無効・アクセストークン・公開するソース・AI に見せないタグ・書き込みの可否・接続設定 |
 
 - 多くの設定は、変えるとすぐ（または「保存」で）反映されます。キャッシュの保存先だけは、アプリを起動し直すと反映されます。
 - 設定はプロファイルごとに保存されます（表示言語は全体で共通です）。
 
-<Shots :items="[{ src: '/screenshots/features/settings-thumbnail.webp', label: '設定 → サムネイル・プレビュー' }, { src: '/screenshots/features/settings-performance.webp', label: '設定 → パフォーマンス' }, { src: '/screenshots/features/settings-display.webp', label: '設定 → 表示' }, { src: '/screenshots/features/settings-sources.webp', label: '設定 → ソース' }, { src: '/screenshots/features/settings-tags.webp', label: '設定 → タグ' }, { src: '/screenshots/features/settings-extension.webp', label: '設定 → Extension' }, { src: '/screenshots/features/settings-skin.webp', label: '設定 → スキン' }, { src: '/screenshots/features/settings-backup.webp', label: '設定 → バックアップ' }]" />
+<Shots :items="[{ src: '/screenshots/features/settings-thumbnail.webp', label: '設定 → サムネイル・プレビュー' }, { src: '/screenshots/features/settings-performance.webp', label: '設定 → パフォーマンス' }, { src: '/screenshots/features/settings-display.webp', label: '設定 → 表示' }, { src: '/screenshots/features/settings-sources.webp', label: '設定 → ソース' }, { src: '/screenshots/features/settings-tags.webp', label: '設定 → タグ' }, { src: '/screenshots/features/settings-extension.webp', label: '設定 → Extension' }, { src: '/screenshots/features/settings-skin.webp', label: '設定 → スキン' }, { src: '/screenshots/features/settings-backup.webp', label: '設定 → バックアップ' }, { src: '/screenshots/features/settings-database.webp', label: '設定 → データベース' }]" />
