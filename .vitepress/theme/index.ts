@@ -1,4 +1,4 @@
-import { h } from 'vue'
+import { defineComponent, h } from 'vue'
 import DefaultTheme from 'vitepress/theme'
 import type { Theme } from 'vitepress'
 import ChangelogEntryHeader from './components/ChangelogEntryHeader.vue'
@@ -18,8 +18,9 @@ export default {
     app.component('ExtensionApiCatalog', ExtensionApiCatalog)
     app.component('HomePage', HomePage)
     app.component('ChangelogList', ChangelogList)
-    // 各ページのスクリーンショット（タブ切り替え + 拡大表示）
-    app.component('Shots', Shots)
+    // 各ページのスクリーンショット（タブ切り替え + 押すと拡大）。Markdown から使う分だけ拡大を付ける
+    // （トップの HomePage は Shots を直に読み込むので、拡大しない）
+    app.component('Shots', defineComponent({ inheritAttrs: false, setup: (_, { attrs }) => () => h(Shots, { ...attrs, zoom: true }) }))
     // 画面の説明（スクリーンショットに番号の目印を重ねる。説明は本文の番号付きリスト）
     app.component('ScreenGuide', ScreenGuide)
   },
