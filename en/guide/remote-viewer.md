@@ -36,7 +36,7 @@ Signed-in devices are listed in the tab, and you can sign them out one by one or
 ::: tip If your phone can't connect
 - The first time you share on the LAN, Windows Firewall asks which networks to allow. Choose "**Private networks**" only.
 - If the network your PC is connected to is set to "Public", it can't connect. Set it to "Private" in Windows Settings.
-- If security software such as ESET is installed, its firewall blocks connections instead of Windows (and Windows does not ask). Trust the current network in that software, or allow incoming TCP on the port (38452 by default).
+- If security software is installed, its firewall blocks connections instead of Windows (and Windows does not ask). Trust the current network in that software, or allow incoming TCP on the port (38452 by default).
 - Check that your phone and PC are on the same network (the same Wi-Fi).
 :::
 
