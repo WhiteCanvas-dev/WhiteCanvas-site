@@ -1276,12 +1276,12 @@ const info = app.image.readExif(mediaId)
 app.image.saveDetail(mediaId, app.image.readExif(mediaId))
 ```
 
-#### `app.image.resized(mediaId, maxEdge?)`
+#### `app.image.resized(mediaId, maxEdge?, { inline? })`
 
 - 権限: `media:read`
 - 戻り値: { path, data?, mime, width, height, resized }（resized は縮小・変換したか）
 
-画像をブラウザで出せる形にしてパスを返す。そのまま出せる形式（jpg・png・gif・webp・bmp・avif）で長辺が `maxEdge` 以内なら元のファイルのパス、そうでなければ長辺を `maxEdge` に縮めた WebP を作ってそのパスを返す。`maxEdge` は 256〜16384（範囲外は収める。省略すると形式の変換だけ）。形式は拡張子ではなく中身で判定する。書庫の中の画像（バーチャル子）も扱える。Native から呼ぶとき（Native Runtime プロトコルの「Native から本体の `app.*` を呼ぶ」）は、params に `inline: true` を足すと、縮めずに済む書庫の中身はファイルに書かずに中身（`data`。base64）で返し、`path` は空になる（JS の呼び出しでは渡せない）。作ったものはキャッシュに置かれ、2 回目からは作り済みのものを返す（合計 1GB まで。超えたら古いものから消える）。
+画像をブラウザで出せる形にしてパスを返す。そのまま出せる形式（jpg・png・gif・webp・bmp・avif）で長辺が `maxEdge` 以内なら元のファイルのパス、そうでなければ長辺を `maxEdge` に縮めた WebP を作ってそのパスを返す。`maxEdge` は 256〜16384（範囲外は収める。省略すると形式の変換だけ）。形式は拡張子ではなく中身で判定する。書庫の中の画像（バーチャル子）も扱える。`{ inline: true }` を渡すと、縮めずに済む書庫の中身はファイルに書かずに中身（`data`。base64）で返し、`path` は空になる（Native から呼ぶときは params に `inline: true`）。作ったものはキャッシュに置かれ、2 回目からは作り済みのものを返す（合計 1GB まで。超えたら古いものから消える）。
 
 ```js
 const img = app.image.resized(mediaId, 1920)
@@ -1381,12 +1381,12 @@ app.hooks.register('media-indexed', p => {
 const b64 = app.archive.readEntry(childMediaId)
 ```
 
-#### `app.archive.extractEntry(archiveMediaId, entryPath, { maxEdge? })`
+#### `app.archive.extractEntry(archiveMediaId, entryPath, { maxEdge?, inline? })`
 
 - 権限: `archive:read`
 - 戻り値: { path, data?, mime, width, height, resized }
 
-書庫の中のエントリを、キャッシュのファイルに書いてパスを返す。展開していない書庫も読める（`entryPath` は `listEntries` の `entryPath`）。`readEntry` と違い中身を JSON に載せないので、大きなページでも重くならない。`maxEdge` を渡すと、画像は `app.image.resized` と同じ決まりで縮小版にする。Native から呼ぶときは、params に `inline: true` を足すと、縮めずに済む中身はファイルに書かずに中身（`data`。base64）で返し、`path` は空になる（JS の呼び出しでは渡せない）。画像でないエントリは `width` / `height` が null で、`mime` は拡張子から決まる。
+書庫の中のエントリを、キャッシュのファイルに書いてパスを返す。展開していない書庫も読める（`entryPath` は `listEntries` の `entryPath`）。`readEntry` と違い中身を JSON に載せないので、大きなページでも重くならない。`maxEdge` を渡すと、画像は `app.image.resized` と同じ決まりで縮小版にする。`inline: true` を渡すと、縮めずに済む中身はファイルに書かずに中身（`data`。base64）で返し、`path` は空になる。画像でないエントリは `width` / `height` が null で、`mime` は拡張子から決まる。
 
 ```js
 const pages = app.archive.listEntries(archiveId).filter(e => e.hasImage)
