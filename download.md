@@ -31,6 +31,12 @@ WhiteCanvas は起動したときに（1 日 1 回）新しい版を確かめ、
 
 ライブラリ・設定・サムネイル・Extension（`profiles` フォルダ）はそのまま残ります。入れ替えに失敗したときは、元の版に戻します。確かめるのをやめたいときは、同じ欄の「起動時にアップデートを確認する」を切ります（「今すぐ確かめる」はいつでも使えます）。
 
+- 更新のあとの最初の起動では、データベースの更新に時間がかかることがあります（大きなライブラリを HDD に置いているときは数分）。その間は、小さな窓に何をしているかと進み具合が出ます。閉じずにお待ちください。データベースを更新する前には、自動でコピーを残します。
+- コア Extension と同梱 Extension は、アプリの更新と一緒に新しくなります（外した同梱 Extension は入り直しません）。
+- ほかのプロファイルでも WhiteCanvas が起動しているときは、そちらを閉じてから「再起動して更新」を押します。
+
+<!-- shot: app-update.webp — 設定 → 一般 の「アップデート」（新しい版があり、更新内容と「ダウンロード」が出ている状態） -->
+
 ### 手で更新する {#manual-update}
 
 `C:\Program Files` の中など、WhiteCanvas のフォルダに書き込めない場所に置いているときは、自動では入れ替えられません。手で更新します。
@@ -51,10 +57,10 @@ WhiteCanvas は起動したときに（1 日 1 回）新しい版を確かめ、
 | ファイル | 内容 |
 |---|---|
 | `white-canvas.exe` | WhiteCanvas 本体 |
-| `ffmpeg.exe` / `ffprobe.exe` | 動画の情報を読み、サムネイルを作るためのプログラム（FFmpeg。LGPL 2.1 以降）。WhiteCanvas とは別のプログラムで、`licenses/ffmpeg/` にライセンスとソースの入手先があります |
+| `ffmpeg.exe` / `ffprobe.exe` | 動画の情報を読み、サムネイルを作り、動画を変換するためのプログラム（FFmpeg。LGPL 2.1 以降）。WhiteCanvas とは別のプログラムで、`licenses/ffmpeg/` にライセンスとソースの入手先があります |
 | `TERMS.ja.md` / `TERMS.md` | [利用規約](/terms)（日本語 / 英語） |
 | `THIRD-PARTY-NOTICES.txt` | 本体が使っているライブラリの著作権表示とライセンス |
 | `dist.json` | 版と、配布物に入っているファイルの一覧（更新のときに使います） |
 | `profiles/` | データの置き場所 |
 
-同梱の ffmpeg は、WhiteCanvas に必要な機能だけでビルドしたものです。ビルドに使ったソースとスクリプトは [WhiteCanvas-ffmpeg](https://github.com/WhiteCanvas-dev/WhiteCanvas-ffmpeg/releases) の Release にあります。
+同梱の ffmpeg は、WhiteCanvas に必要な機能だけでビルドしたものです。H.264 への変換には、PC の GPU（NVIDIA の NVENC・AMD の AMF）か Windows の Media Foundation のエンコーダーを使います（x264 は入っていません）。ビルドに使ったソースとスクリプトは [WhiteCanvas-ffmpeg](https://github.com/WhiteCanvas-dev/WhiteCanvas-ffmpeg/releases) の Release にあります。

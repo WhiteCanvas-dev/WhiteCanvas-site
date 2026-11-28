@@ -1,6 +1,6 @@
 # 画面に機能を足す
 
-Extension はコアの画面に、メニュー・パネル・タブ・通知などを足せます。このページでは、使える仕組みの選び方と、アイコンパネルのナビ項目・ページタブ・通知の書き方を説明します。
+Extension はコアの画面に、メニュー・パネル・タブ・通知などを足せます。このページでは、使える仕組みの選び方と、右クリックの項目・サイドパネルとモーダルの HTML・プレビューの差し替えとバッジ・アイコンパネルのナビ項目・ページタブ・URL タブ・通知の書き方を説明します。
 
 個々の API の引数と戻り値は [JS API 一覧](/reference/api) を参照してください。
 
@@ -8,15 +8,222 @@ Extension はコアの画面に、メニュー・パネル・タブ・通知な�
 
 | 置き場所 | 向いている用途 | 使う仕組み |
 |---------|--------------|-----------|
-| 右クリックメニュー | 選んだメディアに対する操作 | [`app.ui.addContextMenuItem`](/reference/api#app-ui-addcontextmenuitem) |
-| 左のサイドパネル | 一覧の横に常に出しておく小さな UI（ツリー・チャットなど） | [ナビ項目](#nav-items) + [`app.ui.registerSidePanel`](/reference/api#app-ui-registersidepanel) / `setSidePanelHtml` |
-| モーダル | 確認・入力をその場で受け取る | [`app.ui.showModal`](/reference/api#app-ui-showmodal) |
+| 右クリックメニュー | 選んだメディアに対する操作 | [`app.ui.addContextMenuItem`](/reference/api#app-ui-addcontextmenuitem)（[右クリックの項目](#context-menu)） |
+| 左のサイドパネル | 一覧の横に常に出しておく小さな UI（ツリー・チャットなど） | [ナビ項目](#nav-items) + [`app.ui.registerSidePanel`](/reference/api#app-ui-registersidepanel) / `setSidePanelHtml`（[HTML の決まり](#ext-html)） |
+| モーダル | 確認・入力をその場で受け取る | [`app.ui.showModal`](/reference/api#app-ui-showmodal)（[HTML の決まり](#ext-html)） |
 | 右パネル・ビューアーの詳細パネル | メディアごとの情報を出す | `metadata-panel` Hook で返す。小さな HTML は `app.metadata.set(..., { isHtml: true })` で保存（[データの保存](/develop/data-storage#right-panel)） |
-| プレビューの四隅 | 状態を表すバッジ | [`app.ui.setPreviewOverlay`](/reference/api#app-ui-setpreviewoverlay) |
+| 右パネルのプレビュー | 選んだメディアのプレビューを、別の絵・動画・HTML に差し替える | [`app.ui.setPreview`](/reference/api#app-ui-setpreview)（[プレビューの差し替えとバッジ](#preview)） |
+| プレビューの四隅 | 状態を表すバッジ | [`app.ui.setPreviewOverlay`](/reference/api#app-ui-setpreviewoverlay)（[プレビューの差し替えとバッジ](#preview)） |
 | ページタブ | 幅と高さが要る画面（一覧を並べて見比べる・結果を表で見る など） | [ページタブ](#page-tabs) |
+| URL タブ | 手元で動いている Web のツール（localhost）をタブで開く | [URL タブ](#url-tabs) |
 | 通知センター | 時間のかかる処理の進み具合と結果 | [通知](#notifications) |
 
 サイドパネル・モーダル・右パネルの HTML は無害化され、スクリプトは動きません（操作は Hook で受け取ります）。Extension の JS を画面の中で動かしたいときはページタブを使います。
+
+## 右クリックの項目 {#context-menu}
+
+[`app.ui.addContextMenuItem`](/reference/api#app-ui-addcontextmenuitem) は、メディアの右クリックメニューに項目を足します。選ばれると、`actionHook` に書いた名前の Hook が発火します。権限は要りません。
+
+```js
+// manifest: "hooks": ["app-started"]（自分の名前空間の Hook は書かなくてよい）
+app.hooks.register('app-started', function () {
+  app.ui.addContextMenuItem({
+    label: app.i18n.t('myExt.menu.analyze'),
+    actionHook: 'my-ext:analyze',              // 1 件ずつ呼ばれる
+    batchActionHook: 'my-ext:analyze-batch',   // 複数選んだときは、こちらが 1 回だけ呼ばれる
+    mediaType: 'image',                        // 画像を右クリックしたときだけ出す
+  });
+});
+
+app.hooks.register('my-ext:analyze', function (p) {
+  // p: { mediaId, mediaType, durationMs }
+  analyze(p.mediaId);
+});
+
+app.hooks.register('my-ext:analyze-batch', function (p) {
+  // p: { mediaIds }
+  p.mediaIds.forEach(analyze);
+});
+```
+
+| 項目 | 内容 |
+|------|------|
+| `label` | メニューに出す文字（必須） |
+| `actionHook` | 選ばれたときに発火する Hook 名（`children` を書くときだけ省ける）。`<自分の ID>:<名前>` にする |
+| `mediaType` | 出す対象（`'image'` / `'video'` / `'archive'` など）。省くとすべてに出る |
+| `batchActionHook` | 複数選んだときに、`{ mediaIds }` で 1 回だけ発火する Hook 名 |
+| `batchNotify` | `{ successTitle, failureTitle }`。`batchActionHook` が無い項目を複数選んだとき、終わりに「できた件数 / 失敗した件数」を 1 つの通知にまとめる |
+| `group` | 同じ文字列を書いた項目を、その名前のサブメニューにまとめる（ほかの Extension の項目とも一緒になる） |
+| `children` | 自分だけのサブメニュー（`[{ label, actionHook, batchActionHook?, sortOrder? }]`。1 段だけ） |
+| `sortOrder` | 同じ階層の中での並び順（小さいほど上） |
+
+- **`app-started` の中で登録します。** 表示言語が決まったあとなので、`app.i18n.t()` の文言がそのまま使えます。同じ `actionHook` でもう一度登録すると、その項目が置き換わります（[表示言語の切り替えに追従する](/develop/i18n#表示言語の切り替えに追従する)）。
+- **たくさん選ばれうる項目には `batchActionHook` を付けます。** 無いと、コアが `actionHook` を 1 件ずつ順に呼びます（進み具合がステータスバーに出て、利用者は途中で止められます）。何千件も選ばれると、その間 Extension のほかの Hook が待たされます。
+- 1 件ずつ呼ばれるとき、ハンドラが `{ ok: false }` を返すと、その 1 件は「失敗」に数えられます（`batchNotify` の通知に入ります）。
+- コアの「再生成」のサブメニューに入れたいときは、`group: '再生成'` と書きます。
+
+## サイドパネル・モーダルの HTML の決まり {#ext-html}
+
+サイドパネルとモーダルには、Extension が組み立てた HTML を渡します。HTML は無害化され、スクリプトは動きません。**操作は、HTML に付けた `data-*` 属性をコアが読んで、Hook で知らせます。**
+
+### サイドパネル {#side-panel}
+
+```js
+// manifest: "hooks": ["app-started", "panel-action", "library-changed"]
+var PANEL = 'my-panel';
+
+app.hooks.register('app-started', function () {
+  app.ui.registerNavItem({ id: PANEL, icon: '<svg viewBox="0 0 24 24">…</svg>', tooltip: app.i18n.t('myExt.panel') });
+  app.ui.registerSidePanel({ id: PANEL });                 // id はナビ項目と同じにする
+  app.ui.setSidePanelHtml(PANEL, '<div class="my-loading">' + esc(app.i18n.t('myExt.loading')) + '</div>');
+  render();                                                // 重い読み込みは、先に「読み込み中」を描いてから
+});
+
+function render() {
+  var rows = app.source.list().map(function (s) {
+    return '<button type="button" class="my-row" data-action="pick"'
+      + ' data-filter-value="library:' + esc(s.library_id) + '" data-label="' + esc(s.name) + '">' + esc(s.name) + '</button>';
+  }).join('');
+  app.ui.setSidePanelHtml(PANEL,
+    '<input name="keyword" data-keep="kw" data-submit-on-enter="search" placeholder="…">'
+    + rows
+    + '<button type="button" data-action="clear">' + esc(app.i18n.t('myExt.clear')) + '</button>');
+}
+
+app.hooks.register('panel-action', function (p) {
+  if (p.panelId !== PANEL) return;                         // ほかの Extension のパネルの操作も届く
+  if (p.action === 'pick') app.search.setFilter({ label: p.label, value: p.filterValue });
+  if (p.action === 'clear') app.search.clearFilter('library');
+  if (p.action === 'search') console.log('[my-ext] keyword: ' + p.inputs.keyword);
+});
+
+app.hooks.register('library-changed', render);
+
+function esc(s) {
+  return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
+```
+
+- `app.ui.setSidePanelHtml(id, html)` は、呼んだ時点で画面に送られます。時間のかかる読み込みの前に「読み込み中」を描いておくと、パネルが空のまま止まって見えません。
+- HTML の中の文字は、自分でエスケープします（ファイル名やタグ名に `<` や `"` が入ることがあります）。
+- 見た目は HTML の中の `<style>` か `style` 属性で書きます。色は `--skin-*` / `--wc-color-*` の変数を使うと、テーマに合います（[色の指定](/develop/data-storage#colors)）。
+- 押した行を選択中の見た目にするには、要素に `data-node-id` を付けて `app.ui.highlightNode(nodeId)` を呼びます（同時に 1 つだけ）。
+
+### モーダル {#modal}
+
+```js
+// manifest: "hooks": ["modal-action"]
+function openDialog(candidates) {
+  var rows = candidates.map(function (c) {
+    return '<label><input type="checkbox" name="' + esc(c.name) + '" checked> ' + esc(c.name) + '</label>';
+  }).join('');
+  app.ui.showModal({
+    title: app.i18n.t('myExt.dialog.title'),
+    html: rows + '<button type="button" data-action="apply">' + esc(app.i18n.t('myExt.dialog.apply')) + '</button>',
+  });
+}
+
+app.hooks.register('modal-action', function (p) {
+  if (p.extensionId !== 'my-ext') return;                  // ほかの Extension のモーダルの操作も届く
+  if (p.action !== 'apply') return;
+  var chosen = Object.keys(p.inputs).filter(function (k) { return p.inputs[k] === true; });
+  applyChoices(chosen);
+  app.ui.closeModal();                                     // 自分のモーダルだけを閉じる
+});
+```
+
+- 開いたままもう一度 `app.ui.showModal` を呼ぶと、HTML が差し替わります（スライダーを動かしたら候補を絞り直す、など）。
+- モーダルは同時に 1 つまでです。
+- メディアの一覧を見せるだけなら、HTML を組み立てずに `app.ui.showMediaListDialog({ mediaIds, title? })` を使います。コアが、一覧と右パネルの付いたダイアログを出します。
+
+### 使える属性 {#ext-html-attrs}
+
+| 属性 | 付ける要素 | 動き |
+|------|-----------|------|
+| `data-action="<名前>"` | 押せる要素 | クリックで Hook が発火し、`action` にその名前が入る |
+| `data-node-id` / `data-has-children="1"` / `data-filter-value` / `data-label` | `data-action` と同じ要素 | payload の `nodeId` / `hasChildren` / `filterValue` / `label` に入る（モーダルは `nodeId` だけ） |
+| そのほかの `data-*` | 同上 | サイドパネルでは、payload の `dataset` にすべて入る（`data-library-id` → `dataset.libraryId`） |
+| `name` | `input` / `textarea` / `select` | 今の値が、payload の `inputs` にまとめて入る（チェックボックスは真偽値、ラジオは選ばれている `value`） |
+| `data-submit-on-enter="<名前>"` | `input` / `textarea` | Enter で、その名前の `action` として発火する（Shift+Enter は改行） |
+| `data-change-action="<名前>"` | `select` / `input` | 値が変わると、その名前の `action` として発火する |
+| `data-keep="<印>"` | 入力欄 | HTML を描き直しても、同じ `name`・同じ印の要素に値とフォーカスを引き継ぐ。印を変えると捨てる |
+| `data-autoscroll` | スクロールする要素 | 描いたあと、末尾までスクロールする（チャットのログなど） |
+| `data-context-menu` | サイドパネルの要素 | 右クリックのメニューを出す（下記） |
+| `data-copy-text="<文字>"` | 押せる要素 | クリックで、その文字をクリップボードにコピーする。押したあと 1.5 秒、要素に `is-copied` のクラスが付く。`data-action` と同じ要素には付けられない |
+
+サイドパネルの要素に `data-context-menu` を書くと、右クリックしたときに**コアがメニューを出し**、選んだ項目の `action` で `panel-action` を発火します。Extension は自分でメニューを描かなくて済みます。値は `[{ "label": "…", "action": "…" }]` の JSON で、属性に書くので `"` を `&quot;` にします。
+
+```js
+var menu = JSON.stringify([{ label: app.i18n.t('myExt.rescan'), action: 'rescan' }]);
+var html = '<div class="my-row" data-action="pick" data-library-id="' + esc(s.library_id) + '"'
+  + ' data-context-menu="' + esc(menu) + '">' + esc(s.name) + '</div>';
+
+app.hooks.register('panel-action', function (p) {
+  if (p.panelId !== PANEL || p.action !== 'rescan') return;
+  app.source.scan({ libraryId: p.dataset.libraryId });     // manifest: "permissions": ["source:scan"]
+});
+```
+
+行の中の一部だけを別の操作にしたいとき（行は絞り込み、左端の ▶ だけ開閉、など）は、その要素に別の `data-action` を付けます。コアは、押した要素からいちばん近い `data-action` を拾います。
+
+同じ属性のうち `data-action` と `data-copy-text` は、右パネルの自分の欄とプレビューの HTML でも使えます（そちらは `preview-action` で届きます。[データの保存](/develop/data-storage#panel-features)）。payload の違いは [Hook の仕組み](/develop/hooks#ui-action-hooks) にまとめています。
+
+## プレビューの差し替えとバッジ {#preview}
+
+右パネルのプレビュー（選んだメディアの絵が出る欄）には、2 つの口があります。どちらも権限は要りません。
+
+| API | 動き |
+|-----|------|
+| `app.ui.setPreview(content)` / `clearPreview()` | プレビューの中身を**差し替える** / 元（サムネイル）に戻す。右パネルだけ |
+| `app.ui.setPreviewOverlay({ position, html })` / `clearPreviewOverlay()` | 今の表示の**上に重ねる** / 外す。右パネルと、ビューアーの画像・動画の上の両方に出る |
+
+どちらも、メディアを切り替えると自動で消えます。**`media-focused` Hook を起点に、毎回出し直します。**
+
+### バッジを重ねる {#preview-overlay}
+
+```js
+// manifest: "permissions": ["metadata:write"], "hooks": ["media-focused", "preview-action"],
+//           "previewOverlay": { "label": "お気に入り", "labelKey": "myExt.overlay.label" }
+var current = null;
+
+function render() {
+  if (!current) { app.ui.clearPreviewOverlay(); return; }
+  var liked = app.metadata.get(current, 'liked') === '1';
+  app.ui.setPreviewOverlay({
+    position: 'bottom-right',     // 'top-left' / 'top-right' / 'bottom-left' / 'bottom-right'
+    html: '<button type="button" data-action="toggle-like" class="my-like' + (liked ? ' is-on' : '') + '">♥</button>',
+  });
+}
+
+app.hooks.register('media-focused', function (p) {
+  // p: { mediaId, source? }。source は 'panel'（右パネル）か 'viewer'（ビューアー）。Skin から届いたときは付かない
+  current = p && p.mediaId;
+  render();
+});
+
+app.hooks.register('preview-action', function (p) {
+  if (p.extensionId !== 'my-ext' || p.action !== 'toggle-like' || !current) return;
+  if (app.metadata.get(current, 'liked') === '1') app.metadata.remove(current, 'liked');
+  else app.metadata.set(current, 'liked', '1');
+  render();
+});
+```
+
+- manifest に `previewOverlay` を書くと、設定 → 一般設定 → 表示 の「バッジ表示順」にその名前で出て、利用者が並び順を決められます。同じ角に複数の Extension のバッジがあるときは、横に並びます。
+- ビューアーには出したくないときは、`p.source === 'viewer'` のときに出さないようにします（設定で切り替えられるようにすると親切です）。
+- 参考実装: 公式の `quick-flag`。
+
+### 中身を差し替える {#set-preview}
+
+```js
+app.ui.setPreview({ type: 'image', url: frameUrl });       // 画像
+app.ui.setPreview({ type: 'video', url: videoUrl });       // 動画（操作部付き）
+app.ui.setPreview({ type: 'html', html: '<b>…</b>' });     // HTML（無害化される）
+app.ui.clearPreview();                                      // サムネイルに戻す
+```
+
+- 呼ぶと、プレビューの欄が閉じていても開きます。
+- 動画のコマの一覧は、`app.ui.setContactSheet({ mediaId, frames })` で右パネルとビューアーの「コンタクトシート」の欄に出せます。`frames` は `[{ url, timestamp, timeSec? }]` で、`url` はコマの絵、`timestamp` は表示用の時刻（`'1:23'`）、`timeSec` はコマの位置（秒。あると、コマからその位置を再生できる）です。空の配列で欄を消します。
 
 ## ナビ項目 {#nav-items}
 
@@ -82,7 +289,9 @@ manifest の [`pages`](/reference/manifest#pages) にページを宣言します
 | HTML の中の `<script>`、`onclick` などのインライン属性 | JS は manifest の `js` に書き、イベントは `addEventListener` で付けます |
 | アプリの画面（親のページ）の DOM に触れる | できません |
 
-ページで使える画像は、サムネイル（`wcPage.thumbUrl`）と `data:` / `blob:` の URL です。
+ページで使える画像は、サムネイル（`wcPage.thumbUrl`）と `data:` / `blob:` の URL です。動画・音声（`<video>` / `<audio>`）の読み込み先も、同じサムネイルの配信元と `blob:` に限られます。
+
+ページの中の要素は、Fullscreen API（`element.requestFullscreen()`）で全画面にできます。頼めるのは、クリックなどの利用者の操作の中からだけです。
 
 ### `wcPage`
 
@@ -95,6 +304,9 @@ manifest の [`pages`](/reference/manifest#pages) にページを宣言します
 | `wcPage.openViewer(mediaId, mediaIds?)` | 内蔵ビューアーで開く。`mediaIds` を渡すと前後の送り先になる |
 | `wcPage.setTitle(title)` | タブの見出しを変える |
 | `wcPage.panel.setMedia(mediaId \| null, { open? })` | コアの右パネル（デフォルト表示と同じ情報・タグ編集）をページタブの右端に出し、そのメディアを表示する。`null` で空にする。`open: false` なら自動では開かず、ユーザーが端のボタンで開いたときに出る。一度も呼ばないページには右パネルを出さない |
+| `wcPage.viewer.getSettings()` / `wcPage.viewer.saveVolume(volume)` | コアのビューアーの設定（`{ volumeMode, defaultVolume, lastVolume, initialVolume, volumeStep, seekStepSec, readingDirection, defaultSpread }`）を取る / 「前回の音量」をビューアーと共有して保存する。ページの中で動画を再生するとき、音量や刻みをビューアーにそろえるのに使う |
+| `wcPage.clipboard.writeText(text)` | クリップボードに文字を書く（10 万文字まで）。ページの中からは `navigator.clipboard` で書けないので、コアが代わりに書く |
+| `wcPage.revealMedia(mediaId)` | そのメディアのファイルを、エクスプローラーで選んだ状態で開く。パスではなく ID で頼む（書庫の中の画像は、書庫のファイルが開く） |
 | `wcPage.t(key, params?)` / `wcPage.locale` | Extension の翻訳（manifest `locales` の表示言語のファイル。`{name}` を `params` で置き換える）と、表示言語 |
 | `wcPage.escapeHtml(s)` | HTML を組み立てるときのエスケープ |
 | `wcPage.on(event, cb)` | イベントを購読する。戻り値の関数を呼ぶと解除 |
@@ -154,6 +366,29 @@ render();
 
 ページの中をクリックすると、開いているサイドパネルなどは「外をクリックした」ものとして閉じます（Skin と同じ）。ページの JS が初期化中に例外を投げると、コアが通知センターに知らせます。
 
+## URL タブ {#url-tabs}
+
+手元で動いている Web のツール（画像生成の WebUI など）を、アプリのタブとして開けます。
+
+```js
+// manifest: "permissions": ["tabs:open-url"], "hooks": ["app-started"]
+app.hooks.register('app-started', function () {
+  // タブバーの「+」を右クリックして出る URL の入力欄に、候補として出す（権限は不要）
+  app.tabs.registerUrlSuggestion({ label: 'My WebUI', url: 'http://127.0.0.1:7860' });
+
+  app.ui.addContextMenuItem({ label: app.i18n.t('myExt.openWebui'), actionHook: 'my-ext:open-webui' });
+});
+
+app.hooks.register('my-ext:open-webui', function () {
+  app.tabs.openUrl('http://127.0.0.1:7860', 'My WebUI');   // 第 2 引数はタブの見出し（省ける）
+});
+```
+
+- **表示できるのは `localhost` / `127.0.0.1` の URL だけ**です（それ以外は、アプリの画面の決まりで表示されません）。
+- `registerUrlSuggestion` は、同じ `label` でもう一度呼ぶと置き換わります。登録はアプリを閉じると消えるので、`app-started` で毎回登録します。
+- URL タブは、アプリを再起動すると復元されません。
+- 参考実装: 同梱の `sd-launcher`。
+
 ## 通知 {#notifications}
 
 [`app.notify.post`](/reference/api#app-notify-post) で通知センターに通知を出します。権限は要りません。通知には、出どころとして manifest の [`icon`](/reference/manifest#icon) がタイトルの先頭に、`name` が日付の横に表示されます。
@@ -199,6 +434,7 @@ app.hooks.register('my-ext:open-result', function () {
 ## 関連ページ
 
 - [JS API 一覧](/reference/api) — `app.ui` / `app.tabs` / `app.notify` の詳細
+- [Hook の仕組み](/develop/hooks#ui-action-hooks) — `panel-action` / `modal-action` / `preview-action` の payload
 - [manifest.json](/reference/manifest) — `pages` / `icon` / `panelStyle`
 - [データの保存](/develop/data-storage) — 右パネルのセクションと CSS
 - [Extension 間の呼び出し](/develop/extension-calls) — `app.ext.provide`

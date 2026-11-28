@@ -12,7 +12,7 @@ You can add features to WhiteCanvas by installing extensions. Skins (which chang
 | **Bundled extensions** | Bundled with the app and installed automatically on first launch (AI metadata, AI tagging, AI chat, RAR and 7Z archives and so on) | Yes |
 | **Additional extensions and skins** | You install them yourself (the methods on this page) | Yes |
 
-For the list of core and bundled extensions, see [Bundled Extensions](/en/bundled-extensions).
+For the list of core and bundled extensions, see [Bundled Extensions](/en/bundled-extensions); for the official extensions that aren't bundled, see [Official Extensions](/en/official-extensions).
 
 ## The Extension panel {#panel}
 
@@ -20,7 +20,20 @@ You manage extensions in the Extension panel, which opens in the left panel when
 
 - **Installed** and **Browse** at the top switch between what you've installed and the official index.
 - The tabs below switch between **Extensions** and **Skins**.
-- The buttons to the right of the heading are **Add from file** and **Add from GitHub**.
+- The buttons to the right of the heading are **Add from file**, **Add from GitHub**, and one that opens the Extension section of Settings.
+
+The **Installed** list is arranged like this:
+
+- **One row per extension**: Each row has the icon, name, version and an enable/disable switch. Click a row to open the **details panel**, where you can see the description, author, source and permissions, change settings and the group, and uninstall ([Managing extensions](#manage)).
+- **Search**: The search box filters by name, ID and description.
+- **Sorting**: The icon to the right of the search box chooses Name / Date added / Enabled / disabled, ascending or descending (Name / Date added for skins).
+- **Group by**: Choose one of "Group", "Pack" and "None".
+  - Group: extensions in the same area are gathered under a heading.
+  - Pack: extensions installed with a [pack](#packs) are gathered by pack.
+  - None: listed without grouping.
+- **Main extension and children**: An extension that needs another extension (the main one) to work (a child) is indented under the main one, whichever grouping you choose (for example, YouTube Adapter under "Web Bookmarks").
+
+<Shots :items="[{ src: '/screenshots/features/ext-panel.webp', label: 'Extension panel and details panel', mark: [18.5, 13, 21.8, 85], focus: [0, 6, 54, 90] }, { src: '/screenshots/features/ext-sort-menu.webp', label: 'Sort menu', focus: [0, 6, 50, 60] }, { src: '/screenshots/features/ext-panel-pack.webp', label: 'Group by = Pack', focus: [0, 6, 50, 80] }]" />
 
 ## Installing {#install}
 
@@ -39,6 +52,11 @@ When you add from GitHub, add from a file, or install from a list you added (or 
 2. Choose the **Extensions** or **Skins** tab. You can filter by name or description.
 3. Click a row to open its details: the description (README), its versions, any extensions it needs, and the **permissions** it requests.
 4. Click **Install**. Items marked Official are installed right away, without the confirmation dialog.
+
+The list can be filtered by All / Updates / Not installed / Installed.
+
+<!-- shot: ext-browse.webp — Browse in the Extension panel (with the Official, Pack and Includes an executable badges visible) -->
+<!-- shot: ext-detail-modal.webp — the details opened by clicking a row in Browse (README, versions, permissions) -->
 
 When you install from the index, the app checks that the downloaded file matches the index before installing it, and picks the version that works on your WhiteCanvas. Rows can carry these badges:
 
@@ -89,14 +107,20 @@ When you add from GitHub, add from a file, install from a list you added, or ins
 
 Check it and click **Install** (or **Update**) to install, or **Cancel** to stop. You can't install an extension with only some of its permissions. If you're not comfortable with what it requests, don't install it.
 
+<!-- shot: ext-install-confirm.webp — the confirmation dialog before installing (permissions and the "Contains executables" warning) -->
+
 ### Packs (install several together) {#packs}
 
 A **pack** installs several extensions together. In the index it carries a **Pack** badge. A pack does not run by itself; installing it installs the extensions inside.
 
-- Installing a pack always shows the [confirmation dialog](#confirm), even for one from the official index. It lists **each extension inside**, with what happens to it (install, update, already installed, can't be installed), the permissions it requests, and whether it includes an executable
+- Installing a pack always shows the [confirmation dialog](#confirm), even for one from the official index. It lists **each extension inside**, with what happens to it (New, Update, Installed, Not available), the permissions it requests, and whether it includes an executable
 - An extension that is already installed is updated only when the pack has a newer version
-- The installed pack appears at the top of **Installed**, with the names of the extensions inside. Those extensions also appear as regular rows, and each can be updated, disabled, or removed on its own
-- The trash button on the pack removes it. If **Also remove the extensions inside** is checked in the confirmation, they are removed together (core extensions and ones that belong to another pack stay)
+- The installed pack appears as one row in **Installed** (with Group by set to "Pack", the pack becomes a heading with its extensions listed below it). Click the pack's row to open its details panel, which lists the extensions inside and lets you update or uninstall it. The extensions inside also appear as regular rows, and each can be updated, disabled, or removed on its own
+- "Uninstall pack" in the pack's details panel removes the pack. If **Also remove the extensions inside** is checked in the confirmation, they are removed together (core extensions and ones that belong to another pack stay)
+- When a pack has an update, a dot appears on its row
+- Packs are not counted in the number shown on the Extensions tab
+
+<!-- shot: ext-pack-confirm.webp — the confirmation dialog when installing a pack (each extension inside listed) -->
 
 The extensions that read RAR and 7Z archives ship with the app as the [Archive Pack](/en/bundled-extensions#archive-pack).
 
@@ -108,36 +132,63 @@ The extensions that read RAR and 7Z archives ship with the app as the [Archive P
 | GitHub | The app checks at startup (once a day) and when you click the check-for-updates button to the right of the Extension panel heading. If there's a new version (or commit), you get a notification and a badge; update with the button, after confirming |
 | A file | Add the new `.wce` from file again |
 | Core extensions | They're updated along with the app. They always run the version that ships with the app, and can't be installed from the index, GitHub, or a file |
-| Packs | For a pack installed from the index or GitHub, "**Update available**" appears on the pack's row when a new version is out. Updating installs any extension added to the pack. The extensions inside are updated one by one, each by the way it was installed |
+| Packs | For a pack installed from the index or GitHub, "**Update**" appears on the pack's row when a new version is out. Updating installs any extension added to the pack. The extensions inside are updated one by one, each by the way it was installed |
 | Bundled extensions | They're updated along with the app (if you already installed a newer version from the index, that version stays). Ones you uninstalled aren't reinstalled when the app updates |
 
 ## Managing extensions {#manage}
 
-Each row under **Installed** has these controls:
+You can do the following in the **Installed** list. Everything except the switch is in the details panel that opens when you click a row.
 
 - **Enable / disable**: The switch on the right. Disabling keeps the extension's settings and data. Disabling a core extension stops related features, so the app asks first.
-- **Settings**: The gear button opens the extension's settings. You can also open them from the **Extension** page in Settings.
-- **Uninstall**: The trash button removes the extension, along with the data it saved. Core extensions can't be uninstalled.
-- **Groups**: Related extensions are shown together. See [How the Extensions list is organized](/en/bundled-extensions#how-the-extensions-list-is-organized).
+- **Settings**: The details panel shows the extension's settings. You can also open them from the **Extension** page in Settings.
+- **Uninstall**: "Uninstall" in the details panel removes the extension, along with the data it saved and the cache it created (sprites and so on). Core extensions can't be uninstalled.
+- **Permissions and source**: The details panel shows the permissions the extension uses and where it was installed from (bundled, the index, GitHub).
+- **Groups**: Related extensions are shown together. Change the group name with "Change group" in the details panel ("Reset to default" puts it back). See [How the Extensions list is organized](/en/bundled-extensions#how-the-extensions-list-is-organized).
+- **Ready right away**: Extensions you install or enable can be used without restarting the app.
+
+### The Extension section of Settings {#settings-extension}
+
+Settings → Extension offers the same operations, with the list on the left and the details of the selected item on the right.
+
+- Extensions that have no settings are listed too.
+- Besides the same search, sorting and grouping as the Extension panel, you can filter by All / Has settings / Updates / Disabled.
+- "Extension lists" at the top of the left column lets you [add other lists](#lists).
+
+<Shots :items="[{ src: '/screenshots/features/settings-extension.webp', label: 'Settings → Extension' }]" />
 
 ## Using skins {#skins}
 
 Apply a skin to change the look and layout of a tab. WhiteCanvas doesn't bundle any skins, so install the ones you want using the methods above (for example the **Skins** tab in **Browse**).
 
-- **Apply**: In the **Skins** tab of the Extension panel, click **Apply** on a skin to use it in the tab you have open. Each tab can use a different skin.
+- **Apply**: In the **Skins** tab of the Extension panel, click **Apply** on a skin's row to use it in the tab you have open. Each tab can use a different skin.
 - **Remove**: Click **Remove** on the skin in use to go back to the default view.
-- **Settings**: Each skin has its own color and display settings. Open them with the gear button, or from Settings → Skin.
+- **Settings**: Each skin has its own color and display settings. Change them in the details panel that opens when you click the skin's row, or in Settings → Skin. Uninstalling is also done from the details panel.
+- **Default view**: "Default view" at the top of the Skins tab is how tabs look without a skin. Click its row to choose a [color theme](./features#color-themes).
+- **Ratings and tags**: You can set ratings (stars) and add or remove tags inside a skin too (in skins that support it: CoverFlow and Cinema). Changes show up right away in the right panel and the viewer.
+- **Hover previews**: "Hover preview" in Settings → Display also applies to skins' lists.
 - **Icon bar**: Some skins don't show the icon bar on the left edge and open it with a button (three lines) instead, for example at the skin's top left. Under "Icon panel" in Settings → Skin, you can choose "Always show" or "Menu button" for each skin ("Skin default" is what the skin chose). For a skin without that button, the icon bar stays on the left edge even if you choose "Menu button".
 
 The official list has these skins:
 
 | Skin | Best for | What it does |
 |------|------|------|
-| CoverFlow | Browsing images and videos one at a time | A 3D view that flows sideways. Move with drag, the wheel or the scrubber; double-click opens the skin's own player. Choose the item size (S / M / L); wide items are shown wider |
-| Cinema | Videos | A large hero and shelves that scroll sideways. Each shelf can be filtered by tags, folders and type, with its own order. "See all" and search results can be sorted (date added, play count, last played, file name, rating, random) |
+| CoverFlow | Browsing images and videos one at a time | A 3D view that flows sideways. Move with drag, the wheel or the scrubber; double-click opens the skin's own player. Choose the item size (S / M / L); wide items are shown wider. Hovering over the centered item shows its information (type, resolution, duration, ★ and so on) above it and the contact sheet frames below it. Click the information to open all of its details and edit the rating and tags. A video that stops at the center previews without sound |
+| Cinema | Videos | A large hero and shelves that scroll sideways. Each shelf can be filtered by tags, folders and type, with its own order. Reorder shelves by dragging the handle (⠿) in their heading. The hero and the detail view preview videos without sound, and so do cards when you hover over them. "View all" and search results can be sorted (date added, play count, last played, file name, rating, random). In the detail view you can play from a contact sheet frame and edit the rating and tags |
 | Archive Shelf | Manga and other archives, and images | Walk through it like a bookshelf: source → folder → archives and images, with a breadcrumb at the top. Sorting and name search (partial match). Favorites are colored stars you can put on folders, archives and images, and filter by color. On the Favorites tab you can reorder them by drag and drop and stack them into groups. The background image can be turned off in favor of black, white or a color of your choice |
 
 <Shots dir="/screenshots/features/" :items="[{ src: 'skin-coverflow.webp', label: 'CoverFlow' }, { src: 'skin-cinema.webp', label: 'Cinema' }, { src: 'skin-archive.webp', label: 'Archive Shelf' }]" />
+
+<!-- shot: skin-coverflow.webp (retake) — CoverFlow with the mouse over the centered video, showing the info card and the contact sheet frames -->
+<!-- shot: skin-cinema.webp (retake) — the current look of Cinema (hero + shelves; plus one more with the detail view open) -->
+<Shots :items="[{ src: '/screenshots/features/skin-panel.webp', label: 'Color theme of the default view', mark: [18.5, 13, 21.8, 40], focus: [0, 6, 50, 56] }, { src: '/screenshots/features/settings-skin.webp', label: 'Settings → Skin' }]" />
+
+The main settings of each skin:
+
+| Skin | Main settings |
+|------|------|
+| CoverFlow | Item size (S / M / L), Show info card, Show contact sheet, Preview the centered video |
+| Cinema | Adding and filtering shelves, the "View all" limit, the hero's display order (Date added / Random) and automatic switching, "Preview videos (muted)", "Loop the preview", "Open details with a single click on a thumbnail" |
+| Archive Shelf | Show file extensions, Show background image, Background color when the image is off (Black / White / Custom) |
 
 ## Safety {#safety}
 
@@ -148,5 +199,7 @@ The official list has these skins:
 ## Related pages
 
 - [Bundled Extensions](/en/bundled-extensions): the extensions that ship with the app
+- [Official Extensions](/en/official-extensions): official extensions that aren't bundled, installed from the index
+- [Remote Viewer](./remote-viewer): view your library from a browser on a phone or another PC
 - [Features](./features): what WhiteCanvas can do
 - If you build extensions, see [Extension Development](/en/develop/)

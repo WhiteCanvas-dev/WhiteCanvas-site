@@ -85,7 +85,7 @@ const namespaceSources: ApiNamespaceSource[] = [
       {
         signature: 'app.media.search(filter)',
         permission: 'media:read',
-        summary: '条件を指定してメディアを検索する。ソート・タグ・評価・フォルダ・全文検索で絞り込める。`MediaItem` の項目は `media_id` / `filename` / `media_type` / `thumb_status` / `width` / `height` / `view_count` / `last_viewed_at` / `library_id` / `file_size`（バイト） / `hash`（内容のハッシュ。未計算なら null） / `mtime` / `rating`。',
+        summary: '条件を指定してメディアを検索する。ソート・タグ・評価・フォルダ・全文検索で絞り込める。`sort` は `imported` / `view_count` / `last_viewed` / `name` / `rating` / `random`（`name` はエクスプローラーと同じ自然順で `第10巻` < `第100巻`。大文字小文字は区別しない）。`MediaItem` の項目は `media_id` / `filename` / `media_type` / `thumb_status` / `width` / `height` / `view_count` / `last_viewed_at` / `library_id` / `file_size`（バイト） / `hash`（内容のハッシュ。未計算なら null） / `mtime` / `rating` / `source_url`（Web ブックマークの URL。ファイルは null） / `thumb_note`（表紙を作れなかった理由のうちエラーでないもの。`encrypted` = パスワード付き / `no_image` = 画像なし）。',
         returns: 'MediaItem[]',
         example: `const items = app.media.search({
   mediaType: 'image',
@@ -190,6 +190,66 @@ results.filter(r => r.error).forEach(r => console.warn(r.mediaId, r.error))`,
 app.media.delete(ids, { permanent: true })  // 完全に削除`,
         status: 'stable', since: 'T154',
       },
+      {
+        signature: 'app.media.query(opts)',
+        permission: 'media:read',
+        summary: 'アプリの検索バーと同じ検索構文で引く。`opts` は `{ query?, sort?, order?, limit?（既定 50・最大 500）, offset?, includeAbsent?（既定 false）, libraryIds?, excludeTags?, mediaIds? }`。`query` は検索バーと同じ構文（`tag:` / `type:` / `dir:` / Extension の `searchFilters` など）。`libraryIds` はそのソースだけに絞り、`excludeTags` はその名前のタグ（子タグは含まない）が付いたものを除き、`mediaIds` はその ID だけに絞る。`sort` / `order` は本体の一覧と同じ。`app.media.search`（独自のフィルター・総件数なし）と違い、本体の一覧と同じ結果になる。`items` の各項目には `MediaItem` に加えて `file_size`・`mtime`・`imported_at` が入る。',
+        returns: '{ items: MediaItem[], total }（total は条件に合う総件数）',
+        example: `const { items, total } = app.media.query({
+  query: 'type:image tag:風景',
+  limit: 50,
+  offset: 0,
+})`,
+        status: 'stable', since: 'T184',
+      },
+      {
+        signature: 'app.media.recordView(mediaId)',
+        permission: 'media:write',
+        summary: '閲覧を記録する（閲覧回数を 1 増やし、最終閲覧日時を今にする）。本体のビューアーで開いたときと同じく `media-updated` Hook が届く。Extension が自分の画面でメディアを見せたときに使う。',
+        returns: null,
+        example: `app.media.recordView(mediaId)`,
+        status: 'stable', since: 'T184',
+      },
+      {
+        signature: 'app.media.readBytes(mediaId, offset, length, opts?)',
+        permission: 'media:read',
+        summary: 'メディアのファイルの一部を読む。`length` は 64KB まで。`offset` がファイルの終わり以降なら `read: 0`。`opts.encoding` は `base64`（既定）か `hex`。書庫の中身（バーチャル子）・不在のものは断る。ファイルの見出し（mp4 の箱など）を調べるための口で、ファイルを丸ごと読むのには使わない。',
+        returns: '{ data, read, size }',
+        example: `const head = app.media.readBytes(mediaId, 0, 4096, { encoding: 'hex' })
+console.log(head.read, head.size)`,
+        status: 'stable', since: 'T306',
+      },
+      {
+        signature: 'app.media.playbackInfo(mediaId)',
+        permission: 'media:read',
+        summary: '動画の再生の情報を返す。`actualFormat` は ffprobe の形式名（`mov` / `mpegts` など）。`codec` / `audioCodec` / `durationMs` / `width` / `height` は、取れていなければ null。',
+        returns: '{ actualFormat, codec, audioCodec, durationMs, width, height }',
+        example: `const info = app.media.playbackInfo(mediaId)
+if (info.actualFormat === 'mpegts') { /* ブラウザでは再生できない */ }`,
+        status: 'stable', since: 'T184',
+      },
+      {
+        signature: 'app.media.replaceFile(mediaId, path)',
+        permission: 'media:replace',
+        summary: 'メディアのファイルを、記録を保ったまま差し替える。`path` は、呼んだ Extension のそのメディアの置き場（`app.thumb.getFrameDir`）の中のファイルだけ。置く名前は、元の名前の拡張子だけを `path` の拡張子にしたもの。元のファイルはゴミ箱へ入り、記録は同じ `media_id` のまま新しいファイルが引き継ぐ（タグ・評価・メモ・メタデータ・閲覧履歴・サムネイルなど）。同じフォルダに同じ名前の別のファイルがあれば断る（上書きも改名もしない）。渡したファイルは差し替えたら消える。`media-indexed`・`media-moved`・`library-changed`（`reason: "media-replaced"`）が届く。断る理由は `replace:<exists|offline|missing|virtual|source|copy|trash|place|db>: …` の形のエラーになる。',
+        returns: '{ relativePath, filename, trashMediaId }',
+        example: `const { path: dir } = app.thumb.getFrameDir(mediaId)
+try {
+  app.media.replaceFile(mediaId, dir + '/converted.mp4')
+} catch (e) {
+  if (e.message.indexOf('replace:exists') >= 0) { /* 同じ名前のファイルがある */ }
+}`,
+        status: 'stable', since: 'T298',
+      },
+      {
+        signature: 'app.media.saveCopyAs(mediaId, path, name)',
+        permission: 'media:replace',
+        summary: '変換したファイルを、元のファイルの隣に別の名前で置く（元のファイルと記録はそのまま）。`path` は `replaceFile` と同じく、呼んだ Extension のそのメディアの置き場の中のファイル。`name` はファイル名だけ（拡張子が無ければ `path` のものを足す）。置いたファイルはすぐ記録に入り（サムネイルのキュー・`media-indexed` も）、元のタグ・評価・メモを写す。同じ名前のファイルがあれば断る（`replace:exists`）。渡したファイルは置いたら消える。断る理由は `replace:<exists|name|offline|missing|virtual|source|copy|place|register|copyTags>: …` の形のエラーになる。',
+        returns: '{ relativePath, filename, mediaId }（mediaId は新しい記録）',
+        example: `const { path: dir } = app.thumb.getFrameDir(mediaId)
+const saved = app.media.saveCopyAs(mediaId, dir + '/converted.mp4', 'movie (converted).mp4')`,
+        status: 'stable', since: 'T298',
+      },
     ],
   },
   {
@@ -200,7 +260,7 @@ app.media.delete(ids, { permanent: true })  // 完全に削除`,
       {
         signature: 'app.metadata.set(mediaId, key, value, opts?)',
         permission: 'metadata:write',
-        summary: 'メディアに KV を書き込む。名前空間 `ext:<id>` は自動で付く。`isHtml: true` で右パネル・ビューアーに HTML セクションとして描画される。保存済みのデータから作り直せる大きな HTML は保存せず、`metadata-panel` Hook で返す。',
+        summary: 'メディアに KV を書き込む。名前空間 `ext:<id>` は自動で付く。`isHtml: true` で右パネル・ビューアーに HTML セクションとして描画される。保存済みのデータから作り直せる大きな HTML は保存せず、`metadata-panel` Hook で返す。`_` で始まるキーは右パネルと Skin の `api.media.getExtInfo` に出ないので、画面に出さない内部用の値は `_` で始める。',
         returns: null,
         example: `app.metadata.set(mediaId, 'views', '12,345')
 
@@ -236,6 +296,17 @@ app.hooks.register('app-started', () => {
   app.storage.set('legacy_panel_removed', '1')
 })`,
         status: 'stable', since: 'T206',
+      },
+      {
+        signature: 'app.metadata.renameAll(from, to)',
+        permission: 'metadata:write',
+        summary: '自分の名前空間のキー `from` の行を、すべてのメディアで `to` に付け替える。同じメディアに `to` の行がもうあれば、`to` を残して `from` を消す。済んでいれば当たる行が無いだけなので、`app-started` で毎回呼んでよい。キーの名前を変えるときに、保存済みの値を引き継ぐために使う。',
+        returns: 'number（付け替えた行の数）',
+        example: `// 右パネルに出ていたキーを、内部用（_ で始まる）の名前に変える
+app.hooks.register('app-started', () => {
+  app.metadata.renameAll('frame_times', '_frame_times')
+})`,
+        status: 'stable', since: 'T305',
       },
     ],
   },
@@ -351,7 +422,7 @@ app.hooks.register('app-started', () => {
       {
         signature: 'app.ui.addContextMenuItem(item)',
         permission: null,
-        summary: 'メディアの右クリックメニューに項目を追加する。クリックで `actionHook` に指定した Hook が呼ばれる。複数選択時の一括処理・入れ子メニューにも対応。',
+        summary: 'メディアの右クリックメニューに項目を追加する。クリックで `actionHook` に指定した Hook が呼ばれる。`item` は `{ label, actionHook, mediaType?, group?, children?, batchActionHook?, batchNotify?, sortOrder? }`。複数選択のとき、`batchActionHook` があれば `{ mediaIds }` で 1 回だけ呼ばれ、無ければ `actionHook` が 1 件ずつ呼ばれる（何千件も選ばれうる項目には `batchActionHook` を付ける）。`sortOrder` は親・`children` の両方で並び順の指定に使える。',
         returns: null,
         example: `app.ui.addContextMenuItem({
   label: app.i18n.t('menu.suggest'),
@@ -894,7 +965,7 @@ app.ext.provide('tagger:my.tag', (params, ctx) => {
       {
         signature: 'app.thumb.getFrameDir(mediaId)',
         permission: 'thumb:write',
-        summary: 'フレームキャッシュのディレクトリを返す。ffmpeg の出力先に使う。',
+        summary: '呼んだ Extension の、メディアごとの置き場（フレームキャッシュ）のディレクトリを返す（無ければ作る）。ffmpeg の出力先に使う。`writeFile` / `readFile` / `fileExists` / `removeFile` も同じフォルダを見る。Extension ごとに分かれているので、ほかの Extension が作ったファイルは見えない。',
         returns: '{ path: string }',
         example: `const { path: dir } = app.thumb.getFrameDir(mediaId)
 app.ffmpeg.exec(['-i', src, '-vf', 'fps=1', dir + '/f_%03d.jpg'])`,
@@ -919,7 +990,7 @@ app.ffmpeg.exec(['-i', src, '-vf', 'fps=1', dir + '/f_%03d.jpg'])`,
       {
         signature: 'app.thumb.fileExists(mediaId, filename)',
         permission: 'thumb:write',
-        summary: 'フレームキャッシュにファイルがあるか確認する。',
+        summary: 'フレームキャッシュにファイルがあるか確認する。中身が空（0 バイト）のファイルは `false`（ffmpeg が 1 枚も書き出せなかったときに、空のファイルだけ残るため）。',
         returns: 'boolean',
         example: `if (!app.thumb.fileExists(mediaId, 'sprite.jpg')) generate()`,
         status: 'stable', since: null,
@@ -931,6 +1002,23 @@ app.ffmpeg.exec(['-i', src, '-vf', 'fps=1', dir + '/f_%03d.jpg'])`,
         returns: null,
         example: `app.hooks.register('media-deleted', p => p.mediaIds.forEach(app.thumb.deleteFrames))`,
         status: 'stable', since: null,
+      },
+      {
+        signature: 'app.thumb.removeFile(mediaId, filename)',
+        permission: 'thumb:write',
+        summary: 'フレームキャッシュのファイルを 1 つ消す（`deleteFrames` はサムネイルまで消すので、作ったファイルを 1 つだけ捨てるときはこちら）。`filename` にパス区切り文字は使えない。',
+        returns: 'boolean（消したら true・無ければ false）',
+        example: `app.thumb.removeFile(mediaId, 'converted.mp4')`,
+        status: 'stable', since: 'T298',
+      },
+      {
+        signature: 'app.thumb.getPath(mediaId, size?)',
+        permission: 'media:read',
+        summary: 'サムネイルのファイルのパスを返す。`size` は `"s"`（既定）か `"l"`。まだ作られていなければ `exists: false`。Extension が自分でサムネイルを配信するときに使う。',
+        returns: '{ path, exists }',
+        example: `const t = app.thumb.getPath(mediaId, 'l')
+if (t.exists) serve(t.path)`,
+        status: 'stable', since: 'T184',
       },
     ],
   },
@@ -991,6 +1079,44 @@ const info = JSON.parse(r.stdout)`,
         status: 'stable', since: null,
       },
       {
+        signature: 'app.ffmpeg.start(args, options?)',
+        permission: 'ffmpeg:exec',
+        summary: 'ffmpeg を裏で起動して、すぐ `{ jobId }` を返す（数分〜数十分かかる変換向け。`exec` は終わるまで戻らず、その間 Extension の JS が止まる）。出力先の制限は `exec` と同じ。`options` は `durationMs`（入力の長さ。渡すと進み具合を割合で返す）・`limitThreads`（既定 `true`。アプリの生成の負荷の設定のスレッド数を付ける）・`meta`（知らせにそのまま付く）。進み具合は `ffmpeg-job-progress`、終わりは `ffmpeg-job-done` の Hook で、起動した Extension にだけ届く。Extension を無効にした・消した・アプリを終えたときは止まる。',
+        returns: '{ jobId }',
+        example: `const { jobId } = app.ffmpeg.start(
+  ['-i', src, '-c', 'copy', out],
+  { durationMs, meta: { mediaId } },
+)
+app.hooks.register('ffmpeg-job-progress', p => { /* p.jobId, p.progressPct */ })
+app.hooks.register('ffmpeg-job-done', p => { if (p.ok) { /* p.meta.mediaId */ } })`,
+        status: 'stable', since: 'T298',
+      },
+      {
+        signature: 'app.ffmpeg.cancel(jobId)',
+        permission: 'ffmpeg:exec',
+        summary: '`app.ffmpeg.start` で起動したジョブを止める。止めると `ffmpeg-job-done` が `canceled: true` で届く。ほかの Extension のジョブ・終わったジョブは `false`。',
+        returns: 'boolean（止めたら true）',
+        example: `app.ffmpeg.cancel(jobId)`,
+        status: 'stable', since: 'T298',
+      },
+      {
+        signature: 'app.ffmpeg.running()',
+        permission: 'ffmpeg:exec',
+        summary: '動いているジョブの ID の一覧を返す（この Extension が起動した分）。',
+        returns: 'jobId の配列',
+        example: `const jobs = app.ffmpeg.running()`,
+        status: 'stable', since: 'T298',
+      },
+      {
+        signature: 'app.ffmpeg.h264Encoders(options?)',
+        permission: 'ffmpeg:exec',
+        summary: 'この PC で使える H.264 のエンコーダーを返す。`available` は使える順（GPU が先）の名前: `h264_nvenc`（NVIDIA）/ `h264_amf`（AMD）/ `h264_mf_hw`（Media Foundation を GPU で。引数は `-c:v h264_mf -hw_encoding 1`）/ `h264_mf`（Media Foundation。CPU）。コアが実際に少しエンコードして確かめ、結果を覚えておく（2 回目からはすぐ返る）。`options.force: true` で試し直す。同梱の ffmpeg に x264 は入っていない。',
+        returns: '{ available, checkedAt }',
+        example: `const { available } = app.ffmpeg.h264Encoders()
+const encoder = available[0] // 使えるものが無ければ undefined`,
+        status: 'stable', since: 'T241',
+      },
+      {
         signature: 'app.ffmpeg.extractFrames(mediaId, count, maxWidth)',
         permission: 'ffmpeg:exec',
         summary: '旧 API。`app.ffmpeg.exec` + `app.thumb.getFrameDir` を使う。',
@@ -1020,6 +1146,15 @@ const info = JSON.parse(r.stdout)`,
         returns: null,
         example: `app.image.saveDetail(mediaId, app.image.readExif(mediaId))`,
         status: 'stable', since: null,
+      },
+      {
+        signature: 'app.image.resized(mediaId, maxEdge?)',
+        permission: 'media:read',
+        summary: '画像をブラウザで出せる形にしてパスを返す。そのまま出せる形式（jpg・png・gif・webp・bmp・avif）で長辺が `maxEdge` 以内なら元のファイルのパス、そうでなければ長辺を `maxEdge` に縮めた WebP を作ってそのパスを返す。`maxEdge` は 256〜16384（範囲外は収める。省略すると形式の変換だけ）。形式は拡張子ではなく中身で判定する。書庫の中の画像（バーチャル子）も扱える。Native から呼ぶとき（Native Runtime プロトコルの「Native から本体の `app.*` を呼ぶ」）は、params に `inline: true` を足すと、縮めずに済む書庫の中身はファイルに書かずに中身（`data`。base64）で返し、`path` は空になる（JS の呼び出しでは渡せない）。作ったものはキャッシュに置かれ、2 回目からは作り済みのものを返す（合計 1GB まで。超えたら古いものから消える）。',
+        returns: '{ path, data?, mime, width, height, resized }（resized は縮小・変換したか）',
+        example: `const img = app.image.resized(mediaId, 1920)
+serve(img.path, img.mime)`,
+        status: 'stable', since: 'T184',
       },
     ],
   },
@@ -1069,7 +1204,7 @@ const workflow = app.aiMeta.readChunk(mediaId, 'prompt')   // ComfyUI`,
       {
         signature: 'app.archive.listEntries(mediaId)',
         permission: 'archive:read',
-        summary: '書庫のエントリ一覧を返す。処理は対応フォーマットの Native Extension に委譲される。',
+        summary: '書庫のエントリ一覧を返す。処理は対応フォーマットの Native Extension に委譲される。ページ順（エントリのパスの自然順。エクスプローラーと同じで `9.jpg` < `10.jpg` < `100.jpg`）で返すので、ページとして使うときは並べ替えない（`sort()` はバイト順に戻る）。',
         returns: '{ entryPath, size, mediaType, hasImage, hasVideo }[]',
         example: `const entries = app.archive.listEntries(mediaId).filter(e => e.hasImage)`,
         status: 'stable', since: null,
@@ -1099,6 +1234,15 @@ const workflow = app.aiMeta.readChunk(mediaId, 'prompt')   // ComfyUI`,
         returns: 'string',
         example: `const b64 = app.archive.readEntry(childMediaId)`,
         status: 'stable', since: null,
+      },
+      {
+        signature: 'app.archive.extractEntry(archiveMediaId, entryPath, { maxEdge? })',
+        permission: 'archive:read',
+        summary: '書庫の中のエントリを、キャッシュのファイルに書いてパスを返す。展開していない書庫も読める（`entryPath` は `listEntries` の `entryPath`）。`readEntry` と違い中身を JSON に載せないので、大きなページでも重くならない。`maxEdge` を渡すと、画像は `app.image.resized` と同じ決まりで縮小版にする。Native から呼ぶときは、params に `inline: true` を足すと、縮めずに済む中身はファイルに書かずに中身（`data`。base64）で返し、`path` は空になる（JS の呼び出しでは渡せない）。画像でないエントリは `width` / `height` が null で、`mime` は拡張子から決まる。',
+        returns: '{ path, data?, mime, width, height, resized }',
+        example: `const pages = app.archive.listEntries(archiveId).filter(e => e.hasImage)
+const page = app.archive.extractEntry(archiveId, pages[0].entryPath, { maxEdge: 1920 })`,
+        status: 'stable', since: 'T184',
       },
     ],
   },
@@ -1224,6 +1368,38 @@ const workflow = app.aiMeta.readChunk(mediaId, 'prompt')   // ComfyUI`,
     ],
   },
   {
+    id: 'viewer',
+    name: 'app.viewer',
+    summary: '本体のビューアーの設定の読み取り',
+    methods: [
+      {
+        signature: 'app.viewer.getSettings()',
+        permission: null,
+        summary: '本体のビューアーの設定のうち、書庫の見開きの既定と読む向きを返す。Extension が自分の画面で書庫を読ませるときの既定に使う。',
+        returns: '{ spread, readingDirection: "rtl" | "ltr" }',
+        example: `const { spread, readingDirection } = app.viewer.getSettings()`,
+        status: 'stable', since: 'T184',
+      },
+    ],
+  },
+  {
+    id: 'runtime',
+    name: 'app.runtime',
+    summary: '自分が動いているランタイムの情報',
+    methods: [
+      {
+        signature: 'app.runtime.isWorker()',
+        permission: null,
+        summary: '作業用スレッド（manifest の `workerHooks` に書いた Hook を処理する、同じスクリプトのもう 1 つのランタイム）で動いていれば `true`。スクリプトは作業用スレッドでも最初から動くので、一度だけしたい処理（メニューやパネルの登録など）をこれで飛ばす。',
+        returns: 'boolean',
+        example: `if (!app.runtime.isWorker()) {
+  app.ui.addContextMenuItem({ label: app.i18n.t('menu.generate'), actionHook: 'my-ext:generate' })
+}`,
+        status: 'stable', since: 'T266',
+      },
+    ],
+  },
+  {
     id: 'meta',
     name: 'app.meta',
     summary: '旧メタデータ抽出 API（非推奨）',
@@ -1246,10 +1422,10 @@ const hookSources: HookEntrySource[] = [
   { name: 'app-quit', category: 'アプリ', payload: '{}', returns: null, summary: 'アプリ終了時。保存・後片付け（最大 5 秒待つ）。' },
   { name: 'media-indexed', category: '取り込み', payload: '{ mediaId, mediaType, isVirtual?, pngChunks? }', returns: null, summary: '新しいメディアが登録されたとき。メタデータ抽出 Extension の起点。' },
   { name: 'media-import-tag', category: '取り込み', payload: '{ mediaId, mediaType }', returns: '{ tags: [...] } を返すとコアが付与', summary: '取り込み時のタグ付与フェーズ（スキャン経路のみ）。' },
-  { name: 'media-updated', category: 'メディア', payload: '{ mediaId, changed: string[], ... }', returns: null, summary: '評価・メモ・閲覧記録が変わったとき。' },
+  { name: 'media-updated', category: 'メディア', payload: '{ mediaId, changed: string[], ... }（一括の評価では mediaId の代わりに mediaIds: string[]）', returns: null, summary: '評価・メモ・閲覧記録が変わったとき。一覧でたくさん選んで評価を付けたときは、コアが最大 1,000 件ずつまとめて進め、その回ごとに 1 回だけ届く。対象が 1 件なら `mediaId`、2 件以上なら `mediaIds`（`mediaId` は入らない）なので、`payload.mediaIds ?? [payload.mediaId]` のように両方を読む。' },
   { name: 'media-deleted', category: 'メディア', payload: '{ mediaIds, permanent }', returns: null, summary: 'メディア削除後。キャッシュの後片付けに使う。' },
-  { name: 'media-moved', category: 'メディア', payload: '{ mediaId, oldPath, newPath }', returns: null, summary: 'ファイルの移動・リネーム後。' },
-  { name: 'tag-assign-pre', category: 'タグ', payload: '{ mediaId, tagId, tagName, source }', returns: 'false で付与を拒否', summary: 'タグ付与の直前。無視リストなどで止められる。' },
+  { name: 'media-moved', category: 'メディア', payload: '{ mediaId, oldPath, newPath }', returns: null, summary: 'ファイルの移動・リネーム後。`app.media.replaceFile` で拡張子が変わったときも届く。' },
+  { name: 'tag-assign-pre', category: 'タグ', payload: '{ mediaId, tagId, tagName, source, assignedBy }（一括のタグ付けでは mediaId の代わりに mediaIds: string[]）', returns: 'false で付与を拒否', summary: 'タグ付与の直前。無視リストなどで止められる。一覧でたくさん選んでタグを付けたときは、コアが最大 1,000 件ずつまとめて進め、その回ごとに 1 回だけ届く。対象が 1 件なら `mediaId`、2 件以上なら `mediaIds`（`mediaId` は入らない）。`false` を返すと、その回のメディアすべてにそのタグを付けない。' },
   { name: 'tag-list-filter', category: 'タグ', payload: '{ candidates }', returns: '{ candidates } で候補を差し替え', summary: 'タグ候補一覧を加工する。' },
   { name: 'selection-changed', category: 'UI', payload: '{ mediaIds }', returns: null, summary: '一覧での選択が変わったとき。' },
   { name: 'media-focused', category: 'UI', payload: "{ mediaId, source?: 'panel' | 'viewer' }", returns: null, summary: '右パネル・ビューアーで 1 件に注目が移ったとき。プレビューオーバーレイの描画起点。' },
@@ -1266,9 +1442,12 @@ const hookSources: HookEntrySource[] = [
   { name: 'thumb-generated', category: 'サムネイル', payload: '{ mediaId, mediaType, durationMs }', returns: null, summary: 'サムネイルが 1 件生成されたとき。後続生成の起点。' },
   { name: 'sprite-video:generate', category: 'サムネイル', payload: '{ mediaId, fromQueue }', returns: '{ paused?, ok?, error?, code? }', summary: 'スプライトキューが生成を依頼するとき。失敗したら `{ ok: false, error, code }` を返す（`code` はキューモニターのエラータブに表示言語で出る理由のコード。省くとコアが `error` の文面から決める）。' },
   { name: 'contact-sheet:generate', category: 'サムネイル', payload: '{ mediaId, fromQueue }', returns: '{ paused?, ok?, error?, code? }', summary: 'コンタクトシートキューが生成を依頼するとき。失敗時の返し方は `sprite-video:generate` と同じ。' },
+  { name: 'contact-sheet:generated', category: 'サムネイル', payload: '{ mediaId }', returns: null, summary: 'コンタクトシートキューが 1 件を作り終えたとき（キューは待たずに次へ進む）。生成を作業用スレッド（manifest の `workerHooks`）で動かす Extension が、本体のスレッドで結果を画面に出し直すのに使う。' },
   { name: 'web-bookmark:registered', category: 'Web ブックマーク', payload: '{ mediaId, sourceUrl }', returns: null, summary: 'Web ブックマーク登録直後。サイト固有情報の取得起点。' },
   { name: 'web-bookmark:thumbnail-fallback', category: 'Web ブックマーク', payload: '{ sourceUrl }', returns: '{ candidates: string[] } | null', summary: 'OGP 画像が取れないとき、サムネイル候補 URL を返す。' },
   { name: 'settings-changed', category: 'Extension', payload: '{ extensionId }', returns: null, summary: '自分の設定が保存されたとき（自分にだけ届く）。' },
+  { name: 'ffmpeg-job-progress', category: 'Extension', payload: '{ jobId, outTimeMs, progressPct, speed, meta }', returns: null, summary: '`app.ffmpeg.start` で裏で動かしている ffmpeg の進み具合（起動した Extension にだけ届く。1 秒に 1 回まで）。`progressPct` は `durationMs` を渡したときだけ 0〜1、無ければ null。' },
+  { name: 'ffmpeg-job-done', category: 'Extension', payload: '{ jobId, ok, canceled, exitCode, error, meta }', returns: null, summary: '`app.ffmpeg.start` の ffmpeg が終わった・止められた・失敗したとき（起動した Extension にだけ届く）。`error` は標準エラーの末尾（止めたときは `"canceled"`）。進み具合より後に届く。' },
   { name: 'locale-changed', category: 'Extension', payload: '{ locale }', returns: null, summary: '表示言語が切り替わったとき。' },
 ]
 

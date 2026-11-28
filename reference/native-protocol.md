@@ -14,7 +14,7 @@ Runtime の選び方は [Runtime（JS / Native / Hybrid）](/develop/runtimes) �
 | 起動のタイミング | 最初のリクエストが来たとき（遅延起動）。アプリ起動時には起動しない |
 | 同時実行 | 同じプロセスに複数のリクエストが同時に届く。応答は `id` で対応付けられるので、順不同で返してよい |
 | 使える言語 | stdin / stdout を読み書きできれば何でもよい。同梱の実装はすべて Rust |
-| `app.*` API | Native 側からは呼べない。必要なら JS 部分を持つハイブリッド構成にする（[JS からの呼び出し](#calling-from-js)） |
+| `app.*` API | Native 側からも呼べる（[Native から本体の `app.*` を呼ぶ](#calling-the-core-from-native)）。Hook の購読など、JS の関数を渡す API だけは JS 部分が要る |
 
 ## manifest での宣言
 
@@ -26,6 +26,7 @@ Native のバイナリは manifest の `nativeEntry` で指定します。各フ
 | `entry` | JS エントリ。`nativeEntry` と併用するとハイブリッド Extension になる |
 | `provides` | 他の Extension に公開する API 名。JS 側で `app.ext.provide` しない名前は、**API 名をそのまま JSON-RPC の `method` として** Native に届く |
 | `fileTypes.archive` | 書庫ハンドラとして扱う拡張子。宣言すると、コアがその形式の書庫を読むときに Native を呼ぶ（[書庫ハンドラの契約](#archive-handler-contract)） |
+| `fileSignatures.archive` | 書庫ハンドラとして扱うファイルの、中身の先頭のバイト（16 進）。拡張子より先に、中身でハンドラを選ぶのに使われる（[manifest.json](/reference/manifest#filesignatures)） |
 | `runtime` | 表示用（`"native"` / `"hybrid"` など）。起動の判定には使われない |
 
 ```json
@@ -52,6 +53,16 @@ Native のバイナリは manifest の `nativeEntry` で指定します。各フ
 | 成功応答 | Native → コア | `{"jsonrpc":"2.0","result":...,"id":1}` |
 | 失敗応答 | Native → コア | `{"jsonrpc":"2.0","error":{"code":-32000,"message":"..."},"id":1}` |
 | 通知 | Native → コア | `{"jsonrpc":"2.0","method":"progress.update","params":{...}}`（`id` なし） |
+| 本体への依頼 | Native → コア | `{"jsonrpc":"2.0","method":"app.media.query","params":{...},"id":"n-1"}`（`method` と `id` の両方あり） |
+| 本体への依頼の応答 | コア → Native | `{"jsonrpc":"2.0","result":...,"id":"n-1"}` か `{"jsonrpc":"2.0","error":{...},"id":"n-1"}` |
+
+コアは、Native が stdout に書いた行を次のように見分けます。
+
+| 行の中身 | 扱い |
+|----------|------|
+| `method` と `id` の両方がある | 本体への依頼（[Native から本体の `app.*` を呼ぶ](#calling-the-core-from-native)） |
+| `method` が無く、`id` が数値 | コアからのリクエストへの応答 |
+| それ以外（`id` が無い、など） | 通知（[コアが解釈する通知](#notifications-the-core-interprets)） |
 
 ```json
 // リクエスト（コア → Native）
@@ -69,7 +80,7 @@ Native のバイナリは manifest の `nativeEntry` で指定します。各フ
 
 応答のルール:
 
-- `id` はリクエストで受け取った値（**数値**）をそのまま返します。`id` が無い行、または数値でない `id` の行は通知として扱われ、呼び出し側は応答を待ち続けてタイムアウトします
+- `id` はリクエストで受け取った値（**数値**）をそのまま返します。応答に `id` を付け忘れたり、数値でない `id` を返したりすると、応答として扱われず、呼び出し側は応答を待ち続けてタイムアウトします
 - `error` があれば失敗、無ければ `result` が戻り値になります（`result` を省くと `null`）
 - 空行は無視されます
 - 書き込むたびに stdout を flush してください。バッファに残るとコアに届きません
@@ -85,6 +96,7 @@ Native のバイナリは manifest の `nativeEntry` で指定します。各フ
 | `archive/listEntries` / `archive/readEntry` | コア | `fileTypes.archive` を宣言した Extension に送られる |
 | `provides` に宣言した API 名 | 他の Extension（`app.ext.call`） | 例: `app.nativeTest.echo`。API 名がそのまま `method` になる |
 | 任意の名前 | 自分の JS（`app.native.call`） | 例: `wd/tag`、`wd/models` |
+| `app.<名前空間>.<メソッド>` | **Native**（コアへ） | 本体の `app.*` API の呼び出し（[Native から本体の `app.*` を呼ぶ](#calling-the-core-from-native)） |
 
 同梱の実装は `<カテゴリ>/<アクション>` の形（`archive/readEntry`、`wd/tag`、`test/echo`）で名前を付けています。独自のメソッドもこの形にそろえることをおすすめします。
 
@@ -148,6 +160,44 @@ Extension の無効化・アンインストール・再インストールのと�
 {"jsonrpc":"2.0","method":"notify.post","params":{"id":"download","type":"progress","title":"モデルをダウンロード中","progress":{"current":3,"total":10}}}
 {"jsonrpc":"2.0","method":"notify.update","params":{"id":"download","patch":{"type":"success","title":"ダウンロードしました","progress":null}}}
 ```
+
+## Native から本体の `app.*` を呼ぶ {#calling-the-core-from-native}
+
+Native の Extension も、JS の Extension と同じ [`app.*` API](/reference/api) を呼べます。依頼を stdout に書くと、コアが処理して、応答を stdin に書きます（向きが逆なだけで、形はコアからのリクエストと同じです）。
+
+```json
+// Native → コア（stdout）
+{"jsonrpc":"2.0","id":"n-1","method":"app.media.query","params":{"query":"type:image","limit":50}}
+
+// コア → Native（stdin）。id はそのまま返る
+{"jsonrpc":"2.0","id":"n-1","result":{"items":[...],"total":1234}}
+
+// 失敗したとき
+{"jsonrpc":"2.0","id":"n-1","error":{"code":-32004,"message":"PERMISSION_ERROR: 'media:write' 権限がありません"}}
+```
+
+| 項目 | 内容 |
+|------|------|
+| `method` | `app.<名前空間>.<メソッド>`（JS の `app.media.query(...)` なら `app.media.query`） |
+| `params` | 引数を入れたオブジェクト。オプションのオブジェクトを 1 つ受け取る API は、そのオブジェクトをそのまま渡す（`app.media.query` の `{ query, limit, … }`）。引数を並べて受け取る API は、名前を付けたオブジェクトにする（例: `app.media.get` は `{ "mediaId": "…" }`、`app.settings.get` と `app.storage.get` は `{ "key": "…" }`、`app.storage.set` は `{ "key": "…", "value": "…" }`）。省略（`null`）は `{}` として扱われる |
+| `id` | 自分で決める。コアは応答にそのまま返す。コアからのリクエストの `id`（数値）と取り違えないよう、文字列にするなど別の形にする |
+| 戻り値・エラーの文言 | JS から呼んだときと同じ |
+| 権限 | JS と同じ権限が要る（[権限一覧](/reference/permissions)）。依頼のたびに確かめられる。無効化された Extension の依頼は断られる |
+
+stdin には、コアからのリクエスト（`method` がある）と、自分の依頼への応答（`method` が無い）が混ざって届きます。`method` の有無で分け、応答は自分の `id` で待っている処理に渡してください。
+
+- 依頼は 1 件ずつ別に処理されます。コアからのリクエストを処理している最中に本体を呼んでもかまいません。複数の依頼を同時に出すこともできます
+- 呼べるのは、データを渡して結果を受け取る API です。JS の関数を引数に取る API（`app.hooks.register`・`app.ext.provide`・`app.net.stream` など）は呼べません。Hook を受けたいときは、JS 部分を持つハイブリッド構成にします
+- Native だけの Extension でも、manifest の [`settings`](/reference/manifest#settings) の値を `app.settings.get` で読めます
+
+エラーのコードは次のとおりです。
+
+| コード | 場合 |
+|--------|------|
+| `-32601` | `method` の書式が違う（`app.` で始まらない・名前空間かメソッドが空）、または知らない API |
+| `-32602` | `params` がオブジェクトでない（配列など） |
+| `-32004` | 権限が無い・Extension が無効化されている・Extension が登録されていない |
+| `-32003` | それ以外の失敗 |
 
 ## stdout と stderr
 
@@ -236,7 +286,7 @@ Extension 間の呼び出しの全体像は [Extension 間の呼び出し](/deve
 
 ## 書庫ハンドラの契約 {#archive-handler-contract}
 
-manifest の `fileTypes.archive` に拡張子を宣言した Native Extension は、その形式の書庫ハンドラになります。コアは書庫を読むとき、有効な Extension の中から拡張子が一致するもの（大文字小文字は区別しない）を探して次のメソッドを呼びます。
+manifest の `fileTypes.archive` に拡張子を宣言した Native Extension は、その形式の書庫ハンドラになります。コアは書庫を読むとき、有効な Extension の中から、まず [`fileSignatures.archive`](/reference/manifest#filesignatures) が書庫の先頭のバイトに合うものを探し、無ければ拡張子が一致するもの（大文字小文字は区別しない）を探して、次のメソッドを呼びます。拡張子と中身が違う書庫も読めるように、`fileSignatures.archive` も宣言してください。
 
 | method | params | 戻り値 | タイムアウト |
 |--------|--------|--------|-------------|
@@ -245,18 +295,101 @@ manifest の `fileTypes.archive` に拡張子を宣言した Native Extension �
 
 - `mediaType` は `"image"` か `"video"`。画像・動画以外のエントリやディレクトリは配列に含めません
 - `hasImage` / `hasVideo` は `mediaType` に合わせて `true` / `false` を入れます
-- 表紙サムネイルには、`hasImage` が `true` のエントリのうち `entryPath` の昇順で最初のものが使われます
+- エントリの並びは問いません。コアが `entryPath` の自然順（エクスプローラーと同じで、`9.jpg` < `10.jpg` < `100.jpg`）に並べ直し、ビューアーのページ順・[`app.archive.listEntries`](/reference/api#app-archive-listentries) の戻り値にその並びを使います
+- 表紙サムネイルには、`hasImage` が `true` のエントリのうち、その並びで最初のものが使われます
+
+### パスワード付きの書庫 {#password-protected-archives}
+
+パスワード付きで読めない書庫では、`archive/listEntries` / `archive/readEntry` のエラーの `message` を **`password_required`** で始めてください（後ろに説明を続けてかまいません）。
+
+```json
+{"jsonrpc":"2.0","id":3,"error":{"code":-32000,"message":"password_required: encrypted archive"}}
+```
+
+- コアはこの語で「パスワード付き」と見分け、エラーとして記録せず、一覧に「パスワード付き」と理由を出します。検索の `thumb:encrypted` でも絞り込めます
+- 画像が 1 つも無い書庫は、エラーにせず空の配列を返します（コアが「画像なし」として扱います）
 
 右クリックメニューの登録や親書庫の更新への追従（[`media-indexed`](/reference/hooks#hook-media-indexed) を購読して `app.archive.syncVirtual` を呼ぶ）は JS 側の役割です。archive-zip はこの両方を持つハイブリッド構成です。右クリックメニューや自動追従が要らなければ、Native だけでも書庫ハンドラを作れます。
+
+## 動画の再生を引き受ける Extension（`player:<id>.*`） {#player-contract}
+
+アプリの画面の部品（WebView2）が復号できない形式の動画（wmv・flv・avi など）は、コアだけでは再生できません。**再生を引き受ける Extension**（プレーヤー Extension）があれば、コアは自分の窓の中に映像を描かせ、操作部はアプリの画面のまま使います。映像を自分のプロセスで描くので、Native Runtime で作ります。
+
+- 再生を任せている間、コアは動画の欄の背景を透明にします。Extension は、**渡された窓の中・アプリの画面（WebView）の裏** に映像を描きます。操作部は映像の上に重なり、クリックもアプリの画面に届きます
+- どの動画を任せるかは、Extension が `info` の `mode` で答えます。`fallback` なら、コアがまず自分で再生を試し、再生できなかったものだけを任せます。`all` なら最初から任せます
+- 引き受ける Extension が無い・使えないときは、コアが「この形式はアプリ内で再生できません」と案内し、外部アプリで開くボタンを出します
+
+manifest には、権限 `window:embed`（[申告だけの権限](/reference/permissions#declaration-only)）と、5 つの API を宣言します。`<id>` はプレーヤーの ID です。
+
+```json
+{
+  "runtime": "native",
+  "permissions": ["window:embed"],
+  "nativeEntry": { "windows": "bin/windows/plugin.exe" },
+  "provides": ["player:<id>.info", "player:<id>.open", "player:<id>.command", "player:<id>.state", "player:<id>.close"]
+}
+```
+
+API 名がそのまま JSON-RPC の `method` として届きます。
+
+| method | params | 戻り値 |
+|--------|--------|--------|
+| `player:<id>.info` | — | `{ id, label, ready: boolean, reason?: string, mode: 'fallback' \| 'all' }`。`ready` が `false` なら、コアは任せずに `reason` を案内に添える |
+| `player:<id>.open` | 下の表 | `{ ok: true }`。開けなければエラーを返す（コアが「再生できませんでした」と理由を出す） |
+| `player:<id>.command` | `{ window, name, value? }`（下の表） | `{ ok: true }` |
+| `player:<id>.state` | `{ window }` | `{ loaded, failed, timeSec, durationSec, paused, ended, volume, muted, speed, width, height }` |
+| `player:<id>.close` | `{ window }` | `{ ok: true }`。その窓の再生を止めて映像を消す。再生していなくても失敗にしない |
+
+- `state` は、再生中は 0.1 秒ごと、停止中は 0.3 秒ごとに呼ばれます
+- `state` の `width` / `height` は、**映像を出しているときだけ 0 より大きく** します（映像の無い動画・描画に失敗したときは 0）。コアは、これが 0 の間は動画の欄を透明にしません（窓の向こうが透けて見えるため）
+
+`open` の params（コアが組み立てます）:
+
+| フィールド | 型 | 説明 |
+|-----------|----|------|
+| `window` | string | アプリの窓の名前（`"viewer"`）。同じ窓への次の `open` は、前の動画と入れ替える |
+| `hwnd` | string | 窓のハンドル（Windows の HWND）。64 ビットの整数を 10 進の文字列で渡す |
+| `path` | string | 動画ファイルの絶対パス |
+| `mediaId` | string | メディアの ID |
+| `startSec` | number（省略可） | 始める位置（秒） |
+| `paused` | boolean（省略可） | 止めた状態で開く |
+| `volume` | number（省略可） | 音量（0〜1） |
+| `muted` | boolean（省略可） | 消音 |
+| `loop` | boolean（省略可） | 繰り返し |
+
+`command` の `name`:
+
+| `name` | `value` | 内容 |
+|--------|---------|------|
+| `play` / `pause` | — | 再生 / 一時停止。最後まで再生したあとの `play` は頭から |
+| `seek` | 秒 | その位置へ正確に移る |
+| `frameStep` / `frameBackStep` | — | 1 コマ進む / 戻る（止まる） |
+| `setVolume` | 0〜1 | 音量 |
+| `setMuted` / `setLoop` | 真偽値 | 消音 / 繰り返し |
+| `setSpeed` | 倍率 | 再生の速さ |
+| `setMargins` | `{ left, top, right, bottom }` | 映像を出す範囲。窓の端からの余白を、窓の幅・高さに対する割合（0〜1）で受け取る。映像は窓の全体の裏に描かれるので、操作部やパネルの下に潜らないよう、コアが動画の欄の外側を余白として渡す（欄の大きさが変わるたびに呼ばれる） |
+
+実装するときの決まり:
+
+| 項目 | 内容 |
+|------|------|
+| 窓の重なり | 映像の窓は、渡された窓の子の窓として作り、**WebView2 の窓より下**（`HWND_BOTTOM`）に置く。キー・マウスは受け取らない（操作はアプリの画面が受ける） |
+| 画面の拡大率 | プロセスを、画面の拡大率（125%・150%）を自分で扱う設定にする（`SetProcessDpiAwarenessContext`）。しないと Windows が座標を縮め、映像の窓がアプリの窓より小さくなる |
+| 後始末 | コアは、窓を閉じたとき・動画を切り替えたときに `close` を呼ぶ。`shutdown` でも再生を止める |
+| 対象 | ディスクの上の動画だけ（Web の動画・書庫の中身は任されない）。今はビューアーだけ（Skin の中のプレーヤーは対象外） |
+| OS | 窓のハンドルを渡せるのは Windows だけ |
+
+mpv で実装したものが、公式の Extension の player-mpv です。
 
 ## 参考実装
 
 | Extension | 構成 | 見どころ |
 |-----------|------|---------|
+| hello-native（[サンプル集](https://github.com/WhiteCanvas-dev/WhiteCanvas-samples#readme)） | ハイブリッド（Rust + JS） | 最小の見本。JS が右クリックのメニューを出し、Native（`hello/inspect`）がファイルを読んで結果を返す。`log` 通知 |
 | archive-zip | ハイブリッド（Rust + JS） | 書庫ハンドラの基本形。リクエストごとのスレッド処理、stdout の 1 行単位の排他、`shutdown` でワーカーを待ってから終了 |
 | wd.tagger | ハイブリッド（Rust + JS） | `dataDir` へのモデルのダウンロード、`progress.update` / `notify.post` 通知、JS 側で `provide` して `app.native.call` で Native を呼ぶ構成、`message` の接頭辞によるエラー判定 |
 
-どちらも同梱 Extension なので、インストール後に `<プロファイル>/ext-cache/<ID>/` で JS と Rust のソースを読めます（[ソースを読む](/develop/#reading-sources)）。各 Extension の機能は [同梱 Extension](/bundled-extensions) を参照してください。
+archive-zip と wd.tagger は同梱 Extension なので、インストール後に `<プロファイル>/ext-cache/<ID>/` で JS と Rust のソースを読めます（[ソースを読む](/develop/#reading-sources)）。各 Extension の機能は [同梱 Extension](/bundled-extensions) を参照してください。
 
 ## 最小の Native Extension
 

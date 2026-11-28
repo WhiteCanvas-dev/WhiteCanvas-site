@@ -14,7 +14,7 @@ For choosing a runtime, see [Runtimes (JS / Native / Hybrid)](/en/develop/runtim
 | Startup | On the first request (lazy start). Native processes are not started when the app launches |
 | Concurrency | Several requests can arrive at the same process at once. Responses are matched by `id`, so you may answer in any order |
 | Languages | Anything that can read stdin and write stdout. All bundled implementations are written in Rust |
-| `app.*` API | Not callable from the native side. If you need it, use a hybrid setup with a JS part ([Calling from JS](#calling-from-js)) |
+| `app.*` API | Callable from the native side too ([Calling the core's `app.*` from native](#calling-the-core-from-native)). Only APIs that take a JS function, such as subscribing to Hooks, need a JS part |
 
 ## Declaring it in the manifest
 
@@ -26,6 +26,7 @@ Specify the native binary with `nativeEntry` in the manifest. See [manifest.json
 | `entry` | JS entry point. Combined with `nativeEntry`, the extension becomes a hybrid extension |
 | `provides` | API names exposed to other extensions. Any name the JS side does not register with `app.ext.provide` reaches the native process with **the API name used as the JSON-RPC `method`** |
 | `fileTypes.archive` | File extensions to handle as archives. When declared, the core calls the native process to read archives of that format ([Archive handler contract](#archive-handler-contract)) |
+| `fileSignatures.archive` | Leading bytes (hexadecimal) of the files to handle as archives. Used to pick the handler by contents before the file extension ([manifest.json](/en/reference/manifest#filesignatures)) |
 | `runtime` | Display only (`"native"`, `"hybrid"`, etc.). Not used to decide what to launch |
 
 ```json
@@ -52,6 +53,16 @@ Messages follow JSON-RPC 2.0 and are sent one per line, separated by a newline (
 | Success response | native → core | `{"jsonrpc":"2.0","result":...,"id":1}` |
 | Error response | native → core | `{"jsonrpc":"2.0","error":{"code":-32000,"message":"..."},"id":1}` |
 | Notification | native → core | `{"jsonrpc":"2.0","method":"progress.update","params":{...}}` (no `id`) |
+| Request to the core | native → core | `{"jsonrpc":"2.0","method":"app.media.query","params":{...},"id":"n-1"}` (both `method` and `id`) |
+| Response to a request to the core | core → native | `{"jsonrpc":"2.0","result":...,"id":"n-1"}` or `{"jsonrpc":"2.0","error":{...},"id":"n-1"}` |
+
+The core tells apart the lines the native process writes to stdout as follows:
+
+| What the line has | Treated as |
+|-------------------|------------|
+| Both `method` and `id` | A request to the core ([Calling the core's `app.*` from native](#calling-the-core-from-native)) |
+| No `method`, and a numeric `id` | A response to a request from the core |
+| Anything else (no `id`, and so on) | A notification ([Notifications the core interprets](#notifications-the-core-interprets)) |
 
 ```json
 // Request (core → native)
@@ -69,7 +80,7 @@ Messages follow JSON-RPC 2.0 and are sent one per line, separated by a newline (
 
 Rules for responses:
 
-- Echo back the `id` you received in the request (a **number**) unchanged. A line without an `id`, or with a non-numeric `id`, is treated as a notification, and the caller keeps waiting until it times out
+- Echo back the `id` you received in the request (a **number**) unchanged. A response that lacks the `id`, or returns a non-numeric `id`, is not treated as a response, and the caller keeps waiting until it times out
 - If `error` is present the call fails; otherwise `result` is the return value (omitting `result` yields `null`)
 - Empty lines are ignored
 - Flush stdout after every write. Anything left in the buffer never reaches the core
@@ -85,6 +96,7 @@ The core does not validate method names. Some methods are sent by the core; the 
 | `archive/listEntries` / `archive/readEntry` | core | Sent to extensions that declare `fileTypes.archive` |
 | API names declared in `provides` | other extensions (`app.ext.call`) | e.g. `app.nativeTest.echo`. The API name becomes the `method` as is |
 | Any name | your own JS (`app.native.call`) | e.g. `wd/tag`, `wd/models` |
+| `app.<namespace>.<method>` | **native** (to the core) | A call to the core's `app.*` API ([Calling the core's `app.*` from native](#calling-the-core-from-native)) |
 
 The bundled implementations name their methods `<category>/<action>` (`archive/readEntry`, `wd/tag`, `test/echo`). We recommend following the same pattern for your own methods.
 
@@ -148,6 +160,44 @@ Use `notify.*` to tell the user about the progress and outcome of **work that fi
 {"jsonrpc":"2.0","method":"notify.post","params":{"id":"download","type":"progress","title":"Downloading model","progress":{"current":3,"total":10}}}
 {"jsonrpc":"2.0","method":"notify.update","params":{"id":"download","patch":{"type":"success","title":"Download complete","progress":null}}}
 ```
+
+## Calling the core's `app.*` from native {#calling-the-core-from-native}
+
+A native extension can call the same [`app.*` APIs](/en/reference/api) as a JS extension. Write the request to stdout; the core handles it and writes the response to stdin (the same shape as a request from the core, only in the opposite direction).
+
+```json
+// native → core (stdout)
+{"jsonrpc":"2.0","id":"n-1","method":"app.media.query","params":{"query":"type:image","limit":50}}
+
+// core → native (stdin). The id comes back unchanged
+{"jsonrpc":"2.0","id":"n-1","result":{"items":[...],"total":1234}}
+
+// On failure
+{"jsonrpc":"2.0","id":"n-1","error":{"code":-32004,"message":"PERMISSION_ERROR: 'media:write' 権限がありません"}}
+```
+
+| Item | Details |
+|------|---------|
+| `method` | `app.<namespace>.<method>` (`app.media.query` for `app.media.query(...)` in JS) |
+| `params` | An object holding the arguments. For an API that takes a single options object, pass that object as is (`{ query, limit, … }` for `app.media.query`). For an API that takes separate arguments, pass them as a named object (for example `{ "mediaId": "…" }` for `app.media.get`, `{ "key": "…" }` for `app.settings.get` and `app.storage.get`, `{ "key": "…", "value": "…" }` for `app.storage.set`). Omitting it (`null`) is treated as `{}` |
+| `id` | Yours to choose. The core returns it unchanged in the response. Use a different form, such as a string, so it cannot be confused with the `id` (a number) of requests from the core |
+| Return values and error messages | The same as when called from JS |
+| Permissions | The same permissions as JS are required ([Permissions](/en/reference/permissions)). They are checked on every request. Requests from a disabled extension are refused |
+
+On stdin, requests from the core (with `method`) and responses to your own requests (without `method`) arrive mixed together. Separate them by whether `method` is present, and hand each response to whatever is waiting on that `id`.
+
+- Each request is handled separately. You may call the core while handling a request from the core, and you may have several requests in flight at once
+- You can call APIs that take data and return a result. APIs that take a JS function as an argument (`app.hooks.register`, `app.ext.provide`, `app.net.stream`, and so on) cannot be called. To receive Hooks, use a hybrid setup with a JS part
+- Even a native-only extension can read the values of its manifest [`settings`](/en/reference/manifest#settings) with `app.settings.get`
+
+The error codes are:
+
+| Code | When |
+|------|------|
+| `-32601` | The `method` is malformed (does not start with `app.`, or the namespace or method is empty), or the API is unknown |
+| `-32602` | `params` is not an object (an array, for example) |
+| `-32004` | The permission is missing, the extension is disabled, or the extension is not registered |
+| `-32003` | Any other failure |
 
 ## stdout and stderr
 
@@ -236,7 +286,7 @@ For the big picture of cross-extension calls, see [Calling Other Extensions](/en
 
 ## Archive handler contract
 
-A native extension that declares file extensions in `fileTypes.archive` becomes the archive handler for those formats. When reading an archive, the core looks for an enabled extension whose declaration matches the file extension (case-insensitive) and calls the following methods:
+A native extension that declares file extensions in `fileTypes.archive` becomes the archive handler for those formats. When reading an archive, the core first looks, among the enabled extensions, for one whose [`fileSignatures.archive`](/en/reference/manifest#filesignatures) matches the leading bytes of the archive; if there is none, it looks for one whose declaration matches the file extension (case-insensitive). It then calls the following methods. Declare `fileSignatures.archive` as well, so that archives whose extension does not match their contents can be read.
 
 | method | params | Returns | Timeout |
 |--------|--------|---------|---------|
@@ -245,18 +295,101 @@ A native extension that declares file extensions in `fileTypes.archive` becomes 
 
 - `mediaType` is `"image"` or `"video"`. Do not include directories or entries that are neither images nor videos
 - Set `hasImage` / `hasVideo` to `true` / `false` to match `mediaType`
-- The cover thumbnail uses the first entry, in ascending `entryPath` order, whose `hasImage` is `true`
+- The order of the entries does not matter. The core re-sorts them in the natural order of `entryPath` (as in Explorer: `9.jpg` < `10.jpg` < `100.jpg`) and uses that order for the viewer's pages and for the return value of [`app.archive.listEntries`](/en/reference/api#app-archive-listentries)
+- The cover thumbnail uses the first entry in that order whose `hasImage` is `true`
+
+### Password-protected archives {#password-protected-archives}
+
+For an archive that cannot be read because it is password-protected, start the error `message` of `archive/listEntries` / `archive/readEntry` with **`password_required`** (you may add an explanation after it).
+
+```json
+{"jsonrpc":"2.0","id":3,"error":{"code":-32000,"message":"password_required: encrypted archive"}}
+```
+
+- The core recognizes "password-protected" by this word. It does not record an error, and shows the reason in the list instead. The search `thumb:encrypted` finds these archives
+- For an archive with no images at all, return an empty array instead of an error (the core treats it as "no images")
 
 Registering context menu items and following updates to the parent archive (subscribing to [`media-indexed`](/en/reference/hooks#hook-media-indexed) and calling `app.archive.syncVirtual`) are the JS side's job. archive-zip is a hybrid that does both. If you don't need context menu items or automatic syncing, an archive handler can be native only.
+
+## Extensions that take over video playback (`player:<id>.*`) {#player-contract}
+
+Videos in formats that the app's web view (WebView2) cannot decode (wmv, flv, avi, and so on) cannot be played by the core alone. If there is an **extension that takes over playback** (a player extension), the core lets it draw the video inside the app's own window while the controls stay those of the app. Because it draws the video in its own process, build it with the Native Runtime.
+
+- While playback is handed over, the core makes the background of the video area transparent. The extension draws the video **inside the window it is given, behind the app's web view**. The controls sit on top of the video, and clicks still reach the app
+- The extension decides which videos it takes with `mode` in `info`. With `fallback`, the core tries to play the video itself first and hands over only what it could not play. With `all`, everything is handed over from the start
+- When no extension takes over, or it cannot be used, the core says that the format cannot be played in the app and shows a button to open it in an external app
+
+In the manifest, declare the `window:embed` permission ([Declaration-only permissions](/en/reference/permissions#declaration-only)) and five APIs. `<id>` is the player's ID.
+
+```json
+{
+  "runtime": "native",
+  "permissions": ["window:embed"],
+  "nativeEntry": { "windows": "bin/windows/plugin.exe" },
+  "provides": ["player:<id>.info", "player:<id>.open", "player:<id>.command", "player:<id>.state", "player:<id>.close"]
+}
+```
+
+The API names arrive as the JSON-RPC `method` as is.
+
+| method | params | Returns |
+|--------|--------|---------|
+| `player:<id>.info` | — | `{ id, label, ready: boolean, reason?: string, mode: 'fallback' \| 'all' }`. If `ready` is `false`, the core does not hand over and adds `reason` to its message |
+| `player:<id>.open` | See the table below | `{ ok: true }`. Return an error if it cannot be opened (the core says playback failed and shows the reason) |
+| `player:<id>.command` | `{ window, name, value? }` (see the table below) | `{ ok: true }` |
+| `player:<id>.state` | `{ window }` | `{ loaded, failed, timeSec, durationSec, paused, ended, volume, muted, speed, width, height }` |
+| `player:<id>.close` | `{ window }` | `{ ok: true }`. Stop playback in that window and remove the video. Do not fail when nothing is playing |
+
+- `state` is called every 0.1 seconds while playing and every 0.3 seconds while stopped
+- Make `width` / `height` in `state` **greater than 0 only while the video is being shown** (0 for a video with no picture, or when drawing failed). While they are 0, the core does not make the video area transparent (what is behind the window would show through)
+
+The params of `open` (assembled by the core):
+
+| Field | Type | Description |
+|-------|------|-------------|
+| `window` | string | Name of the app window (`"viewer"`). The next `open` for the same window replaces the previous video |
+| `hwnd` | string | Window handle (a Windows HWND), a 64-bit integer passed as a decimal string |
+| `path` | string | Absolute path of the video file |
+| `mediaId` | string | ID of the media item |
+| `startSec` | number (optional) | Position to start from, in seconds |
+| `paused` | boolean (optional) | Open in the paused state |
+| `volume` | number (optional) | Volume (0–1) |
+| `muted` | boolean (optional) | Muted |
+| `loop` | boolean (optional) | Loop |
+
+The `name` values of `command`:
+
+| `name` | `value` | What it does |
+|--------|---------|--------------|
+| `play` / `pause` | — | Play / pause. `play` after the video has finished starts from the beginning |
+| `seek` | seconds | Move exactly to that position |
+| `frameStep` / `frameBackStep` | — | Step one frame forward / back (and stop) |
+| `setVolume` | 0–1 | Volume |
+| `setMuted` / `setLoop` | boolean | Mute / loop |
+| `setSpeed` | rate | Playback speed |
+| `setMargins` | `{ left, top, right, bottom }` | The area to show the video in, given as margins from the window edges, as ratios (0–1) of the window width and height. The video is drawn behind the whole window, so the core passes the space outside the video area as margins to keep it from going under the controls and panels (called every time the size of the area changes) |
+
+Rules for the implementation:
+
+| Item | Details |
+|------|---------|
+| Window stacking | Create the video window as a child of the given window and place it **below the WebView2 window** (`HWND_BOTTOM`). It takes no keyboard or mouse input (the app handles the interaction) |
+| Display scaling | Make the process handle display scaling (125%, 150%) itself (`SetProcessDpiAwarenessContext`). Otherwise Windows shrinks the coordinates and the video window ends up smaller than the app window |
+| Cleanup | The core calls `close` when the window is closed and when the video is switched. Stop playback on `shutdown` as well |
+| Scope | Only videos on disk (web videos and archive contents are not handed over). For now, only the viewer (players inside skins are out of scope) |
+| OS | A window handle can be passed only on Windows |
+
+The official extension player-mpv is an implementation of this with mpv.
 
 ## Reference implementations
 
 | Extension | Setup | What to look at |
 |-----------|-------|-----------------|
+| hello-native ([samples](https://github.com/WhiteCanvas-dev/WhiteCanvas-samples#readme)) | Hybrid (Rust + JS) | The minimal example. JS adds a context menu item, and the native side (`hello/inspect`) reads the file and returns the result. Uses the `log` notification |
 | archive-zip | Hybrid (Rust + JS) | The basic archive handler. A thread per request, stdout serialized one line at a time, and waiting for workers on `shutdown` before exiting |
 | wd.tagger | Hybrid (Rust + JS) | Downloading models into `dataDir`, `progress.update` / `notify.post` notifications, JS that `provide`s the API and calls the native side with `app.native.call`, and error branching by `message` prefix |
 
-Both are bundled, so once installed you can read their JS and Rust source in `<profile>/ext-cache/<ID>/` (see [Reading the source](/en/develop/#reading-sources)). See [Bundled Extensions](/en/bundled-extensions) for what each extension does.
+archive-zip and wd.tagger are bundled, so once installed you can read their JS and Rust source in `<profile>/ext-cache/<ID>/` (see [Reading the source](/en/develop/#reading-sources)). See [Bundled Extensions](/en/bundled-extensions) for what each extension does.
 
 ## A minimal native extension
 

@@ -13,14 +13,21 @@ For details on individual APIs and hooks, see the [JS API](/en/reference/api) an
 | Overlay a badge on a corner of the preview | [`app.ui.setPreviewOverlay`](/en/reference/api#app-ui-setpreviewoverlay) |
 | Add your own panel to the left side | `app.ui.registerNavItem` + `app.ui.registerSidePanel` ([Adding to the UI](/en/develop/ui#nav-items)) |
 | Open your own page that needs a large screen as a tab | `pages` in the manifest + `app.tabs.openPage` ([Page tabs](/en/develop/ui#page-tabs)) |
+| Ask for confirmation or input in a modal | `app.ui.showModal` ([HTML rules](/en/develop/ui#ext-html)) |
+| Open a local web tool (localhost) as a tab | `app.tabs.openUrl` ([URL tabs](/en/develop/ui#url-tabs)) |
 | Report the progress and results of your work | `app.notify.post` / `update` / `dismiss` ([Notifications](/en/develop/ui#notifications)) |
 | Read metadata or add tags when media is imported | [Hooks](/en/develop/hooks) such as `media-indexed` and `media-import-tag` |
 | Make your stored values searchable | `searchFilters` in the manifest ([Storing Data](/en/develop/data-storage)) |
+| Find media with the same syntax as the app's search bar | `app.media.query` ([Finding media](/en/develop/data-storage#query)) |
+| Extract frames from videos or convert formats | `app.ffmpeg.exec` / `app.ffmpeg.start` ([Processing Video and Images](/en/develop/media-processing)) |
+| Replace the original with a converted file | `app.media.replaceFile` / `saveCopyAs` ([Processing Video and Images](/en/develop/media-processing#replace)) |
 | Give bookmarks from a video or image site a badge and `site:` | A site adapter ([Supporting a Website](/en/develop/web-sites)) |
 | Provide a settings screen | `settings` in the manifest (the core generates the UI) |
 | Talk to external web APIs | `app.net.fetch` / `app.net.stream` (requires a permission) |
 | Do heavy work (image processing, inference, reading archives) | The [Native Runtime](/en/develop/runtimes) |
 | Offer functionality to other extensions | [Calling Other Extensions](/en/develop/extension-calls) (`provides`) |
+| Add an archive format, a way to make thumbnails, an AI backend, or a video player | [Building Providers](/en/develop/providers) |
+| Call the core's MCP tools (search, tagging, ...) | `app.mcp.listTools` / `callTool` ([Storing Data](/en/develop/data-storage#mcp)) |
 | Replace how a tab looks entirely | A [Skin](/en/develop/skins) |
 
 ## Extensions, skins, and core extensions
@@ -33,7 +40,7 @@ For details on individual APIs and hooks, see the [JS API](/en/reference/api) an
 
 Core extensions are built exactly like regular ones; there is no special flag in their manifest. The app keeps its own list of which extensions count as core. See [Bundled Extensions](/en/bundled-extensions) for everything that ships with the app.
 
-Skins and extensions are told apart by the manifest's `type` field: `"skin"` means a skin, anything else is an extension. Skins are purely visual and have no API for changing data.
+Skins and extensions are told apart by the manifest's `type` field: `"skin"` means a skin, anything else is an extension. Skins are a layer for the look; the only library content they can change is ratings and adding or removing tags ([The `api` available to skins](/en/develop/skins#the-api-available-to-skins)).
 
 ## `.wce` files
 
@@ -100,7 +107,7 @@ install ─→ unpack & register ─→ enable ─→ load translations ─→ r
 5. **`app-started`**: Fired for every extension when the app starts, and for just your extension right after it is installed or enabled. This is the usual place for initialization such as registering menu items.
 6. **Running**: Your handlers are called as hooks fire and menu items are chosen.
 7. **Disable**: The JS stops, hook handlers, menu items, and public APIs are unregistered, and any Native process is shut down.
-8. **Uninstall**: In addition to the above, the metadata the extension saved (`app.metadata`), its settings, any `type: "secret"` settings (the values in the OS keystore), and its unpacked files are deleted.
+8. **Uninstall**: In addition to the above, the metadata the extension saved (`app.metadata`), its settings, any `type: "secret"` settings (the values in the OS keystore), the files in its [cache folder](/en/develop/data-storage#cache-dir), and its unpacked files are deleted. Values in `app.storage` and the Native `dataDir` are kept.
 
 ::: warning Repeated errors disable an extension
 If hook handlers throw uncaught exceptions three times within 30 seconds (or a Native process crashes three times), the extension is disabled automatically and a notice appears in the notification center. Handle errors inside your handlers with `try` / `catch`.
@@ -113,13 +120,15 @@ JS extensions run in QuickJS, a lightweight JavaScript engine that is completely
 | Not available | Use instead |
 |---------------|-------------|
 | `fetch` / `XMLHttpRequest` | `app.net.fetch` / `app.net.stream` (permission `net:fetch`), or `app.http.get` for simple GETs (permission `http:get`) |
-| `setTimeout` / `setInterval` | Not available. Structure your work around hooks |
+| `setTimeout` / `setInterval` | Not available. Structure your work around hooks. Run long ffmpeg work in the background with `app.ffmpeg.start` and receive its end through a hook |
 | `localStorage` | `app.storage`, `app.metadata`, `app.settings` |
 | `document` / `window` / DOM access | `app.ui.*` (hand HTML to the core to display) |
-| Direct file access | Purpose-specific APIs (such as `app.media.getFilePath`) or the [Native Runtime](/en/develop/runtimes) |
+| Direct file access | Purpose-specific APIs (the [cache folder](/en/develop/data-storage#cache-dir), `app.media.readBytes`, and so on; see [Processing Video and Images](/en/develop/media-processing)) or the [Native Runtime](/en/develop/runtimes) |
 | `import` / `require` | Not available. Keep your code in one file |
 
 HTML / SVG you hand over through `app.ui.*`, `isHtml: true`, or the `metadata-panel` hook is sanitized before it enters the app's page. Elements such as `<script>` / `<iframe>` / `<form>`, event attributes like `onclick`, and `javascript:` URLs are dropped; presentational elements, form controls, `class` / `style` / `data-*`, `<style>`, and SVG shapes stay. Anything dropped is reported in the app's DevTools console as `[sanitizeExtHtml]`. Interaction is always delivered through hooks (`panel-action` / `modal-action` / `preview-action`), so there is never a reason to put scripts in your HTML.
+
+An extension's JS runs on one thread, and handlers run one at a time in order. To run only heavy hooks on a separate thread, use the manifest's `workerHooks` ([Worker thread](/en/develop/runtimes#worker-hooks)).
 
 Every `app.*` call is **synchronous**. It returns the value directly rather than a Promise, so there is no need for `await`. On failure it throws an `Error`. There is no error-code property; check `e.message` if you need to tell errors apart.
 
@@ -156,7 +165,9 @@ You can read the source of working extensions here.
 | [Quick Start](/en/develop/quickstart) | Build and run a minimal extension |
 | [How Hooks Work](/en/develop/hooks) | Receiving events and intercepting them with return values |
 | [Calling Other Extensions](/en/develop/extension-calls) | Exposing functionality to other extensions and calling theirs |
+| [Building Providers](/en/develop/providers) | The contracts for adding AI backends, taggers, video players, archive formats, and more |
 | [Storing Data](/en/develop/data-storage) | Choosing between metadata, storage, and settings |
+| [Processing Video and Images](/en/develop/media-processing) | APIs for ffmpeg, reading images, replacing files, and other media processing |
 | [Adding to the UI](/en/develop/ui) | Nav items, page tabs, and notifications |
 | [Supporting a Website](/en/develop/web-sites) | Site adapters that add a badge, `site:`, and extra information |
 | [Localization](/en/develop/i18n) | Translation files and `app.i18n` |

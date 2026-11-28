@@ -8,29 +8,93 @@ This page explains what each part of the WhiteCanvas screens does, with numbered
 
 This is the screen you see first when WhiteCanvas starts. It lists your files as thumbnails, and you search, filter and tag them here.
 
-<ScreenGuide src="/screenshots/screens/screen-list.webp" alt="Library screen" :pins="[{ x: 7.9, y: 1.8, label: 'Tabs' }, { x: 29.2, y: 1.8, label: 'New tab' }, { x: 2.0, y: 40, label: 'Icon bar' }, { x: 9.5, y: 14.7, label: 'Left panel' }, { x: 12.8, y: 5.3, label: 'Search bar' }, { x: 42.5, y: 10, label: 'Type filter' }, { x: 75.6, y: 10, label: 'Sort' }, { x: 89.6, y: 13.2, label: 'Filter' }, { x: 95.6, y: 12.9, label: 'View modes' }, { x: 24.2, y: 15.2, label: 'Grid' }, { x: 80, y: 14.5, label: 'Right panel' }, { x: 8.6, y: 98.9, label: 'Item count' }, { x: 93.2, y: 96.2, label: 'Queue monitor' }, { x: 96.1, y: 93.0, label: 'Missing files' }, { x: 99.0, y: 96.2, label: 'Notification center' }]" />
+<ScreenGuide src="/screenshots/screens/screen-list.webp" alt="Library screen" :pins="[{ x: 7.9, y: 1.8, label: 'Tabs' }, { x: 29.2, y: 1.8, label: 'New tab' }, { x: 2.0, y: 40, label: 'Icon bar' }, { x: 9.5, y: 14.7, label: 'Left panel' }, { x: 12.8, y: 5.3, label: 'Search bar' }, { x: 42.5, y: 10, label: 'Type filter' }, { x: 75.6, y: 10, label: 'Sort' }, { x: 89.6, y: 13.2, label: 'Filter' }, { x: 95.6, y: 12.9, label: 'View modes' }, { x: 24.2, y: 15.2, label: 'Grid' }, { x: 80, y: 14.5, label: 'Right panel' }, { x: 8.6, y: 98.9, label: 'Item count' }, { x: 93.2, y: 96.2, label: 'Queue monitor' }, { x: 96.1, y: 93.0, label: 'Missing files' }, { x: 99.0, y: 96.2, label: 'Notification center' }, { x: 2.0, y: 90.5, label: 'Profile' }]" />
+
+<!-- shot: screens/screen-list.webp (retake) — the library screen with the current look (profile button in the icon bar). Re-align the pin coordinates. Pin 16 uses placeholder coordinates -->
 
 1. **Tabs**: Keep a separate tab for each search and switch between them. Click the name of the active tab to rename it, and drag tabs to reorder them. Each tab can use a different [skin](./features#skins). Closing the last tab opens a new "Library" tab.
 2. **New tab (+)**: Click to open a new tab. **Right-click** it to enter a URL and open a tool running on your computer (such as Stable Diffusion WebUI at `http://localhost:7860`) inside a tab.
 3. **Icon bar**: Chooses what the left panel shows (folders, tags, extensions, adding a web bookmark, trash, AI chat and so on; installed extensions can add more).
    - The **≡** at the top opens and closes the left panel.
-   - The **gear** at the bottom opens the settings.
+   - The **gear** at the bottom opens the settings. The person icon above it is the **profile button** (16).
    - **Right-click** an item to hide it or move it next to the search bar. Items that do not fit are grouped under "…" (see [Icon bar](./features#icon-panel)).
 4. **Left panel**: Shows what you picked on the icon bar. The picture shows the folder tree; click a folder to filter the list to that folder and its subfolders.
 5. **Search bar**: Search by filename, tags, prompts and more. Typing `tag:`, `folder:` and similar shows suggestions (see [Search syntax](./features#search-syntax)). The **↻** on the left reloads the list.
 6. **Type filter**: Switch between All / Image / Video / Archive / Virtual (archive contents) / Web Bookmark / Other.
-7. **Sort**: Choose what to sort by (import date, path, filename, modified date or file size) and the order.
+7. **Sort**: Choose what to sort by (import date, path, filename, modified date, file size or random) and the order (ascending or descending). While it is random, a "Shuffle again" button appears in place of the order button.
 8. **Filter**: Filter by modified date (today, this week, this month, this year). The button shows the number of active conditions.
 9. **View modes**: Switch between grid, fit and mosaic (masonry). **Right-click** a button to open a menu that changes the size for that mode.
    - Grid and mosaic: number of columns
    - Fit: row height
    - All modes: spacing between thumbnails
-10. **Grid**: Click to select a file (its details appear in the right panel), and double-click to open the [viewer](#viewer). Hold Ctrl or Shift while clicking, or use the check box at the top left of a thumbnail, to select several files. Right-click for a menu with tagging, custom thumbnails, moving to the trash and more.
+10. **Grid**: Click to select a file (its details appear in the right panel), and double-click to open the [viewer](#viewer). Hold Ctrl or Shift while clicking, or use the check box at the top left of a thumbnail, to select several files (see [Selecting many items and bulk operations](./features#bulk-operations)). Hovering over a video thumbnail plays a preview. Right-click for the [menu](#context-menu).
 11. **Right panel**: Shows the preview, basic information, rating, tags, AI prompts and more for the selected file. Close it with the **×** at the top right; while it is closed, open it with the **‹** at the right edge of the window. The adjust icon at the top right chooses which sections to show.
-12. **Item count**: The number of items in the list and the number of selected items.
-13. **Queue monitor**: Shows the progress and errors of thumbnail, sprite and contact-sheet generation. The icon shows a dot while work is in progress. Click it to open the monitor, where you can pause, resume and retry failed files (see [Thumbnails](./features#thumbnails)).
+    - The **…** at the right end of the "Basic info" heading offers Rename, Copy name and Copy path. Click the file path to open its location in Explorer.
+    - Click a frame in a video's "Contact sheet" to loop 5 seconds from that point, muted, in the preview area. Double-click it to play from there in the viewer.
+    - With several files selected, it shows how many are selected and the tags they have in common.
+12. **Item count**: The number of items in the list and the number of selected items. While you act on many selected items, the progress and a "Stop" button appear here.
+13. **Queue monitor**: Shows the progress and errors of thumbnail, sprite and contact-sheet generation. The icon shows a dot while work is in progress. Click it to open the monitor: pause and resume in the "Progress" tab, and retry or ignore failed files in the "Errors" tab (see [Queue monitor](./features#queue-monitor)).
 14. **Missing files**: The number of files that can no longer be found in your source folders. Click it to see the list and delete records you no longer need (the files themselves are not touched).
 15. **Notification center**: Messages such as finished imports and errors (see [Notifications](./features#notifications)).
+16. **Profile button**: Shows the name of the current profile. From here you can switch to another profile (the current window closes), "Open in a new window", "Create and switch", and "Manage profiles".
+
+### The context menu {#context-menu}
+
+The menu that appears when you right-click a file in the list. The items depend on the kind of file selected. Installed extensions can add items too ("Suggest tags with AI...", "Convert to MP4" and so on).
+
+<Shots :items="[{ src: '/screenshots/features/context-menu.webp', label: 'Right-clicking a video and opening “Set custom thumbnail”', mark: [26.3, 17.4, 28.6, 36], focus: [10, 10, 60, 60] }]" />
+
+| Item | What it does |
+|------|------|
+| Assign tags... | Pick tags and add or remove them on all selected files |
+| Open with | Open with a registered app, or with an app chosen via "Choose another app" |
+| Show in Explorer | Open the file's location |
+| Copy path | Copy the file's path |
+| Move file | Move to another folder |
+| Rename | Change the file's name (when one file is selected) |
+| Set custom thumbnail | For videos, "Pick while playing (thumbnail & contact sheet)" or "Choose an image"; for archives, pick from the pages inside |
+| Virtual expand... | Register the files inside an archive one by one |
+| Regenerate | "Regenerate thumbnail", "Regenerate Sprite", "Regenerate Contact Sheet" |
+| Rescan | Check the file again and reread its metadata |
+| Move to trash | Move to WhiteCanvas's own trash |
+
+### The sections of the left panel {#left-panels}
+
+What you pick on the icon bar appears in the left panel.
+
+**Folders**
+
+- A folder tree for each source. Click a row to filter to that folder (including subfolders). Expand or collapse with the ▶ at the left of the row.
+- "Show All" clears the filter.
+- Right-click a row for "Rescan this folder" and "Rescan this source".
+
+**Tags**
+
+1. **Heading buttons**: Export and import the tag list, and open Settings → Tags.
+2. **Search box and sorting**: Filter by name. The icon on the right chooses Manual order / Name / Item count / Date created / Last assigned, ascending or descending.
+3. **New tag**: Create a tag with a name, a color and a parent.
+4. **Tag rows**: Click to filter by that tag. The number of items with it is shown on the right. Right-click for "Add child tag...", "Rename...", "Set color...", "Merge..." and "Delete...". In manual order, drag to reorder or change the parent.
+
+<Shots :items="[{ src: '/screenshots/features/tag-panel.webp', label: 'Tag section of the left panel', mark: [3.6, 13.5, 14.6, 66], focus: [0, 6, 46, 74] }]" />
+
+**Extension**
+
+1. **Installed / Browse**: Switch between what you've installed and the official index.
+2. **Extension / Skins**: Switch with the tabs below.
+3. **Heading buttons**: Add from file, Add from GitHub, check for updates, and open Extensions in Settings.
+4. **Search box and sorting**: Filter by name, ID or description. The icon on the right chooses the order (Name / Date added / Enabled / disabled) and ascending or descending. "Group by" chooses Group / Pack / None.
+5. **Extension rows**: Icon, name, version, and an enable/disable switch. Click a row to open the details panel, where you can see the description, settings and permissions, change the group, and uninstall.
+6. **Skin rows**: "Apply" on the right applies the skin to the current tab. While applied, it becomes "Remove". Click the "Default view" row at the top to choose a color theme.
+
+<Shots :items="[{ src: '/screenshots/features/ext-panel.webp', label: 'Extension panel and details panel', mark: [18.5, 13, 21.8, 85], focus: [0, 6, 54, 90] }, { src: '/screenshots/features/skin-panel.webp', label: 'Color theme of the default view', mark: [18.5, 13, 21.8, 40], focus: [0, 6, 50, 56] }]" />
+
+For details, see [Installing Extensions](./extensions#panel).
+
+**Others**
+
+- **Trash**: Opens the trash window (see [Trash](./features#trash)).
+- **Web bookmark registration**: Opens the screen for entering a URL.
+- Items added by extensions (AI chat, Remote Viewer, Convert to MP4, duplicate files and so on) open in the left panel or in a tab of their own.
 
 ## Viewer {#viewer}
 
@@ -41,6 +105,8 @@ Double-clicking in the list opens the viewer in its own window. You can move bac
 1. **Filename**: The name of the file being shown.
 2. **Title bar**: Appears **only when you move the mouse to the top edge of the window**. From left to right: Details (opens and closes the right panel), minimize, maximize and close.
 3. **Right panel**: Shows the filename, rating, path, tags and AI prompts; you can edit tags and the rating here. Close it with the **×** at the top right or the Details button on the title bar.
+
+<!-- shot: screens/screen-viewer.webp (retake) — the viewer with the current look (the seek bar is rounded and set in from the edges). Re-align the pin coordinates -->
 4. **Spread** (archives): From left to right: toggle two-page spread, shift back one page, shift forward one page (to change how pages are paired) and reading direction (right-to-left or left-to-right). Landscape pages are shown on their own automatically.
 5. **Seek bar**: Your position in the current search results (or in the pages of an archive). Drag to move, and hover to see a thumbnail of that position.
 6. **Page thumbnails** (archives): Progress of creating the page thumbnails shown on the seek bar. It says "キャッシュ済み" (cached) when done.
@@ -53,12 +119,17 @@ When an image takes a while to load, a "読み込み中…" (loading) message an
 
 ### Videos {#viewer-video}
 
-For a video, the bottom bar changes to playback controls. From left to right: play/pause, previous file, next file, volume, time, loop, full screen and position.
+For a video, the bottom bar changes to playback controls. From left to right: play/pause, previous file, next file, volume, time, pick thumbnail & frames (the film-frame button), loop, full screen and position.
 
 - Click the video to play or pause, and double-click it for full screen.
 - Use the mouse wheel to change the volume.
 - Hover over the seek bar to preview the frame at that position (when a sprite image has been created).
 - Change the seek step and the initial volume in Settings → Viewer.
+- The film-frame button switches to the screen for picking the positions of the thumbnail and contact sheet frames (see [Pick mode](./features#frame-picker)).
+- Formats the app can't play by itself (wmv, flv, avi and so on) play as they are in the same screen once the "mpv Player" extension is installed. Without it, a notice and an "Open in external app" button appear (see [Videos that can't be played](./features#unplayable-videos)).
+
+<!-- shot: screens/screen-viewer-video.webp — the viewer with a video open (the whole bottom bar visible; for the numbered description) -->
+<Shots :items="[{ src: '/screenshots/features/frame-picker.webp', label: 'Pick mode' }]" />
 
 ### Keyboard {#viewer-keys}
 
@@ -67,3 +138,31 @@ For a video, the bottom bar changes to playback controls. From left to right: pl
 | ← → | Previous / next file (pages in an archive; two pages at a time in spread) | Seek (step set in settings) |
 | Space | — | Play / pause |
 | Esc | Close the viewer | Close the viewer |
+
+In pick mode, `,` / `.` go back / forward one frame, `Ctrl` + `Z` undoes and `Ctrl` + `Y` redoes.
+
+## Settings {#settings}
+
+The gear in the icon bar (or `Ctrl` + `,`) opens the Settings tab. Choose a section from the list on the left.
+
+| Section | What you can do |
+|------|------|
+| Sources | Add, remove, reorder and scan sources. Per source: display name, exclude patterns, automatic virtual expansion of archives, NAS mtime trust mode, and changing the drive location |
+| General settings → General | Display language; checking for and downloading updates |
+| General settings → Thumbnails & previews | Normal thumbnail size, thumbnail quality, regenerate all at the current size and quality, automatic sprite / contact sheet creation, cache location and limit, cache breakdown |
+| General settings → Performance | Generation load (Low / Balanced / High / Custom) |
+| General settings → Viewer | Volume (carry-over, default volume, scroll step), seek step, window size and position, spread view and reading direction, page thumbnails |
+| General settings → Display | Hover preview, preview badge order |
+| General settings → File management | Whether absent files are shown in the list, confirmation before deleting, days until the trash is emptied automatically, the URL tab warning |
+| General settings → Default apps / Context menu apps | The app that opens each file extension on double-click, and the apps shown under "Open with" |
+| Tags | Search, sort, filter and bulk-edit tags; export and import |
+| Extension | The extension list and details (settings, permissions, updates, uninstalling), and Extension lists (adding lists other than the official one) |
+| Skin | Color theme of the default view, per-skin settings, how the icon panel is shown |
+| Profile | Create and delete profiles, change the default, open in a new window |
+| Backup | Full backup and restore, automatic backup, settings export / import, database integrity check, database optimization |
+| MCP Server | On / off, access token, sources to expose, tags hidden from AI, whether writes are allowed, connection settings |
+
+- Most settings apply right away (or when you click "Save"). Only the cache location takes effect after restarting the app.
+- Settings are saved per profile (the display language is shared by all profiles).
+
+<Shots :items="[{ src: '/screenshots/features/settings-thumbnail.webp', label: 'Settings → Thumbnails & previews' }, { src: '/screenshots/features/settings-performance.webp', label: 'Settings → Performance' }, { src: '/screenshots/features/settings-display.webp', label: 'Settings → Display' }, { src: '/screenshots/features/settings-sources.webp', label: 'Settings → Sources' }, { src: '/screenshots/features/settings-tags.webp', label: 'Settings → Tags' }, { src: '/screenshots/features/settings-extension.webp', label: 'Settings → Extension' }, { src: '/screenshots/features/settings-skin.webp', label: 'Settings → Skin' }, { src: '/screenshots/features/settings-backup.webp', label: 'Settings → Backup' }]" />

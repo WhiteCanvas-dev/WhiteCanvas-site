@@ -59,13 +59,15 @@ export const en: CatalogTranslation = {
     webBookmark: { summary: 'Web bookmarks (register URLs as media)' },
     source: { summary: 'Read sources (watched folders) and core settings' },
     i18n: { summary: 'Extension localization' },
+    viewer: { summary: 'Read the settings of the built-in viewer' },
+    runtime: { summary: 'Information about the runtime your script is running in' },
     meta: { summary: 'Legacy metadata extraction API (deprecated)' },
   },
 
   methods: {
     // app.media
     'app.media.search(filter)': {
-      summary: 'Searches media with a filter. You can narrow results by sort order, tags, rating, folder, and full-text search. A `MediaItem` has `media_id` / `filename` / `media_type` / `thumb_status` / `width` / `height` / `view_count` / `last_viewed_at` / `library_id` / `file_size` (bytes) / `hash` (content hash; null if not computed yet) / `mtime` / `rating`.',
+      summary: 'Searches media with a filter. You can narrow results by sort order, tags, rating, folder, and full-text search. `sort` is `imported` / `view_count` / `last_viewed` / `name` / `rating` / `random` (`name` uses the same natural order as Explorer, so `Vol. 10` < `Vol. 100`, and ignores case). A `MediaItem` has `media_id` / `filename` / `media_type` / `thumb_status` / `width` / `height` / `view_count` / `last_viewed_at` / `library_id` / `file_size` (bytes) / `hash` (content hash; null if not computed yet) / `mtime` / `rating` / `source_url` (the URL of a web bookmark; null for files) / `thumb_note` (why no cover could be made, when that is not an error: `encrypted` = password-protected / `no_image` = no images).',
     },
     'app.media.list(filter)': {
       summary: 'Lists media. Accepts the same filter as `search`.',
@@ -113,10 +115,43 @@ results.filter(r => r.error).forEach(r => console.warn(r.mediaId, r.error))`,
       example: `app.media.delete(ids)                      // Move to the trash
 app.media.delete(ids, { permanent: true })  // Delete permanently`,
     },
+    'app.media.query(opts)': {
+      summary: 'Searches with the same query syntax as the app\'s search bar. `opts` is `{ query?, sort?, order?, limit? (default 50, max 500), offset?, includeAbsent? (default false), libraryIds?, excludeTags?, mediaIds? }`. `query` uses the search bar syntax (`tag:` / `type:` / `dir:` / an extension\'s `searchFilters`, and so on). `libraryIds` limits the search to those sources, `excludeTags` leaves out items that have a tag with that name (child tags are not included), and `mediaIds` limits the search to those IDs. `sort` / `order` are the same as in the app\'s list. Unlike `app.media.search` (its own filter, no total), the result matches the app\'s list. Each entry of `items` has `file_size`, `mtime`, and `imported_at` in addition to the `MediaItem` fields.',
+      returns: '{ items: MediaItem[], total } (total is the number of items that match)',
+      example: `const { items, total } = app.media.query({
+  query: 'type:image tag:landscape',
+  limit: 50,
+  offset: 0,
+})`,
+    },
+    'app.media.recordView(mediaId)': {
+      summary: 'Records a view (adds 1 to the view count and sets the last viewed time to now). The `media-updated` hook arrives, as it does when the item is opened in the built-in viewer. Use it when your extension shows media on its own screen.',
+    },
+    'app.media.readBytes(mediaId, offset, length, opts?)': {
+      summary: 'Reads part of a media file. `length` is at most 64 KB. If `offset` is at or past the end of the file, `read` is 0. `opts.encoding` is `base64` (default) or `hex`. Contents of archives (virtual children) and missing files are refused. It is meant for inspecting file headers (such as MP4 boxes), not for reading whole files.',
+    },
+    'app.media.playbackInfo(mediaId)': {
+      summary: 'Returns playback information for a video. `actualFormat` is the ffprobe format name (`mov` / `mpegts`, and so on). `codec` / `audioCodec` / `durationMs` / `width` / `height` are null when they are not known.',
+      example: `const info = app.media.playbackInfo(mediaId)
+if (info.actualFormat === 'mpegts') { /* browsers cannot play it */ }`,
+    },
+    'app.media.replaceFile(mediaId, path)': {
+      summary: 'Replaces the file of a media item while keeping its record. `path` must be a file inside the calling extension\'s folder for that media item (`app.thumb.getFrameDir`). The new file gets the original name with only the extension changed to that of `path`. The original file goes to the trash, and the record keeps the same `media_id` with the new file (tags, rating, memo, metadata, view history, thumbnails, and so on). If another file with the same name is in the same folder, the call is refused (nothing is overwritten or renamed). The file you pass is gone after the replacement. `media-indexed`, `media-moved`, and `library-changed` (`reason: "media-replaced"`) arrive. A refusal is an error of the form `replace:<exists|offline|missing|virtual|source|copy|trash|place|db>: …`.',
+      example: `const { path: dir } = app.thumb.getFrameDir(mediaId)
+try {
+  app.media.replaceFile(mediaId, dir + '/converted.mp4')
+} catch (e) {
+  if (e.message.indexOf('replace:exists') >= 0) { /* a file with the same name exists */ }
+}`,
+    },
+    'app.media.saveCopyAs(mediaId, path, name)': {
+      summary: 'Puts a converted file next to the original under a different name (the original file and its record stay as they are). `path` must be a file inside the calling extension\'s folder for that media item, as with `replaceFile`. `name` is a file name only (if it has no extension, the one from `path` is added). The new file is registered right away (thumbnail queue and `media-indexed` included), and the tags, rating, and memo of the original are copied to it. If a file with the same name exists, the call is refused (`replace:exists`). The file you pass is gone once it is placed. A refusal is an error of the form `replace:<exists|name|offline|missing|virtual|source|copy|place|register|copyTags>: …`.',
+      returns: '{ relativePath, filename, mediaId } (mediaId is the new record)',
+    },
 
     // app.metadata
     'app.metadata.set(mediaId, key, value, opts?)': {
-      summary: 'Writes a key-value pair to a media item. The `ext:<id>` namespace is added automatically. With `isHtml: true`, the value is rendered as an HTML section in the right panel and the viewer. Large HTML that can be rebuilt from saved data should not be saved; return it from the `metadata-panel` hook instead.',
+      summary: 'Writes a key-value pair to a media item. The `ext:<id>` namespace is added automatically. With `isHtml: true`, the value is rendered as an HTML section in the right panel and the viewer. Large HTML that can be rebuilt from saved data should not be saved; return it from the `metadata-panel` hook instead. Keys that start with `_` do not appear in the right panel or in a skin\'s `api.media.getExtInfo`, so start internal values that should not be shown with `_`.',
       example: `app.metadata.set(mediaId, 'views', '12,345')
 
 // Show as HTML in the right panel
@@ -135,6 +170,14 @@ app.hooks.register('app-started', () => {
   if (app.storage.get('legacy_panel_removed') === '1') return
   app.metadata.removeAll('panel')
   app.storage.set('legacy_panel_removed', '1')
+})`,
+    },
+    'app.metadata.renameAll(from, to)': {
+      summary: 'Renames the rows for key `from` in your own namespace to `to`, on every media item. If a media item already has a row for `to`, `to` is kept and `from` is deleted. When it has already been done there are simply no rows to change, so you can call it on every `app-started`. Use it to carry saved values over when you rename a key.',
+      returns: 'number (the number of rows renamed)',
+      example: `// Rename a key that was shown in the right panel to an internal name (starting with _)
+app.hooks.register('app-started', () => {
+  app.metadata.renameAll('frame_times', '_frame_times')
 })`,
     },
 
@@ -180,7 +223,7 @@ app.hooks.register('app-started', () => {
 
     // app.ui
     'app.ui.addContextMenuItem(item)': {
-      summary: 'Adds an item to the media context menu. Clicking it calls the hook named in `actionHook`. Supports batch processing for multiple selections and nested menus.',
+      summary: 'Adds an item to the media context menu. Clicking it calls the hook named in `actionHook`. `item` is `{ label, actionHook, mediaType?, group?, children?, batchActionHook?, batchNotify?, sortOrder? }`. For a multiple selection, `batchActionHook` is called once with `{ mediaIds }` if it is set; otherwise `actionHook` is called once per item (set `batchActionHook` on items that may be used on thousands of items). `sortOrder` sets the order for both parents and `children`.',
     },
     'app.ui.registerNavItem({ id, icon, tooltip, page? })': {
       summary: 'Adds an icon to the IconRail on the left edge. With `page`, clicking it opens that page tab from the manifest `pages`; without it, it toggles the side panel reserved with `registerSidePanel`. Items that do not fit are folded into the "…" menu at the bottom, and users can hide items by right-clicking them. Items with `page` (items that do something right away when clicked) can be moved next to the search bar by the user (items that open a side panel cannot; the core decides this). The order, hidden items, and placement belong to the user and cannot be changed by an extension.',
@@ -402,7 +445,7 @@ app.hooks.register('my-ext:open-result', () => app.tabs.openPage('main'))`,
       summary: 'Explicitly calls the core\'s built-in thumbnail generation (for delegating from `registerThumbnailer`).',
     },
     'app.thumb.getFrameDir(mediaId)': {
-      summary: 'Returns the frame cache directory, for use as the ffmpeg output location.',
+      summary: 'Returns the calling extension\'s per-media folder (the frame cache), creating it if needed. Use it as the ffmpeg output location. `writeFile` / `readFile` / `fileExists` / `removeFile` look at the same folder. Folders are separate per extension, so files made by other extensions are not visible.',
     },
     'app.thumb.writeFile(mediaId, filename, content)': {
       summary: 'Writes a text file (VTT / JSON, etc.) to the frame cache.',
@@ -411,10 +454,17 @@ app.hooks.register('my-ext:open-result', () => app.tabs.openPage('main'))`,
       summary: 'Reads a text file from the frame cache, or returns null if it does not exist.',
     },
     'app.thumb.fileExists(mediaId, filename)': {
-      summary: 'Checks whether a file exists in the frame cache.',
+      summary: 'Checks whether a file exists in the frame cache. An empty (0-byte) file counts as `false` (when ffmpeg could not write a single frame, only an empty file is left behind).',
     },
     'app.thumb.deleteFrames(mediaId)': {
       summary: 'Deletes the thumbnail and frame cache (for cleanup on `media-deleted`).',
+    },
+    'app.thumb.removeFile(mediaId, filename)': {
+      summary: 'Deletes one file from the frame cache (`deleteFrames` also deletes the thumbnail, so use this to discard a single file you made). `filename` cannot contain path separators.',
+      returns: 'boolean (true if deleted, false if there was no such file)',
+    },
+    'app.thumb.getPath(mediaId, size?)': {
+      summary: 'Returns the path of the thumbnail file. `size` is `"s"` (default) or `"l"`. If it has not been made yet, `exists` is false. Use it when your extension serves thumbnails itself.',
     },
 
     // app.spriteQueue / app.contactSheetQueue
@@ -435,6 +485,22 @@ app.hooks.register('my-ext:open-result', () => app.tabs.openPage('main'))`,
     'app.ffmpeg.exec(args, options?)': {
       summary: 'Runs ffmpeg or ffprobe. Output is restricted to the library or the thumbnail cache area. `options`: `binary` (`ffmpeg` / `ffprobe`), `timeout_ms` (default 60 s; when exceeded the process is killed and an error is thrown, except when `progressEvent` is given, where it only stops waiting), `useGpu` (use the configured GPU decoder, falling back to CPU on failure), and `progressEvent` / `durationMs` / `progressMeta` (receive progress as a Tauri event).',
     },
+    'app.ffmpeg.start(args, options?)': {
+      summary: 'Starts ffmpeg in the background and returns `{ jobId }` right away (for conversions that take minutes or tens of minutes; `exec` does not return until ffmpeg finishes, and the extension\'s JS is blocked meanwhile). Output is restricted in the same way as `exec`. `options`: `durationMs` (the length of the input; when given, progress is reported as a ratio), `limitThreads` (default `true`; adds the thread count from the app\'s generation load setting), and `meta` (attached to the notifications as is). Progress arrives through the `ffmpeg-job-progress` hook and the end through `ffmpeg-job-done`, delivered only to the extension that started the job. The job is stopped when the extension is disabled or removed, or when the app quits.',
+    },
+    'app.ffmpeg.cancel(jobId)': {
+      summary: 'Stops a job started with `app.ffmpeg.start`. When stopped, `ffmpeg-job-done` arrives with `canceled: true`. Returns `false` for another extension\'s job or a job that has already finished.',
+      returns: 'boolean (true if stopped)',
+    },
+    'app.ffmpeg.running()': {
+      summary: 'Returns the IDs of the running jobs (those started by this extension).',
+      returns: 'Array of jobId',
+    },
+    'app.ffmpeg.h264Encoders(options?)': {
+      summary: 'Returns the H.264 encoders that work on this PC. `available` lists the names in order of preference (GPU first): `h264_nvenc` (NVIDIA) / `h264_amf` (AMD) / `h264_mf_hw` (Media Foundation on the GPU; the arguments are `-c:v h264_mf -hw_encoding 1`) / `h264_mf` (Media Foundation, CPU). The core actually encodes a little to check each one and remembers the result (later calls return right away). Pass `options.force: true` to check again. The bundled ffmpeg does not include x264.',
+      example: `const { available } = app.ffmpeg.h264Encoders()
+const encoder = available[0] // undefined if none works`,
+    },
     'app.ffmpeg.extractFrames(mediaId, count, maxWidth)': {
       summary: 'Legacy API. Use `app.ffmpeg.exec` + `app.thumb.getFrameDir` instead.',
       example: `// Deprecated: use app.ffmpeg.exec`,
@@ -446,6 +512,10 @@ app.hooks.register('my-ext:open-result', () => app.tabs.openPage('main'))`,
     },
     'app.image.saveDetail(mediaId, meta)': {
       summary: 'Saves detailed image metadata.',
+    },
+    'app.image.resized(mediaId, maxEdge?)': {
+      summary: 'Returns the path of an image in a form a browser can show. If the format can be shown as is (jpg, png, gif, webp, bmp, avif) and the long edge is within `maxEdge`, it returns the path of the original file; otherwise it makes a WebP with the long edge reduced to `maxEdge` and returns that path. `maxEdge` is 256–16384 (values outside the range are clamped; when omitted, only the format is converted). The format is determined from the contents, not the extension. Images inside archives (virtual children) are supported too. When called from native code (see "Calling the core from native" in Native Runtime Protocol), adding `inline: true` to params makes archive contents that need no resizing come back as data (`data`, base64) instead of being written to a file, with an empty `path` (it cannot be passed from JS). What it makes is kept in the cache and returned as is from the second call on (up to 1 GB in total; the oldest are deleted beyond that).',
+      returns: '{ path, data?, mime, width, height, resized } (resized: whether it was resized or converted)',
     },
 
     // app.aiMeta
@@ -466,7 +536,7 @@ app.hooks.register('my-ext:open-result', () => app.tabs.openPage('main'))`,
 
     // app.archive
     'app.archive.listEntries(mediaId)': {
-      summary: 'Returns the list of entries in an archive. Processing is delegated to the native extension that supports the format.',
+      summary: 'Returns the list of entries in an archive. Processing is delegated to the native extension that supports the format. Entries come back in page order (the natural order of the entry paths, as in Explorer: `9.jpg` < `10.jpg` < `100.jpg`), so do not sort them when you use them as pages (`sort()` would put them back in byte order).',
     },
     'app.archive.expandVirtual(parentId, entries)': {
       summary: 'Registers the contents of an archive as virtual child media (syncs the differences if it is already expanded).',
@@ -476,6 +546,9 @@ app.hooks.register('my-ext:open-result', () => app.tabs.openPage('main'))`,
     },
     'app.archive.readEntry(mediaId)': {
       summary: 'Returns the original bytes of a virtual child media item as base64.',
+    },
+    'app.archive.extractEntry(archiveMediaId, entryPath, { maxEdge? })': {
+      summary: 'Writes an entry of an archive to a file in the cache and returns its path. Archives that have not been expanded can be read too (`entryPath` is the `entryPath` from `listEntries`). Unlike `readEntry`, the contents are not put into JSON, so large pages stay light. With `maxEdge`, images are reduced by the same rules as `app.image.resized`. When called from native code, adding `inline: true` to params makes contents that need no resizing come back as data (`data`, base64) instead of being written to a file, with an empty `path` (it cannot be passed from JS). For entries that are not images, `width` / `height` are null and `mime` comes from the extension.',
     },
 
     // app.webBookmark
@@ -521,6 +594,16 @@ app.hooks.register('my-ext:open-result', () => app.tabs.openPage('main'))`,
       summary: 'Returns the current language (`ja` / `en`). Detect changes with the `locale-changed` hook.',
     },
 
+    // app.viewer
+    'app.viewer.getSettings()': {
+      summary: 'Returns, from the settings of the built-in viewer, the default for two-page spreads and the reading direction for archives. Use them as the defaults when your extension lets people read archives on its own screen.',
+    },
+
+    // app.runtime
+    'app.runtime.isWorker()': {
+      summary: 'Returns `true` when running in the worker thread (a second runtime of the same script that handles the hooks listed in the manifest `workerHooks`). The script runs from the top in the worker thread as well, so use this to skip things that should happen only once (such as registering menus and panels).',
+    },
+
     // app.meta
     'app.meta.extractImage(mediaId) / extractVideo(mediaId)': {
       summary: 'Legacy API. Use `app.image.readExif` + `saveDetail`, or `app.ffmpeg.exec` + `saveVideoDetail` instead.',
@@ -546,10 +629,10 @@ app.hooks.register('my-ext:open-result', () => app.tabs.openPage('main'))`,
     'app-quit': { summary: 'When the app quits. For saving and cleanup (waits up to 5 seconds).' },
     'media-indexed': { summary: 'When new media is registered. The starting point for metadata extraction extensions.' },
     'media-import-tag': { summary: 'The tagging phase during import (scan path only).', returns: 'Return { tags: [...] } and the core assigns them' },
-    'media-updated': { summary: 'When the rating, memo, or view history changes.' },
+    'media-updated': { summary: 'When the rating, memo, or view history changes. When many items are selected in the list and rated, the core works through them in batches of up to 1,000 and the hook arrives once per batch. For one item the payload has `mediaId`; for two or more it has `mediaIds` (and no `mediaId`), so read both, as in `payload.mediaIds ?? [payload.mediaId]`.', payload: '{ mediaId, changed: string[], ... } (for a batch rating, mediaIds: string[] instead of mediaId)' },
     'media-deleted': { summary: 'After media is deleted. Use it to clean up caches.' },
-    'media-moved': { summary: 'After a file is moved or renamed.' },
-    'tag-assign-pre': { summary: 'Right before a tag is assigned. Can be stopped by an ignore list, for example.', returns: 'Return false to reject the assignment' },
+    'media-moved': { summary: 'After a file is moved or renamed. It also arrives when `app.media.replaceFile` changes the extension.' },
+    'tag-assign-pre': { summary: 'Right before a tag is assigned. Can be stopped by an ignore list, for example. When many items are selected in the list and tagged, the core works through them in batches of up to 1,000 and the hook arrives once per batch. For one item the payload has `mediaId`; for two or more it has `mediaIds` (and no `mediaId`). Returning `false` keeps the tag off every item in that batch.', payload: '{ mediaId, tagId, tagName, source, assignedBy } (for batch tagging, mediaIds: string[] instead of mediaId)', returns: 'Return false to reject the assignment' },
     'tag-list-filter': { summary: 'Modifies the list of tag candidates.', returns: 'Return { candidates } to replace the candidates' },
     'selection-changed': { summary: 'When the selection in the list changes.' },
     'media-focused': { summary: 'When focus moves to a single item in the right panel or the viewer. The starting point for drawing preview overlays.' },
@@ -566,9 +649,12 @@ app.hooks.register('my-ext:open-result', () => app.tabs.openPage('main'))`,
     'thumb-generated': { summary: 'When a thumbnail is generated. The starting point for follow-up generation.' },
     'sprite-video:generate': { summary: 'When the sprite queue requests generation. On failure, return `{ ok: false, error, code }` (`code` is the reason code shown in the Errors tab of the queue monitor, in the display language; if omitted, the core derives it from `error`).' },
     'contact-sheet:generate': { summary: 'When the contact sheet queue requests generation. Report failures the same way as `sprite-video:generate`.' },
+    'contact-sheet:generated': { summary: 'When the contact sheet queue has finished one item (the queue moves on without waiting). An extension that generates in the worker thread (the manifest `workerHooks`) uses it to redraw the result from its main thread.' },
     'web-bookmark:registered': { summary: 'Right after a web bookmark is registered. The starting point for fetching site-specific information.' },
     'web-bookmark:thumbnail-fallback': { summary: 'When no OGP image is available, return candidate thumbnail URLs.' },
     'settings-changed': { summary: 'When your settings are saved (delivered only to you).' },
+    'ffmpeg-job-progress': { summary: 'Progress of an ffmpeg job running in the background from `app.ffmpeg.start` (delivered only to the extension that started it; at most once per second). `progressPct` is 0–1 only when `durationMs` was given; otherwise null.' },
+    'ffmpeg-job-done': { summary: 'When an ffmpeg job from `app.ffmpeg.start` finishes, is stopped, or fails (delivered only to the extension that started it). `error` is the tail of standard error (`"canceled"` when stopped). It arrives after the progress notifications.' },
     'locale-changed': { summary: 'When the display language changes.' },
   },
 }

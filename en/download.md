@@ -31,6 +31,12 @@ When it starts (once a day), WhiteCanvas checks for a new version and shows a no
 
 Your library, settings, thumbnails, and extensions (the `profiles` folder) stay as they are. If replacing the files fails, the previous version is restored. To stop the checks, turn off **Check for updates on startup** in the same place (**Check now** always works).
 
+- The first start after an update may take a while to update the database (several minutes for a large library kept on an HDD). Meanwhile, a small window shows what is being done and how far along it is. Please wait without closing it. A copy of the database is saved automatically before it is updated.
+- Core extensions and bundled extensions are updated together with the app (bundled extensions you removed are not installed again).
+- If WhiteCanvas is also running with another profile, close that one before pressing **Restart and update**.
+
+<!-- shot: app-update.webp — Settings → General, "Updates" (a new version is available; the release notes and "Download" are shown) -->
+
 ### Updating by hand {#manual-update}
 
 If WhiteCanvas is in a folder it cannot write to, such as inside `C:\Program Files`, it cannot replace itself. Update by hand:
@@ -51,10 +57,10 @@ The extracted folder has a `profiles` folder, where WhiteCanvas keeps your libra
 | File | What it is |
 |---|---|
 | `white-canvas.exe` | WhiteCanvas |
-| `ffmpeg.exe` / `ffprobe.exe` | Programs that read video information and make thumbnails (FFmpeg, LGPL 2.1 or later). They are separate from WhiteCanvas; their licenses and where to get their source are in `licenses/ffmpeg/` |
+| `ffmpeg.exe` / `ffprobe.exe` | Programs that read video information, make thumbnails, and convert videos (FFmpeg, LGPL 2.1 or later). They are separate from WhiteCanvas; their licenses and where to get their source are in `licenses/ffmpeg/` |
 | `TERMS.md` / `TERMS.ja.md` | The [Terms of Use](/en/terms) (English / Japanese) |
 | `THIRD-PARTY-NOTICES.txt` | Copyright notices and licenses of the libraries WhiteCanvas uses |
 | `dist.json` | The version and the list of files in the download (used when updating) |
 | `profiles/` | Where your data is kept |
 
-The bundled ffmpeg is built with only what WhiteCanvas needs. The sources and scripts used to build it are in the releases of [WhiteCanvas-ffmpeg](https://github.com/WhiteCanvas-dev/WhiteCanvas-ffmpeg/releases).
+The bundled ffmpeg is built with only what WhiteCanvas needs. Converting to H.264 uses your PC's GPU (NVIDIA NVENC or AMD AMF) or the Windows Media Foundation encoder (x264 is not included). The sources and scripts used to build it are in the releases of [WhiteCanvas-ffmpeg](https://github.com/WhiteCanvas-dev/WhiteCanvas-ffmpeg/releases).

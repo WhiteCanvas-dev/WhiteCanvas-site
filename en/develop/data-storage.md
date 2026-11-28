@@ -8,6 +8,7 @@ Where an extension should store data depends on what the data is for.
 | [Storage](#storage) (`app.storage`) | Key/value per extension | Last-used state, caches, internal bookkeeping | None |
 | [Settings](#settings) (manifest `settings`) | Setting values per extension | Values users change on the settings screen | None |
 | [Secrets](#secrets) (`type: "secret"` / `app.keychain`) | Values per extension | API keys and tokens | Only when using `app.keychain` directly |
+| [Cache folder](#cache-dir) (`app.thumb.getFrameDir`) | Files per media item | Output you can rebuild (extracted frames, converted videos, ...) | `thumb:write` |
 | [Native `dataDir`](#native-datadir) | Files | Models and large caches | None |
 
 ## Choosing a store
@@ -22,6 +23,8 @@ Is it a value per media item?
   │           A view that can be rebuilt from saved data → don't save it (return it from the metadata-panel hook)
   │           Small HTML such as a button → save it with isHtml: true
   └─ NO  → one value for the whole extension → storage (app.storage)
+Is it a file made from a media item (one you can rebuild)?
+  └─ YES → the cache folder (app.thumb.getFrameDir)
 Is it a large file (model, binary)?
   └─ YES → the Native Runtime's dataDir
 ```
@@ -40,6 +43,7 @@ app.metadata.removeAll('ocr_done');            // Delete this key's rows from ev
 
 - Values are stored as strings; numbers and booleans become strings too.
 - `snake_case` keys are recommended.
+- **Keys starting with `_` aren't shown on screen** (the right panel, the viewer's detail panel, and a skin's `api.media.getExtInfo`). Start the key with `_` for values users shouldn't see, such as processed flags or internal JSON. Values under any other key appear in your section of the right panel ([Showing it in the right panel](#right-panel)).
 - Uninstalling an extension deletes all of its metadata.
 
 ### Deleting a key everywhere (`removeAll`) {#remove-all}
@@ -59,6 +63,20 @@ app.hooks.register('app-started', function () {
 - If the app is closed midway, it continues on the next launch. **Asking once is enough**, so leave a done marker in `app.storage` as above.
 - Rows with large values take around 20 ms each when the database is on an HDD. With tens of thousands of rows, it takes tens of minutes to finish.
 
+### Renaming a key (`renameAll`) {#rename-all}
+
+`app.metadata.renameAll(from, to)` moves your rows for the key `from` to `to` on **every media item** (permission `metadata:write`). Use it to carry saved values over when you rename a key.
+
+```js
+// Move frame_times, which used to be shown on screen, to the internal _frame_times
+app.hooks.register('app-started', function () {
+  app.metadata.renameAll('frame_times', '_frame_times');
+});
+```
+
+- If the same media item already has a `to` row, the `to` row is kept and `from` is deleted.
+- It finishes in one call and returns the number of rows moved. Once done, there are simply no rows left to match, so it's fine to call it on every `app-started`.
+
 ### Making values searchable (`searchFilters`)
 
 Declare `searchFilters` in the manifest, and users can filter by your saved values with `<token>:<value>` in the search bar (exact match).
@@ -77,11 +95,30 @@ app.metadata.set(mediaId, 'evaluation', 'positive');   // → search for eval:po
 
 A `token` may contain only letters, digits, `_`, and `-`. Core search keywords (`tag`, `type`, `rating`, `date`, `folder`, `filename`, `ext`, ...) are rejected at install time.
 
+The name shown in the suggestions is `label`; add `labelKey` next to it to follow the display language ([Localization](/en/develop/i18n#manifest-text)).
+
 You may declare the same `token` as another extension. Search then matches values from all of them (and the suggestions show it once). For the `site:` filter shared by website adapters, see [Supporting a Website](/en/develop/web-sites#rules).
 
 ### Showing it in the right panel {#right-panel}
 
-The right panel and the viewer's detail panel can show an HTML section per extension. The section heading is the manifest's `name`. There are two ways to fill it; pick one by what you show.
+Values saved with `app.metadata.set` appear in the right panel and the viewer's detail panel, in a section per extension (except keys starting with `_`). The section heading is the manifest's `name`.
+
+**Text values are listed as key and value, as is.** Give them display names and a value format with [`metadataLabels`](/en/reference/manifest#metadatalabels) in the manifest. **Save keys in English and numbers as plain numbers, and decide how they look here.**
+
+```json
+{
+  "metadataLabels": {
+    "author": { "label": "Uploader", "labelKey": "myExt.meta.author" },
+    "view_count": { "label": "Views", "labelKey": "myExt.meta.viewCount", "format": "compactNumber", "value": "{value} views", "valueKey": "myExt.meta.viewCountValue" }
+  }
+}
+```
+
+- `labelKey` / `valueKey` are translation keys (the display language's translation is shown when there is one). Keys are listed in the order declared; undeclared keys follow, shown as the key itself.
+- `format` controls how numbers look: `"number"` (450,123,456), `"compactNumber"` (450M), or `{ "setting": "<setting key>" }` (whichever the user picked in your settings). `{value}` in `value` is replaced with the formatted value.
+- A skin's `api.media.getExtInfo` receives the same display names and the same formatted values.
+
+A section can also show HTML. There are two ways to do that; pick one by what you show.
 
 | Content | How |
 |---------|-----|
@@ -132,7 +169,7 @@ app.hooks.register('metadata-panel', function (p) {    // p: { mediaId, mediaTyp
 - The hook is called no matter which media item is opened. Return `null` right away for media that isn't yours.
 - It is sent to all subscribed extensions at once, and the app waits up to 3 seconds in total. An extension that doesn't answer in time has no section that time. **It runs on every open, so don't read files or make network requests**; just read your saved data and build the HTML.
 - Because the HTML is built on every display, installing a version with a new layout or wording changes how already-imported media looks. Use `app.i18n.t()` for the text and it follows the display language at the time the panel opens.
-- It is also called when a skin fetches a media item's information with `api.media.getMetadata`.
+- It is also called when a skin fetches a media item's information with `api.media.getMetadata` / `api.media.getExtInfo` (`getExtInfo` receives only the values that aren't HTML).
 
 An extension that saves AI image metadata with `app.aiMeta.save` reads it back with `app.aiMeta.get(mediaId)` (permission `media:read`). The store is shared by AI metadata extensions, so check `generator` to see whether the data is yours (reference implementations: the bundled `ai-meta-a1111` / `ai-meta-comfyui`).
 
@@ -237,6 +274,75 @@ var config = JSON.parse(app.metadata.get(mediaId, 'last_config') || '{}');
 
 To make text such as OCR results or captions searchable, register it with `app.extSearchText.add(mediaId, text)` (permission `search:write`).
 
+Put AI image prompts in with `app.search.setPrompt(mediaId, positive, negative)` (the permission is **`media:write`**). They then match plain words in the search bar and `prompt:` / `negative:`. `app.aiMeta.save` alone doesn't make them searchable, so call both. There is one pair per media item; a later call replaces it, and calling with both empty removes it.
+
+## Finding media {#query}
+
+To use the values you saved, you need to find the media they belong to. There are two ways.
+
+| API | How you filter | Returns | Good for |
+|-----|----------------|---------|----------|
+| `app.media.search(filter)` | An object with one field per condition (`mediaType`, `tags`, `ratingMin`, `folder`, `text`, ...) | `MediaItem[]` | Fixed conditions |
+| `app.media.query(opts)` | **A string in the same syntax as the app's search bar** (`tag:`, `type:`, `dir:`, tokens from extensions' `searchFilters`, ...) | `{ items, total }` | Using a search the user wrote as is, needing the total count, limiting what is exposed |
+
+Both need the `media:read` permission. For a single item, use `app.media.get(mediaId)` (`null` if it doesn't exist).
+
+```js
+// manifest: "permissions": ["media:read"]
+
+// By fields: 100 images rated 4 or higher, newest imports first
+var items = app.media.search({ mediaType: 'image', ratingMin: 4, sort: 'imported', order: 'desc', limit: 100 });
+
+// In search-bar syntax: your own searchFilters tokens work too
+var r = app.media.query({ query: 'type:video eval:positive', limit: 50, offset: 0 });
+console.log(r.items.length + ' of ' + r.total);
+```
+
+| `app.media.query` `opts` | Meaning |
+|--------------------------|---------|
+| `query` | A string in the same syntax as the search bar |
+| `sort` / `order` | The same orderings as the app's list |
+| `limit` / `offset` | `limit` defaults to 50, at most 500 |
+| `includeAbsent` | Whether to include missing files (default `false`) |
+| `libraryIds` | Only these sources |
+| `excludeTags` | Exclude items with a tag of these names |
+| `mediaIds` | Only these IDs (use it to check whether one item matches a condition) |
+
+- The main `MediaItem` fields are `media_id` / `filename` / `media_type` / `thumb_status` / `width` / `height` / `rating` / `view_count` / `last_viewed_at` / `library_id` / `file_size` / `hash` / `mtime` / `source_url` (a web bookmark's URL).
+- `app.media.search`'s `sort` is `imported` / `view_count` / `last_viewed` / `name` / `rating` / `random`. `name` uses the same natural order as File Explorer (`Vol10` < `Vol100`).
+- **Don't fetch a condition that matches tens of thousands of items in one call.** Split it with `limit` and `offset`. If you only want to collect items sharing a value, use `app.media.groupBy` ([Processing Video and Images](/en/develop/media-processing#hash)).
+
+### Sources and folders {#sources}
+
+| API | Meaning |
+|-----|---------|
+| `app.source.list()` | The list of sources (`library_id` / `name` / `full_path` / `relative_root` / `virtual_expansion`, ...) |
+| `app.source.folderList(libraryId?)` | The folders inside a source. **It reads every file in the source to build this**, so call it only once, when building a whole tree |
+| `app.source.childFolders({ libraryId, storagePath? })` | Only the folders directly under a folder (`[{ libraryId, name, relPath, storagePath }]`). Fast regardless of how much is below, so screens that walk folders use this on every move |
+| `app.source.scan({ libraryId, folder? })` | Recheck a source, or a folder in it (permission `source:scan`). It starts in the background and returns right away. When done, `library-changed` and `library-scan-completed` arrive |
+
+- The value for filtering by folder is `storagePath`. For everything below it, use the search syntax `folder:<source ID>:<storagePath>`; for direct children only, `dir:<source ID>:<storagePath>`.
+- When the sources were only reordered, `library-changed` arrives with `reason: "sources-reordered"`. Reload just `app.source.list()` ([How Hooks Work](/en/develop/hooks#library-changed)).
+
+### Driving the search bar {#search-ui}
+
+| API | Meaning |
+|-----|---------|
+| `app.search.setFilter({ label, value })` / `clearFilter(prefix)` | Add a filter (a pill in the search bar) to the open tab / remove those whose `value` starts with that prefix. Use it to filter from a side panel ([Adding to the UI](/en/develop/ui#ext-html)) |
+| `app.search.setQuery(query)` | Put a string in the search bar of the open media tab and run the search (permission `search:query`). An empty string clears it |
+| `app.search.registerSuggestions(prefix, label, items)` | Add your prefix and value suggestions (`[{ value, label, sublabel? }]`) to the search bar's suggestions. Calling again with the same `prefix` replaces them |
+
+### Using MCP tools {#mcp}
+
+The core exposes search, tagging, rating, and more as tools of its MCP server. Extensions can call the same tools without going through HTTP, and can pass the tool definitions straight to an AI (the official `ai-chat` works this way).
+
+| API | Meaning |
+|-----|---------|
+| `app.mcp.listTools()` | The tool definitions `[{ name, description, inputSchema }]`. No permission needed. Works even if the MCP server is disabled |
+| `app.mcp.callTool(name, args?)` | Run a tool (permission `mcp:call`). Returns `{ content: [{ type: 'text', text }], isError }`, where `text` is a JSON string |
+
+What is exposed (sources, excluded tags) and whether writes are allowed follow exactly what the user set in Settings → MCP Server.
+
 ## Storage
 
 `app.storage` stores "key → string" per extension, for values that aren't tied to a media item. No permission is needed.
@@ -249,6 +355,7 @@ app.storage.remove('last_run_at');
 
 - Values are stored as strings; `JSON.stringify` objects before saving them.
 - It's the same storage that `api.storage` uses in a skin with the same ID.
+- **It isn't deleted on uninstall** (unlike metadata and settings). Reinstall and the old values read back as they were. Remove values you no longer need yourself with `app.storage.remove`.
 
 ## Settings
 
@@ -273,10 +380,9 @@ Declare settings in the manifest's `settings`, and the core builds the settings 
 ```
 
 ```js
-// Your own setting (always the latest value). null if the user hasn't saved it yet (default isn't returned)
-var text = app.settings.get('badge_text');
-if (text == null) text = 'Hello!';            // Fall back to the same value as default
-var all = app.settings.getAll();
+// Your own setting (always the latest value). If the user hasn't saved it yet, the manifest's default is returned
+var text = app.settings.get('badge_text');    // 'Hello!' if unsaved
+var all = app.settings.getAll();              // Only saved values (not filled in with defaults)
 app.settings.set('badge_text', 'Hi');         // You can also save from JS
 
 // Redraw when the user saves settings
@@ -297,7 +403,7 @@ Main `type`s available to extensions:
 | `secret` | Masked input | Stored in the OS keystore (see below) |
 | `info` | Read-only text | Holds no value. Set the body with `text` or a translation key `i18nKey` |
 
-Each entry has `type`, `label`, and `default`, and can add a `description` for extra help text. `default` is what the settings screen shows initially, but `app.settings.get()` returns `null` for any setting the user has never saved, so apply the same fallback in your JS. To show `label` and friends in the display language, add translation keys such as `labelKey` next to them ([Localization](/en/develop/i18n#manifest-text)).
+Each entry has `type`, `label`, and `default`, and can add a `description` for extra help text. `default` is what the settings screen shows initially, and it is also what `app.settings.get()` returns for a setting the user has never saved (`null` for settings with no `default`). `app.settings.getAll()` returns only saved values, so fill in defaults yourself when reading everything at once. Skins receive values with unsaved settings filled in from `default`. To show `label` and friends in the display language, add translation keys such as `labelKey` next to them ([Localization](/en/develop/i18n#manifest-text)).
 
 ### Secrets
 
@@ -325,11 +431,38 @@ var t = app.keychain.get('refresh_token');   // null if unset
 app.keychain.remove('refresh_token');
 ```
 
+## Cache folder {#cache-dir}
+
+Put files you make from a media item (extracted frames, converted videos, position lists, ...) in the folder returned by `app.thumb.getFrameDir(mediaId)`. The folder is separate **per extension and per media item**, and you can't see other extensions' files.
+
+```js
+// manifest: "permissions": ["thumb:write"]
+var dir = app.thumb.getFrameDir(mediaId).path;          // Created if missing. Use it as ffmpeg's output folder
+app.thumb.writeFile(mediaId, 'index.json', JSON.stringify({ count: 12 }));
+var text = app.thumb.readFile(mediaId, 'index.json');   // null if missing
+if (app.thumb.fileExists(mediaId, '001.webp')) { /* already made */ }
+app.thumb.removeFile(mediaId, 'old.mp4');                // Delete just one
+```
+
+| API | Meaning |
+|-----|---------|
+| `app.thumb.getFrameDir(mediaId)` | The folder's path `{ path }` |
+| `app.thumb.writeFile(mediaId, filename, content)` / `readFile(mediaId, filename)` | Write / read a text file |
+| `app.thumb.fileExists(mediaId, filename)` | Whether it exists. **An empty (0-byte) file returns `false`** |
+| `app.thumb.removeFile(mediaId, filename)` | Delete one (`true` if deleted) |
+
+- `filename` can't contain folder separators.
+- **This is a cache.** Under Settings → Thumbnails & previews → "Cache breakdown", users can see the size per extension and clear it all at once. Keep only things that can be rebuilt; save things that must not disappear, such as values the user picked, in metadata.
+- When a media item's record is deleted, the core deletes that item's folder. Uninstalling an extension deletes all of its cache folders.
+- `app.thumb.deleteFrames(mediaId)` and `app.thumb.forceRegenerate(mediaId)` delete that media item's cache **including the thumbnail and other extensions' files**. To delete just one of your own files, use `removeFile`.
+
+For using it with ffmpeg, see [Processing Video and Images](/en/develop/media-processing).
+
 ## Native `dataDir`
 
 Native Runtime extensions receive `dataDir` (`<profile>/ext-data/<extension ID>/`) in the `initialize` call at startup. This folder survives both updates and uninstalls. Put downloaded models and large caches here (reference implementation: `wd.tagger`).
 
-JS extensions have no API for reading or writing files directly. Do file-based work in Native code (or a hybrid extension).
+JS extensions have no API for reading or writing arbitrary files. What they can use is reading and writing text in the [cache folder](#cache-dir), and `app.media.readBytes`, which reads part of a media file ([Processing Video and Images](/en/develop/media-processing#read-bytes)). Do work that needs any other file in Native code (or a hybrid extension).
 
 ::: info About custom tables (`db:schema`)
 The design reserves a `db:schema` permission for extensions to create their own database tables, but no API for it exists yet. Even if you need typed values you can search by, use metadata (with `searchFilters`) and storage for now.
@@ -338,5 +471,6 @@ The design reserves a `db:schema` permission for extensions to create their own 
 ## Related pages
 
 - [JS API](/en/reference/api#app-metadata-set): `app.metadata`, `app.storage`, `app.settings`, `app.keychain`
+- [Processing Video and Images](/en/develop/media-processing): ffmpeg, reading files, replacing files
 - [manifest.json reference](/en/reference/manifest): `settings` and `searchFilters`
 - [Permissions](/en/reference/permissions)

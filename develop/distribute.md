@@ -256,6 +256,7 @@ README は既定のブランチから読むので、直すだけで詳細画面�
 ワークフローはビルドをしません。**ビルド済みの実行ファイルをリポジトリに置いて**ください（例: `bin/windows/plugin.exe`。`manifest.json` の `nativeEntry` から参照するパス。手順は [実行ファイルをビルドする](/develop/local#native-build)）。
 
 - ソース（`native/` など）は `.wce` に入れても動きますが、容量が無駄に増えるだけなので、`.wceignore` で外すのを勧めます。ソースはリポジトリで読めるようにしておくと、ユーザーが信頼して入れやすくなります。
+- ネットワークで待ち受ける・アプリの窓の中に描く Extension は、manifest の `permissions` に `net:listen` / `window:embed` を書いてください（[申告だけの権限](/develop/runtimes#declared-permissions)）。入れる前の確認で利用者に示されます。
 - 一覧には、`nativeEntry` に書いた OS が「対応する OS」として載ります。アプリの「探す」と詳細画面には「**実行ファイルを含む**」の印が出ます。
 - README に **Native を含むこと・何をするか・ソースの場所** を書いてください（[Native を含む場合の注意](/develop/local#native-notes)）。
 

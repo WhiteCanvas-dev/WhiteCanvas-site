@@ -7,7 +7,8 @@ WhiteCanvas is a desktop app for organizing, searching and viewing the images, v
 - **A successor to WhiteBrowser**: WhiteCanvas rebuilds the philosophy of the video management app WhiteBrowser — lightweight, extensible, local-first — on a modern stack, including video-collector features such as contact sheets and seek-bar previews.
 - **Built for AI-generated images**: WhiteCanvas reads the prompts, models and generation parameters that Stable Diffusion WebUI (A1111) and ComfyUI embed in PNG files, so you can search with `prompt:` or `model:`. It can also suggest Danbooru-style tags using AI.
 - **Hundreds of thousands of files, NAS included**: SQLite indexes, full-text search, virtual scrolling and background thumbnail generation keep large libraries responsive. Folders on a NAS can be registered as sources just like local ones.
-- **Images, videos and archives in one place**: Images, videos, ZIP archives and web bookmarks (YouTube and others) all live in the same grid.
+- **Images, videos and archives in one place**: Images, videos, archives (ZIP, RAR, 7Z) and web bookmarks (YouTube and others) all live in the same grid.
+- **From your phone or another PC too**: With the Remote Viewer extension installed, you can view your library from a browser on a phone, tablet or another PC on the same network ([Remote Viewer](/en/guide/remote-viewer)).
 
 ::: info Supported platforms
 Releases currently target Windows (x64).
@@ -21,9 +22,9 @@ Every feature in WhiteCanvas follows these principles.
 |------|------|
 | **Never touch your files on its own** | Importing only records file paths; nothing is copied or rewritten. Files are deleted, moved or renamed only when you ask, and deletions go to the in-app trash first. |
 | **Small core, features as extensions** | The app itself (the core) provides the foundation — importing, search, tags, the grid — plus the APIs extensions build on. Metadata readers, archive handling, web bookmarks and AI integrations are all extensions. |
-| **Scales to hundreds of thousands of items** | The target is to stay comfortable at around 300,000 items: a full-text index for search, virtual scrolling for the grid, asynchronous thumbnail generation. |
-| **Portable** | If there is a `profiles` folder next to `WhiteCanvas.exe`, all data is stored inside it (portable mode). You can carry the whole folder to a USB drive or another PC. |
-| **Local-first** | Your library data — database, thumbnails, settings — stays on your machine, and no cloud account is required. The network is used only by features you choose to use, such as fetching web bookmark details, AI chat providers, or downloading the AI tagging model. |
+| **Scales to hundreds of thousands of items** | The target is to stay comfortable at around 300,000 items: a full-text index for search, virtual scrolling for the grid, asynchronous thumbnail generation. Even when you select and act on well over a hundred thousand items at once, progress is shown and you can stop partway. |
+| **Portable** | If there is a `profiles` folder next to `white-canvas.exe`, all data is stored inside it (portable mode). You can carry the whole folder to a USB drive or another PC. It keeps working even if the folder's location or the drive letter changes. |
+| **Local-first** | Your library data — database, thumbnails, settings — stays on your machine, and no cloud account is required. The network is used only by features you choose to use, such as checking for a new version of the app (once a day; can be turned off in the settings), fetching the extension index and checking for and downloading extension updates, fetching web bookmark details, AI chat providers, or downloading the AI tagging model. Connections from other devices are accepted only when you have installed Remote Viewer and opened it up. |
 
 ## How it fits together
 
@@ -39,7 +40,8 @@ Extensions (features)
   │    thumbnails, image/video metadata, ZIP expansion,
   │    folder tree, web bookmarks, contact sheets, ...
   └─ Regular extensions … add or remove as needed
-       AI metadata, AI chat, AI tagging, ...
+       AI metadata, AI chat, AI tagging, RAR / 7Z archives,
+       Remote Viewer, video conversion, duplicate detection, ...
         │  APIs / Hooks
 Core (the app itself)
   import, file watching, database and full-text search, tags, viewer,
@@ -53,7 +55,7 @@ Local folders / external drives / NAS
 - **Regular extensions** can be installed, disabled and uninstalled freely. Some of them are installed automatically on first launch.
 - **Skins** are extensions that change the look, and can be switched per tab.
 
-See [Bundled Extensions](/en/bundled-extensions) for what each extension does, and the [Glossary](/en/guide/glossary) for terminology.
+See [Bundled Extensions](/en/bundled-extensions) and [Official Extensions](/en/official-extensions) for what each extension does, and the [Glossary](/en/guide/glossary) for terminology.
 
 ::: warning Before you install an extension
 Extensions run in three different ways, and they are protected differently.
@@ -71,6 +73,8 @@ You can tell whether an extension includes Native code from the [Bundled Extensi
 
 - [Features](/en/guide/features) — what WhiteCanvas can do
 - [Glossary](/en/guide/glossary) — libraries, sources, extensions and more
+- [Screen Guide](/en/guide/screens) — what is where on each screen
 - [Bundled Extensions](/en/bundled-extensions) — the extensions that come with the app
+- [Official Extensions](/en/official-extensions) — extensions you can install from the index
 - [Extension development](/en/develop/) — build your own extension
 - [Download](/en/download)

@@ -68,6 +68,8 @@ app.ext.provide('app.hello.greet', function (params) {
 ```
 
 - ハンドラは `(params, ctx)` を受け取る**同期関数**です。戻り値は JSON にして呼ぶ側へ返されます（`undefined` は `null` になります）。
+- [ページタブ](/develop/ui#page-tabs) から `wcPage.call` で呼ばれるのも、ここで公開した API です。
+- manifest の [`workerHooks`](/develop/runtimes#worker-hooks) を使う Extension では、公開した API はもとのスレッドだけで動きます。登録は `if (!app.runtime.isWorker())` の中で行います。
 - ハンドラで例外を投げると、呼ぶ側の `app.ext.call` が例外になります（メッセージは `'<API 名>' の実行エラー: ...`）。Hook と違い、提供側のクラッシュ回数には数えられません。
 
 ## 呼び出す
@@ -161,62 +163,33 @@ var result = app.ext.call('app.myStream.count', {}, {
 | `ext:call` を宣言していない | 権限エラーの例外 |
 | 提供側で例外 | `'<API 名>' の実行エラー: ...` の例外 |
 | タイムアウト | 例外。JS の提供側の処理は打ち切られず、終わるまで続きます |
-| 自分が提供する API を自分で呼ぶ | 拒否されます |
+| 自分が提供する API を自分で呼ぶ | 拒否されます（例外）。自分の処理は、ふつうの関数として呼んでください |
 | A が B を呼び、その中で B が A を呼ぶ | **デッドロックします**。コアは検出しないので、設計で避けてください |
 
 ## 既存の契約
 
-同梱の Extension には、API 名と引数・戻り値の形を決めた「契約」がいくつかあります。契約どおりの API を公開する Extension を 1 つ足すだけで、コアや呼ぶ側を変えずに対応先を増やせます。`<id>` は自分の Extension を表す短い ID です（先勝ちなので、API 名に ID を含めて衝突を避けます）。
+API 名と引数・戻り値の形を決めた「契約」がいくつかあります。契約どおりの API を公開する Extension を 1 つ足すだけで、コアや呼ぶ側を変えずに対応先を増やせます。`<id>` は自分の Extension を表す短い ID です（先勝ちなので、API 名に ID を含めて衝突を避けます）。
+
+| 契約 | 引き受けるもの | 呼ぶ側 |
+|------|--------------|-------|
+| `ai-provider:<id>.*` | AI チャットの接続先 | `ai-chat` |
+| `tagger:<id>.*` | 画像のタグ推定 | `ai-tagger` |
+| `player:<id>.*` | アプリの画面が再生できない形式の動画の再生 | コア（ビューアー） |
+| `video-frames:<id>.*` | 動画の「選んだ位置のコマ」（コンタクトシートなど） | コア（ビューアーの選ぶモード） |
+
+引数・戻り値の形と作るときの要点は、[プロバイダーを作る](/develop/providers) にまとめています。書庫の形式・サムネイルの作り方・生成キューのように、`provides` 以外の口で引き受けるものも同じページにあります。
 
 ### AI プロバイダー（`ai-provider:<id>.*`）
 
-AI チャット（`ai-chat`）の接続先です。`ai-chat` は `app.ext.list('ai-provider:')` で一覧を作ります。
-
-| API | 戻り値 |
-|-----|--------|
-| `ai-provider:<id>.info` | `{ id, label, configured, defaultModel }`。`configured` は API キーなどが揃っているか |
-| `ai-provider:<id>.models` | `{ models: [{ id, label }] }`。取得できなければ例外を投げる |
-| `ai-provider:<id>.chat` | `{ text, toolCalls, stopReason, message? }`。途中のテキストは `ctx.emit({ type: 'text', text })` で流す |
-
-```json
-{
-  "provides": ["ai-provider:mine.info", "ai-provider:mine.models", "ai-provider:mine.chat"],
-  "permissions": ["net:fetch"],
-  "dependsOn": ["ai-chat"],
-  "settings": {
-    "api_key": { "type": "secret", "label": "API キー", "default": "" }
-  }
-}
-```
-
-作るときの要点:
-
-- `chat` の引数は共通形式（`model`・`system`・`messages`・`tools`・`maxTokens`）です。これを各 AI サービスの API の形に変換し、応答のツール呼び出しを `toolCalls`（`[{ id, name, args }]`）に戻します。
-- ツールを実行するループや、書き込み系ツールの確認は `ai-chat` 側が行います。プロバイダーは 1 回の往復だけを担当します。
-- API キーは設定の `type: "secret"` に置きます（[データの保存](/develop/data-storage#機密情報)）。
-- 参考実装: 同梱の `claude.provider`・`openai.provider`（[ソースを読む](/develop/#reading-sources)）。
+AI チャット（`ai-chat`）の接続先です。`.info` / `.models` / `.chat` の 3 つを公開します。`ai-chat` は `app.ext.list('ai-provider:')` で一覧を作り、`chat` の途中のテキストを ストリーミング（`onChunk`）で受け取ります。契約の中身は [プロバイダーを作る](/develop/providers#ai-provider) を参照してください。
 
 ### タガー（`tagger:<id>.*`）
 
-AI タグ付け（`ai-tagger`）の推論エンジンです。しきい値での絞り込み・整形・候補ダイアログ・タグの付与は `ai-tagger` が行うので、タガーは「画像 1 枚 → タグと信頼度」を返すだけです。
-
-| API | 引数 | 戻り値 |
-|-----|------|--------|
-| `tagger:<id>.info` | — | `{ id, label, ready, models?, defaultThresholds? }`。`ready` が `false` なら推論しない |
-| `tagger:<id>.tag` | `{ mediaId, imagePath, thresholds?, model? }` | `{ tags: [{ name, confidence, category }], caption?, model? }` |
-
-作るときの要点:
-
-- `name` は Danbooru 形式（アンダースコア区切り）のまま返します。整形は `ai-tagger` が行います。
-- `confidence` は 0〜1、`category` は `general` / `character` / `copyright` / `artist` / `meta` / `rating` のいずれかです。
-- タガー側は何も保存しません。保存は `ai-tagger` が行います。
-- 推論が重い場合は Native（または Hybrid）で実装します。`imagePath` は絶対パスなので Native がそのまま読めます。
-- 参考実装: 同梱の `wd.tagger`（Hybrid。[ソースを読む](/develop/#reading-sources)）。
-
-契約の引数・戻り値の詳しい形は、参考実装のソースをあわせて確認してください。
+AI タグ付け（`ai-tagger`）の推論エンジンです。`.info` / `.tag` の 2 つを公開し、「画像 1 枚 → タグと信頼度」を返します。契約の中身は [プロバイダーを作る](/develop/providers#tagger) を参照してください。
 
 ## 関連ページ
 
+- [プロバイダーを作る](/develop/providers) — 契約の中身（AI プロバイダー・タガー・プレーヤー・コマの組）と、書庫・サムネイル・生成キュー
 - [JS API 一覧](/reference/api#app-ext-call) — `app.ext.provide` / `app.ext.call` / `app.ext.list` / `app.native.call`
 - [Runtime（JS / Native / Hybrid）](/develop/runtimes)
 - [Native Runtime プロトコル](/reference/native-protocol)

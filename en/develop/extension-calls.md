@@ -68,6 +68,8 @@ app.ext.provide('app.hello.greet', function (params) {
 ```
 
 - The handler is a **synchronous function** that receives `(params, ctx)`. Its return value is serialized to JSON and returned to the caller (`undefined` becomes `null`).
+- The APIs you expose here are also what [page tabs](/en/develop/ui#page-tabs) call with `wcPage.call`.
+- In an extension that uses the manifest's [`workerHooks`](/en/develop/runtimes#worker-hooks), exposed APIs run only on the original thread. Register them inside `if (!app.runtime.isWorker())`.
 - If the handler throws, the caller's `app.ext.call` throws too, with a message naming the API. Unlike hook errors, these don't count toward the provider's crash limit.
 
 ## Calling an API
@@ -161,62 +163,33 @@ var result = app.ext.call('app.myStream.count', {}, {
 | `ext:call` isn't declared | Throws a permission error |
 | The provider throws | Throws an error naming the API and the provider's message |
 | Timeout | Throws. A JS provider's work isn't aborted and keeps running until it finishes |
-| Calling an API you provide yourself | Rejected |
+| Calling an API you provide yourself | Rejected (throws). Call your own code as an ordinary function |
 | A calls B, and B calls A while handling it | **Deadlocks.** The core doesn't detect this, so avoid it in your design |
 
 ## Existing contracts
 
-Some bundled extensions define "contracts": fixed API names plus argument and return shapes. Add one extension that implements a contract, and the core and the calling extension pick it up without any changes. `<id>` is a short ID for your extension; because the first registration wins, include it in the API names to avoid collisions.
+There are several "contracts": fixed API names plus argument and return shapes. Add one extension that implements a contract, and the core and the calling extension pick it up without any changes. `<id>` is a short ID for your extension; because the first registration wins, include it in the API names to avoid collisions.
+
+| Contract | What it takes on | Caller |
+|----------|------------------|--------|
+| `ai-provider:<id>.*` | A backend for AI chat | `ai-chat` |
+| `tagger:<id>.*` | Tag inference for images | `ai-tagger` |
+| `player:<id>.*` | Playing videos in formats the app's screen can't play | The core (viewer) |
+| `video-frames:<id>.*` | A video's "frames at chosen positions" (contact sheets and the like) | The core (the viewer's pick mode) |
+
+The argument and return shapes, and the key points for building each, are collected in [Building Providers](/en/develop/providers). The same page also covers things taken on through channels other than `provides`, such as archive formats, thumbnail generation, and the generation queues.
 
 ### AI providers (`ai-provider:<id>.*`)
 
-These are the backends for AI chat (`ai-chat`), which builds its list with `app.ext.list('ai-provider:')`.
-
-| API | Returns |
-|-----|---------|
-| `ai-provider:<id>.info` | `{ id, label, configured, defaultModel }`. `configured` says whether the API key and so on are set up |
-| `ai-provider:<id>.models` | `{ models: [{ id, label }] }`. Throw if the list can't be fetched |
-| `ai-provider:<id>.chat` | `{ text, toolCalls, stopReason, message? }`. Stream partial text with `ctx.emit({ type: 'text', text })` |
-
-```json
-{
-  "provides": ["ai-provider:mine.info", "ai-provider:mine.models", "ai-provider:mine.chat"],
-  "permissions": ["net:fetch"],
-  "dependsOn": ["ai-chat"],
-  "settings": {
-    "api_key": { "type": "secret", "label": "API key", "default": "" }
-  }
-}
-```
-
-Key points:
-
-- `chat` receives a common format (`model`, `system`, `messages`, `tools`, `maxTokens`). Convert it to the AI service's own API format, and map tool calls in the response back to `toolCalls` (`[{ id, name, args }]`).
-- `ai-chat` runs the tool-execution loop and asks for confirmation before write operations. A provider handles a single round trip.
-- Keep the API key in a `type: "secret"` setting (see [Storing Data](/en/develop/data-storage#secrets)).
-- Reference implementations: the bundled `claude.provider` and `openai.provider` (see [Reading the source](/en/develop/#reading-sources)).
+These are the backends for AI chat (`ai-chat`). They expose three APIs: `.info`, `.models`, and `.chat`. `ai-chat` builds its list with `app.ext.list('ai-provider:')` and receives the partial text of `chat` by streaming (`onChunk`). For the contract itself, see [Building Providers](/en/develop/providers#ai-provider).
 
 ### Taggers (`tagger:<id>.*`)
 
-These are the inference engines behind AI tagging (`ai-tagger`). `ai-tagger` handles thresholds, cleanup, the suggestion dialog, and assigning tags, so a tagger only has to turn one image into tags with confidence scores.
-
-| API | Arguments | Returns |
-|-----|-----------|---------|
-| `tagger:<id>.info` | — | `{ id, label, ready, models?, defaultThresholds? }`. When `ready` is `false`, no inference is run |
-| `tagger:<id>.tag` | `{ mediaId, imagePath, thresholds?, model? }` | `{ tags: [{ name, confidence, category }], caption?, model? }` |
-
-Key points:
-
-- Return `name` in Danbooru style (underscore-separated) as-is; `ai-tagger` does the cleanup.
-- `confidence` is between 0 and 1, and `category` is one of `general`, `character`, `copyright`, `artist`, `meta`, or `rating`.
-- The tagger doesn't save anything; `ai-tagger` does.
-- If inference is heavy, implement it in Native (or as a hybrid). `imagePath` is an absolute path that Native code can read directly.
-- Reference implementation: the bundled `wd.tagger` (hybrid; see [Reading the source](/en/develop/#reading-sources)).
-
-Check the reference implementations' sources for the exact argument and return shapes.
+These are the inference engines behind AI tagging (`ai-tagger`). They expose two APIs, `.info` and `.tag`, and turn one image into tags with confidence scores. For the contract itself, see [Building Providers](/en/develop/providers#tagger).
 
 ## Related pages
 
+- [Building Providers](/en/develop/providers): the contracts themselves (AI providers, taggers, players, frame sets) plus archives, thumbnails, and generation queues
 - [JS API](/en/reference/api#app-ext-call): `app.ext.provide`, `app.ext.call`, `app.ext.list`, `app.native.call`
 - [Runtimes (JS / Native / Hybrid)](/en/develop/runtimes)
 - [Native Runtime Protocol](/en/reference/native-protocol)

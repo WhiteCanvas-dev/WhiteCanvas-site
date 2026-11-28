@@ -3,7 +3,7 @@
 [Skin の作り方](/develop/skins) には「できること・できないこと」を書いています。このページはその **理由** です。なぜ Skin は iframe の中で動くのか、なぜ `fetch` が使えないのか、なぜ `api` 経由でしか触れないのか。Skin を書いていて「なんでこれができないんだ」と思ったら、ここを読んでください。
 
 ::: tip 3 行で
-- Skin は「見た目を変えるだけ」の層です。インストールしてもデータやシステムには触れない、というのが WhiteCanvas の約束です
+- Skin は「見た目を変えるだけ」の層です。インストールしてもファイルやシステムには触れない、というのが WhiteCanvas の約束です（ライブラリの中身で書き換えられるのは、評価とタグの付け外しだけです）
 - その約束を **技術的に** 守るため、Skin の HTML / JS / CSS はアプリ本体とは別の環境（sandbox iframe）で動き、コアとは決められた `api` だけでやり取りします
 - 代わりに、誰が作った Skin でも審査なしで配って入れられます
 :::
@@ -16,9 +16,11 @@ WhiteCanvas には 2 種類の拡張があります。
 |--|------|------|
 | 役割 | タブの見た目・レイアウトを差し替える | 機能を足す（メニュー・パネル・メタデータ・タグ・外部連携） |
 | 動く場所 | sandbox iframe（アプリの画面の中の、隔離された別ドキュメント） | JS Runtime（QuickJS）か Native Runtime（別プロセス） |
-| 権限 | 固定の `api`（読み取りと表示のための操作だけ）。宣言で増やせない | manifest の `permissions` で宣言し、ユーザーが確認する |
+| 権限 | 固定の `api`（読み取りと表示のための操作と、評価・タグの付け外し）。宣言で増やせない | manifest の `permissions` で宣言し、ユーザーが確認する |
 
-Skin に書き込みの力を持たせない理由は、**配布のしやすさ** です。Extension は権限を宣言し、ユーザーはインストール時にそれを見て判断します。Skin にはその手順がなく、「見た目が変わるだけ」と分かっているから気軽に入れられます。Skin から書き込みが必要になったら、同じ `.wce` に Extension を同梱して Hook やイベントで連携します（同梱の `quick-flag` が実例です）。
+Skin に書き込みの力をほとんど持たせない理由は、**配布のしやすさ** です。Extension は権限を宣言し、ユーザーはインストール時にそれを見て判断します。Skin にはその手順がなく、「見た目が変わるだけ」と分かっているから気軽に入れられます。
+
+Skin が書き換えられるのは、**評価とタグの付け外しだけ**です（`api.media.setRating` / `api.tags.add` / `api.tags.remove`）。基準は「アプリの画面で利用者がその場で直せて、取り消しも簡単なもの」です。メモ・ファイル（ゴミ箱・削除・移動・名前の変更）・メタデータ・タグそのもの（名前・色・削除）を書き換える口はありません。ファイルの操作は、`api.ui.showContextMenu` でコアの右クリックメニューに任せます。それ以外の書き込みが必要になったら、別に Extension を作り、Skin からは `api.hooks.notifyMediaFocused` で選んでいるメディアを知らせて連携します（公式の `quick-flag` は、この Hook を受けてバッジを出す Extension の実例です）。
 
 ## なぜ iframe で動かすのか
 
@@ -60,7 +62,7 @@ Skin のファイルは、`sandbox="allow-scripts"` を付けた iframe の中�
 
 iframe には全画面の許可（`allow="fullscreen"`）も付いています。Skin 独自のプレーヤーが動画や画像を全画面で見せられるようにするためです。全画面にできるのは iframe の中の要素だけで、上の 3 つの壁（IPC・親の DOM・通信の遮断）は変わりません。
 
-Skin がコアに届く経路は、iframe の中のランタイムが `postMessage` で送る **`api.*` の呼び出しだけ** です。コア側の受け口（ブリッジ）は、送り主が自分の iframe であることを確かめ、決められた一覧（allowlist）にあるメソッドだけを実行し、受け取った引数の型も確かめます。Skin から何を送られても、コアの権限が増えることはありません。逆方向には、タブの検索状態・設定・CSS 変数・いくつかのイベント（`library-changed` など 7 種）だけがコアから iframe に送られます。
+Skin がコアに届く経路は、iframe の中のランタイムが `postMessage` で送る **`api.*` の呼び出しだけ** です。コア側の受け口（ブリッジ）は、送り主が自分の iframe であることを確かめ、決められた一覧（allowlist）にあるメソッドだけを実行し、受け取った引数の型も確かめます。Skin から何を送られても、コアの権限が増えることはありません。逆方向には、タブの検索状態・設定・CSS 変数・いくつかのイベント（`library-changed`・サムネイルの生成・評価やタグの変更など、決まった一覧のもの）だけがコアから iframe に送られます。
 
 これは机上の設計ではなく、実際に試して確かめています。sandbox iframe の中から `__TAURI_INTERNALS__.invoke` を呼ぶと `Origin header is not a valid URL` で拒否されること、`fetch` を壊して postMessage の代替経路を強制しても届かないこと、親の DOM が `SecurityError` になること、サムネイルは読めること、を手動とアプリの回帰テスト（Skin の中で実際に試して結果を記録する専用の Skin）で確認しています。
 
@@ -74,11 +76,12 @@ Skin がコアに届く経路は、iframe の中のランタイムが `postMessa
 
 **できないこと**は、本来やってほしくないことと同じです。`window.__TAURI__` 経由の IPC、外部通信、アプリ本体の DOM へのアクセスです。`localStorage` も使えません（別オリジンのため）。Skin の保存は `api.storage` を使います。
 
-**コアの部品は Skin の中では使えません。** アイコンパネル・左パネル・右パネル・タグ入力などは、動くのにコアの権限（IPC）が要るので iframe の中には置けません。代わりに:
+**コアの部品は、そのままでは Skin の中で使えません。** アイコンパネル・左パネル・右パネルなどは、動くのにコアの権限（IPC）が要るので iframe の中には置けません。代わりに:
 
 - アイコンパネル・左パネル・右パネルは **コアが iframe の外側に描きます**。manifest の `layout` で初期表示を宣言し、`api.layout.set / toggle` で切り替えます。右パネルに出すメディアは `api.panel.setMedia` で指定します
 - 右クリックメニューも、`api.ui.showContextMenu` を呼ぶとコアが iframe の外側に描きます
-- `<media-provider>` `<media-grid>` `<tool-bar>` `<search-bar>` `<type-filter>` `<sort-button>` `<filter-panel>` `<icon-rail-toggle>` は、ランタイムが iframe の中に用意しています。見た目はコアと同じで、同じ iframe にあるので Skin の CSS で上書きもできます
+- `<media-provider>` `<media-grid>` `<tool-bar>` `<search-bar>` `<type-filter>` `<sort-button>` `<filter-panel>` `<icon-rail-toggle>` `<hover-preview>` `<preview-clip>` `<RatingStars>` `<TagBar>` は、ランタイムが iframe の中に用意しています。見た目はコアと同じで、同じ iframe にあるので Skin の CSS で上書きもできます
+- 評価の星（`<RatingStars>`）とタグ欄（`<TagBar>`）は、コアの部品と同じ名前・同じ見た目で、読み書きを `api` 経由に置き換えたものです。**部品だけが使える特別な口はありません。** 部品も、Skin の作者が使えるのと同じ公開の `api`（`api.media.setRating` / `api.tags.add` など）を呼んでいます
 
 **Skin の画面内のクリックは、コアにとっての「外クリック」として扱われます。** サイドパネルや設定サブパネルはそれで閉じます。ただし `api.layout.*` を呼んだクリックは外クリックにならないので、バーガーボタンは `@click="toggleIconRail()"` と書くだけで、1 回で開き・1 回で閉じます（コアの部品 `<icon-rail-toggle>` は、これを置くだけで済むようにしたものです）。
 
@@ -89,5 +92,5 @@ Skin がコアに届く経路は、iframe の中のランタイムが `postMessa
 ## 困ったとき
 
 - **読み取りやイベントの購読が足りない** → `api` はコア側のコード変更でしか増やせません。何が必要かを添えて要望してください（[Skin で使える `api`](/develop/skins#skin-で使える-api)）
-- **書き込みや重い処理が必要** → Extension を同梱して、Skin からは `api.hooks.notifyMediaFocused` などで知らせます（[Extension 間の呼び出し](/develop/extension-calls)）
+- **評価・タグ以外の書き込みや、重い処理が必要** → 別に Extension を作り、Skin からは `api.hooks.notifyMediaFocused` で知らせます。Extension が保存した値は、`api.media.getExtInfo` で読めます（[Skin で使える `api`](/develop/skins#skin-で使える-api)）
 - **動かない書き方がある** → インストール時の警告（動かない書き方の検出）と、[Skin でできないこと](/develop/skins#skin-でできないこと) を確認してください

@@ -1,6 +1,6 @@
 # 同梱 Extension
 
-WhiteCanvas に同梱されている公式の Extension の一覧です。通常 Extension には GitHub のページ（Extension ごとのリポジトリ）へのリンクを、コア Extension にはソース（[WhiteCanvas-extensions](https://github.com/WhiteCanvas-dev/WhiteCanvas-extensions) の中）へのリンクを載せています。表示名は Extension 欄に表示される名前です。
+WhiteCanvas に同梱されている公式の Extension の一覧です。通常 Extension には GitHub のページ（Extension ごとのリポジトリ）へのリンクを、コア Extension にはソース（[WhiteCanvas-extensions](https://github.com/WhiteCanvas-dev/WhiteCanvas-extensions) の中）へのリンクを載せています。表示名は Extension 欄に表示される名前です。同梱していない公式の Extension（Remote Viewer・Video Converter など）は [公式の Extension](/official-extensions) にまとめています。
 
 ## Extension の種類
 
@@ -13,16 +13,27 @@ WhiteCanvas に同梱されている公式の Extension の一覧です。通常
 
 ### Extension 欄での表示
 
-Extension 欄では、関係のある Extension を 2 つの方法でまとめて表示します。
+Extension 欄の「導入済み」の一覧は、1 行に 1 つの Extension が並びます。「まとめ方」で、次のどれかを選べます。
 
 | まとめ方 | 意味 | 例 |
 |------|------|------|
-| **グループ** | 同じ分野の Extension を、折りたたみできる 1 つの見出しの下に並べます。並ぶ Extension どうしはそれぞれ単独で動きます。 | 「ai」の下に AI Meta（A1111 / ComfyUI） |
-| **親子** | ほかの Extension（本体）がないと動かない Extension（子）を、本体の下に枝線でぶら下げて表示します。 | 「Web ブックマーク登録」の下に YouTube Adapter、「AI Chat」の下に Claude Provider / OpenAI Compatible Provider、「AI Tagger」の下に WD Tagger v3 |
+| **グループ** | 同じ分野の Extension を、1 つの見出しの下に並べます。並ぶ Extension どうしはそれぞれ単独で動きます。 | 「ai」の下に AI Meta（A1111 / ComfyUI）、「archive」の下に書庫の Extension |
+| **Pack** | [Pack](#packs) で入れた Extension を、Pack ごとの見出しの下に並べます。 | 「書庫パック」の下に RAR / 7Z のアーカイブハンドラ |
+| **なし** | まとめずに並べます。 | — |
 
-- グループの中では、親子 → 単独の Extension の順に並びます。
+どのまとめ方でも、ほかの Extension（本体）がないと動かない Extension（子）は、本体の下に字下げして表示します。
+
+| 本体 | 子 |
+|------|------|
+| Web ブックマーク登録 | YouTube Adapter（一覧から入れると ニコニコ Adapter・Vimeo Adapter も） |
+| AI Chat | Claude Provider / OpenAI Compatible Provider |
+| AI Tagger | WD Tagger v3 |
+
 - 本体が無効になっている、またはインストールされていないときは、子の行に注意が表示されます。子が自動で無効になることはありません。
-- グループ名は、各 Extension の鉛筆ボタンから変更できます。本体のグループを変えると、子も一緒に移ります（子だけを別のグループに移すことはできません）。
+- グループ名は、行を押して開く詳細パネルの「グループを変更」で変えられます。本体のグループを変えると、子も一緒に移ります（子だけを別のグループに移すことはできません）。
+- 並びは、検索欄の右のアイコンで 名前 / 追加日 / 有効 / 無効 と、昇順 / 降順から選べます。
+
+<Shots :items="[{ src: '/screenshots/features/ext-panel.webp', label: 'Extension 欄と詳細パネル', mark: [18.5, 13, 21.8, 85], focus: [0, 6, 54, 90] }, { src: '/screenshots/features/ext-panel-pack.webp', label: 'まとめ方 = Pack', focus: [0, 6, 50, 80] }]" />
 
 ::: details Extension を作る人向け
 グループは manifest の `group`、親子は `dependsOn` で決まります。詳しくは manifest リファレンスの [`group`](/reference/manifest#group) と [`dependsOn`](/reference/manifest#dependson) を参照してください。
@@ -57,13 +68,13 @@ Extension は、プログラムが動く環境（Runtime）によって 3 種類
 
 `thumb-image` · JS · [ソース](https://github.com/WhiteCanvas-dev/WhiteCanvas-extensions/tree/main/core/thumb-image)
 
-サムネイル生成の入り口を受け持ちます。サムネイルが必要なメディアを生成キューに積み、アプリ本体がバックグラウンドで並列に生成します。無効にすると、新しいメディアのサムネイルが作られなくなります。
+サムネイル生成の入り口を受け持ちます。サムネイルが必要なメディアを生成キューに積み、アプリ本体がバックグラウンドで並列に生成します。無効にすると、新しいメディアのサムネイルが作られなくなります。サムネイルの大きさ・品質は 設定 → サムネイル・プレビュー、作るときの負荷は 設定 → パフォーマンス で決めます（[サムネイル](/guide/features#thumbnails)）。
 
 ### Meta Image {#meta-image}
 
 `meta-image` · JS · [ソース](https://github.com/WhiteCanvas-dev/WhiteCanvas-extensions/tree/main/core/meta-image)
 
-画像の幅・高さ・フォーマット・EXIF（撮影日時・カメラ・露出・位置情報など）を読み取り、右パネルに表示できるようにします。JPEG・PNG・WebP・GIF・TIFF など多くの形式に対応しています。
+画像の幅・高さ・フォーマット・EXIF（撮影日時・カメラ・露出・位置情報など）を読み取り、右パネルに表示できるようにします。JPEG・PNG・WebP・GIF・TIFF など多くの形式に対応しています。拡張子と中身の形式が違う画像は、中身の形式を記録します。
 
 ### Meta Video {#meta-video}
 
@@ -75,19 +86,28 @@ Extension は、プログラムが動く環境（Runtime）によって 3 種類
 
 `video-contact-sheet` · JS · [ソース](https://github.com/WhiteCanvas-dev/WhiteCanvas-extensions/tree/main/core/video-contact-sheet)
 
-動画から複数のフレームを並べた「コンタクトシート」を生成し、右パネルに表示します。フレームをダブルクリックすると、その位置から再生できます。取り込み時の自動生成は設定の「パフォーマンス」でオン / オフでき、右クリックから再生成もできます。生成済みのメディアにはバッジが表示されます（表示位置は設定で変更可能）。
+動画から複数のフレームを並べた「コンタクトシート」を生成し、右パネルに表示します。フレームを押すと、プレビューの欄でその位置から 5 秒を無音でくり返し再生し、ダブルクリックすると、その位置からビューアーで再生します。取り込み時の自動生成は 設定 → サムネイル・プレビュー の「コンタクトシートを自動生成する」でオン / オフでき（既定はオフ）、右クリックの「コンタクトシートを再生成」でいつでも作れます。生成済みのメディアにはバッジが表示されます（表示位置は設定で変更可能）。
+
+- コマの位置は、既定では動画から等間隔に取ります。ビューアーの[選ぶモード](/guide/features#frame-picker)で、1〜12 コマの位置を自分で選べます。選んだ位置は、再生成しても保たれます。
+- 一覧のマウスオーバーを「コンタクトシートを切り替え」にしたとき（設定 → 表示）と、Skin の Cinema・CoverFlow でも、このコンタクトシートを使います。
 
 ### Sprite Video {#sprite-video}
 
 `sprite-video` · JS · [ソース](https://github.com/WhiteCanvas-dev/WhiteCanvas-extensions/tree/main/core/sprite-video)
 
-ビューアーのシークバーにカーソルを乗せたときのプレビュー画像（スプライト）を動画ごとに生成します。取り込み時の自動生成は設定の「パフォーマンス」でオン / オフでき（既定はオフ）、右クリックの「スプライトを再生成」でいつでも作れます。生成済みのメディアにはバッジが表示されます。設定の「コマの細かさ」で、コマの数を細かい・ふつう（既定）・粗いから選べます。ふつうは細かいの半分、粗いは 4 分の 1 のコマ数で、そのぶん早く作れます（作り済みのスプライトは、再生成すると変わります）。
+ビューアーのシークバーにカーソルを乗せたときのプレビュー画像（スプライト）を動画ごとに生成します。取り込み時の自動生成は 設定 → サムネイル・プレビュー の「スプライトを自動生成する」でオン / オフでき（既定はオフ）、右クリックの「スプライトを再生成」でいつでも作れます。生成済みのメディアにはバッジが表示されます。設定の「コマの細かさ」で、コマの数を細かい・ふつう（既定）・粗いから選べます。ふつうは細かいの半分、粗いは 4 分の 1 のコマ数で、そのぶん早く作れます（作成済みのスプライトは、再生成すると変わります）。
 
 ### ZIP/CBZ アーカイブハンドラ {#archive-zip}
 
 `archive-zip` · Hybrid · [ソース](https://github.com/WhiteCanvas-dev/WhiteCanvas-extensions/tree/main/core/archive-zip)
 
 ZIP・CBZ 書庫をバーチャル展開し、中の画像・動画を個別のメディアとして登録します。表紙のサムネイル作成、ビューアーでの直接閲覧、ソース設定による自動展開、書庫が更新されたときの中身の追従にも対応しています。書庫の読み取りは Native 側が担当します。
+
+- 中のページは、Windows のエクスプローラーと同じ自然順に並べます（`9` → `10` → `100`）。
+- 日本語（Shift_JIS）の名前が入った ZIP も、文字化けせずに読みます。
+- 目録の一部が壊れた ZIP、画像の拡張子が付いていないファイルが入った ZIP、数 GB の大きな ZIP も読めます。書庫の中の AVIF にも対応しています。
+- 拡張子ではなく中身を見て書庫の形式を決めるので、拡張子が `.zip` で中身が RAR の書庫は、RAR の Extension が読みます。
+- パスワード付きの書庫・画像の入っていない書庫は、エラーにせず「パスワード付き」「画像なし」と一覧に出します。
 
 ### Folder Tree {#folder-tree}
 
@@ -99,7 +119,7 @@ ZIP・CBZ 書庫をバーチャル展開し、中の画像・動画を個別の�
 
 `web-bookmark` · JS · [ソース](https://github.com/WhiteCanvas-dev/WhiteCanvas-extensions/tree/main/core/web-bookmark)
 
-アイコンパネルのボタンから URL を入力して、Web ページや動画をライブラリに登録します。ページのタイトルとサムネイルは登録時に取得されます。YouTube などサイトごとの対応はアダプター Extension（下記）が追加します。
+アイコンパネルのボタンから URL を入力して、Web ページや動画をライブラリに登録します。ページのタイトルとサムネイルは登録時に取得されます。YouTube などサイトごとの対応はアダプター Extension（下記）が追加します。登録したあとで情報を取り直すときは、右クリックの「メタデータを再取得」を使います。
 
 ## 通常 Extension（自動インストール）
 
@@ -176,7 +196,7 @@ SmilingWolf 氏の WD v3 系タガー（Danbooru 形式タグの分類モデル�
 
 `youtube.adapter` · JS · [GitHub](https://github.com/WhiteCanvas-dev/WhiteCanvas-ext-youtube.adapter)
 
-YouTube の URL を Web ブックマークとして登録したときに、投稿者・タイトル・概要・再生数・投稿日などを取得し、全文検索の対象にします。`author:`（投稿者）と `site:`（サイト名）で検索できるようになります。
+YouTube の URL を Web ブックマークとして登録したときに、投稿者・タイトル・概要・再生数・投稿日などを取得し、全文検索の対象にします。`author:`（投稿者）と `site:`（サイト名）で検索できるようになります。再生数は、短い形（4.5億 回）とすべての桁を設定で切り替えられます。情報を取り直すときは、右パネルの YouTube の欄のボタンか、右クリックの「メタデータを再取得」を使います。
 
 ### Web Image Adapter {#web-image-adapter}
 
@@ -206,3 +226,6 @@ ZIP 以外の書庫を読む Extension をまとめた Pack です。ZIP・CBZ �
 | 7Z/CB7 アーカイブハンドラ | `archive-7z` | `.7z` `.cb7` | Native | [GitHub](https://github.com/WhiteCanvas-dev/WhiteCanvas-ext-archive-7z) |
 
 どちらも ZIP と同じように、書庫をバーチャル展開して中の画像を個別のメディアとして登録し、表紙のサムネイルを作り、ビューアーで直接読めます。使わない形式は、その Extension だけを外せます。Pack ごと外すと、中の 2 つもまとめて外せます。
+
+- **RAR**：日本語の名前が入った書庫、`.part1.rar` `.part2.rar` …と分割された書庫、途中で切れた書庫（読める所まで）に対応しています。
+- **7Z**：ソリッドの書庫（7-Zip の既定の形式）は、ページをめくるたびに最初から展開し直さず、続きから読みます。
