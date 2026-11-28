@@ -81,8 +81,10 @@ You can tell whether an extension includes Native code from the [Bundled Extensi
 
 ## Reading with AI {#for-ai}
 
-To have an AI (ChatGPT, Claude and so on) read this guide, give it these files instead of the pages. They leave out menus and other clutter. **They are generated from the Japanese pages** (the AI can answer in English).
+To ask an AI (ChatGPT, Claude and so on) about WhiteCanvas, give it these files instead of the pages. They leave out menus and other clutter. **They are generated from the Japanese pages** (the AI can answer in English).
 
-- <a href="/WhiteCanvas-site/llms-full.txt">llms-full.txt</a>: the text of every page in one file (about 200K tokens)
-- <a href="/WhiteCanvas-site/llms.txt">llms.txt</a>: the list of pages with descriptions, for letting the AI pick only the pages it needs
+- <a href="/WhiteCanvas-site/llms-guide.txt">llms-guide.txt</a>: the guide only (how to use the app, about 90K characters). Enough if you just use it
+- <a href="/WhiteCanvas-site/llms-develop.txt">llms-develop.txt</a>: development and the reference (building extensions and skins, about 300K characters)
+- <a href="/WhiteCanvas-site/llms-full.txt">llms-full.txt</a>: every page (about 390K characters)
+- <a href="/WhiteCanvas-site/llms.txt">llms.txt</a>: the files above and the list of pages, for letting the AI pick only the pages it needs
 - Change `.html` to `.md` in a page's URL to read just that page as Markdown (for example <a href="/WhiteCanvas-site/guide/thumbnails.md">guide/thumbnails.md</a>)

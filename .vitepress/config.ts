@@ -321,8 +321,9 @@ export default async () => {
     srcExclude: ['**/README.md', ...draftChangelogFiles()],
     markdown: MARKDOWN_OPTIONS,
 
-    // AI に読ませる人向けに、/llms.txt（ページの一覧）・/llms-full.txt（全ページの本文を 1 つに）・各ページの .md を出す。
-    // 出力はサイトの一番上に 1 つだけなので、日本語のページだけで作る（英語も入れると同じ内容が 2 回入り、読む量が倍になる）。
+    // AI に読ませる人向けに、各ページの .md を出す。日本語のページだけで作る（英語も入れると同じ内容が 2 回入り、読む量が倍になる）。
+    // まとめたファイル（llms.txt・llms-guide.txt・llms-develop.txt・llms-full.txt）は、使う人と作る人で欲しいものが違うので、
+    // 分けて scripts/build-llms.mjs が書く（プラグインは 1 つにまとめることしかできず、並びも名前順なので、ここでは止める）。
     // JS API・Hook の一覧は画面では部品で出しているので、AI 向けの文を <llm-only> に書き込んで渡す（scripts/gen-llm-catalog.mjs）
     vite: {
       plugins: [
@@ -330,6 +331,8 @@ export default async () => {
           title: 'WhiteCanvas',
           description: 'AI 生成画像・動画のための統合メディア管理アプリ WhiteCanvas の使い方（ガイド）と、Extension・Skin の作り方（開発・リファレンス）',
           ignoreFiles: ['en/**', 'changelog/**', 'terms.md'],
+          generateLLMsTxt: false,
+          generateLLMsFullTxt: false,
         }),
       ],
     },

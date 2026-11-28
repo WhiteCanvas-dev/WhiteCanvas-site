@@ -9,7 +9,8 @@
     "prebuild": "npm run sync-api && npm run sync-template && npm run llm-catalog",
     "llm-catalog": "node scripts/gen-llm-catalog.mjs",
     "build": "vitepress build",
-    "postbuild": "npm run check-anchors",
+    "postbuild": "npm run llms && npm run check-anchors",
+    "llms": "node scripts/build-llms.mjs",
     "check-anchors": "node scripts/check-anchors.mjs",
     "preview": "vitepress preview"
   },

@@ -81,8 +81,10 @@ Extension が Native を含むかは、[同梱 Extension](/bundled-extensions) �
 
 ## AI に読ませる {#for-ai}
 
-使い方を AI（ChatGPT・Claude など）に読ませるときは、ページの代わりに次のファイルを渡すと、余計なもの（メニューなど）が入らず読みやすくなります。
+使い方を AI（ChatGPT・Claude など）に聞くときは、ページの代わりに次のファイルを渡すと、余計なもの（メニューなど）が入らず読みやすくなります。
 
-- <a href="/WhiteCanvas-site/llms-full.txt">llms-full.txt</a>：すべてのページの本文を 1 つにまとめたもの（約 20 万トークン）
-- <a href="/WhiteCanvas-site/llms.txt">llms.txt</a>：ページの一覧と説明。AI に必要なページだけを選んで読ませるとき
+- <a href="/WhiteCanvas-site/llms-guide.txt">llms-guide.txt</a>：ガイド（使い方）だけ（約 9 万文字）。使うだけならこれ
+- <a href="/WhiteCanvas-site/llms-develop.txt">llms-develop.txt</a>：開発とリファレンス（Extension・Skin の作り方。約 30 万文字）
+- <a href="/WhiteCanvas-site/llms-full.txt">llms-full.txt</a>：すべてのページ（約 39 万文字）
+- <a href="/WhiteCanvas-site/llms.txt">llms.txt</a>：上のファイルとページの一覧。AI に必要なページだけを選んで読ませるとき
 - 各ページの URL の `.html` を `.md` に変えると、そのページだけを Markdown で読めます（例: <a href="/WhiteCanvas-site/guide/thumbnails.md">guide/thumbnails.md</a>）
