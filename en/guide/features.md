@@ -552,7 +552,7 @@ Settings worth knowing about when you use a library of tens or hundreds of thous
 - **Cache location and limit**: The cache can be placed on another drive. If you set a limit (in GB), generation stops when the cache reaches it ([Thumbnail cache](#thumbnail-cache)).
 - **Scanning a NAS**: For a source on a NAS, turning on "NAS mtime trust mode" in the source's settings makes the scan at launch faster, because folders that haven't changed are not read again ([Library and sources](#library-and-sources)). You can also choose a folder and rescan only what's inside it.
 - **Acting on many items**: You can select over a hundred thousand items and add tags, set ratings or move them to the trash. Progress is shown and you can stop partway ([Selecting many items and bulk operations](#bulk-operations)).
-- **Making the database smaller**: After deleting a lot, "Optimize database" in Settings → Backup shrinks the database file.
+- **Optimizing the database**: After operations such as deleting a large number of files, "Optimize database" in Settings → Backup shrinks the database file.
 - **External drives**: If you start the app without the drive connected, its files stay as "root missing" and their tags and ratings are kept. If the drive letter changes, the same drive is picked up automatically.
 - **Failed files**: Files whose thumbnails couldn't be made are grouped by reason in the "Errors" tab of the [queue monitor](#queue-monitor). Ones that can't be fixed can be removed from the list with "Ignore".
 
