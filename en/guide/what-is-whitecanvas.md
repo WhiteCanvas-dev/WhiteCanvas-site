@@ -4,7 +4,7 @@ WhiteCanvas is a desktop app for organizing, searching and viewing the images, v
 
 ## What it's for
 
-Photos, videos, archives of comics and other images, AI-generated images: each has excellent apps for managing it, but you end up using a different app for each kind, and we couldn't find one that handles them all together. WhiteCanvas brings the images, videos and archives you have into a single library, so you can find, organize and open them all the same way.
+Photos and illustrations, videos, comic archives: there are excellent apps for managing each kind of thing you collect, but you end up juggling separate apps, and we couldn't find one that handles them all together. WhiteCanvas brings the images, videos and archives you have into a single library, so you can find, organize and open them all the same way.
 
 - **Images, videos and archives in one place**: Images, videos, archives (ZIP, RAR, 7Z) and web bookmarks (YouTube and others) all live in the same grid.
 - **Video features too**: Contact sheets and seek-bar previews help you take in a video collection at a glance.
