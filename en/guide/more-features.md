@@ -85,6 +85,17 @@ In Settings → Tags, select several tags with `Ctrl` + click or `Shift` + click
 
 The interface is available in Japanese and English. On first launch it follows your OS language, and you can switch at any time in Settings.
 
+## Logs {#logs}
+
+WhiteCanvas keeps a record of what it does (a log) in `logs/whitecanvas.log` in the profile folder. Normally only warnings and errors are kept; turn on "Detailed logging" in Settings → Logs to keep information lines too. The log is split every 5 MB, and up to 5 files are kept.
+
+When you report a problem, use "Review what will be exported" in Settings → Logs to create a file (zip) to attach. You can check the files and their contents before saving.
+
+- It contains: the logs (all of them), the WhiteCanvas version, the OS, the profile name, the installed extensions and their versions, and the record of failures in making thumbnails and other files
+- **Your library database and thumbnails are not included**
+- **Nothing is sent anywhere automatically**. You decide whether to share the zip
+- **The logs contain file names and folder paths**. Check the contents before you share it
+
 ## Bundled extension features {#bundled-extension-features}
 
 The features below come from extensions bundled with the app. They're installed automatically on first launch, and you can disable or remove them if you don't use them. For the full list, see [Bundled Extensions](/en/bundled-extensions).
