@@ -107,6 +107,8 @@ const SHOTS: Record<string, HomeShot[]> = {
   // 一覧の表示をグリッド → フィット → マソンリー → グリッドと切り替える動画
   // （recipes/video/thumbs.mjs）
   thumbs: [{ src: '/screenshots/video/thumbs.webp', video: videoOf('thumbs') }],
+  // 一覧の動画のサムネイルにマウスを乗せると、その場で少し再生される動画（recipes/video/hover.mjs）。窓の真ん中を切り出してある
+  hover: [{ src: '/screenshots/video/hover.webp', video: videoOf('hover') }],
   // 右パネルのコンタクトシートのコマを押すと、その場面から流れる動画（recipes/video/contact-sheet.mjs）。窓の右 46% を切り出してある
   'contact-sheet': [{ src: '/screenshots/video/contact-sheet.webp', video: videoOf('contact-sheet') }],
   // ビューアーで再生しながらシークバーの上でマウスを動かし、場面が浮かぶ動画（手で操作して screen-record.mjs で録った）。
@@ -219,6 +221,12 @@ const ja: Copy = {
           title: 'サムネイル',
           body: '画像も動画も書庫の表紙も、一覧に並べて見渡せます。表示はグリッド・フィット・マソンリーの 3 種類。',
           link: { text: 'サムネイル', href: '/guide/thumbnails#thumbnails' },
+        },
+        {
+          id: 'hover',
+          title: 'シーンプレビュー',
+          body: '動画のサムネイルにマウスを乗せると、その場で数秒を無音で再生。開かなくても、どんな場面か分かります。コンタクトシートを順に見せる・マウスの位置でコマを替える、に切り替えることもできます。',
+          link: { text: '一覧表示とタブ', href: '/guide/browsing#一覧表示とタブ' },
         },
         {
           id: 'contact-sheet',
@@ -437,6 +445,12 @@ const en: Copy = {
           title: 'Thumbnails',
           body: 'Images, videos and archive covers, all laid out to take in at once. Three views: grid, fit and masonry.',
           link: { text: 'Thumbnails', href: '/en/guide/thumbnails#thumbnails' },
+        },
+        {
+          id: 'hover',
+          title: 'Hover previews',
+          body: 'Hover over a video thumbnail and a few seconds play right there, muted. See what a scene looks like without opening it. You can also switch to cycling the contact sheet, or to scrubbing frames with the mouse.',
+          link: { text: 'Browsing and tabs', href: '/en/guide/browsing#browsing-and-tabs' },
         },
         {
           id: 'contact-sheet',

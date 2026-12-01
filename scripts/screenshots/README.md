@@ -207,6 +207,7 @@ node scripts/screenshots/encode-video.mjs screenshots-src/video/search-raw.mp4 s
 | `search.mjs` | 自動 | メイン | ライブラリのタブ（`prepare` で検索を外す） | `--crop 0,0,60,60 --width 1440 --hold 1` |
 | `tabs.mjs` | 自動 | メイン | `tabs-setup.json`（ライブラリ = 動物・新しいタブ = 動画だけ） | `--crop 0,0,62,62 --width 1440`（つながるので余韻なし） |
 | `thumbs.mjs` | 自動 | メイン | 右パネルを閉じる（`prepare` で検索を外し、グリッド・上の帯を出す） | 窓全体（つながるので余韻なし） |
+| `hover.mjs` | 自動 | メイン | `video-only.json`（`{"__wcView":0}`。「動画」のボタンで動画だけ・グリッド）・パネルを閉じる。設定「マウスを乗せたときの動き」は既定（プレビュー） | `--crop 20,8,62,62 --width 1440 --webm-crf 42 --webm-maxrate 1200k --mp4-crf 29`（つながるので余韻なし） |
 | `contact-sheet.mjs` | 自動 | メイン | `search-set.json`（`type:video`）→ `library-state.json` で `Artemis III …`（2 分を超える NASA の動画）を選んで右パネルを開く。`contact-sheet-9.json` で 9 枚にしておく | `--crop 54,8,46,46 --width 1280 --hold 1` |
 | `skin-coverflow.mjs` / `skin-cinema.mjs` / `skin-archive.mjs` | 自動 | メイン | `switch-tab.json` で Skin のタブへ。Skin が外れていたら `skin-apply.json`（`__wcSkinName`）。Cinema は棚の先頭の動画のコンタクトシートを 9 枚に | `--hold 1`（Cinema は `--width 1440 --webm-crf 42 --webm-maxrate 1300k --mp4-crf 31`） |
 
