@@ -156,6 +156,7 @@ The gear in the icon bar (or `Ctrl` + `,`) opens the Settings tab. Choose a sect
 | General settings → File management | Whether absent files are shown in the list, confirmation before deleting, days until the trash is emptied automatically, the URL tab warning |
 | General settings → Default apps / Context menu apps | The app that opens each file extension on double-click, and the apps shown under "Open with" |
 | Tags | Search, sort, filter and bulk-edit tags; export and import |
+| Search | Which filters appear when you open the search box, and their order ([Search](./browsing#search)) |
 | Extension | The extension list and details (settings, permissions, updates, uninstalling), and Extension lists (adding lists other than the official one) |
 | Skin | Color theme of the default view, per-skin settings, how the icon panel is shown |
 | Profile | Create and delete profiles, change the default, open in a new window |

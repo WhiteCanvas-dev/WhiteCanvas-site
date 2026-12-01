@@ -119,7 +119,7 @@ Skin ランタイムが用意したコンポーネントを、ケバブケース
 | `<search-bar>` | 検索欄（タブの検索条件に連動）。`standalone` を付けるとタブから切り離した Skin 独自の検索欄になり、`v-model` で文字列を受け渡す。ほかに `placeholder`・`allowed-prefixes`（候補に出す頭の語を絞る）・`available-types`（`type:` の選択肢を絞る） |
 | `<type-filter>` | 種別の絞り込み（すべて / 画像 / 動画 / 書庫 / 仮想 / Web ブックマーク / その他） |
 | `<sort-button>` | 並び替え（インポート日時 / パス / ファイル名 / 更新日時 / ファイルサイズ / ランダム）と昇順 / 降順。ランダムの間は昇順 / 降順の代わりに「混ぜ直す」のボタンが出る |
-| `<filter-panel>` | フィルター（更新日時: 今日 / 今週 / 今月 / 今年） |
+| `<filter-panel>` | フィルター（更新日時: 今日 / 7 日以内 / 1 か月以内 / 1 年以内） |
 | `<RatingStars>` | 評価の星（`:media-id` / `:rating` / `@update:rating`）。[評価とタグ](#評価とタグ) |
 | `<TagBar>` | タグ欄（`:overrideMediaId`）。[評価とタグ](#評価とタグ) |
 | `<hover-preview>` | 動画のサムネイルにマウスを乗せたときのプレビュー（`:media-id` / `:media-type`）。[動画のプレビュー](#動画のプレビュー) |

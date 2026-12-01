@@ -231,7 +231,8 @@ Lets users filter by values saved with [`app.metadata.set`](/en/reference/api#ap
 | `key` | string | ✅ | Metadata key. It is scoped to your extension's namespace automatically, so do not include the namespace |
 | `label` | string | — | Display name shown in search suggestions |
 | `labelKey` | string | — | Translation key for `label`, looked up in your own `locales` for the display language. Falls back to `label` if there is no translation ([Localization](/en/develop/i18n#manifest-text)) |
-| `valueSource` | string | — | Where value suggestions come from. Defaults to the saved metadata values. `"siteBadges"` suggests the site names registered with `app.webBookmark.registerSite`, limited to sites that have values in the library |
+| `valueSource` | string | — | Where value suggestions come from. Defaults to the saved metadata values. `"siteBadges"` suggests every site name registered with `app.webBookmark.registerSite` (including sites with no bookmarks yet) |
+| `match` | string | — | How to match. Defaults to matching the value. `"exists"` ignores the value and matches whether a record for the key exists (`<token>:has`) or not (`<token>:none`). Value suggestions are `has` / `none` |
 
 ```json
 "searchFilters": [
@@ -243,10 +244,20 @@ Lets users filter by values saved with [`app.metadata.set`](/en/reference/api#ap
 
 - Must not be empty (nor may `key`)
 - Only letters, digits, `_`, and `-` are allowed
-- Core reserved words cannot be used: `tag` `type` `date` `rating` `library` `folder` `or` `and` `not` `ext` `filename` `path` `memo` `size` `created` `added` `mtime` `last_viewed` `view_count` `prompt` `negative` `model`
+- Core reserved words cannot be used: `tag` `type` `date` `rating` `library` `folder` `or` `and` `not` `ext` `filename` `path` `memo` `size` `created` `added` `mtime` `last_viewed` `view_count` `prompt` `negative` `model` `thumb` `queue` `dir`
 - Must be unique within the manifest (case-insensitive)
 
 You may declare the same `token` as another extension. Search then matches values from any of them (OR). The search suggestions show the token once, listing the extensions that declare it. The `key` may differ between extensions.
+
+Use `match: "exists"` when you want to search by whether a record exists, such as "created / not yet created". Any value will do: write it when you create something, for example `app.metadata.set(mediaId, "<key>", "1")`, and remove it with `app.metadata.remove` when it's gone. Keys that start with `_` are not shown in the right panel or elsewhere in the UI.
+
+```json
+"searchFilters": [
+  { "token": "made", "key": "_made", "match": "exists", "label": "Created", "labelKey": "myExt.searchFilters.made" }
+]
+```
+
+Declared filters appear in the "Extensions" part of the list shown when the search box is clicked (filters of core extensions appear in the upper part). Users can show, hide and reorder them in Settings → Search. Installing, removing, enabling or disabling an extension updates the list right away.
 
 Website adapters follow a convention for `site:`: declare it with token `site`, key `site`, and `valueSource: "siteBadges"`, and write the badge name as the value ([Supporting a Website](/en/develop/web-sites#rules)).
 

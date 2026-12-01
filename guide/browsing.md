@@ -120,9 +120,14 @@ Skin を適用していないタブ（デフォルト表示）の配色を選べ
 
 ## 検索 {#search}
 
-検索バーに入力すると、その場で結果が絞り込まれます。普通に単語を入力すると、ファイル名・パス・タグ・AI プロンプト（ネガティブプロンプトも含みます）・Extension が登録したテキスト（Web ブックマークのタイトルなど）・メモを対象に全文検索します。入力中はフィールド名やタグ・フォルダの候補が表示されます。
+検索バーに入力すると、その場で結果が絞り込まれます。普通に単語を入力すると、ファイル名・パス・タグ・AI プロンプト（ネガティブプロンプトも含みます）・Extension が登録したテキスト（Web ブックマークのタイトルなど）・メモを対象に全文検索します。
 
-<Shots dir="/screenshots/features/" :items="[{ src: 'search-suggest.webp', label: '入力中の候補', mark: [6.6, 7, 92.2, 21] }, { src: 'search-ext.webp', label: 'ext: の下の候補', mark: [6.6, 7, 92.2, 10] }]" />
+- **検索欄を押すと、使える絞り込みが全部出ます**。上の欄が本体の絞り込み（`tag:` `type:` `thumb:` など）、「拡張機能」の区切りの下が Extension が足した絞り込みで、それぞれ別にスクロールします。頭の文字を打つと、その文字で始まるものに絞られます。
+- 絞り込みを選ぶと、値の候補が出ます（タグ・種類・日時の例など）。選んで 0 件になる値も候補に出ます（例: `site:` は、ブックマークが無いサイトも対応しているサイトを全部出します）。値の種類が決まっていない絞り込み（`author:` など）は、まだ値が無いと案内を出し、打った値でそのまま探せます。
+- Extension を入れる・外す・有効 / 無効を切り替えると、候補にすぐ反映されます（起動し直さなくてよい）。
+- **一覧に出すものと並びは、設定 → 検索 で変えられます**。行のトグルで出す / 隠すを切り替え、ドラッグで並べ替えます。隠しても、頭の文字を打ったときの候補には出て、打った絞り込みも今までどおり使えます。
+
+<Shots dir="/screenshots/features/" :items="[{ src: 'search-suggest.webp', label: '検索欄を押したとき', mark: [6.6, 7.1, 92.1, 39.4] }, { src: 'search-values.webp', label: '値の候補（added:）', mark: [6.6, 7.1, 92.1, 20.7] }, { src: 'settings-search.webp', label: '設定 → 検索' }]" />
 
 ### 検索構文 {#search-syntax}
 
@@ -132,20 +137,22 @@ Skin を適用していないタブ（デフォルト表示）の配色を選べ
 | `OR` | どちらかを含む | `cat OR dog` |
 | `-単語` | 含まないものに絞る | `landscape -night` |
 | `tag:` | タグで絞る。`親/子` のパス指定も可 | `tag:キャラ/アリス` |
-| `type:` | 種別。`image` `video` `archive` `virtual` `web_bookmark` `has_video` `other`。`-type:virtual` で書庫の中のファイル（バーチャル展開の子）を外す | `type:video` |
+| `type:` | 種類。`image` `video` `archive` `virtual` `web_bookmark` `has_video` `other`。`-type:virtual` で書庫の中のファイル（バーチャル展開の子）を外す | `type:video` |
 | `rating:` | 評価（`>=` `<=` `>` `<` `=` が使えます） | `rating:>=4` |
 | `filename:` | ファイル名の部分一致 | `filename:draft` |
 | `path:` | パスの部分一致 | `path:2026/06` |
 | `memo:` | メモの部分一致 | `memo:要確認` |
 | `size:` | ファイルサイズ（`KB` `MB` `GB`） | `size:>100MB` |
-| `added:` / `created:` | 取り込み日。日付または `-7d` `-2w` `-3m` `-1y` の相対指定 | `added:-7d` |
-| `mtime:` | ファイルの更新日時 | `mtime:<2026-01-01` |
-| `last_viewed:` | 最後に見た日時 | `last_viewed:>-1m` |
-| `view_count:` | 閲覧回数 | `view_count:>10` |
-| `date:` | 更新日時のおおまかな範囲（`today` `week` `month` `year`） | `date:week` |
+| `added:` | 取り込み日時。日付（`YYYY-MM-DD`）か、`-1d` `-7d` `-2w` `-3m` `-1y` の相対指定（`-7d` は 7 日以内、`<-1y` は 1 年より前）。`created:` も同じ意味です | `added:-7d` |
+| `mtime:` | ファイルの更新日時（書き方は `added:` と同じ） | `mtime:<2026-01-01` |
+| `last_viewed:` | 最後に見た日時（書き方は `added:` と同じ） | `last_viewed:<-1m` |
+| `view_count:` | 見た回数 | `view_count:>10` |
+| `date:` | ファイルの更新日時を簡単に。`today`（今日）`week`（7 日以内）`month`（1 か月以内）`year`（1 年以内） | `date:week` |
 | `dir:` | フォルダの直下だけ（サブフォルダの中・書庫の中のファイルは入らない）。`dir:<ソースの ID>:<パス>`、パスを空にするとソースの直下。主に Skin が使います（フォルダの中を全部出すのは `folder:`） | — |
 | `thumb:` | サムネイルの状態。`encrypted`（パスワード付きの書庫）`noimage`（画像の入っていない書庫）`failed`（作れなかったもの）`none`（まだ作っていないもの） | `thumb:encrypted` |
-| `prompt:` | AI プロンプト（ポジティブ） | `prompt:1girl` |
+| `queue:` | 生成の失敗（[キューモニター](./thumbnails#queue-monitor)のエラー）。`failed`（失敗していて、無視していないもの）`ignored`（無視したもの）。前に `thumb-` `sprite-` `sheet-` を付けるとその種類だけ | `queue:sprite-failed` |
+| `sheet:` / `sprite:` | [コンタクトシート・スプライト](./thumbnails#video-previews)を作ってあるか（`has` / `none`）。作っていない動画を探すときは `type:video sheet:none` | `type:video sprite:none` |
+| `prompt:` | AI プロンプト（ポジティブだけ。ネガティブ・ファイル名・タグには当たらない） | `prompt:1girl` |
 | `negative:` | ネガティブプロンプト | `negative:lowres` |
 | `model:` | 生成に使ったモデル名 | `model:sdxl` |
 
@@ -157,11 +164,11 @@ Skin を適用していないタブ（デフォルト表示）の配色を選べ
 |------|------|------|
 | `library:` / `folder:` | Folder Tree（ソース・フォルダで絞る。候補から選ぶのが簡単です） | — |
 | `author:` | YouTube Adapter（投稿者） | `author:<名前>` |
-| `site:` | YouTube / ニコニコ / Vimeo の各 Adapter（サイト名。バッジと同じ名前） | `site:YouTube` |
+| `site:` | YouTube / ニコニコ / Vimeo / Netflix / Prime Video の各 Adapter（サイト名。バッジと同じ名前） | `site:YouTube` |
 | `airating:` | AI Tagger（AI が判定したレーティング。表示名で指定） | `airating:SFW` |
 | `eval:` | [Quick Flag](/official-extensions#quick-flag)（ワンボタンの印。`positive` / `negative`） | `eval:positive` |
 
-コア以外の Extension が追加した検索キーは、候補一覧の `ext:` の下にまとまって表示されます。よく使うものはピン留めすると、トップレベルに常に表示されます。
+コア以外の Extension が追加した絞り込みは、検索欄の候補の「拡張機能」の欄に並びます。
 
 ## 評価と閲覧履歴
 

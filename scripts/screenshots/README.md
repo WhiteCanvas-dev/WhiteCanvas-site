@@ -193,6 +193,7 @@ node scripts/screenshots/encode-video.mjs screenshots-src/video/search-raw.mp4 s
 
 録るときの決まり:
 
+- `--screen WhiteCanvas` の窓は、開発ビルド（`target\` の下の exe）の中でいちばん大きい窓を選ぶ（`win-rect.mjs`）。普段使いのアプリ（配布物の exe）が開いていても、そちらは拾わない。特定の窓にしたいときは `WC_WIN_PID` に pid を入れる
 - 最初のコマが poster（最初の 1 枚。サムネイルのタブにも出る）になる。映したくない準備は、レシピの `prepare` に書く（録画の前に動く）
 - くり返し再生で自然につながるよう、できるものは最初と最後のコマをそろえる（矢印を開始の位置に置き、最後にそこへ戻す。表示も同じ状態で終える）。そろえたものは `--hold` を付けない
 - 画像の読み込みの途中（空の枠）が映らないよう、`prepare` で一度開いて読み込ませておく

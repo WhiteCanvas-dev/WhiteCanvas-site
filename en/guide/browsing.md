@@ -120,9 +120,14 @@ Tag names cannot contain `/` (it separates hierarchy levels). Leading and traili
 
 ## Search {#search}
 
-Results update as you type. Plain words run a full-text search over file names, paths, tags, AI prompts (including negative prompts), text registered by extensions (such as web bookmark titles) and memos. While typing, the search bar suggests field names, tags and folders.
+Results update as you type. Plain words run a full-text search over file names, paths, tags, AI prompts (including negative prompts), text registered by extensions (such as web bookmark titles) and memos.
 
-<Shots dir="/screenshots/features/" :items="[{ src: 'search-suggest.webp', label: 'Suggestions while typing', mark: [6.6, 7, 92.2, 21] }, { src: 'search-ext.webp', label: 'Keys under ext:', mark: [6.6, 7, 92.2, 10] }]" />
+- **Click the search box to see every filter you can use.** The upper part lists the built-in filters (`tag:`, `type:`, `thumb:` and so on) and the part below the "Extensions" divider lists the filters added by extensions. Each part scrolls on its own. Type the first letters to narrow the list.
+- Pick a filter to see value suggestions (tags, types, example dates and so on). Values that would return nothing are suggested too (for example, `site:` lists every supported site, even ones with no bookmarks yet). For filters without a fixed set of values (such as `author:`), a note appears while there are no values yet, and you can search for what you type.
+- Installing, removing, enabling or disabling an extension updates the suggestions right away (no restart needed).
+- **Choose which filters appear and in what order in Settings → Search.** Use each row's toggle to show or hide it and drag rows to reorder them. Hidden filters still appear when you type their first letters, and typed filters keep working.
+
+<Shots dir="/screenshots/features/" :items="[{ src: 'search-suggest.webp', label: 'After clicking the search box', mark: [6.6, 7.1, 92.1, 39.4] }, { src: 'search-values.webp', label: 'Value suggestions (added:)', mark: [6.6, 7.1, 92.1, 20.7] }, { src: 'settings-search.webp', label: 'Settings → Search' }]" />
 
 ### Search syntax {#search-syntax}
 
@@ -138,14 +143,16 @@ Results update as you type. Plain words run a full-text search over file names, 
 | `path:` | Part of the path | `path:2026/06` |
 | `memo:` | Part of the memo | `memo:todo` |
 | `size:` | File size (`KB` `MB` `GB`) | `size:>100MB` |
-| `added:` / `created:` | Import date — a date, or relative like `-7d` `-2w` `-3m` `-1y` | `added:-7d` |
-| `mtime:` | File modified date | `mtime:<2026-01-01` |
-| `last_viewed:` | Last viewed date | `last_viewed:>-1m` |
+| `added:` | Date added — a date (`YYYY-MM-DD`), or relative like `-1d` `-7d` `-2w` `-3m` `-1y` (`-7d` means the last 7 days, `<-1y` more than a year ago). `created:` means the same | `added:-7d` |
+| `mtime:` | File modified date (same format as `added:`) | `mtime:<2026-01-01` |
+| `last_viewed:` | Last viewed date (same format as `added:`) | `last_viewed:<-1m` |
 | `view_count:` | Number of views | `view_count:>10` |
-| `date:` | Rough modified-date range (`today` `week` `month` `year`) | `date:week` |
+| `date:` | A quick way to filter by file modified date: `today`, `week` (last 7 days), `month` (last month), `year` (last year) | `date:week` |
 | `dir:` | Only the files directly in a folder (files in subfolders or inside archives are not included). `dir:<source ID>:<path>`; an empty path means directly in the source. Mainly used by skins (to show everything inside a folder, use `folder:`) | — |
 | `thumb:` | Thumbnail state: `encrypted` (password-protected archives), `noimage` (archives with no images), `failed` (could not be created), `none` (not created yet) | `thumb:encrypted` |
-| `prompt:` | AI prompt (positive) | `prompt:1girl` |
+| `queue:` | Generation failures ([queue monitor](./thumbnails#queue-monitor) errors): `failed` (failed and not ignored), `ignored` (ignored). Add `thumb-`, `sprite-` or `sheet-` in front for one kind only | `queue:sprite-failed` |
+| `sheet:` / `sprite:` | Whether a [contact sheet or sprite](./thumbnails#video-previews) has been created (`has` / `none`). To find videos without one, use `type:video sheet:none` | `type:video sprite:none` |
+| `prompt:` | AI prompt (positive only; does not match negative prompts, file names or tags) | `prompt:1girl` |
 | `negative:` | Negative prompt | `negative:lowres` |
 | `model:` | Model used for generation | `model:sdxl` |
 
@@ -157,11 +164,11 @@ To include a space in a value, write `%20` (e.g. `tag:blue%20sky`).
 |------|------|------|
 | `library:` / `folder:` | Folder Tree (filter by source or folder — easiest to pick from suggestions) | — |
 | `author:` | YouTube Adapter (uploader) | `author:<name>` |
-| `site:` | The YouTube / Niconico / Vimeo adapters (site name, same as the badge) | `site:YouTube` |
+| `site:` | The YouTube / Niconico / Vimeo / Netflix / Prime Video adapters (site name, same as the badge) | `site:YouTube` |
 | `airating:` | AI Tagger (rating predicted by the AI, by its display name) | `airating:SFW` |
 | `eval:` | [Quick Flag](/en/official-extensions#quick-flag) (one-click flags: `positive` / `negative`) | `eval:positive` |
 
-Search keys added by non-core extensions are grouped under `ext:` in the suggestion list. Pin the ones you use often to keep them at the top level.
+Filters added by non-core extensions appear in the "Extensions" part of the search box suggestions.
 
 ## Ratings and viewing history
 

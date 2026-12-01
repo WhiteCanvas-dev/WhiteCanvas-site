@@ -12,12 +12,13 @@ Double-click an item in the grid to open it in the viewer window. You can step t
 - **Read archives directly**: Page through ZIP and other archives without expanding them. The seek bar shows page thumbnails. Pages are in natural order, the same as Windows Explorer (`9` → `10` → `100`).
 - **Spread view**: Show archives as two-page spreads, right-to-left (manga) or left-to-right, with a one-page offset adjustment. Wide pages are automatically shown on their own.
 - **Right panel**: View file details, edit tags and see AI prompts without leaving the viewer. Toggle it with the **ⓘ** (Details) button on the title bar, which appears when you move the mouse to the top edge of the window.
+- **Context menu**: Right-click an image or video to get the same menu as in the grid (move, rename, add tags, move to trash, open with, extension items and so on). After moving a file to the trash, the viewer shows the next file (or the previous one if it was the last). When you are reading an archive without expanding it, the archive itself is the target.
 - **Open in external apps**: Choose which app opens each file extension on double-click, and register apps for the "Open with" context menu.
 - **Very large images**: For images over 256 MB, the viewer shows a reduced version (1280 px on the long side) instead of the original file, with a notice at the top. The reduced version is created the first time you open the image, which can take a few seconds. To view the image at its original size, use an external app, for example via "Open with" in the context menu.
 
 <!-- shot: viewer-image.webp / viewer-detail.webp / viewer-spread.webp (retake) — same framing, with the current look where the seek bar is rounded and set in from the edges -->
 
-<Shots dir="/screenshots/features/" :items="[{ src: 'viewer-image.webp', label: 'Image' }, { src: 'viewer-detail.webp', label: 'Right panel', mark: [70.8, 0, 29.2, 39] }, { src: 'viewer-spread.webp', label: 'Archive spread' }]" />
+<Shots dir="/screenshots/features/" :items="[{ src: 'viewer-image.webp', label: 'Image' }, { src: 'viewer-detail.webp', label: 'Right panel', mark: [70.8, 0, 29.2, 39] }, { src: 'viewer-spread.webp', label: 'Archive spread' }, { src: 'viewer-context-menu.webp', label: 'Context menu', mark: [31.1, 25.7, 11.8, 29.9] }]" />
 
 ## Pick mode (choosing the thumbnail and contact sheet frames) {#frame-picker}
 

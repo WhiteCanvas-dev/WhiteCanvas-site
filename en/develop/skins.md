@@ -121,7 +121,7 @@ Main components:
 | `<search-bar>` | Search box (bound to the tab's search). With `standalone`, it becomes a skin-private box detached from the tab, and the text goes through `v-model`. Also `placeholder`, `allowed-prefixes` (limits which prefixes are suggested), and `available-types` (limits the choices for `type:`) |
 | `<type-filter>` | Type filter (All / Images / Videos / Archives / Virtual / Web bookmarks / Other) |
 | `<sort-button>` | Sort order (import date / path / file name / modified date / file size / random) and ascending / descending. While random is selected, a "Shuffle again" button appears instead of ascending / descending |
-| `<filter-panel>` | Filters (modified date: today / this week / this month / this year) |
+| `<filter-panel>` | Filters (modified date: today / last 7 days / last month / last year) |
 | `<RatingStars>` | Rating stars (`:media-id` / `:rating` / `@update:rating`). See [Ratings and tags](#ratings-and-tags) |
 | `<TagBar>` | Tag field (`:overrideMediaId`). See [Ratings and tags](#ratings-and-tags) |
 | `<hover-preview>` | Preview shown while hovering over a video thumbnail (`:media-id` / `:media-type`). See [Video previews](#video-previews) |

@@ -41,6 +41,7 @@ The queue monitor has two tabs: "Progress" and "Errors".
 - Failures are **grouped by reason**. Each group has "Retry" and "Ignore"; open it to see one row per file (file name and path, the error, and the date).
 - Click the path on a row to open that folder in Explorer. The error message can be copied.
 - Items set to "**Ignore**" leave the list. You can see them under "Ignored (N)" and put them back with "Restore". Ignored items are still regenerated if the file changes.
+- You can also find failed and ignored items with a search (`queue:failed`, `queue:ignored`, or one kind only such as `queue:sprite-failed`; see [Search syntax](./browsing#search-syntax)).
 - At the bottom, "Not errors:" shows the number of password-protected archives and archives with no images. Click it to filter the list to those archives.
 
 <!-- shot: queue-errors.webp — the "Errors" tab of the queue monitor (one reason group open, "Not errors" at the bottom) -->
@@ -83,6 +84,7 @@ Besides the thumbnail, two kinds of preview images can be created for a video. N
 - **Sprites take the longest**: A sprite has many frames, so it takes the most time. The Sprite Video setting "Frame density" offers Fine, Normal (default) and Coarse. As a rough guide, a 134-second video took about 7 seconds at Fine, about 4 at Normal and about 2 at Coarse (it depends on your PC and disk).
 - **Picking the contact sheet frames yourself**: By default, contact sheet frames are taken at even intervals. In [Pick mode](./viewer#frame-picker) you can choose the positions of 1–12 frames yourself. The positions you pick are kept even when you use "Regenerate Contact Sheet".
 - **Where it sits in the right panel**: The contact sheet appears right below the preview in the right panel.
+- **Finding videos without them**: Search for `sheet:none` or `sprite:none` to find videos that don't have one yet (for example `type:video sheet:none`; use `has` for the ones that do). Select them all and use right-click → Regenerate to create them.
 - **When they are ready**: A badge appears at the bottom right of the preview in the right panel (you can hide it in the Sprite Video and Video Contact Sheet settings). The order of the badges and the corner they appear in can be changed with "Preview badge order" in Settings → Display.
 
 <Shots dir="/screenshots/features/" :items="[{ src: 'video-contact-sheet.webp', label: 'Contact sheet in the right panel', mark: [80, 38, 19.5, 9.5], focus: [52, 12, 48, 60] }, { src: 'video-sprite.webp', label: 'Seek-bar preview (sprite)', mark: [36, 81, 12, 13.5], focus: [20, 50, 50, 50] }]" />
