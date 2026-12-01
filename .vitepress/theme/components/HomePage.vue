@@ -134,7 +134,7 @@ const SHOTS: Record<string, HomeShot[]> = {
   mcp: [{ src: '/screenshots/home/mcp.webp', mark: [14.5, 6.5, 38.5, 43.5] }],
   // ── 自分好みに ──
   // 左パネルの Extension 一覧
-  extensions: [{ src: '/screenshots/home/extensions.webp', mark: [3.5, 12.5, 19.5, 85], focus: [0, 6, 48, 80] }],
+  extensions: [{ src: '/screenshots/home/extensions.webp', mark: [3.5, 13, 21.5, 84], focus: [0, 6, 48, 80] }],
   // Skin は 3 種をスライドショーで見せる。どれも動画で、流し終えてから次へ（recipes/video/skin-*.mjs）
   skins: [
     { src: '/screenshots/video/skin-coverflow.webp', label: 'CoverFlow', video: videoOf('skin-coverflow') },
@@ -195,12 +195,6 @@ const ja: Copy = {
           link: { text: 'ライブラリとソース', href: '/guide/library#library-and-sources' },
         },
         {
-          id: 'drive',
-          title: 'ドライブを外しても大丈夫',
-          body: '外付けドライブや NAS を外しても、タグも評価もそのまま。つなぎ直せば、元どおりに並びます。',
-          link: { text: '取り込みとファイル監視', href: '/guide/library#取り込みとファイル監視' },
-        },
-        {
           id: 'merge',
           title: 'ソースを広げても、整理はそのまま',
           body: 'あとから親のフォルダをソースに足しても、これまでのタグや評価は引き継がれます。範囲を広げる・まとめ直すときも、整理し直す必要はありません。',
@@ -231,17 +225,19 @@ const ja: Copy = {
           title: 'コンタクトシート',
           body: '動画から等間隔に取り出したコマを一覧に。再生しなくても中身が分かり、コマを押せばその場面から再生できます。',
           link: { text: '動画のプレビュー', href: '/guide/thumbnails#video-previews' },
+          note: '※ 初期設定では自動で作りません。右クリックで作るか、設定でオンにします。',
         },
         {
           id: 'sprite',
           title: 'スプライト',
           body: 'ビューアーのシークバーにマウスを乗せると、その位置の場面が浮かびます。見たいところへ迷わず飛べます。',
           link: { text: '動画のプレビュー', href: '/guide/thumbnails#video-previews' },
+          note: '※ 初期設定では自動で作りません。右クリックで作るか、設定でオンにします。',
         },
         {
           id: 'viewer',
           title: 'ビューアー',
-          body: '画像・動画・書庫を 1 つの窓で。書庫は見開き・右綴じにも対応し、漫画も読みやすく。',
+          body: '画像・動画・書庫を 1 つの窓で。書庫は見開き・右綴じにも対応し、漫画も読みやすく。拡張子ごとに、使い慣れた外部のプレーヤーで開くようにもできます。',
           link: { text: 'ビューアー', href: '/guide/viewer#ビューアー' },
         },
       ],
@@ -349,7 +345,7 @@ const ja: Copy = {
       { title: 'タグの整理', body: '名前の変更やまとめ直し、書き出して別のプロファイルへ。', href: '/guide/browsing#tags' },
       { title: '評価と閲覧履歴', body: '★ の評価と、見た回数・最後に見た日で並べ替え。', href: '/guide/browsing#評価と閲覧履歴' },
       { title: 'ゴミ箱', body: '消したファイルも、あとから元の場所へ戻せる。', href: '/guide/files#trash' },
-      { title: 'カラーテーマ', body: 'ダーク・ライトの配色を選ぶ。自分で作ることも。', href: '/guide/browsing#color-themes' },
+      { title: 'ドライブを外しても大丈夫', body: 'つなぎ直せば、タグも評価も元どおり。', href: '/guide/library#取り込みとファイル監視' },
       { title: 'バックアップ', body: 'ライブラリと設定を書き出して、いつでも戻せる。', href: '/guide/files#バックアップと設定の移行' },
     ],
   },
@@ -416,12 +412,6 @@ const en: Copy = {
           link: { text: 'Library and sources', href: '/en/guide/library#library-and-sources' },
         },
         {
-          id: 'drive',
-          title: 'Unplug drives without worry',
-          body: 'Disconnect an external drive or NAS and your tags and ratings stay. Plug it back in and everything is listed as before.',
-          link: { text: 'Importing and file watching', href: '/en/guide/library#importing-and-file-watching' },
-        },
-        {
           id: 'merge',
           title: 'Widen a source, keep your work',
           body: 'Add a parent folder as a source later, and the tags and ratings you already have carry over. Widen or regroup your sources without organizing again.',
@@ -452,17 +442,19 @@ const en: Copy = {
           title: 'Contact sheets',
           body: 'Frames taken at even intervals across a video, laid out in a grid. See what is inside without playing it, and click a frame to play from there.',
           link: { text: 'Video previews', href: '/en/guide/thumbnails#video-previews' },
+          note: '* Not made automatically by default. Make one from the right-click menu, or turn it on in Settings.',
         },
         {
           id: 'sprite',
           title: 'Sprites',
           body: 'Hover over the seek bar in the viewer and the scene at that point appears. Jump straight to the part you want.',
           link: { text: 'Video previews', href: '/en/guide/thumbnails#video-previews' },
+          note: '* Not made automatically by default. Make one from the right-click menu, or turn it on in Settings.',
         },
         {
           id: 'viewer',
           title: 'Viewer',
-          body: 'Images, videos and archives in one window. Archives open as two-page spreads, right-to-left too, so manga reads naturally.',
+          body: 'Images, videos and archives in one window. Archives open as two-page spreads, right-to-left too, so manga reads naturally. You can also set your favorite external player for each file type.',
           link: { text: 'Viewer', href: '/en/guide/viewer#viewer' },
         },
       ],
@@ -570,7 +562,7 @@ const en: Copy = {
       { title: 'Tag cleanup', body: 'Rename and merge tags, or export them to another profile.', href: '/en/guide/browsing#tags' },
       { title: 'Ratings and history', body: 'Sort by star rating, view count or last viewed.', href: '/en/guide/browsing#ratings-and-viewing-history' },
       { title: 'Trash', body: 'Deleted files can go back where they were, any time.', href: '/en/guide/files#trash' },
-      { title: 'Color themes', body: 'Pick a dark or light palette, or make your own.', href: '/en/guide/browsing#color-themes' },
+      { title: 'Unplug drives freely', body: 'Plug back in and your tags and ratings are all there.', href: '/en/guide/library#importing-and-file-watching' },
       { title: 'Backup', body: 'Export your library and settings, and restore them whenever you like.', href: '/en/guide/files#backup-and-moving-settings' },
     ],
   },

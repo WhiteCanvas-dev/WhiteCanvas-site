@@ -17,6 +17,8 @@ const props = defineProps<{
 
 const activeIndex = ref(0)
 const active = computed(() => props.items[activeIndex.value])
+// 注意書き（note）を持つ項目が 1 つでもあれば、どのタブでも注意書きの 1 行ぶんの高さを取る（タブを替えても下の位置を変えない）
+const hasNotes = computed(() => props.items.some((it) => it.note))
 
 /** 画面の並び（active.shots の番号）。先頭が大きく出るもの。タブを替えたら元の順に戻す */
 const order = ref<number[]>([])
@@ -132,6 +134,7 @@ function onKey(e: KeyboardEvent): void {
       <p class="sc-text">
         <span v-html="renderInline(active.body)" />
         <a v-if="active.link" class="sc-link" :href="withBase(active.link.href)">{{ active.link.text }} →</a>
+        <span v-if="hasNotes" class="sc-note">{{ active.note ?? '' }}</span>
       </p>
       <!-- 左に大きな 1 枚、右に残りを小さく積む。タブを替えたら全体を、入れ替えたら大きいほうをフェードで切り替える -->
       <div class="sc-stage" @click="stopped = true">
@@ -261,6 +264,16 @@ function onKey(e: KeyboardEvent): void {
   color: var(--vp-c-brand-1);
   text-decoration: none;
   white-space: nowrap;
+}
+
+/* 注意書きは本文の下に小さく。空のタブでも 1 行ぶんの高さを取る */
+.sc-note {
+  display: block;
+  min-height: 1.6em;
+  margin-top: 4px;
+  font-size: 12px;
+  line-height: 1.6;
+  color: var(--vp-c-text-3);
 }
 
 .sc-link:hover {

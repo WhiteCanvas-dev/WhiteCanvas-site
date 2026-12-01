@@ -1,9 +1,9 @@
 // AI チャット: 頼む文を打って送る → 見つかったものを一覧に出す → 続けてタグ付けを頼み、確かめてから付く様子
 // 準備（README の AI チャットの環境で）:
-//   drive.mjs eval recipes/search-set.json --vars '{"__wcQuery":"path:Photos"}'   一覧を写真だけにしておく
+//   drive.mjs eval recipes/search-set.json   検索欄を空にしておく（文字を入れたままにしない）
 //   AI チャットのパネルを開き、会話を消しておく
 // 会話はモック（mock-ai.provider）が返す。プロバイダーとモデルの欄はモックの名前が出るので、録画の間は隠す。
-//   node cdp-record.mjs 9333 localhost:1420/ ai-chat recipes/video/ai-chat.mjs
+//   node cdp-record.mjs 9333 localhost:1420/ ai-chat recipes/video/ai-chat.mjs --screen WhiteCanvas
 //
 // パネルの中で押したボタンが押した直後に消えると、「パネルの外を押した」と見なされてパネルが閉じる（本体の T310 の注意）。
 // 確かめるカードのボタンは押すと消えるので、本物のクリックではなく要素の click() で押す（矢印は動かして見せる）。

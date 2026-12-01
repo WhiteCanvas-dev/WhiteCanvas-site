@@ -1,6 +1,6 @@
 // 数十万件でも速い: マソンリー表示（7 列）の一覧をホイールで一気に流す → スクロールバーで下のほうへ飛ぶ（画像が読み込まれる）
 //   → スクロールバーで先頭へ戻す。最初と最後のコマ（一覧の先頭・上の帯・矢印の位置）をそろえて、くり返し再生でつながるようにする
-// 準備: search-set.json（path:Pictures。試験で足した W:/ren の「ルートが見つかりません」を外す）・masonry-columns.json（7 列）・パネルを閉じる
+// 準備: search-set.json（空。検索欄に文字を入れない）・masonry-columns.json（7 列）・パネルを閉じる
 //   node cdp-record.mjs 9333 localhost:1420/ fast recipes/video/fast.mjs --screen WhiteCanvas
 // 飛んだ先の「空の枠 → 画像が出そろう」も見せたいので、飛んだ先は読み込ませておかない（アプリを起動し直した直後に録る）
 
