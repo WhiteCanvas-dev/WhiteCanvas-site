@@ -18,9 +18,17 @@ public class WR {
 }
 '@
 [void][WR]::SetProcessDPIAware()
-$pids = (Get-Process white-canvas -ErrorAction SilentlyContinue).Id
+# 同じ名前の窓が普段使いのアプリ（配布物の exe）にもあるので、WC_WIN_PID が無ければ開発ビルド（target の下の exe）だけを探す。
+# 開発ビルドが無いときだけ、すべての white-canvas から探す
+if ($env:WC_WIN_PID) { $pids = @([int]$env:WC_WIN_PID) } else {
+  $all = Get-Process white-canvas -ErrorAction SilentlyContinue
+  $dev = @($all | Where-Object { $_.Path -like '*\target\*' })
+  $pids = if ($dev.Count -gt 0) { $dev.Id } else { $all.Id }
+}
 $found = $null
-$cb = [WR+EnumProc]{ param($h,$l) $p=0; [void][WR]::GetWindowThreadProcessId($h,[ref]$p); if ($pids -contains $p -and [WR]::IsWindowVisible($h)) { $sb=New-Object System.Text.StringBuilder 256; [void][WR]::GetWindowText($h,$sb,256); if ($sb.ToString() -eq $env:WC_WIN_TITLE) { $script:found = $h } }; return $true }
+$foundArea = 0
+# 同じ名前の小さな窓（212x24 など。最小化した窓や裏の窓）を拾わないよう、名前が合う中でいちばん大きい窓を選ぶ
+$cb = [WR+EnumProc]{ param($h,$l) $p=0; [void][WR]::GetWindowThreadProcessId($h,[ref]$p); if ($pids -contains $p -and [WR]::IsWindowVisible($h)) { $sb=New-Object System.Text.StringBuilder 256; [void][WR]::GetWindowText($h,$sb,256); if ($sb.ToString() -eq $env:WC_WIN_TITLE) { $rr = New-Object WR+RECT; [void][WR]::GetWindowRect($h,[ref]$rr); $area = ($rr.R-$rr.L)*($rr.B-$rr.T); if ($area -gt $script:foundArea) { $script:found = $h; $script:foundArea = $area } } }; return $true }
 [void][WR]::EnumWindows($cb, [IntPtr]::Zero)
 if (-not $found) { exit 1 }
 [void][WR]::SetForegroundWindow($found)

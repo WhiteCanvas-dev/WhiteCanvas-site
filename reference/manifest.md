@@ -231,7 +231,8 @@ manifest の値はインストール時の初期値です。ユーザーが一�
 | `key` | string | ✅ | メタデータのキー。自分の Extension の名前空間に自動で限定されるので、名前空間は書かない |
 | `label` | string | — | 検索候補に出す表示名 |
 | `labelKey` | string | — | `label` の翻訳キー。自分の `locales` から表示言語の訳を引く。訳が無ければ `label` を出す（[多言語対応](/develop/i18n#manifest-text)） |
-| `valueSource` | string | — | 値の候補の出し方。省略時は保存済みのメタデータの値。`"siteBadges"` にすると、`app.webBookmark.registerSite` で登録されたサイト名のうち、ライブラリに値があるサイトだけを候補にする |
+| `valueSource` | string | — | 値の候補の出し方。省略時は保存済みのメタデータの値。`"siteBadges"` にすると、`app.webBookmark.registerSite` で登録されたサイト名を全部候補にする（ブックマークがまだ無いサイトも出す） |
+| `match` | string | — | 引き方。省略時は値が一致するもの。`"exists"` にすると値を見ず、そのキーの記録があるか（`<token>:has`）・無いか（`<token>:none`）で引く。値の候補は `has` / `none` |
 
 ```json
 "searchFilters": [
@@ -243,10 +244,20 @@ manifest の値はインストール時の初期値です。ユーザーが一�
 
 - 空にできない（`key` も同様）
 - 英数字・`_`・`-` 以外の文字は使えない
-- コアの予約語は使えない: `tag` `type` `date` `rating` `library` `folder` `or` `and` `not` `ext` `filename` `path` `memo` `size` `created` `added` `mtime` `last_viewed` `view_count` `prompt` `negative` `model`
+- コアの予約語は使えない: `tag` `type` `date` `rating` `library` `folder` `or` `and` `not` `ext` `filename` `path` `memo` `size` `created` `added` `mtime` `last_viewed` `view_count` `prompt` `negative` `model` `thumb` `queue` `dir`
 - 同じ manifest の中で重複できない（大文字小文字は区別しない）
 
 他の Extension と同じ `token` を宣言することはできます。そのときは、検索がどの Extension の値でも引きます（OR）。検索の候補にも 1 つにまとまって出て、宣言している Extension の名前が並びます。`key` は Extension ごとに違ってもかまいません。
+
+`match: "exists"` は、「作ってある・まだ無い」のように、記録の有無で探したいときに使います。値は何でもよいので、作ったときに `app.metadata.set(mediaId, "<key>", "1")` のように書き、消したときに `app.metadata.remove` で外します。キーを `_` で始めると、右パネルなどの画面には出ません。
+
+```json
+"searchFilters": [
+  { "token": "made", "key": "_made", "match": "exists", "label": "作ってあるか", "labelKey": "myExt.searchFilters.made" }
+]
+```
+
+宣言した絞り込みは、検索欄を押したときの一覧の「拡張機能」の欄に並び（コアの Extension のものは上の欄）、利用者は 設定 → 検索 で出す / 隠すと並びを変えられます。Extension を入れる・外す・有効 / 無効を切り替えると、すぐ反映されます。
 
 Web サイトのアダプターは、`site:` を `token` `site`・`key` `site`・`valueSource: "siteBadges"` で宣言し、バッジと同じ名前を値に書く決まりにしています（[Web サイトに対応する](/develop/web-sites#rules)）。
 

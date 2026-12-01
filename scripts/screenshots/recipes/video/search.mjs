@@ -1,4 +1,4 @@
-// 検索構文: 検索欄に tag: と打つとタグの候補が並び、続けて打つと絞られ、選ぶと一覧が絞られる様子
+// 検索構文: 検索欄を押すと絞り込みの一覧が出て、tag: と打つとタグの候補が並び、続けて打つと絞られ、選ぶと一覧が絞られる様子
 // 準備: switch-tab.json でライブラリのタブへ。右パネルは閉じる
 //   node cdp-record.mjs 9333 localhost:1420/ search recipes/video/search.mjs --screen WhiteCanvas
 
@@ -26,7 +26,8 @@ export default async ({ evaluate, glide, click, sleep }) => {
   cur = inp
   await click(inp.x, inp.y)
   await evaluate("document.querySelector('.tab-container--active .search-bar__input').focus(); return 1;")
-  await sleep(300)
+  // 開いただけで、本体の絞り込み（上）と Extension の絞り込み（下）が分かれて並ぶ（本体 T326）。少し見せる
+  await sleep(1800)
   // 2. tag: と打つと、タグの候補が並ぶ
   await type('tag:')
   await sleep(1300)

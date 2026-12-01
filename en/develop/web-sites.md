@@ -27,7 +27,7 @@ Why:
 
 - **So there is one shared `site:` filter.** When several extensions declare the same `token`, searching for `site:` matches values written by any of them. The search suggestions also show a single `site:` entry, listing the extensions that declare it.
 - **Use `site` as the `key`.** A different `key` still installs and still matches in search. But writing to the same key in every adapter makes the values easy to find for other extensions and for later migrations. The core doesn't enforce this; it is a convention the official adapters follow.
-- **Value suggestions come from badge names.** With `valueSource: "siteBadges"`, the value suggestions for `site:` are the names of sites registered with `registerSite`. Only sites that have bookmarks in the library are listed. If the metadata value differs from the badge name, picking the suggestion finds nothing.
+- **Value suggestions come from badge names.** With `valueSource: "siteBadges"`, the value suggestions for `site:` are the names of sites registered with `registerSite`. Registered sites are listed even if the library has no bookmarks for them yet. If the metadata value differs from the badge name, picking the suggestion finds nothing.
 
 ## A minimal example
 
