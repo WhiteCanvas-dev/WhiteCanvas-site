@@ -61,6 +61,17 @@ In the grid (on tabs without a skin), the following keys are available. They act
 | `Ctrl` + `A` | Check every item in the current results |
 | `Ctrl` + `,` | Open Settings |
 
+You can also move around the grid with the keyboard (not while typing in a text field).
+
+| Key | Action |
+|------|------|
+| `←` `→` `↑` `↓` | Move the selection (selects the first item if nothing is selected; the selected item shows in the right panel) |
+| `Shift` + arrow | Check everything from the starting point to where you move |
+| `Space` | Check or uncheck the selected item |
+| `Enter` | Open |
+| `Home` / `End` | Go to the first / last item |
+| `PageUp` / `PageDown` | Move up / down by one screen |
+
 For selecting in the list (`Ctrl` + click, `Shift` + click), see [Selecting many items and bulk operations](./browsing#bulk-operations).
 
 In the viewer:
