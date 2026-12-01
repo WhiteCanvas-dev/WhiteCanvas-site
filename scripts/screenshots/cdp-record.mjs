@@ -177,10 +177,11 @@ if (screenTitle) {
   } finally {
     ff.stdin.write('q')
     ff.stdin.end()
-    cursorOn = false
-    if (!noCursor) await evaluate("document.getElementById('__wc-rec-cursor')?.remove(); delete window.__wcRecCursor; return 1;").catch(() => undefined)
   }
+  // 矢印は ffmpeg が止まりきってから消す（止める合図のあとも数コマ取り込むので、先に消すと最後のコマから矢印が消える）
   const code = await closed
+  cursorOn = false
+  if (!noCursor) await evaluate("document.getElementById('__wc-rec-cursor')?.remove(); delete window.__wcRecCursor; return 1;").catch(() => undefined)
   ws.close()
   if (code !== 0) { console.error('ffmpeg に失敗'); process.exit(2) }
   console.log(JSON.stringify({ raw, kb: Math.round(fs.statSync(raw).size / 1024), window: rect }))

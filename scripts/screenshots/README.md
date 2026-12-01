@@ -169,34 +169,50 @@ node scripts/screenshots/insert-shots.mjs
 
 ## 4. 動画を撮る
 
-トップの一部の欄（スプライト・AI チャット・数十万件でも速い・Skin）は動画で見せる（`<Shots>` の項目の `video`。`ShotMedia.vue`）。
-`cdp-record.mjs` が WhiteCanvas の窓に CDP でつなぎ、画面の配信（`Page.startScreencast`）でコマを集めて、操作のレシピ（`recipes/video/*.mjs`）を動かしている間を録る。
-書き出しは WebM（VP9）と MP4（H.264）。VP9 は配布用の ffmpeg（LGPL 版）では作れないので、本体の `src-tauri/binaries/gyan-8.1.1/` の ffmpeg を使う（`WC_FFMPEG` で差し替えられる）。
+トップの動きが売りの欄は動画で見せる（`<Shots>` の項目の `video`。`ShotMedia.vue`）。録り方は 2 つ。どちらも OS の画面から ffmpeg の ddagrab（Desktop Duplication API）で窓の範囲を 60 コマ/秒で取り込み、`screenshots-src/video/<名前>-raw.mp4`（ほぼ劣化なしの元）を作る。
 
-- 録画の間は窓を前面に出す（隠れていると WebView2 が描画を止め、コマが来ない）。録画中はアプリを触らない
-- 本物のカーソルは映らないので、録画の間だけページに矢印を描き、レシピが動かした位置へ動かす（`--no-cursor` で描かない）
-- 最初のコマが poster（最初の 1 枚）になる。映したくない準備は、レシピの `prepare` に書く（録画の前に動く）
-- 動画は横長のものを使う。スプライトは `TROPICS Rocket Launch.mp4`（1280×720。場面がよく変わる）
-- クイックフラグ（Pick / Reject の印）は映さないので、demo では無効にしてある
+| 録り方 | スクリプト | 使うとき |
+|---|---|---|
+| 自動操作 | `cdp-record.mjs <port> <urlの部分一致> <名前> <レシピ.mjs> --screen <窓の名前>` | 操作を `recipes/video/*.mjs` に書いて流す。矢印はページに描いて、レシピが動かす（OS のカーソルは映さない） |
+| 手で操作 | `screen-record.mjs <窓の名前> <名前> --seconds 10 --delay 5` | 人が操作する。始めと終わりにビープ。本物のカーソルが映る |
 
-| レシピ | 窓 | 準備 | 出力の名前 |
-|---|---|---|---|
-| `sprite.mjs` | ビューアー（`viewer=1`） | `search-set.json`（`type:video`）→ `open-viewer-by-name.json`（`TROPICS Rocket Launch.mp4`）。スプライトはビューアーを開いた時点で読むので、作り直したあとは開き直す | `sprite` |
-| `ai-chat.mjs` | メイン（`localhost:1420/`） | `search-set.json`（`path:Photos`）・AI チャットのパネルを開き、会話を消しておく | `ai-chat` |
-| `fast.mjs` | メイン | `search-set.json`（空）・`masonry-columns.json`（7 列）・パネルを閉じる | `fast`（`--width 1440 --webm-crf 42 --mp4-crf 30`） |
-| `skin-coverflow.mjs` / `skin-cinema.mjs` / `skin-archive.mjs` | メイン | `switch-tab.json` で Skin のタブへ。Skin が外れていたら `skin-apply.json`（`__wcSkinName`） | `skin-*`（Cinema は `--width 1440 --webm-crf 44 --mp4-crf 31`） |
+窓の名前は `WhiteCanvas`（メイン）か `WhiteCanvas Viewer`（ビューアー）。窓の範囲は `win-rect.mjs` が見えている範囲から 3px 内側で取る（縁の線と外側を映さない）。
+`--screen` を付けない `cdp-record.mjs` は CDP の画面の配信で録るが、窓の中が重いとコマが抜けてカクつくので使わない。
+
+録った元から、サイトに置く WebM（VP9）・MP4（H.264）・最初の 1 枚（WebP）を `encode-video.mjs` で `public/screenshots/video/` に書き出す（`HomePage.vue` の `videoOf('<名前>')` がこの名前で読む）。
 
 ```bash
-node scripts/screenshots/cdp-record.mjs 9333 viewer=1 sprite scripts/screenshots/recipes/video/sprite.mjs
+node scripts/screenshots/encode-video.mjs screenshots-src/video/search-raw.mp4 search --from 0.6 --fps 30 --width 1440 --crop 0,0,60,60 --hold 1
 ```
 
-できた `screenshots-src/video/<名前>.webm` / `.mp4` を `public/screenshots/video/` に写し、最初の 1 枚を `.webp` にする（`HomePage.vue` の `videoOf()` がこの名前で読む）。
+- `--from` / `--to`: 使う範囲（秒）。`--crop x,y,w,h`: 窓の一部だけ（% 。16:10 にすると枠に合う）。`--hold 秒`: 最後のコマを止める余韻
+- 大きさは `--width`・`--webm-crf` / `--mp4-crf`・`--webm-maxrate` で調整する（細かく動く映像は crf だけだと WebM が MP4 より大きくなるので上限を付ける）。1 本はおよそ 0.5〜3MB
+- 色の範囲は tv にそろえて書き出す（フルレンジの VP9 は Chrome がデコードに失敗する）
+- VP9 は配布用の ffmpeg（LGPL 版）では作れないので、本体の `src-tauri/binaries/gyan-8.1.1/` の ffmpeg を使う（`WC_FFMPEG` で差し替えられる）
+
+録るときの決まり:
+
+- 最初のコマが poster（最初の 1 枚。サムネイルのタブにも出る）になる。映したくない準備は、レシピの `prepare` に書く（録画の前に動く）
+- くり返し再生で自然につながるよう、できるものは最初と最後のコマをそろえる（矢印を開始の位置に置き、最後にそこへ戻す。表示も同じ状態で終える）。そろえたものは `--hold` を付けない
+- 画像の読み込みの途中（空の枠）が映らないよう、`prepare` で一度開いて読み込ませておく
+- 一覧の上の帯（種類の絞り込み・表示の切り替え）は、下へスクロールすると隠れ、上へスクロールして位置が動いたときにだけ戻る。押すなら一度上へ動かしておく
+- 動画は横長のものを使う。クイックフラグ（Pick / Reject の印）は映さないので、demo では無効にしてある
+- 試験で足した `W:\ren` のソースの「ルートが見つかりません」の 2 件が一覧の先頭に出るので、`path:Pictures` で絞るか、映らない位置から始める
+
+| レシピ | 録り方 | 窓 | 準備 | 書き出し |
+|---|---|---|---|---|
+| （スプライト） | 手で操作 | ビューアー | `search-set.json`（`type:video`）→ `open-viewer-by-name.json` で横長の動画を開く。スプライトは「細かい」で作り直し、ビューアーを開き直して読ませる | `--fps 30 --width 1280 --webm-maxrate 1600k --crop` で窓の縁を削る |
+| `ai-chat.mjs` | 自動 | メイン | `search-set.json`（`path:Photos`）・AI チャットのパネルを開き、会話を消しておく。「動物」はタグで引く（`animals-retag.json`） | 窓全体 |
+| （数十万件でも速い） | 手で操作 | メイン | マソンリー 7 列。ホイールで流す所と、スクロールバーで飛んで読み込まれる所を切ってつなぐ | `--width 1440 --webm-crf 40 --webm-maxrate 1800k --mp4-crf 30 --hold 1` |
+| `search.mjs` | 自動 | メイン | ライブラリのタブ（`prepare` で検索を外す） | `--crop 0,0,60,60 --width 1440 --hold 1` |
+| `tabs.mjs` | 自動 | メイン | `tabs-setup.json`（ライブラリ = 動物・新しいタブ = 動画だけ） | `--crop 0,0,62,62 --width 1440`（つながるので余韻なし） |
+| `thumbs.mjs` | 自動 | メイン | 右パネルを閉じる（`prepare` で `path:Pictures`・グリッド・上の帯を出す） | 窓全体（つながるので余韻なし） |
+| `contact-sheet.mjs` | 自動 | メイン | `search-set.json`（`type:video`）→ `library-state.json` で `Artemis III …`（2 分を超える NASA の動画）を選んで右パネルを開く。`contact-sheet-9.json` で 9 枚にしておく | `--crop 54,8,46,46 --width 1280 --hold 1` |
+| `skin-coverflow.mjs` / `skin-cinema.mjs` / `skin-archive.mjs` | 自動 | メイン | `switch-tab.json` で Skin のタブへ。Skin が外れていたら `skin-apply.json`（`__wcSkinName`）。Cinema は棚の先頭の動画のコンタクトシートを 9 枚に | `--hold 1`（Cinema は `--width 1440 --webm-crf 42 --webm-maxrate 1300k --mp4-crf 31`） |
 
 ```bash
-ffmpeg -i screenshots-src/video/sprite.mp4 -frames:v 1 -c:v libwebp -quality 82 public/screenshots/video/sprite.webp
+node scripts/screenshots/cdp-record.mjs 9333 localhost:1420/ search scripts/screenshots/recipes/video/search.mjs --screen WhiteCanvas
 ```
-
-1 本はおよそ 0.5〜2.5MB（写真が細かく並ぶ・動きの多い画面は大きくなるので、`--width` と `--webm-crf` / `--mp4-crf` を上げて調整する）。
 
 ## 5. 片付け
 
