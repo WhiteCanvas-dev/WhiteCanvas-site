@@ -30,6 +30,8 @@ export interface HomeItem {
   title: string
   body: string
   link?: { text: string; href: string }
+  /** link のあとに並べる追加のリンク（関係するページが 2 つ以上あるとき） */
+  links?: { text: string; href: string }[]
   /** 本文の下に小さく添える注 */
   note?: string
   /** 本文の下に並べる要点（チェック付き） */

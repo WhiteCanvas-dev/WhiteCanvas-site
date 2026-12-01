@@ -134,6 +134,7 @@ function onKey(e: KeyboardEvent): void {
       <p class="sc-text">
         <span v-html="renderInline(active.body)" />
         <a v-if="active.link" class="sc-link" :href="withBase(active.link.href)">{{ active.link.text }} →</a>
+        <a v-for="l in active.links" :key="l.href" class="sc-link" :href="withBase(l.href)">{{ l.text }} →</a>
         <span v-if="hasNotes" class="sc-note">{{ active.note ?? '' }}</span>
       </p>
       <!-- 左に大きな 1 枚、右に残りを小さく積む。タブを替えたら全体を、入れ替えたら大きいほうをフェードで切り替える -->

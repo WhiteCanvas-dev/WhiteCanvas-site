@@ -223,8 +223,9 @@ const ja: Copy = {
         {
           id: 'contact-sheet',
           title: 'コンタクトシート',
-          body: '動画から等間隔に取り出したコマを一覧に。再生しなくても中身が分かり、コマを押せばその場面から再生できます。',
+          body: '動画から等間隔に取り出したコマを一覧に。再生しなくても中身が分かり、コマを押せばその場面から再生できます。コマの位置は、再生しながら好きな場面に選び直せます。',
           link: { text: '動画のプレビュー', href: '/guide/thumbnails#video-previews' },
+          links: [{ text: '選ぶモード', href: '/guide/viewer#frame-picker' }],
           note: '※ 初期設定では自動で作りません。右クリックで作るか、設定でオンにします。',
         },
         {
@@ -440,8 +441,9 @@ const en: Copy = {
         {
           id: 'contact-sheet',
           title: 'Contact sheets',
-          body: 'Frames taken at even intervals across a video, laid out in a grid. See what is inside without playing it, and click a frame to play from there.',
+          body: 'Frames taken at even intervals across a video, laid out in a grid. See what is inside without playing it, and click a frame to play from there. Play the video to pick the frames you like.',
           link: { text: 'Video previews', href: '/en/guide/thumbnails#video-previews' },
+          links: [{ text: 'Pick mode', href: '/en/guide/viewer#frame-picker' }],
           note: '* Not made automatically by default. Make one from the right-click menu, or turn it on in Settings.',
         },
         {

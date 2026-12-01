@@ -44,6 +44,7 @@ const active = computed(() => props.items[openIndex.value])
           </ul>
           <p v-if="it.note" class="acc-note">{{ it.note }}</p>
           <a v-if="it.link" class="acc-link" :href="withBase(it.link.href)">{{ it.link.text }} →</a>
+          <a v-for="l in it.links" :key="l.href" class="acc-link acc-link-more" :href="withBase(l.href)">{{ l.text }} →</a>
         </div>
       </div>
       <p v-if="stat" class="acc-stat">
@@ -181,6 +182,11 @@ const active = computed(() => props.items[openIndex.value])
   font-weight: 600;
   color: var(--vp-c-brand-1);
   text-decoration: none;
+}
+
+/* 2 つ目以降のリンクは横に並べる */
+.acc-link-more {
+  margin-left: 16px;
 }
 
 .acc-link:hover {
