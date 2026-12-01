@@ -13,6 +13,7 @@
 | `drive.mjs` | ドライバ（`run-whitecanvas/driver.mjs`）にレシピを投げる薄いラッパー。起動・`/eval`・撮影・Tauri コマンド呼び出し・終了 |
 | `recipes/*.json` | メインウィンドウで動かす操作。`/eval` にそのまま渡す形（`{"script": "..."}`、Skin や Extension ページの中なら `"frame"` 付き） |
 | `recipes/viewer/*.js` | ビューアー（別ウィンドウ）で動かす操作。`cdp-shot.mjs` に渡す |
+| `cdp-record.mjs` | 窓を録画して WebM と MP4 にする（「4. 動画を撮る」）。操作は `recipes/video/*.mjs` |
 | `cdp-shot.mjs` | ドライバが扱わない別ウィンドウ（ビューアー）に CDP で直接つなぎ、JS を実行してから撮る。撮る前にウィンドウを前面に出す（裏にあると返ってこないため）。15 秒返らなければ終了コード 2 |
 | `towebp.py` / `mkhero.py` | 撮った JPG / PNG を WebP にする（機能一覧は幅 1920・ヒーローは幅 1280） |
 | `insert-shots.mjs` | 「使い方」の各ページ（`guide/library.md` など 6 ページと、その `en/` 版）の見出しの下に `<Shots>` を差し込む。**各画像の強調範囲（mark / focus）の一覧でもある** |
@@ -67,9 +68,11 @@ node scripts/screenshots/drive.mjs invoke extension_load_js '{"extensionId":"dem
 ```
 
 タグは `recipes/tags-setup.json` が作る（旅行 / 被写体 / 用途 / 季節の 4 本の親と子、写真への付与まで）。
+「被写体/動物」だけは続けて `recipes/animals-retag.json` で付ける。`Photos/Animals` には人物・建物・イラストも混ざっているので、フォルダで付けずに、本物の動物の写真 33 枚（名前をレシピの中に持つ）にだけ付ける。AI チャットのモック（本体の `mock-ai.provider` 0.1.3 以降）は「動物」をこのタグで引く。
 
 ```bash
 node scripts/screenshots/drive.mjs eval scripts/screenshots/recipes/tags-setup.json
+node scripts/screenshots/drive.mjs eval scripts/screenshots/recipes/animals-retag.json
 ```
 
 ## 2. 撮る
@@ -112,6 +115,7 @@ node scripts/screenshots/drive.mjs eval scripts/screenshots/recipes/library-stat
 | `mcp-enable.json` | 設定 → MCP サーバー を有効にして稼働中まで待つ | — |
 | `dup-finder-open.json` → `dup-finder-scan.json`（`frame: page`） | 重複ファイルのタブを開いて検索を走らせる。重複は `D:\Pictures` に手でコピーを置いておく | — |
 | `sources-fake-rows.json` | 設定 → ソース の一覧に見本の行（Documents / NAS Archive など）を DOM 上だけ足す。再読み込みで消える | — |
+| `source-merge-dialog.json` | 設定 → ソース で「新しいソースにまとめますか？」を出す（フォルダ選びの窓は出さず、重なりの確認だけ本物を呼んで画面の状態を作る。ソースは足さない）。撮ったら `close` で消す | `__wcMode`: `open`（既定）`close`、`__wcNewPath`（既定 `D:\`） |
 | `skin-apply-archive.json` | 新しいタブに Archive Shelf を適用する（他の Skin は名前を変える） | — |
 | `ext-panel.json` | 左パネルの Extension 欄を開き直す | — |
 | `switch-tab.json` | タブを名前で切り替える | `__wcTabName` |
@@ -164,7 +168,55 @@ node scripts/screenshots/insert-shots.mjs
 
 強調範囲（`mark`）と表示範囲（`focus`）は画像に対する % の `[x, y, w, h]`。枠は常に 16:10 なので、`focus` は `Shots.vue` が枠の比率に広げる。
 
-## 4. 片付け
+## 4. 動画を撮る
+
+トップの動きが売りの欄は動画で見せる（`<Shots>` の項目の `video`。`ShotMedia.vue`）。録り方は 2 つ。どちらも OS の画面から ffmpeg の ddagrab（Desktop Duplication API）で窓の範囲を 60 コマ/秒で取り込み、`screenshots-src/video/<名前>-raw.mp4`（ほぼ劣化なしの元）を作る。
+
+| 録り方 | スクリプト | 使うとき |
+|---|---|---|
+| 自動操作 | `cdp-record.mjs <port> <urlの部分一致> <名前> <レシピ.mjs> --screen <窓の名前>` | 操作を `recipes/video/*.mjs` に書いて流す。矢印はページに描いて、レシピが動かす（OS のカーソルは映さない） |
+| 手で操作 | `screen-record.mjs <窓の名前> <名前> --seconds 10 --delay 5` | 人が操作する。始めと終わりにビープ。本物のカーソルが映る |
+
+窓の名前は `WhiteCanvas`（メイン）か `WhiteCanvas Viewer`（ビューアー）。窓の範囲は `win-rect.mjs` が見えている範囲から 3px 内側で取る（縁の線と外側を映さない）。
+`--screen` を付けない `cdp-record.mjs` は CDP の画面の配信で録るが、窓の中が重いとコマが抜けてカクつくので使わない。
+
+録った元から、サイトに置く WebM（VP9）・MP4（H.264）・最初の 1 枚（WebP）を `encode-video.mjs` で `public/screenshots/video/` に書き出す（`HomePage.vue` の `videoOf('<名前>')` がこの名前で読む）。
+
+```bash
+node scripts/screenshots/encode-video.mjs screenshots-src/video/search-raw.mp4 search --from 0.6 --fps 30 --width 1440 --crop 0,0,60,60 --hold 1
+```
+
+- `--from` / `--to`: 使う範囲（秒）。`--crop x,y,w,h`: 窓の一部だけ（% 。16:10 にすると枠に合う）。`--hold 秒`: 最後のコマを止める余韻
+- 大きさは `--width`・`--webm-crf` / `--mp4-crf`・`--webm-maxrate` で調整する（細かく動く映像は crf だけだと WebM が MP4 より大きくなるので上限を付ける）。1 本はおよそ 0.5〜3MB
+- 色の範囲は tv にそろえて書き出す（フルレンジの VP9 は Chrome がデコードに失敗する）
+- VP9 は配布用の ffmpeg（LGPL 版）では作れないので、本体の `src-tauri/binaries/gyan-8.1.1/` の ffmpeg を使う（`WC_FFMPEG` で差し替えられる）
+
+録るときの決まり:
+
+- 最初のコマが poster（最初の 1 枚。サムネイルのタブにも出る）になる。映したくない準備は、レシピの `prepare` に書く（録画の前に動く）
+- くり返し再生で自然につながるよう、できるものは最初と最後のコマをそろえる（矢印を開始の位置に置き、最後にそこへ戻す。表示も同じ状態で終える）。そろえたものは `--hold` を付けない
+- 画像の読み込みの途中（空の枠）が映らないよう、`prepare` で一度開いて読み込ませておく
+- 一覧の上の帯（種類の絞り込み・表示の切り替え）は、下へスクロールすると隠れ、上へスクロールして位置が動いたときにだけ戻る。押すなら一度上へ動かしておく
+- 動画は横長のものを使う。クイックフラグ（Pick / Reject の印）は映さないので、demo では無効にしてある
+- 検索欄に検索構文ではない文字を入れたまま映さない。絞り込みは種類のボタン（「動画」など）か、候補から選んだピル（「tag: 動物」など）で行う
+
+| レシピ | 録り方 | 窓 | 準備 | 書き出し |
+|---|---|---|---|---|
+| （スプライト） | 手で操作 | ビューアー | `search-set.json`（`type:video`）→ `open-viewer-by-name.json` で横長の動画を開く。スプライトは「細かい」で作り直し、ビューアーを開き直して読ませる | `--fps 30 --width 1280 --webm-maxrate 1600k --crop` で窓の縁を削る |
+| `ai-chat.mjs` | 自動 | メイン | `search-set.json`（空）・AI チャットのパネルを開き、会話を消しておく。「動物」はタグで引く（`animals-retag.json`） | 窓全体。終わりでモックの欄が戻るので `--to` で切り `--hold 1` |
+| `fast.mjs` | 自動 | メイン | `search-set.json`（`path:Pictures`）・`masonry-columns.json`（7 列）・パネルを閉じる。飛んだ先の「空の枠 → 読み込み」を見せるので、アプリを起動し直した直後に録る | `--width 1440 --webm-crf 40 --webm-maxrate 1800k --mp4-crf 30`（つながるので余韻なし） |
+| `search.mjs` | 自動 | メイン | ライブラリのタブ（`prepare` で検索を外す） | `--crop 0,0,60,60 --width 1440 --hold 1` |
+| `tabs.mjs` | 自動 | メイン | `tabs-setup.json`（ライブラリ = 動物・新しいタブ = 動画だけ） | `--crop 0,0,62,62 --width 1440`（つながるので余韻なし） |
+| `thumbs.mjs` | 自動 | メイン | 右パネルを閉じる（`prepare` で検索を外し、グリッド・上の帯を出す） | 窓全体（つながるので余韻なし） |
+| `hover.mjs` | 自動 | メイン | `video-only.json`（`{"__wcView":0}`。「動画」のボタンで動画だけ・グリッド）・パネルを閉じる。設定「マウスを乗せたときの動き」は既定（プレビュー） | `--crop 20,8,62,62 --width 1440 --webm-crf 42 --webm-maxrate 1200k --mp4-crf 29`（つながるので余韻なし） |
+| `contact-sheet.mjs` | 自動 | メイン | `search-set.json`（`type:video`）→ `library-state.json` で `Artemis III …`（2 分を超える NASA の動画）を選んで右パネルを開く。`contact-sheet-9.json` で 9 枚にしておく | `--crop 54,8,46,46 --width 1280 --hold 1` |
+| `skin-coverflow.mjs` / `skin-cinema.mjs` / `skin-archive.mjs` | 自動 | メイン | `switch-tab.json` で Skin のタブへ。Skin が外れていたら `skin-apply.json`（`__wcSkinName`）。Cinema は棚の先頭の動画のコンタクトシートを 9 枚に | `--hold 1`（Cinema は `--width 1440 --webm-crf 42 --webm-maxrate 1300k --mp4-crf 31`） |
+
+```bash
+node scripts/screenshots/cdp-record.mjs 9333 localhost:1420/ search scripts/screenshots/recipes/video/search.mjs --screen WhiteCanvas
+```
+
+## 5. 片付け
 
 ```bash
 node scripts/screenshots/drive.mjs quit
