@@ -1,5 +1,12 @@
 // トップページ（HomePage.vue と、その中の部品）が共有する型
 
+/** 背景の飾りの線 1 本（SVG の path・太さ・濃さ）。HomePage の lineBundle が作る */
+export interface HeroLine {
+  d: string
+  w: number
+  o: number
+}
+
 /** 1 つの画面（スクリーンショット）。Shots.vue に渡す */
 export interface HomeShot {
   /** public/ からのパス */
@@ -11,11 +18,15 @@ export interface HomeShot {
   focus?: [number, number, number, number]
   /** 読み上げ用の説明（HomePage が見出しから作る） */
   alt?: string
+  /** 動画で見せるときの動画のパス（public/ から）。src の画像は最初の 1 枚に使う。Shots.vue 参照 */
+  video?: { webm?: string; mp4?: string }
 }
 
 /** まとまりの中の 1 項目 */
 export interface HomeItem {
   id: string
+  /** 見出しの上に小さく添える英字の小見出し（AI のまとまりで使う） */
+  eyebrow?: string
   title: string
   body: string
   link?: { text: string; href: string }

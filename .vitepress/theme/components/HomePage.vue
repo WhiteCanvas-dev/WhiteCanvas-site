@@ -1,12 +1,13 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { useData, withBase } from 'vitepress'
 import ChangelogList from './ChangelogList.vue'
 import Shots from './Shots.vue'
 import HeroFlow from './HeroFlow.vue'
 import HomeAccordion from './HomeAccordion.vue'
 import HomeShowcase from './HomeShowcase.vue'
-import type { HomeItem, HomeShot } from './homeTypes'
+import BgLines from './BgLines.vue'
+import type { HeroLine, HomeItem, HomeShot } from './homeTypes'
 
 // トップページ。売りを 6 つのまとまりに分け、まとまりごとに見せ方を変える（同じ形が続くと単調になるため。Slack のトップを参考にした）:
 //   集めて整理する = 切り替え式の項目 + 大きな画面 + 大きな数字（HomeAccordion）
@@ -86,6 +87,13 @@ const HERO_ITEMS: { src: string; ja: string; en: string }[] = [
   { src: '/screenshots/hero/light-snow.webp', ja: 'テーマ: スノー（マソンリー表示）', en: 'Theme: Snow (masonry view)' },
   { src: '/screenshots/hero/skin-archive.webp', ja: 'Skin: Archive Shelf', en: 'Skin: Archive Shelf' },
 ]
+/**
+ * 動画のパス（public/screenshots/video/ に WebM と MP4 を同じ名前で置く。最初の 1 枚は同じ名前の .webp）。
+ * 撮り方は scripts/screenshots/README.md の「動画を撮る」
+ */
+function videoOf(name: string): { webm: string; mp4: string } {
+  return { webm: `/screenshots/video/${name}.webm`, mp4: `/screenshots/video/${name}.mp4` }
+}
 /** 項目ごとの画面（ja / en 共通。画面は日本語 UI）。キーは項目の id。無い項目は枠だけを出す */
 const SHOTS: Record<string, HomeShot[]> = {
   // ── 集めて整理する ──
@@ -93,8 +101,8 @@ const SHOTS: Record<string, HomeShot[]> = {
   'files-stay': [{ src: '/screenshots/home/files-stay.webp', mark: [3.7, 13.6, 19.1, 61.4], focus: [0, 4, 50, 80] }],
   // タグの付与ダイアログ（階層のツリー）
   tags: [{ src: '/screenshots/features/tags-dialog.webp' }],
-  // 枚数の多さが伝わる 7 列のマソンリー表示（強調なし）
-  fast: [{ src: '/screenshots/features/view-masonry.webp' }],
+  // 7 列のマソンリー表示をホイールで流し、スクロールバーで一気に飛ぶ動画（scripts/screenshots/recipes/video/fast.mjs）
+  fast: [{ src: '/screenshots/video/fast.webp', video: videoOf('fast') }],
   // ── ひと目で分かる ──
   thumbs: [
     { src: '/screenshots/features/view-grid.webp', label: 'Grid' },
@@ -103,8 +111,9 @@ const SHOTS: Record<string, HomeShot[]> = {
   ],
   // 右パネルのコンタクトシート
   'contact-sheet': [{ src: '/screenshots/features/video-contact-sheet.webp', mark: [80, 38, 19.5, 9.5], focus: [52, 12, 48, 60] }],
-  // ビューアーのシークバーのプレビュー
-  sprite: [{ src: '/screenshots/features/video-sprite.webp', mark: [36, 81, 12, 13.5], focus: [20, 50, 50, 50] }],
+  // ビューアーで再生しながらシークバーの上でマウスを動かし、場面が浮かぶ動画（手で操作して screen-record.mjs で録った）。
+  // 浮かぶ場面が小さいので、書き出すときに下のほう（シークバーの周り）だけを切り出してある（encode-video.mjs の --crop 10,28,80,72）
+  sprite: [{ src: '/screenshots/video/sprite.webp', video: videoOf('sprite') }],
   viewer: [
     { src: '/screenshots/features/viewer-image.webp', label: 'Image' },
     { src: '/screenshots/features/viewer-spread.webp', label: 'Two-page spread' },
@@ -119,18 +128,18 @@ const SHOTS: Record<string, HomeShot[]> = {
   // ── AI と一緒に ──
   // 右パネルの AI メタデータ
   'ai-images': [{ src: '/screenshots/home/ai-images.webp', mark: [67.5, 52, 32, 39.5] }],
-  // 左パネルの AI チャット
-  'ai-chat': [{ src: '/screenshots/home/ai-chat.webp', mark: [3.5, 12.5, 19.5, 85], focus: [0, 6, 48, 80] }],
+  // 左パネルの AI チャットで頼み、一覧が絞られてタグが付く動画（recipes/video/ai-chat.mjs を cdp-record.mjs --screen で録った）。画面全体を見せる
+  'ai-chat': [{ src: '/screenshots/video/ai-chat.webp', video: videoOf('ai-chat') }],
   // 設定 → MCP サーバー の上半分
   mcp: [{ src: '/screenshots/home/mcp.webp', mark: [14.5, 6.5, 38.5, 43.5] }],
   // ── 自分好みに ──
   // 左パネルの Extension 一覧
   extensions: [{ src: '/screenshots/home/extensions.webp', mark: [3.5, 12.5, 19.5, 85], focus: [0, 6, 48, 80] }],
-  // Skin は 3 種をスライドショーで見せる（間隔は SLIDESHOW_MS）
+  // Skin は 3 種をスライドショーで見せる。どれも動画で、流し終えてから次へ（recipes/video/skin-*.mjs）
   skins: [
-    { src: '/screenshots/features/skin-coverflow.webp', label: 'CoverFlow' },
-    { src: '/screenshots/features/skin-cinema.webp', label: 'Cinema' },
-    { src: '/screenshots/features/skin-archive.webp', label: 'Archive Shelf' },
+    { src: '/screenshots/video/skin-coverflow.webp', label: 'CoverFlow', video: videoOf('skin-coverflow') },
+    { src: '/screenshots/video/skin-cinema.webp', label: 'Cinema', video: videoOf('skin-cinema') },
+    { src: '/screenshots/video/skin-archive.webp', label: 'Archive Shelf', video: videoOf('skin-archive') },
   ],
 }
 /** SHOTS のラベル（英語で書く）の日本語。ここに無いもの（Skin の名前など）はそのまま出す */
@@ -607,7 +616,6 @@ const prefix = computed(() => (lang.value.startsWith('ja') ? '' : '/en'))
  * 冒頭の背景の流れる線（画像を使わず SVG で描く。動かさない）。
  * 左下（カバーフローの裏）から右上へ昇るコーラルの束と、上から右下へ落ちる青紫の束を、文字の無い右上で交差させる。線の位置は決まった式で出すので、毎回同じ絵になる
  */
-type HeroLine = { d: string; w: number; o: number }
 /** 等間隔だと楽器の弦のように見えるので、間隔を少しだけ揺らす（j は揺らした番号） */
 const jitter = (i: number): number => i + Math.sin(i * 2.3) * 0.45
 function lineBundle(count: number, at: (j: number, t: number) => string): HeroLine[] {
@@ -622,16 +630,73 @@ const heroLines = {
   coral: lineBundle(18, (j) => `M -60 ${740 + j * 14} C 520 ${640 + j * 9}, 960 ${390 + j * 5}, 1700 ${150 + j * 15}`),
   violet: lineBundle(15, (j) => `M ${780 + j * 26} -60 C ${930 + j * 12} 160, ${1080 + j * 4} 330, ${1360 + j * 20} 960`),
 }
+/**
+ * ページの真ん中（迷わずたどり着く・AI・自分好みに）を大きく横断する束。帯の境目をまたいで描く。
+ * どちらも左から右へゆるやかに下りながら横切り、「迷わずたどり着く」と「AI」の境目をまたぐ。
+ * 2 つの束は浅い角度で 1 度だけ交差させる（大きな X にすると主張が強すぎ、縦にも場所を取りすぎたため）。
+ * 絵は縦長（1600 × MID_LINES_H）で、箱いっぱいに引き伸ばして描く
+ */
+const MID_LINES_H = 2800
+const midLines = {
+  coral: lineBundle(16, (j) => `M -100 ${520 + j * 11} C 500 ${470 + j * 8}, 1000 ${1060 + j * 6}, 1700 ${1010 + j * 11}`),
+  violet: lineBundle(13, (j) => `M -100 ${760 + j * 11} C 600 ${880 + j * 8}, 1100 ${700 + j * 6}, 1700 ${1180 + j * 11}`),
+}
+/**
+ * 末尾（導入前に確認〜フッター）の束。冒頭を左右に裏返した向きにして、冒頭と対にする
+ * （コーラルは左上から右下へ、青紫は上から左下へ）。どちらもフッターを抜けてページの下端まで届かせる
+ * （箱の縦横比は画面の幅で大きく変わるので、切り取らずに箱いっぱいに引き伸ばす = stretch）
+ */
+const outroLines = {
+  coral: lineBundle(14, (j) => `M -100 ${120 + j * 14} C 500 ${200 + j * 9}, 1100 ${600 + j * 6}, 1700 ${880 + j * 10}`),
+  violet: lineBundle(11, (j) => `M ${760 - j * 24} -60 C ${620 - j * 10} 300, ${420 - j * 4} 600, ${160 - j * 18} 960`),
+}
+/**
+ * 末尾の線はページの下端（フッターの下）まで伸ばす（途中で切れて見えないように）。
+ * フッターは VitePress の部品でこの部品の外にあるので、末尾の箱の下からページの下端までの長さを測って線の箱を下へ広げる。
+ * 長すぎるとページが伸びてしまうので、ちょうど下端までにする
+ */
+const outroWrap = ref<HTMLElement | null>(null)
+const outroExtend = ref(0)
+let outroObserver: ResizeObserver | null = null
+function measureOutro(): void {
+  const el = outroWrap.value
+  if (!el) return
+  const bottom = el.getBoundingClientRect().bottom + window.scrollY
+  // 線の箱そのものがページを伸ばさないよう、測るのは線の箱を除いた中身の下端（フッターの下端）
+  const footer = document.querySelector<HTMLElement>('.VPFooter')
+  const pageBottom = footer ? footer.getBoundingClientRect().bottom + window.scrollY : bottom
+  outroExtend.value = Math.max(0, Math.round(pageBottom - bottom))
+}
+onMounted(() => {
+  measureOutro()
+  // 幅を変えたとき・画像の読み込みで高さが変わったときに測り直す
+  outroObserver = new ResizeObserver(measureOutro)
+  outroObserver.observe(document.body)
+})
+onBeforeUnmount(() => outroObserver?.disconnect())
 
 const heroItems = computed(() =>
   HERO_ITEMS.map((it) => ({ src: it.src, label: lang.value.startsWith('ja') ? it.ja : it.en })),
 )
-const points = computed(() =>
+/**
+ * AI のまとまりの項目。ほかのまとまりと同じ切り替え式（HomeAccordion）に渡す形にする。
+ * 見出しの途中の改行は、切り替え式の見出しでは 1 行で出すので外す
+ */
+const aiItems = computed<HomeItem[]>(() =>
   copy.value.points.map((p) => {
+    const title = p.title.replace(/\n/g, '')
     const shots: PointShot[] | undefined = p.image ? [{ src: p.image }] : SHOTS[p.id]
-    // alt はポイントの見出し。タブがあるときはラベルも添える
-    const plain = p.title.replace(/\n/g, '')
-    return { ...p, shots: shots?.map((s) => ({ ...s, alt: s.label ? `${plain}: ${s.label}` : plain })) }
+    return {
+      id: p.id,
+      eyebrow: POINT_EYEBROWS[p.id],
+      title,
+      body: p.body,
+      checks: p.checks,
+      note: p.note,
+      link: p.link,
+      // alt は項目の見出し。複数枚ならラベルも添える
+      shots: shots?.map((s) => ({ ...s, alt: s.label ? `${title}: ${s.label}` : title })),
+    }
   }),
 )
 /** 項目に画面（SHOTS）を付ける。alt は項目の見出し（複数枚ならラベルも添える） */
@@ -733,6 +798,8 @@ function renderInline(text: string): string {
       </div>
     </section>
 
+    <!-- 3〜5（迷わずたどり着く・AI・自分好みに）をまとめる箱。真ん中を横断する線をこの 3 つの帯にまたがって敷く -->
+    <div class="mid-wrap">
     <!-- 3. 迷わずたどり着く: 集めて整理すると同じ切り替え式（向きも同じ） -->
     <section id="everyday" class="band tinted">
       <div class="home-inner">
@@ -745,7 +812,7 @@ function renderInline(text: string): string {
       </div>
     </section>
 
-    <!-- 4. AI と一緒に: 本文と大きな画面を左右に並べる（以前からの形） -->
+    <!-- 4. AI と一緒に: ほかのまとまりと同じ切り替え式。直前の「迷わずたどり着く」と左右を入れ替える（画面が左） -->
     <section id="ai" class="band">
       <div class="home-inner">
         <header class="sec-head">
@@ -753,24 +820,7 @@ function renderInline(text: string): string {
           <h2 class="sec-title">{{ sections.ai.title }}</h2>
           <p class="sec-lead">{{ sections.ai.lead }}</p>
         </header>
-    <section v-for="(p, pi) in points" :id="p.id" :key="p.id" class="point" :class="{ reverse: pi % 2 === 1 }">
-      <div class="point-text">
-        <p class="point-kicker">
-          <span class="point-eyebrow">{{ POINT_EYEBROWS[p.id] }}</span>
-        </p>
-        <h3 class="point-title">{{ p.title }}</h3>
-        <p class="point-body" v-html="renderInline(p.body)" />
-        <ul class="point-checks">
-          <li v-for="c in p.checks" :key="c" v-html="renderInline(c)" />
-        </ul>
-        <p v-if="p.note" class="point-note">{{ p.note }}</p>
-        <a class="point-link" :href="withBase(p.link.href)">{{ p.link.text }} →</a>
-      </div>
-      <Shots v-if="p.shots" class="point-shot" :items="p.shots" :auto="SLIDESHOW_MS" />
-      <div v-else class="shot" role="img" :aria-label="`${copy.placeholder}: ${p.title}`">
-        <span class="shot-label">{{ copy.placeholder }}</span>
-      </div>
-    </section>
+        <HomeAccordion :items="aiItems" reverse :placeholder="copy.placeholder" :render-inline="renderInline" />
       </div>
     </section>
 
@@ -784,17 +834,24 @@ function renderInline(text: string): string {
         </header>
         <div class="duo">
           <article v-for="it in sections.customize.items" :id="it.id" :key="it.id" class="duo-panel">
-            <Shots v-if="it.shots" class="duo-shot" :items="it.shots" :auto="SLIDESHOW_MS" />
+            <!-- 動画の欄（Skin）は時間で進めず、サムネイルのタブで切り替える（時間で進めると、動画の途中で替わってしまう） -->
+            <Shots
+              v-if="it.shots"
+              class="duo-shot"
+              :items="it.shots"
+              :auto="it.shots.some((s) => s.video) ? undefined : SLIDESHOW_MS"
+              :tab-style="it.shots.some((s) => s.video) ? 'thumbs' : undefined"
+            />
             <h3 class="duo-title">{{ it.title }}</h3>
             <p class="duo-body">{{ it.body }}</p>
-            <ul v-if="it.checks" class="point-checks">
+            <ul v-if="it.checks" class="point-checks wc-spark-list">
               <li v-for="c in it.checks" :key="c">{{ c }}</li>
             </ul>
             <a v-if="it.link" class="point-link" :href="withBase(it.link.href)">{{ it.link.text }} →</a>
           </article>
         </div>
         <div class="strip">
-          <div>
+          <div class="strip-text">
             <h3 class="strip-title">{{ sections.customize.strip.title }}</h3>
             <p class="strip-body">{{ sections.customize.strip.body }}</p>
           </div>
@@ -802,6 +859,15 @@ function renderInline(text: string): string {
         </div>
       </div>
     </section>
+
+    <!--
+      真ん中を横断する線。帯の背景より上・中身より下に描くため、3 つの帯のあとに置く
+      （帯と同じ重なりの段なので、後ろに書いたほうが帯の背景の上に来る。中身は .home-inner の z-index: 1 で線の上）
+    -->
+    <div class="band-deco mid-deco">
+      <BgLines :coral="midLines.coral" :violet="midLines.violet" :view-height="MID_LINES_H" stretch />
+    </div>
+    </div>
 
     <!-- 6. 手元で安心: アイコン + 一言を 3 つ（画面なし） -->
     <section id="privacy" class="band">
@@ -839,6 +905,11 @@ function renderInline(text: string): string {
       </div>
     </div>
 
+    <!-- 末尾（導入前に確認〜最新情報）。冒頭と対になる線を裏に敷く -->
+    <div ref="outroWrap" class="outro-wrap">
+    <div class="band-deco outro-deco" :style="{ bottom: `-${outroExtend}px` }">
+      <BgLines :coral="outroLines.coral" :violet="outroLines.violet" stretch />
+    </div>
     <!-- 導入前に確認（動く環境・入れ方・同梱物・料金） -->
     <div class="band">
       <div class="home-inner">
@@ -865,6 +936,7 @@ function renderInline(text: string): string {
       </div>
       <ChangelogList :limit="3" />
     </section>
+    </div>
   </div>
 </template>
 
@@ -911,14 +983,21 @@ function renderInline(text: string): string {
 .hero-wrap {
   position: relative;
   overflow: hidden;
+}
+
+/* 線の色と濃さ。冒頭のほか、AI の帯・末尾の線（BgLines.vue）も同じ値を使う */
+.wc-home {
   /* ライトは淡く（白い地に濃い線は強すぎる）、ダークは光らせる */
   --hero-line-violet: #6d6af0;
   --hero-line-coral: var(--vp-c-brand-1);
   --hero-line-core: #ffffff;
   --hero-line-opacity: 0.45;
+  /* 色付きの帯の点の格子（キャンバス地）の点の色 */
+  --home-dot: rgba(70, 55, 40, 0.22);
 }
 
-:global(html.dark .wc-home .hero-wrap) {
+:global(html.dark .wc-home) {
+  --home-dot: rgba(255, 255, 255, 0.14);
   --hero-line-violet: #8f8cff;
   --hero-line-core: #c9d6ff;
   --hero-line-opacity: 0.85;
@@ -963,6 +1042,78 @@ function renderInline(text: string): string {
 
 .band.tinted {
   background: var(--home-band);
+}
+
+/* 帯の飾り（線・点）の上に中身を出す。飾りは .band-deco か ::before で、帯の裏に敷く */
+.band,
+.outro-wrap {
+  position: relative;
+}
+
+.band > .home-inner,
+.outro-wrap > .band,
+.outro-wrap > .news {
+  position: relative;
+  z-index: 1;
+}
+
+/*
+ * 色付きの帯の地に、ごく薄い点の格子（キャンバスの地）。
+ * 中身のある真ん中は消し、左右の端だけに見せる（文字・画面の読みやすさを邪魔しないため）
+ */
+.band.tinted::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image: radial-gradient(circle, var(--home-dot) 1px, transparent 1.5px);
+  background-size: 22px 22px;
+  background-position: center;
+  mask-image: linear-gradient(90deg, #000, transparent 28%, transparent 72%, #000);
+}
+
+/* 線の飾りの箱。帯の中だけに切り取る */
+.band-deco {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+/* 真ん中の 3 つの帯をまとめる箱（線の箱の基準） */
+.mid-wrap {
+  position: relative;
+}
+
+/*
+ * 真ん中を横断する線。3 つの帯の境目をまたいで描くので、色付きの帯の背景の上に乗る。
+ * 文字の裏も通るので、冒頭より薄くする。上下の端は地の色へ溶かす
+ */
+.mid-deco {
+  opacity: calc(var(--hero-line-opacity) * 0.5);
+  mask-image: linear-gradient(to bottom, transparent, #000 10%, #000 90%, transparent);
+}
+
+/*
+ * 末尾: フッターの下端（ページの下端）まで伸ばす（bottom はスクリプトで測って付ける）。
+ * 上だけ地の色へ溶かす（前の帯との境目で線が切れて見えないように）。フッターは線の上に重なるので、
+ * トップページだけフッターの背景を透かす（custom.css）
+ */
+.outro-deco {
+  opacity: calc(var(--hero-line-opacity) * 0.6);
+  mask-image: linear-gradient(to bottom, transparent, #000 30%);
+}
+
+/* 狭い画面では線が文字の裏を通るので、さらに薄くする */
+@media (max-width: 860px) {
+  .mid-deco,
+  .outro-deco {
+    opacity: calc(var(--hero-line-opacity) * 0.3);
+  }
+
+  .band.tinted::before {
+    mask-image: linear-gradient(90deg, #000, transparent 12%, transparent 88%, #000);
+  }
 }
 
 .band-head {
@@ -1084,115 +1235,17 @@ function renderInline(text: string): string {
   border-color: var(--vp-c-text-2);
 }
 
-/* スクリーンショット（画像が無いうちは同じ比率の枠） */
-.shot {
-  display: grid;
-  place-items: center;
-  width: 100%;
-  aspect-ratio: 16 / 10;
-  border-radius: 12px;
-  border: 1px solid var(--vp-c-divider);
-  background:
-    radial-gradient(120% 80% at 0% 0%, var(--vp-c-brand-soft), transparent 60%),
-    var(--vp-c-bg-soft);
-  object-fit: cover;
-}
-
-/* Shots の枠は大きく角を取り、トップページでは影で浮かせる */
-.point-shot :deep(.shots-frame) {
-  border-radius: 16px;
-  box-shadow: 0 24px 64px -24px rgba(0, 0, 0, 0.35);
-}
-
-.point-shot {
-  margin: 0;
-  min-width: 0;
-}
-
-.shot-label {
-  font-size: 13px;
-  letter-spacing: 0.08em;
-  color: var(--vp-c-text-3);
-}
-
-/* 推しポイント：左に文章（上下中央）、右に大きなスクリーンショット */
-.point {
-  display: grid;
-  grid-template-columns: minmax(0, 5fr) minmax(0, 8fr);
-  gap: 56px;
-  align-items: center;
-  /* 項目はカードにせず、まとまりの帯の上に直接置く（帯の背景で区切る）。左右の余白は .home-inner が持つ */
-  padding: 40px 0;
-  /* #skins などで飛んできたとき、固定ヘッダーの下に隠れないようにする */
-  scroll-margin-top: calc(var(--vp-nav-height) + 24px);
-}
-
-.point-text {
-  padding-left: 8px;
-}
-
-/* 1 つおきに画面を左に置き、読むリズムを付ける（広い画面だけ） */
-.point.reverse {
-  grid-template-columns: minmax(0, 8fr) minmax(0, 5fr);
-}
-
-.point.reverse .point-text {
-  order: 2;
-  padding-left: 0;
-  padding-right: 8px;
-}
-
-.point-title,
-.point-body {
-  margin: 0;
-  font-size: clamp(15px, 1.5vw, 19px);
-  line-height: 1.6;
-  font-weight: 500;
-  letter-spacing: -0.005em;
-  word-break: auto-phrase;
-}
-
-.point-title {
-  /* 見出しは極太で大きく、字間を詰める（2 行に分けて、本文との差をはっきり付ける） */
-  margin-top: 14px;
-  font-size: clamp(26px, 3vw, 42px);
-  line-height: 1.28;
-  font-family: var(--home-heading-font);
-  font-weight: 900;
-  letter-spacing: -0.035em;
-  color: var(--vp-c-text-1);
-  white-space: pre-line;
-  /* .vp-doc の見出しの装飾を受けないよう、ここで打ち消す */
-  border: 0;
-  padding: 0;
-}
-
-/* 番号と英字の小見出し。番号だけを差し色（コーラル）にする */
-.point-kicker {
-  display: flex;
-  align-items: baseline;
-  gap: 12px;
-  margin: 0;
+/* 番号（導入前に確認のカード）。差し色（コーラル） */
+.point-num {
   font-family: 'Outfit', var(--home-font);
   line-height: 1;
-}
-
-.point-num {
   font-size: 15px;
   font-weight: 800;
   letter-spacing: 0.02em;
   color: var(--vp-c-brand-1);
 }
 
-.point-eyebrow {
-  font-size: 12px;
-  font-weight: 700;
-  letter-spacing: 0.2em;
-  text-transform: uppercase;
-  color: var(--vp-c-text-2);
-}
-
-/* 3 つの要点（チェックは差し色） */
+/* 3 つの要点。頭の印（光の線のかけら）は custom.css の .wc-spark-list */
 .point-checks {
   margin: 18px 0 0;
   padding: 0;
@@ -1202,53 +1255,13 @@ function renderInline(text: string): string {
 }
 
 .point-checks li {
-  position: relative;
-  padding-left: 26px;
   font-size: 14px;
   line-height: 1.6;
   font-weight: 500;
   color: var(--vp-c-text-1);
 }
 
-.point-checks li::before {
-  content: '';
-  position: absolute;
-  left: 2px;
-  top: 0.42em;
-  width: 11px;
-  height: 6px;
-  border-left: 2px solid var(--vp-c-brand-1);
-  border-bottom: 2px solid var(--vp-c-brand-1);
-  transform: rotate(-45deg);
-}
-
-/* 要点の下の小さな注（例外の書き添え） */
-.point-note {
-  margin: 12px 0 0;
-  font-size: 12px;
-  line-height: 1.6;
-  color: var(--vp-c-text-2);
-}
-
 .point-checks :deep(code) {
-  font-size: 0.85em;
-  padding: 1px 6px;
-  border-radius: 4px;
-  background: var(--vp-c-default-soft);
-  color: var(--vp-c-text-1);
-}
-
-.point-body {
-  /* 見出しとの間 */
-  margin-top: 10px;
-  /* 本文は見出しより一段小さく */
-  font-size: clamp(14px, 1.25vw, 16px);
-  font-family: var(--home-body-font);
-  font-weight: 500;
-  color: var(--home-body-color);
-}
-
-.point-body :deep(code) {
   font-size: 0.85em;
   padding: 1px 6px;
   border-radius: 4px;
@@ -1269,13 +1282,6 @@ function renderInline(text: string): string {
   text-decoration: underline;
 }
 
-.point .shot {
-  border-color: transparent;
-  background:
-    radial-gradient(120% 80% at 100% 0%, var(--vp-c-brand-soft), transparent 60%),
-    var(--vp-c-bg);
-}
-
 @media (max-width: 860px) {
   .hero {
     padding-top: 56px;
@@ -1284,25 +1290,6 @@ function renderInline(text: string): string {
 
   .band {
     padding: 48px 0;
-  }
-
-  .point {
-    grid-template-columns: 1fr;
-    gap: 24px;
-    padding: 24px 0;
-  }
-
-  .point-text {
-    padding-left: 0;
-  }
-
-  .point.reverse {
-    grid-template-columns: 1fr;
-  }
-
-  .point.reverse .point-text {
-    order: 0;
-    padding-right: 0;
   }
 }
 
@@ -1375,7 +1362,10 @@ function renderInline(text: string): string {
   margin: 4px 0 0;
 }
 
-/* 「作って配れる」の帯: 差し色を薄く敷いて目立たせる */
+/*
+ * 「作って配れる」の帯。背景の線と同じ 2 色（コーラル → 青紫）のグラデーションを淡く敷く。
+ * 以前は差し色の半透明だけを敷いていたが、ダークでは地の色と混ざって茶色く濁ったため
+ */
 .strip {
   display: flex;
   align-items: center;
@@ -1384,7 +1374,11 @@ function renderInline(text: string): string {
   margin-top: 28px;
   padding: 32px 36px;
   border-radius: 20px;
-  background: var(--vp-c-brand-soft);
+  background:
+    linear-gradient(115deg,
+      color-mix(in srgb, var(--hero-line-coral) 16%, transparent),
+      color-mix(in srgb, var(--hero-line-violet) 22%, transparent)),
+    var(--vp-c-bg);
 }
 
 .strip-title {

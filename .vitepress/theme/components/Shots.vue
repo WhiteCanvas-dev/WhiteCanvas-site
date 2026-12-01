@@ -2,11 +2,13 @@
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { withBase } from 'vitepress'
 import ZoomOverlay from './ZoomOverlay.vue'
+import ShotMedia from './ShotMedia.vue'
 
 // スクリーンショットの表示部品。1 枚ならそのまま、複数ならタブで切り替える。
 // `zoom` を付けると、押したときに画像の全体を拡大して出す（ガイド・リファレンスのページ。theme/index.ts で付けて登録する。
 // トップは Shots を直に読み込むので付かない）。スライドショーでは拡大しない。
 // `auto` を付けるとスライドショー（クロスフェードで自動的に進み、下に点の目印。ホバー中は止まる）。
+// 項目に `video` を書くと動画で見せる（ShotMedia.vue。スライドショーでは、動画は流し終えてから次へ進む）。
 // Markdown からは 1 行で書く（タグが複数行になると markdown-it が HTML ブロックとして扱わない）:
 //   <Shots dir="/screenshots/features/" :items="[{ src: 'view-grid.webp', label: 'グリッド' }]" />
 
@@ -25,6 +27,11 @@ interface Shot {
   focus?: Rect
   /** この画像の縦横比（幅 ÷ 高さ）。16:10 でない画像だけ書く */
   ratio?: number
+  /**
+   * 動画で見せるときの動画のパス（public/ から。`/` で始まらなければ dir を前に付ける）。
+   * WebM と MP4 の片方だけでもよい（両方あれば WebM を先に試す）。src の画像は動画の最初の 1 枚と、拡大表示に使う
+   */
+  video?: { webm?: string; mp4?: string }
 }
 
 const props = defineProps<{
@@ -39,6 +46,11 @@ const props = defineProps<{
   ratio?: number
   /** 押したときに拡大して出す */
   zoom?: boolean
+  /**
+   * 複数のときの切り替えの見せ方。'thumbs' は各項目の最初の 1 枚を小さく並べたタブ（動画を切り替える欄向け。押せば替わることが見た目で分かる）。
+   * 省略すると文字だけの小さなタブ
+   */
+  tabStyle?: 'pill' | 'thumbs'
 }>()
 
 /** 枠の縦横比。どの項目も同じ高さに見えるよう、出す範囲にかかわらずこの比率で固定する */
@@ -73,13 +85,21 @@ function rectStyle(r: Rect): Record<string, string> {
 
 const idx = ref(0)
 
+/** public/ からのパスにする（`/` で始まらなければ dir を前に付ける） */
+function resolvePath(p: string): string {
+  return withBase(p.startsWith('/') ? p : `${props.dir ?? ''}${p}`)
+}
+
 const shots = computed(() =>
   props.items.map((s) => {
     const ratio = s.ratio ?? props.ratio ?? 1.6
     const focus = s.focus ? fitToFrame(s.focus, ratio) : s.mark ? focusFromMark(s.mark, ratio) : undefined
     return {
       ...s,
-      url: withBase(s.src.startsWith('/') ? s.src : `${props.dir ?? ''}${s.src}`),
+      url: resolvePath(s.src),
+      video: s.video
+        ? { webm: s.video.webm ? resolvePath(s.video.webm) : undefined, mp4: s.video.mp4 ? resolvePath(s.video.mp4) : undefined }
+        : undefined,
       alt: s.alt ?? s.label ?? '',
       focus,
       // 画像を枠より大きく置いて、出す範囲だけが見えるようにずらす
@@ -103,19 +123,34 @@ const slideshow = computed(() => many.value && (props.auto ?? 0) > 0)
 // ホバー中・タブが裏にあるときは進めない。手で選んだら、そこから改めて数え直す
 const hovering = ref(false)
 let timer: ReturnType<typeof setInterval> | null = null
+/** 表示中の 1 枚が動画で、流している最中か（流している間は時間で次へ進めず、流し終えたら進む） */
+const videoPlaying = ref(false)
 
 function stopAuto(): void {
   if (timer !== null) { clearInterval(timer); timer = null }
+}
+function next(): void {
+  videoPlaying.value = false
+  idx.value = (idx.value + 1) % shots.value.length
 }
 function startAuto(): void {
   stopAuto()
   if (!slideshow.value || typeof document === 'undefined') return
   timer = setInterval(() => {
-    if (hovering.value || document.hidden) return
-    idx.value = (idx.value + 1) % shots.value.length
+    if (hovering.value || document.hidden || videoPlaying.value) return
+    next()
   }, props.auto)
 }
+/** スライドショーの動画が流し終えたら次へ（乗せている間は、時間で進むときと同じく止めておく） */
+function onSlideEnded(i: number): void {
+  if (i !== idx.value) return
+  videoPlaying.value = false
+  if (hovering.value || document.hidden) return
+  next()
+  startAuto()
+}
 function select(i: number): void {
+  videoPlaying.value = false
   idx.value = i
   startAuto()
 }
@@ -148,20 +183,24 @@ onBeforeUnmount(stopAuto)
     >
       <!-- スライドショーは全枚を重ねておき、不透明度でクロスフェードする -->
       <template v-if="slideshow">
-        <img
+        <ShotMedia
           v-for="(s, i) in shots"
           :key="s.url"
           class="shots-slide"
           :class="{ active: i === idx }"
           :src="s.url"
           :alt="s.alt"
+          :video="s.video"
+          :active="i === idx"
+          :loop="false"
           :aria-hidden="i !== idx"
-          decoding="async"
+          @playing="i === idx && (videoPlaying = true)"
+          @ended="onSlideEnded(i)"
         />
       </template>
-      <!-- focus / mark 付き: 画像と強調枠を同じ箱に入れ、箱ごとずらして出す範囲だけを見せる -->
+      <!-- focus / mark 付き: 画像（動画）と強調枠を同じ箱に入れ、箱ごとずらして出す範囲だけを見せる -->
       <div v-else :key="current.url" class="shots-view" :style="current.viewStyle">
-        <img :src="current.url" :alt="current.alt" loading="lazy" decoding="async" />
+        <ShotMedia :src="current.url" :alt="current.alt" :video="current.video" active loop lazy />
         <span v-if="current.markStyle" class="shots-mark" :style="current.markStyle" aria-hidden="true" />
       </div>
     </div>
@@ -177,6 +216,25 @@ onBeforeUnmount(stopAuto)
         @click="select(i)"
       />
       <span v-if="current.label" class="shots-dots-label">{{ current.label }}</span>
+    </div>
+    <!-- サムネイルのタブ: 各項目の最初の 1 枚を小さく並べ、押すと切り替わることを見た目で伝える（動画を切り替える欄で使う） -->
+    <div v-else-if="many && tabStyle === 'thumbs'" class="shots-thumbs" role="tablist" :style="{ '--shots-thumbs-n': shots.length }">
+      <button
+        v-for="(s, i) in shots"
+        :key="s.url"
+        type="button"
+        role="tab"
+        class="shots-thumb"
+        :class="{ active: i === idx }"
+        :aria-selected="i === idx"
+        @click="select(i)"
+      >
+        <img class="shots-thumb__img" :src="s.url" alt="" loading="lazy" decoding="async" />
+        <span class="shots-thumb__label">
+          <svg v-if="s.video" class="shots-thumb__play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z" fill="currentColor" /></svg>
+          {{ s.label ?? i + 1 }}
+        </span>
+      </button>
     </div>
     <div v-else-if="many" class="shots-tabs" role="tablist">
       <button
@@ -237,7 +295,8 @@ onBeforeUnmount(stopAuto)
   line-height: 0;
 }
 
-.shots-frame img {
+.shots-frame img,
+.shots-frame video {
   display: block;
   width: 100%;
   height: 100%;
@@ -348,6 +407,74 @@ onBeforeUnmount(stopAuto)
   color: var(--vp-c-brand-1);
   border-color: var(--vp-c-brand-1);
   background: var(--vp-c-brand-soft);
+}
+
+/* サムネイルのタブ: 項目の数だけ横に並べる。表示中のものは枠を差し色に、ほかは少し暗く */
+.shots-thumbs {
+  display: grid;
+  grid-template-columns: repeat(var(--shots-thumbs-n), minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.shots-thumb {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--vp-c-text-2);
+  cursor: pointer;
+  text-align: left;
+}
+
+.shots-thumb__img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  object-fit: cover;
+  border-radius: 8px;
+  outline: 2px solid transparent;
+  outline-offset: 2px;
+  opacity: 0.55;
+  transition: opacity 0.2s, outline-color 0.2s, transform 0.2s;
+}
+
+.shots-thumb:hover .shots-thumb__img {
+  opacity: 0.9;
+}
+
+.shots-thumb.active .shots-thumb__img {
+  opacity: 1;
+  outline-color: var(--vp-c-brand-1);
+}
+
+.shots-thumb:focus-visible {
+  outline: none;
+}
+
+.shots-thumb:focus-visible .shots-thumb__img {
+  outline-color: var(--vp-c-brand-2);
+}
+
+.shots-thumb__label {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 13px;
+  line-height: 1.4;
+  transition: color 0.2s;
+}
+
+.shots-thumb.active .shots-thumb__label {
+  color: var(--vp-c-brand-1);
+}
+
+.shots-thumb__play {
+  width: 12px;
+  height: 12px;
+  flex: none;
 }
 
 .shots-caption {

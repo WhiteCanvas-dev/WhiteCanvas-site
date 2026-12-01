@@ -34,10 +34,14 @@ const active = computed(() => props.items[openIndex.value])
           :aria-controls="`acc-body-${it.id}`"
           @click="openIndex = i"
         >
+          <span v-if="it.eyebrow" class="acc-eyebrow">{{ it.eyebrow }}</span>
           {{ it.title }}
         </button>
         <div v-show="i === openIndex" :id="`acc-body-${it.id}`" class="acc-body">
           <p class="acc-text" v-html="renderInline(it.body)" />
+          <ul v-if="it.checks" class="acc-checks wc-spark-list">
+            <li v-for="c in it.checks" :key="c" v-html="renderInline(c)" />
+          </ul>
           <p v-if="it.note" class="acc-note">{{ it.note }}</p>
           <a v-if="it.link" class="acc-link" :href="withBase(it.link.href)">{{ it.link.text }} →</a>
         </div>
@@ -103,8 +107,49 @@ const active = computed(() => props.items[openIndex.value])
   color: var(--vp-c-text-1);
 }
 
+/* 見出しの上の英字の小見出し（見出しを押しても同じ項目が開くよう、ボタンの中に置く） */
+.acc-eyebrow {
+  display: block;
+  margin-bottom: 6px;
+  font-family: 'Outfit', var(--home-font);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  line-height: 1;
+  text-transform: uppercase;
+  color: var(--vp-c-text-3);
+}
+
+.acc-item.open .acc-eyebrow {
+  color: var(--vp-c-text-2);
+}
+
 .acc-body {
   padding-bottom: 12px;
+}
+
+/* 本文の下の要点。頭の印（光の線のかけら）は custom.css の .wc-spark-list（トップの .point-checks と共有） */
+.acc-checks {
+  margin: 14px 0 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 6px;
+}
+
+.acc-checks li {
+  font-size: 14px;
+  line-height: 1.6;
+  font-weight: 500;
+  color: var(--vp-c-text-1);
+}
+
+.acc-checks :deep(code) {
+  font-size: 0.85em;
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: var(--vp-c-default-soft);
+  color: var(--vp-c-text-1);
 }
 
 .acc-text {

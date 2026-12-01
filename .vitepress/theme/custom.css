@@ -64,6 +64,15 @@ html:not(.dark) .VPFooter {
   color: #9B8F88 !important;
 }
 
+/* トップページは末尾の線（HomePage.vue の .outro-deco）をフッターの裏まで描くので、フッターの背景を透かす */
+.home-page .VPFooter {
+  background: transparent !important;
+}
+
+html:not(.dark) .home-page .VPFooter {
+  background: rgba(253, 249, 247, 0.55) !important;
+}
+
 /* リンク色 */
 a {
   color: var(--vp-c-brand-1);
@@ -168,4 +177,40 @@ html:not(.dark) .vp-code {
   .VPNavBarTitle a.title {
     font-size: 19px;
   }
+}
+
+/*
+ * トップページの要点の頭の印「光の線のかけら」（HomeAccordion の .acc-checks・HomePage の .point-checks で共有）。
+ * 背景の光る線（BgLines.vue・冒頭の線）を小さくしたもの。チェックマークはよくある型に見えるので、サイトの線の形に合わせた。
+ * 色は背景の線と同じ変数（.wc-home が持つ。ライト・ダークで変わる）。
+ * 太いコーラルの線（::before）と、少し右下にずらした細い青紫の線（::after）を、どちらも 45 度に傾けて重ねる
+ */
+.wc-home .wc-spark-list > li {
+  position: relative;
+  padding-left: 26px;
+}
+
+.wc-home .wc-spark-list > li::before,
+.wc-home .wc-spark-list > li::after {
+  content: '';
+  position: absolute;
+  border-radius: 1px;
+  transform: rotate(-45deg);
+}
+
+/* 1 行目の高さの真ん中（行の高さ 1.6 の半分 = 0.8em）に、線の真ん中をそろえる */
+.wc-home .wc-spark-list > li::before {
+  left: 0;
+  top: calc(0.8em - 1px);
+  width: 11px;
+  height: 2px;
+  background: var(--hero-line-coral);
+}
+
+.wc-home .wc-spark-list > li::after {
+  left: 5.5px;
+  top: calc(0.8em + 0.8px);
+  width: 10px;
+  height: 1.4px;
+  background: var(--hero-line-violet);
 }
