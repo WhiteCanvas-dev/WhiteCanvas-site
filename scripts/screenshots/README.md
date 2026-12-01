@@ -13,6 +13,7 @@
 | `drive.mjs` | ドライバ（`run-whitecanvas/driver.mjs`）にレシピを投げる薄いラッパー。起動・`/eval`・撮影・Tauri コマンド呼び出し・終了 |
 | `recipes/*.json` | メインウィンドウで動かす操作。`/eval` にそのまま渡す形（`{"script": "..."}`、Skin や Extension ページの中なら `"frame"` 付き） |
 | `recipes/viewer/*.js` | ビューアー（別ウィンドウ）で動かす操作。`cdp-shot.mjs` に渡す |
+| `cdp-record.mjs` | 窓を録画して WebM と MP4 にする（「4. 動画を撮る」）。操作は `recipes/video/*.mjs` |
 | `cdp-shot.mjs` | ドライバが扱わない別ウィンドウ（ビューアー）に CDP で直接つなぎ、JS を実行してから撮る。撮る前にウィンドウを前面に出す（裏にあると返ってこないため）。15 秒返らなければ終了コード 2 |
 | `towebp.py` / `mkhero.py` | 撮った JPG / PNG を WebP にする（機能一覧は幅 1920・ヒーローは幅 1280） |
 | `insert-shots.mjs` | 「使い方」の各ページ（`guide/library.md` など 6 ページと、その `en/` 版）の見出しの下に `<Shots>` を差し込む。**各画像の強調範囲（mark / focus）の一覧でもある** |
@@ -67,9 +68,11 @@ node scripts/screenshots/drive.mjs invoke extension_load_js '{"extensionId":"dem
 ```
 
 タグは `recipes/tags-setup.json` が作る（旅行 / 被写体 / 用途 / 季節の 4 本の親と子、写真への付与まで）。
+「被写体/動物」だけは続けて `recipes/animals-retag.json` で付ける。`Photos/Animals` には人物・建物・イラストも混ざっているので、フォルダで付けずに、本物の動物の写真 33 枚（名前をレシピの中に持つ）にだけ付ける。AI チャットのモック（本体の `mock-ai.provider` 0.1.3 以降）は「動物」をこのタグで引く。
 
 ```bash
 node scripts/screenshots/drive.mjs eval scripts/screenshots/recipes/tags-setup.json
+node scripts/screenshots/drive.mjs eval scripts/screenshots/recipes/animals-retag.json
 ```
 
 ## 2. 撮る
@@ -164,7 +167,38 @@ node scripts/screenshots/insert-shots.mjs
 
 強調範囲（`mark`）と表示範囲（`focus`）は画像に対する % の `[x, y, w, h]`。枠は常に 16:10 なので、`focus` は `Shots.vue` が枠の比率に広げる。
 
-## 4. 片付け
+## 4. 動画を撮る
+
+トップの一部の欄（スプライト・AI チャット・数十万件でも速い・Skin）は動画で見せる（`<Shots>` の項目の `video`。`ShotMedia.vue`）。
+`cdp-record.mjs` が WhiteCanvas の窓に CDP でつなぎ、画面の配信（`Page.startScreencast`）でコマを集めて、操作のレシピ（`recipes/video/*.mjs`）を動かしている間を録る。
+書き出しは WebM（VP9）と MP4（H.264）。VP9 は配布用の ffmpeg（LGPL 版）では作れないので、本体の `src-tauri/binaries/gyan-8.1.1/` の ffmpeg を使う（`WC_FFMPEG` で差し替えられる）。
+
+- 録画の間は窓を前面に出す（隠れていると WebView2 が描画を止め、コマが来ない）。録画中はアプリを触らない
+- 本物のカーソルは映らないので、録画の間だけページに矢印を描き、レシピが動かした位置へ動かす（`--no-cursor` で描かない）
+- 最初のコマが poster（最初の 1 枚）になる。映したくない準備は、レシピの `prepare` に書く（録画の前に動く）
+- 動画は横長のものを使う。スプライトは `TROPICS Rocket Launch.mp4`（1280×720。場面がよく変わる）
+- クイックフラグ（Pick / Reject の印）は映さないので、demo では無効にしてある
+
+| レシピ | 窓 | 準備 | 出力の名前 |
+|---|---|---|---|
+| `sprite.mjs` | ビューアー（`viewer=1`） | `search-set.json`（`type:video`）→ `open-viewer-by-name.json`（`TROPICS Rocket Launch.mp4`）。スプライトはビューアーを開いた時点で読むので、作り直したあとは開き直す | `sprite` |
+| `ai-chat.mjs` | メイン（`localhost:1420/`） | `search-set.json`（`path:Photos`）・AI チャットのパネルを開き、会話を消しておく | `ai-chat` |
+| `fast.mjs` | メイン | `search-set.json`（空）・`masonry-columns.json`（7 列）・パネルを閉じる | `fast`（`--width 1440 --webm-crf 42 --mp4-crf 30`） |
+| `skin-coverflow.mjs` / `skin-cinema.mjs` / `skin-archive.mjs` | メイン | `switch-tab.json` で Skin のタブへ。Skin が外れていたら `skin-apply.json`（`__wcSkinName`） | `skin-*`（Cinema は `--width 1440 --webm-crf 44 --mp4-crf 31`） |
+
+```bash
+node scripts/screenshots/cdp-record.mjs 9333 viewer=1 sprite scripts/screenshots/recipes/video/sprite.mjs
+```
+
+できた `screenshots-src/video/<名前>.webm` / `.mp4` を `public/screenshots/video/` に写し、最初の 1 枚を `.webp` にする（`HomePage.vue` の `videoOf()` がこの名前で読む）。
+
+```bash
+ffmpeg -i screenshots-src/video/sprite.mp4 -frames:v 1 -c:v libwebp -quality 82 public/screenshots/video/sprite.webp
+```
+
+1 本はおよそ 0.5〜2.5MB（写真が細かく並ぶ・動きの多い画面は大きくなるので、`--width` と `--webm-crf` / `--mp4-crf` を上げて調整する）。
+
+## 5. 片付け
 
 ```bash
 node scripts/screenshots/drive.mjs quit
