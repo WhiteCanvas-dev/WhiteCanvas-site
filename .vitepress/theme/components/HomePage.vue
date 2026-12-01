@@ -325,8 +325,8 @@ const ja: Copy = {
         {
           id: 'local',
           icon: 'shield',
-          title: 'アカウント不要',
-          body: 'サインインもクラウドも要りません。ライブラリ・タグ・設定は、すべてこのパソコンの中に。',
+          title: 'ライブラリは、勝手に外に出ない',
+          body: '画像も、タグも、設定も、断りなく外へ送りません。サインインもクラウドも要りません。',
           link: { text: 'ダウンロード', href: '/download' },
         },
         {
@@ -340,7 +340,7 @@ const ja: Copy = {
           id: 'profiles',
           icon: 'profiles',
           title: '用途ごとにライブラリを分ける',
-          body: '仕事用と趣味用を丸ごと分けて。別ウィンドウで同時にも開けます。',
+          body: '仕事用と趣味用を丸ごと分けて。ボタン 1 つで切り替えられ、別ウィンドウで同時にも開けます。',
           link: { text: 'プロファイル', href: '/guide/library#library-and-sources' },
         },
       ],
@@ -550,8 +550,8 @@ const en: Copy = {
         {
           id: 'local',
           icon: 'shield',
-          title: 'No account',
-          body: 'No sign-in, no cloud. Your library, tags and settings all stay on this PC.',
+          title: 'Your library never leaves on its own',
+          body: 'Your images, tags and settings are never sent anywhere without your say. No sign-in, no cloud.',
           link: { text: 'Download', href: '/en/download' },
         },
         {
@@ -565,7 +565,7 @@ const en: Copy = {
           id: 'profiles',
           icon: 'profiles',
           title: 'A library for each purpose',
-          body: 'Keep work and hobby completely apart, and open both at once in separate windows.',
+          body: 'Keep work and hobby completely apart. Switch with one button, or open both at once in separate windows.',
           link: { text: 'Profiles', href: '/en/guide/library#library-and-sources' },
         },
       ],
