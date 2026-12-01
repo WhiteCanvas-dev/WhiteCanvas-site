@@ -375,8 +375,9 @@ const ja: Copy = {
     {
       id: 'ai-chat',
       title: '話しかけるだけで、\n整理が進む',
-      checks: ['ひと言で、まとめて整理', '自分の API キーでつなぐ', 'チャットはアプリの中に'],
-      body: '「先月取り込んだ夕焼けの写真を探して、風景タグを付けて」。頼むだけで、検索・タグ付け・評価までまとめて片付きます。AI はアプリに入っていません。Claude や OpenAI 互換の API に自分のキーでつなぐか、ローカルの AI（LM Studio・ollama など）を使います。',
+      checks: ['ひと言で、まとめて整理', '使う AI を選べる', 'チャットはアプリの中に'],
+      body: '「先月取り込んだ夕焼けの写真を探して、風景タグを付けて」。頼むだけで、検索・タグ付け・評価までまとめて片付きます。Claude も、OpenAI 互換も、ローカルの AI も。',
+      note: '※ AI はアプリに入っていません。Claude・OpenAI 互換の API に自分のキーでつなぐか、ローカルの AI（LM Studio・ollama など）を使います。',
       link: { text: 'AI チャット', href: '/guide/more-features#ai-chat' },
     },
     {
@@ -599,8 +600,9 @@ const en: Copy = {
     {
       id: 'ai-chat',
       title: 'Just ask, and it gets organized',
-      checks: ['One sentence, and it gets organized', 'Connects with your own API key', 'The chat lives inside the app'],
-      body: '“Find the sunset photos I imported last month and tag them landscape.” Just ask, and searching, tagging and rating are handled in one go. No AI is built in: connect to the Claude API or an OpenAI-compatible API with your own key, or use a local AI such as LM Studio or ollama.',
+      checks: ['One sentence, and it gets organized', 'Choose the AI you use', 'The chat lives inside the app'],
+      body: '“Find the sunset photos I imported last month and tag them landscape.” Just ask, and searching, tagging and rating are handled in one go. Claude, OpenAI-compatible services, or local AI.',
+      note: '* No AI is built in. Connect to the Claude API or an OpenAI-compatible API with your own key, or use a local AI such as LM Studio or ollama.',
       link: { text: 'AI chat', href: '/en/guide/more-features#ai-chat' },
     },
     {
