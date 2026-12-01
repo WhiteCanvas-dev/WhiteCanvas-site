@@ -104,13 +104,11 @@ const SHOTS: Record<string, HomeShot[]> = {
   // 7 列のマソンリー表示をホイールで流し、スクロールバーで一気に飛ぶ動画（scripts/screenshots/recipes/video/fast.mjs）
   fast: [{ src: '/screenshots/video/fast.webp', video: videoOf('fast') }],
   // ── ひと目で分かる ──
-  thumbs: [
-    { src: '/screenshots/features/view-grid.webp', label: 'Grid' },
-    { src: '/screenshots/features/view-justified.webp', label: 'Fit' },
-    { src: '/screenshots/features/view-masonry.webp', label: 'Masonry' },
-  ],
-  // 右パネルのコンタクトシート
-  'contact-sheet': [{ src: '/screenshots/features/video-contact-sheet.webp', mark: [80, 38, 19.5, 9.5], focus: [52, 12, 48, 60] }],
+  // 一覧の表示をグリッド → フィット → マソンリー → グリッドと切り替える動画
+  // （recipes/video/thumbs.mjs）
+  thumbs: [{ src: '/screenshots/video/thumbs.webp', video: videoOf('thumbs') }],
+  // 右パネルのコンタクトシートのコマを押すと、その場面から流れる動画（recipes/video/contact-sheet.mjs）。窓の右 46% を切り出してある
+  'contact-sheet': [{ src: '/screenshots/video/contact-sheet.webp', video: videoOf('contact-sheet') }],
   // ビューアーで再生しながらシークバーの上でマウスを動かし、場面が浮かぶ動画（手で操作して screen-record.mjs で録った）。
   // 浮かぶ場面が小さいので、書き出すときに下のほう（シークバーの周り）だけを切り出してある（encode-video.mjs の --crop 10,28,80,72）
   sprite: [{ src: '/screenshots/video/sprite.webp', video: videoOf('sprite') }],
@@ -119,8 +117,10 @@ const SHOTS: Record<string, HomeShot[]> = {
     { src: '/screenshots/features/viewer-spread.webp', label: 'Two-page spread' },
   ],
   // ── サクサク探せる ──
-  // 検索欄と、入力中の候補のあたりを大きく
-  search: [{ src: '/screenshots/features/search-suggest.webp', mark: [6.6, 7, 92.2, 21], focus: [0, 2, 62, 40] }],
+  // tag: と打つと候補が並び、選ぶと一覧が絞られる動画（recipes/video/search.mjs）。検索欄のあたり（窓の左上 6 割）を切り出してある
+  search: [{ src: '/screenshots/video/search.webp', video: videoOf('search') }],
+  // タブを行き来しても、それぞれの検索の条件が残っている動画（recipes/video/tabs.mjs。窓の左上 62% を切り出してある）
+  tabs: [{ src: '/screenshots/video/tabs.webp', video: videoOf('tabs') }],
   // 書庫（1 行目の左 4 つ。書庫のバッジ）と、その中身（立方体のバッジ）が並ぶ一覧
   archives: [{ src: '/screenshots/home/archives.webp', focus: [0, 8, 58, 40] }],
   // フォルダツリーの上の方を大きく
