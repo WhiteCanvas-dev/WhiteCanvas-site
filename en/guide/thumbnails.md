@@ -74,7 +74,7 @@ Besides the thumbnail, two kinds of preview images can be created for a video. N
 | | Contact sheet | Sprite |
 |------|------|------|
 | What it is | Frames taken at even intervals across the video | A bundle of small frames taken at short intervals, for the seek bar |
-| Where it appears | "Contact sheet" in the right panel (click a frame to loop 5 seconds from there, muted, in the preview area; double-click to play from there in the viewer), hover previews in the list (when set to "Cycle contact sheet"), and the detail view of the Cinema skin and CoverFlow | The preview shown when you hover over the seek bar in the viewer |
+| Where it appears | "Contact sheet" in the right panel (click a frame to loop 5 seconds from there, muted, in the preview area; double-click to play from there in the viewer), hover previews in the list (when set to "Cycle contact sheet"), and the detail view of the Cinema skin and CoverFlow | The preview shown when you hover over the seek bar in the viewer, and hover previews in the list (when set to "Scrub") |
 | Default | Not created automatically | Not created automatically |
 | Turning automatic creation on or off | "Auto-generate contact sheets" in Settings → Thumbnails & previews | "Auto-generate sprites" in Settings → Thumbnails & previews |
 | Creating one for a single video | Right-click → Regenerate → "Regenerate Contact Sheet" | Right-click → Regenerate → "Regenerate Sprite" |
