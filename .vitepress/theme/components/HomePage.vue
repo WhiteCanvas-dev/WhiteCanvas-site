@@ -99,6 +99,9 @@ const SHOTS: Record<string, HomeShot[]> = {
   // ── 集めて整理する ──
   // フォルダツリー（左パネル）
   'files-stay': [{ src: '/screenshots/home/files-stay.webp', mark: [3.7, 13.6, 19.1, 61.4], focus: [0, 4, 50, 80] }],
+  // 設定 → ソースで、既存のソースと重なるフォルダを足したときの「新しいソースにまとめますか？」
+  //（recipes/source-merge-dialog.json。フォルダ選びの窓は出さず、画面の状態だけを作って撮る）
+  merge: [{ src: '/screenshots/home/source-merge.webp', mark: [13.5, 10.5, 48, 21.5], focus: [10, 2, 56, 40] }],
   // タグの付与ダイアログ（階層のツリー）
   tags: [{ src: '/screenshots/features/tags-dialog.webp' }],
   // 7 列のマソンリー表示をホイールで流し、スクロールバーで一気に飛ぶ動画（scripts/screenshots/recipes/video/fast.mjs）

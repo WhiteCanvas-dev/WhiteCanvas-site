@@ -115,6 +115,7 @@ node scripts/screenshots/drive.mjs eval scripts/screenshots/recipes/library-stat
 | `mcp-enable.json` | 設定 → MCP サーバー を有効にして稼働中まで待つ | — |
 | `dup-finder-open.json` → `dup-finder-scan.json`（`frame: page`） | 重複ファイルのタブを開いて検索を走らせる。重複は `D:\Pictures` に手でコピーを置いておく | — |
 | `sources-fake-rows.json` | 設定 → ソース の一覧に見本の行（Documents / NAS Archive など）を DOM 上だけ足す。再読み込みで消える | — |
+| `source-merge-dialog.json` | 設定 → ソース で「新しいソースにまとめますか？」を出す（フォルダ選びの窓は出さず、重なりの確認だけ本物を呼んで画面の状態を作る。ソースは足さない）。撮ったら `close` で消す | `__wcMode`: `open`（既定）`close`、`__wcNewPath`（既定 `D:\`） |
 | `skin-apply-archive.json` | 新しいタブに Archive Shelf を適用する（他の Skin は名前を変える） | — |
 | `ext-panel.json` | 左パネルの Extension 欄を開き直す | — |
 | `switch-tab.json` | タブを名前で切り替える | `__wcTabName` |
