@@ -183,6 +183,12 @@ const ja: Copy = {
       lead: 'フォルダを登録するだけ。元のファイルには触れずに、タグや評価を重ねて自分だけのライブラリに。',
       items: [
         {
+          id: 'fast',
+          title: '数十万件でも速い',
+          body: '全文検索のインデックスと仮想スクロールで、大きなライブラリでも軽快。サムネイルは裏で作られるので、取り込んですぐ使えます。',
+          link: { text: '検索', href: '/guide/browsing#search' },
+        },
+        {
           id: 'files-stay',
           title: '置いた場所のまま、整理を重ねる',
           body: '元のファイルの名前も場所も中身も変えません。タグや評価はアプリの中に記録し、追加・移動・名前の変更も監視して追従します。',
@@ -205,12 +211,6 @@ const ja: Copy = {
           title: '階層タグで分類',
           body: '「親 / 子」のタグで分類し、まとめて付け外し。子のタグを付ければ、親のタグも一緒に付きます。',
           link: { text: 'タグ', href: '/guide/browsing#tags' },
-        },
-        {
-          id: 'fast',
-          title: '数十万件でも速い',
-          body: '全文検索のインデックスと仮想スクロールで、大きなライブラリでも軽快。サムネイルは裏で作られるので、取り込んですぐ使えます。',
-          link: { text: '検索', href: '/guide/browsing#search' },
         },
       ],
       stat: { value: '約 0.5 秒', label: '16 万件のライブラリで、一覧が出るまで（HDD での計測値）' },
@@ -365,13 +365,6 @@ const ja: Copy = {
   },
   points: [
     {
-      id: 'ai-images',
-      title: 'AI 生成画像のために',
-      checks: ['生成の設定を自動で読み取り', 'プロンプト・モデルで絞り込み', 'LoRA や重みも見やすく表示'],
-      body: 'プロンプトまで、検索できる。A1111・ComfyUI で作った画像から、プロンプトやモデルを自動で読み取ります。`prompt:` や `model:` で、あの日の 1 枚にすぐたどり着けます。',
-      link: { text: 'AI メタデータ', href: '/guide/more-features#ai-metadata' },
-    },
-    {
       id: 'ai-chat',
       title: '話しかけるだけで、\n整理が進む',
       checks: ['ひと言で、まとめて整理', '使う AI を選べる', 'チャットはアプリの中に'],
@@ -384,6 +377,13 @@ const ja: Copy = {
       checks: ['Claude Desktop などからつながる', '接続はこのパソコンの中だけ', 'AI に見せる範囲は自分で決める'],
       body: 'いつもの AI が、ライブラリの係に。内蔵の MCP サーバーで、Claude Desktop など MCP に対応した AI アプリから、検索も整理もそのまま頼めます。',
       link: { text: 'MCP サーバー', href: '/guide/more-features#mcp-server' },
+    },
+    {
+      id: 'ai-images',
+      title: 'AI 生成画像のために',
+      checks: ['生成の設定を自動で読み取り', 'プロンプト・モデルで絞り込み', 'LoRA や重みも見やすく表示'],
+      body: 'プロンプトまで、検索できる。A1111・ComfyUI で作った画像から、プロンプトやモデルを自動で読み取ります。`prompt:` や `model:` で、あの日の 1 枚にすぐたどり着けます。',
+      link: { text: 'AI メタデータ', href: '/guide/more-features#ai-metadata' },
     },
   ],
 }
@@ -403,6 +403,12 @@ const en: Copy = {
       title: 'Collect and organize',
       lead: 'Just register a folder. Without touching the original files, layer tags and ratings on top to make the library your own.',
       items: [
+        {
+          id: 'fast',
+          title: 'Fast at hundreds of thousands',
+          body: 'A full-text index and virtual scrolling keep even large libraries light. Thumbnails are made in the background, so you can start right after importing.',
+          link: { text: 'Search', href: '/en/guide/browsing#search' },
+        },
         {
           id: 'files-stay',
           title: 'Organize on top, files stay put',
@@ -426,12 +432,6 @@ const en: Copy = {
           title: 'Tags in a hierarchy',
           body: 'Organize with parent / child tags and add or remove them in bulk. Adding a child tag adds its parent too.',
           link: { text: 'Tags', href: '/en/guide/browsing#tags' },
-        },
-        {
-          id: 'fast',
-          title: 'Fast at hundreds of thousands',
-          body: 'A full-text index and virtual scrolling keep even large libraries light. Thumbnails are made in the background, so you can start right after importing.',
-          link: { text: 'Search', href: '/en/guide/browsing#search' },
         },
       ],
       stat: { value: '~0.5 s', label: 'to show the list in a 160,000-item library (measured on an HDD)' },
@@ -586,13 +586,6 @@ const en: Copy = {
   },
   points: [
     {
-      id: 'ai-images',
-      title: 'Made for AI-generated images',
-      checks: ['Generation settings read automatically', 'Filter by prompt or model', 'LoRAs and weights shown clearly'],
-      body: 'Search all the way down to the prompt. Prompts and models are read automatically from images made with A1111 and ComfyUI. Use `prompt:` and `model:` to get straight to that one image.',
-      link: { text: 'AI metadata', href: '/en/guide/more-features#ai-metadata' },
-    },
-    {
       id: 'ai-chat',
       title: 'Just ask, and it gets organized',
       checks: ['One sentence, and it gets organized', 'Choose the AI you use', 'The chat lives inside the app'],
@@ -605,6 +598,13 @@ const en: Copy = {
       checks: ['Connect from Claude Desktop and more', 'Connections stay on this computer', 'You decide what the AI can see'],
       body: 'Your usual AI becomes your library assistant. With the built-in MCP server, ask Claude Desktop and other MCP-compatible AI apps to search and organize, just as they are.',
       link: { text: 'MCP server', href: '/en/guide/more-features#mcp-server' },
+    },
+    {
+      id: 'ai-images',
+      title: 'Made for AI-generated images',
+      checks: ['Generation settings read automatically', 'Filter by prompt or model', 'LoRAs and weights shown clearly'],
+      body: 'Search all the way down to the prompt. Prompts and models are read automatically from images made with A1111 and ComfyUI. Use `prompt:` and `model:` to get straight to that one image.',
+      link: { text: 'AI metadata', href: '/en/guide/more-features#ai-metadata' },
     },
   ],
 }
