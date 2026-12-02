@@ -233,8 +233,12 @@ app.ui.registerNavItem({ id: 'my-panel', icon: '<svg>…</svg>', tooltip: 'My Pa
 // An item that opens a page tab
 app.ui.registerNavItem({ id: 'my-page', icon: '<svg>…</svg>', tooltip: 'My Page', page: 'main' })`,
     },
-    'app.ui.registerSidePanel({ id })': {
-      summary: 'Reserves a render target for a side panel. Use the same id as in `registerNavItem`.',
+    'app.ui.registerSidePanel({ id, page? })': {
+      summary: 'Reserves a render target for a side panel. Use the same id as in `registerNavItem`. With `page` (a key of the manifest `pages`), the panel is drawn by that page instead of HTML (`setSidePanelHtml`), so the extension\'s JS runs inside the panel. Specifying an undeclared page throws an error. Calling `setSidePanelHtml` on a page panel draws nothing. There is one panel page per window, and it is not reloaded when you switch tabs. It is discarded when the panel is closed or switched to another panel, and reloaded every time the panel opens.',
+      example: `// An HTML panel (drawn with setSidePanelHtml)
+app.ui.registerSidePanel({ id: 'my-panel' })
+// A page panel (drawn by "panel" in the manifest pages)
+app.ui.registerSidePanel({ id: 'my-panel', page: 'panel' })`,
     },
     'app.ui.setSidePanelHtml(id, html)': {
       summary: 'Renders HTML in a side panel. Clicks on `[data-action]` elements and form input arrive via the `panel-action` hook. If you put `data-context-menu=\'[{"label":"…","action":"…"}]\'` on an element, the app shows a menu on right-click and fires `panel-action` with the `action` of the chosen item (that element\'s `data-*` is passed as `dataset`). The HTML is sent to the screen as soon as you call this, so you can draw a "loading" message before heavy work.',
@@ -245,18 +249,22 @@ app.hooks.register('panel-action', p => {
   if (p.action === 'refresh') render()
 })`,
     },
-    'app.ui.showModal({ html, title? })': {
-      summary: 'Shows extension HTML in a modal. Interactions arrive via the `modal-action` hook, with input values in `inputs`.',
-      example: `app.ui.showModal({
+    'app.ui.showModal({ html, title? } | { page, title?, params?, width?, height? })': {
+      summary: 'Shows a modal. Pass either `html` or `page` (both or neither is an error). `html` shows extension HTML; interactions arrive via the `modal-action` hook, with input values in `inputs`. `page` shows a page from the manifest `pages`, and the extension\'s JS runs inside it (an undeclared page is an error). The size of a page modal is set with `width` / `height` (the outer frame including the heading, in px; default 640×480, minimum 320×200, maximum whatever fits in the window). Calling it again with the same `page` while it is open does not reopen it; only `params` and `title` are passed again. A page modal also closes with Esc, and the `modal-closed` hook arrives when the user closes it.',
+      example: `// An HTML modal
+app.ui.showModal({
   title: 'Confirm',
   html: '<input name="q"><button data-action="ok">OK</button>',
 })
 app.hooks.register('modal-action', p => {
   if (p.action === 'ok') { console.log(p.inputs.q); app.ui.closeModal() }
-})`,
+})
+
+// A page modal ("picker" in the manifest pages)
+app.ui.showModal({ page: 'picker', title: 'Pick', params: { mediaIds }, width: 720, height: 520 })`,
     },
     'app.ui.closeModal()': {
-      summary: 'Closes the modal you opened.',
+      summary: 'Closes the modal you opened (an HTML modal or a page modal). The `modal-closed` hook does not arrive when you close it this way.',
     },
     'app.ui.showMediaListDialog({ mediaIds, title? })': {
       summary: 'Shows thumbnails of the given media in a dialog (for example, to present duplicate candidates).',
@@ -568,11 +576,14 @@ const encoder = available[0] // undefined if none works`,
     'app.webBookmark.register({ url, title, thumbnailUrl? })': {
       summary: 'Registers a URL as a web bookmark and returns its mediaId. If it is already registered, returns the existing ID.',
     },
-    'app.webBookmark.registerSite({ pattern, name, svgIcon })': {
-      summary: 'Registers a site badge (the logo at the top right of the thumbnail). pattern is a string contained in the URL (substring match).',
+    'app.webBookmark.registerSite({ pattern, name, svgIcon, titlePatterns? })': {
+      summary: 'Registers a site badge (the logo at the top right of the thumbnail). pattern is a string contained in the URL (substring match). `titlePatterns` is an array of regular expressions (Rust regex syntax) that strip the site\'s decoration ("… | Site name" and the like) from the page\'s name. When the name of a bookmark whose URL contains `pattern` is taken from the page (the registration dialog, `refetchMeta`), the first capture group of the first pattern that matches becomes the name.',
     },
     'app.webBookmark.refetchMeta(mediaId, opts?)': {
-      summary: 'Re-fetches OGP data and updates the title and thumbnail.',
+      summary: 'Re-fetches OGP data and updates the title and thumbnail. `opts` is `{ thumbSize?, thumbWidth?, thumbHeight?, thumbnailUrl?, title? }`. `thumbSize` (the same value for both sides) or `thumbWidth` / `thumbHeight` set the maximum thumbnail size (the aspect ratio is kept; defaults to the normal thumbnail size in the settings). `thumbnailUrl` is the image URL to use when the page has no OGP image (if omitted, the `web-bookmark:thumbnail-fallback` hook is asked). `title` is the bookmark\'s name and takes priority over the page\'s name (if omitted, the `web-bookmark:title` hook is asked, and the page\'s name is used when there is no answer).',
+      example: `app.webBookmark.refetchMeta(mediaId, { thumbWidth: 640, thumbHeight: 360 })
+// Pass the name and thumbnail the adapter already knows
+app.webBookmark.refetchMeta(mediaId, { title: data.title, thumbnailUrl: data.thumbnail_url })`,
     },
 
     // app.source / app.config
@@ -653,6 +664,7 @@ const encoder = available[0] // undefined if none works`,
     'panel-action': { summary: 'Interaction with `[data-action]` in side panel HTML, and items chosen from a `data-context-menu` menu. `dataset` is every `data-*` of the clicked element (camelCase).' },
     'preview-action': { summary: 'Interaction with `[data-action]` in right panel HTML (setPreview / ext_panels).' },
     'modal-action': { summary: 'Interaction with `[data-action]` in modal HTML.' },
+    'modal-closed': { summary: 'When the user closes a page modal opened with `app.ui.showModal({ page })` (delivered only to the extension that opened it). `reason` is `backdrop` (a click on the backdrop), `close-button` (✕), or `escape` (Esc). It does not arrive when the modal is closed with `app.ui.closeModal()` / `wcPage.close()`, or for HTML modals. Use it to clean up on the side that is waiting for a result from a picker-style modal.' },
     'viewer-open': { summary: 'Right before the viewer opens. Use it to replace the built-in viewer with your own.', returns: 'Return false to keep the built-in viewer from opening' },
     'viewer-opened': { summary: 'When media is opened in the viewer.' },
     'library-added': { summary: 'When a source is registered.' },
@@ -665,6 +677,7 @@ const encoder = available[0] // undefined if none works`,
     'contact-sheet:generated': { summary: 'When the contact sheet queue has finished one item (the queue moves on without waiting). An extension that generates in the worker thread (the manifest `workerHooks`) uses it to redraw the result from its main thread.' },
     'web-bookmark:registered': { summary: 'Right after a web bookmark is registered. The starting point for fetching site-specific information.' },
     'web-bookmark:thumbnail-fallback': { summary: 'When no OGP image is available, return candidate thumbnail URLs.' },
+    'web-bookmark:title': { summary: 'Lets an adapter decide a bookmark\'s name (a collecting hook). Called from the registration dialog and from `app.webBookmark.refetchMeta` (when `opts.title` was not passed). `pageTitle` is the page\'s name after the `titlePatterns` of `registerSite` have been applied. Return the correct name for a URL of your site, and `null` for any other URL. The first name returned is used; if no adapter returns one, the page\'s name stays. An adapter that calls `refetchMeta` itself should pass the name in `opts.title` instead of relying on this hook (while it is making the call it cannot answer the hook, so the call would be kept waiting).' },
     'settings-changed': { summary: 'When your settings are saved (delivered only to you).' },
     'ffmpeg-job-progress': { summary: 'Progress of an ffmpeg job running in the background from `app.ffmpeg.start` (delivered only to the extension that started it; at most once per second). `progressPct` is 0–1 only when `durationMs` was given; otherwise null.' },
     'ffmpeg-job-done': { summary: 'When an ffmpeg job from `app.ffmpeg.start` finishes, is stopped, or fails (delivered only to the extension that started it). `error` is the tail of standard error (`"canceled"` when stopped). It arrives after the progress notifications.' },

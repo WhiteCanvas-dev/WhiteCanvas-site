@@ -40,7 +40,7 @@
 | [`previewOverlay`](#previewoverlay) | `{ label: string, labelKey?: string }` | — | Declares that the extension shows badges in the preview corners |
 | [`metadataLabels`](#metadatalabels) | object | — | Display names for your metadata keys in the right panel |
 | [`panelStyle`](#panelstyle) | string | — | CSS file applied to your section in the right panel and the viewer's detail panel |
-| [`pages`](#pages) | object | — | Declares the extension's page tabs |
+| [`pages`](#pages) | object | — | Declares the extension's pages (shown as a tab, in the side panel, or in a modal) |
 | [`locales`](#locales) | `Record<string, string>` | — | Paths to translation files |
 | [`settings`](#settings) | object | — | Settings schema. The core generates the settings UI from it |
 | [`mediaFilter`](#fields-for-skins) | object | — | **Skins only.** Filter applied automatically to the skin's tab |
@@ -323,7 +323,7 @@ See [Storing Data](/en/develop/data-storage#panel-style) for how to write it and
 
 ### `pages`
 
-Declares pages that the extension opens as tabs. Keys are page IDs and values are the files that make up each page.
+Declares the extension's own pages. A page can be shown as a tab, in the side panel, or in a modal. Keys are page IDs and values are the files that make up each page.
 
 ```json
 "pages": {
@@ -336,12 +336,13 @@ Declares pages that the extension opens as tabs. Keys are page IDs and values ar
 | `html` | ✅ | The page body (the contents of `<body>`). `<script>` does not run, so put JS in `js` |
 | `js` | — | JS that runs in the page |
 | `css` | — | CSS applied to the page |
-| `title` | — | Tab heading. Defaults to the extension's `name` |
+| `title` | — | Heading of the tab or modal. Defaults to the extension's `name` |
 
 - Paths must be relative paths inside the extension. Each file is limited to 2 MB. The files are read when the page is opened; if they cannot be read, the tab shows an error
-- Open a page with [`app.tabs.openPage`](/en/reference/api#app-tabs-openpage) or with [`app.ui.registerNavItem`](/en/reference/api#app-ui-registernavitem) and its `page` option
+- As a tab, open a page with [`app.tabs.openPage`](/en/reference/api#app-tabs-openpage) or with [`app.ui.registerNavItem`](/en/reference/api#app-ui-registernavitem) and its `page` option
+- Show it in the side panel with [`app.ui.registerSidePanel({ id, page })`](/en/reference/api#app-ui-registersidepanel), or in a modal with [`app.ui.showModal({ page })`](/en/reference/api#app-ui-showmodal). Both throw an error for an undeclared page
 
-See [Page tabs](/en/develop/ui#page-tabs) for how to write the page itself.
+See [Page tabs](/en/develop/ui#page-tabs) and [Showing a page in the side panel or a modal](/en/develop/ui#page-hosts) for how to write the page itself.
 
 ### `locales`
 

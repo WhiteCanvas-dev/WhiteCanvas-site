@@ -455,14 +455,17 @@ app.ui.registerNavItem({ id: 'my-panel', icon: '<svg>…</svg>', tooltip: 'My Pa
 app.ui.registerNavItem({ id: 'my-page', icon: '<svg>…</svg>', tooltip: 'My Page', page: 'main' })
 ```
 
-#### `app.ui.registerSidePanel({ id })`
+#### `app.ui.registerSidePanel({ id, page? })`
 
 - 権限: 不要
 
-サイドパネルの描画先を確保する。id は `registerNavItem` と同じ値。
+サイドパネルの描画先を確保する。id は `registerNavItem` と同じ値。`page`（manifest の `pages` のキー）を渡すと、HTML（`setSidePanelHtml`）ではなくそのページでパネルを描く（パネルの中で Extension の JS が動く）。宣言の無いページを指定するとエラー。ページのパネルに `setSidePanelHtml` を呼んでも描かれない。ページはウィンドウに 1 つだけで、タブを切り替えても読み込み直さない。パネルを閉じる・別のパネルに切り替えると捨てられ、開くたびに読み込み直す。
 
 ```js
+// HTML のパネル（setSidePanelHtml で描く）
 app.ui.registerSidePanel({ id: 'my-panel' })
+// ページのパネル（manifest の pages の "panel" で描く）
+app.ui.registerSidePanel({ id: 'my-panel', page: 'panel' })
 ```
 
 #### `app.ui.setSidePanelHtml(id, html)`
@@ -480,13 +483,14 @@ app.hooks.register('panel-action', p => {
 })
 ```
 
-#### `app.ui.showModal({ html, title? })`
+#### `app.ui.showModal({ html, title? } | { page, title?, params?, width?, height? })`
 
 - 権限: 不要
 
-Extension の HTML をモーダルで表示する。操作は `modal-action` Hook で受け取り、入力値は `inputs` に入る。
+モーダルを表示する。`html` と `page` はどちらか一方を渡す（両方・どちらも無しはエラー）。`html` は Extension の HTML を表示し、操作は `modal-action` Hook で受け取る（入力値は `inputs` に入る）。`page` は manifest の `pages` のページを表示し、中で Extension の JS が動く（宣言の無いページはエラー）。ページのモーダルの大きさは `width` / `height`（見出しを含む外枠の px。既定 640×480・下限 320×200・上限はウィンドウに収まる範囲）で決め、開いたまま同じ `page` で呼ぶと開き直さずに `params` と `title` だけを渡し直す。ページのモーダルは Esc でも閉じ、利用者が閉じると `modal-closed` Hook が届く。
 
 ```js
+// HTML のモーダル
 app.ui.showModal({
   title: '確認',
   html: '<input name="q"><button data-action="ok">OK</button>',
@@ -494,13 +498,16 @@ app.ui.showModal({
 app.hooks.register('modal-action', p => {
   if (p.action === 'ok') { console.log(p.inputs.q); app.ui.closeModal() }
 })
+
+// ページのモーダル（manifest の pages の "picker"）
+app.ui.showModal({ page: 'picker', title: '選ぶ', params: { mediaIds }, width: 720, height: 520 })
 ```
 
 #### `app.ui.closeModal()`
 
 - 権限: 不要
 
-自分が開いたモーダルを閉じる。
+自分が開いたモーダルを閉じる（HTML のモーダルもページのモーダルも）。こちらで閉じたときは `modal-closed` Hook は届かない。
 
 ```js
 app.ui.closeModal()
@@ -1435,11 +1442,11 @@ URL を Web ブックマークとして登録し mediaId を返す。登録済�
 const id = app.webBookmark.register({ url, title: 'My video' })
 ```
 
-#### `app.webBookmark.registerSite({ pattern, name, svgIcon })`
+#### `app.webBookmark.registerSite({ pattern, name, svgIcon, titlePatterns? })`
 
 - 権限: 不要
 
-サイトのバッジ（サムネ右上のロゴ）を登録する。pattern は URL に含まれる文字列（部分一致）。
+サイトのバッジ（サムネ右上のロゴ）を登録する。pattern は URL に含まれる文字列（部分一致）。`titlePatterns` は、ページの名前からサイトの飾り（「… | サイト名」など）を外す正規表現（Rust の regex の書き方）の配列。URL に `pattern` を含むブックマークの名前をページから取るとき（登録の画面・`refetchMeta`）、最初に当たったものの 1 つ目の括弧の中が名前になる。
 
 ```js
 app.webBookmark.registerSite({
@@ -1454,10 +1461,12 @@ app.webBookmark.registerSite({
 - 権限: `media:write`
 - 戻り値: object
 
-OGP を取り直してタイトル・サムネイルを更新する。
+OGP を取り直してタイトル・サムネイルを更新する。`opts` は `{ thumbSize?, thumbWidth?, thumbHeight?, thumbnailUrl?, title? }`。`thumbSize`（縦横に同じ値）か `thumbWidth` / `thumbHeight` でサムネイルの大きさの上限を決める（縦横比は保つ。省くと設定の通常サムネイルサイズ）。`thumbnailUrl` は、ページに OGP 画像が無いときに使う絵の URL（渡さなければ `web-bookmark:thumbnail-fallback` Hook に尋ねる）。`title` はブックマークの名前で、ページの名前より優先される（渡さなければ `web-bookmark:title` Hook に尋ね、答えが無ければページの名前）。
 
 ```js
 app.webBookmark.refetchMeta(mediaId, { thumbWidth: 640, thumbHeight: 360 })
+// アダプターが知っている名前とサムネイルを渡す
+app.webBookmark.refetchMeta(mediaId, { title: data.title, thumbnailUrl: data.thumbnail_url })
 ```
 
 ### app.source / app.config

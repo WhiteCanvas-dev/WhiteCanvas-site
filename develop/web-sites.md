@@ -9,6 +9,7 @@ Web ブックマーク（URL をメディアとして登録する機能）は、
 | 検索欄の `site:<サイト名>` で絞り込めるようにする | manifest の `searchFilters` + メタデータ `site` |
 | 投稿者などの情報を足す | [`app.metadata.set`](/reference/api#app-metadata-set)（ページを取りに行くなら `app.http.get`） |
 | OGP 画像が無いときのサムネイルの候補を出す | [`web-bookmark:thumbnail-fallback`](/reference/hooks#hook-web-bookmark-thumbnail-fallback) Hook |
+| ブックマークの名前を正しいものにする | `registerSite` の `titlePatterns` / [`web-bookmark:title`](/reference/hooks#hook-web-bookmark-title) Hook（[ブックマークの名前を決める](#title)） |
 
 公式のアダプター（YouTube・ニコニコ動画・Vimeo）も、このページと同じ作りです。
 
@@ -103,7 +104,7 @@ app.hooks.register('web-bookmark:registered', function (payload) {
 | フィールド | 書く値 |
 |-----------|--------|
 | `permissions` | `metadata:write` は必須です（`app.metadata.set` に使う）。ほかは使う API に合わせて足します（下表） |
-| `hooks` | `app-started` と `web-bookmark:registered`。サムネイルの候補を出すなら `web-bookmark:thumbnail-fallback` も |
+| `hooks` | `app-started` と `web-bookmark:registered`。サムネイルの候補を出すなら `web-bookmark:thumbnail-fallback`、名前を決めるなら `web-bookmark:title` も |
 | `dependsOn` | `["web-bookmark"]`。Web ブックマークの機能はコア Extension の `web-bookmark` が持っています。Extension 一覧でもその子として表示されます |
 | `group` | 任意。公式のアダプターは `"web-bookmark"` にそろえています |
 | `searchFilters` | `site` の宣言（[決まりごと](#rules)）。`label` の横に `labelKey` を書くと、候補の名前が表示言語に合わせて切り替わります（[多言語対応](/develop/i18n#manifest-text)） |
@@ -225,6 +226,53 @@ app.hooks.register('web-bookmark:thumbnail-fallback', function (payload) {
 });
 ```
 
+## ブックマークの名前を決める {#title}
+
+ブックマークの名前は、ふつうはページの名前（`og:title`、無ければ `<title>`）から付きます。サイトによっては、名前に飾りや別の文字が混ざります。直し方は 2 つあります。
+
+| 直し方 | 向いているサイト |
+|--------|----------------|
+| `registerSite` の `titlePatterns` | 名前の前後に決まった飾りが付くサイト（「… \| サイト名」など）。正規表現で切り出せる |
+| [`web-bookmark:title`](/reference/hooks#hook-web-bookmark-title) Hook | 飾り以外の文字が混ざり、正規表現では切り出せないサイト。API などで知っている正しい名前を返す |
+
+`titlePatterns` は正規表現（Rust の regex の書き方）の配列です。URL に `pattern` を含むブックマークの名前をページから取るとき、最初に当たったものの 1 つ目の括弧の中が名前になります。
+
+```js
+app.webBookmark.registerSite({
+  pattern: 'example.com',
+  name: 'Example Video',
+  svgIcon: '<svg viewBox="0 0 24 24">…</svg>',
+  titlePatterns: ['^(.+?) \\| Example Video$'],   // 「作品名 | Example Video」→「作品名」
+});
+```
+
+`web-bookmark:title` は、戻り値をコアが集める Hook です。payload は `{ sourceUrl, pageTitle }` で、`pageTitle` はページの名前に `titlePatterns` を当てたあとのものです。自分のサイトの URL なら `{ title }` を返し、そうでなければ `null` を返します。最初に返った名前が使われ、どのアダプターも返さなければページの名前のままになります。
+
+```js
+// manifest: "hooks": ["web-bookmark:title"]
+app.hooks.register('web-bookmark:title', function (payload) {
+  if (!isMine(payload.sourceUrl)) return null;      // 自分のサイトでなければ null
+  var data = loadDetails(payload.sourceUrl);        // サイトの API などから取る（権限 http:get）
+  return data && data.title ? { title: data.title } : null;
+});
+```
+
+- この Hook は、登録の画面と、`app.webBookmark.refetchMeta`（`opts.title` を渡さなかったとき）から呼ばれます。コアが待つのは 5 秒までです。
+- **アダプターが自分で `refetchMeta` を呼ぶときは、名前を Hook ではなく `opts.title` で渡します。** 呼んでいる間、そのアダプターは Hook に答えられず、待たされるためです。サムネイルも同じで、知っている絵の URL は `opts.thumbnailUrl` で渡せます。
+
+```js
+app.hooks.register('web-bookmark:registered', function (payload) {
+  if (!isMine(payload.sourceUrl)) return;
+  var data = loadDetails(payload.sourceUrl);
+  var opts = {};
+  if (data && data.title) opts.title = data.title;
+  if (data && data.thumbnailUrl) opts.thumbnailUrl = data.thumbnailUrl;
+  app.webBookmark.refetchMeta(payload.mediaId, opts);   // 権限 media:write
+});
+```
+
+- 参考実装: 公式の `vimeo.adapter`（チャンネルのページの名前にはチャンネル名が混ざるので、oEmbed の作品名を返す）。
+
 ## 注意
 
 - **値が自動で付くのは、入れたあとで登録したブックマークだけです。** 入れる前に登録したブックマークには、`web-bookmark:registered` が届きません。[情報を取り直す](#refresh) の形（`media-indexed` も受ける）にしておくと、利用者が右クリックの「メタデータを再取得」を選んだときに `site` などの値が付きます。バッジは URL を見て出すので、既存のブックマークにも出ます。
@@ -244,4 +292,4 @@ app.hooks.register('web-bookmark:thumbnail-fallback', function (payload) {
 - [多言語対応](/develop/i18n) — `labelKey` と `locales`
 - [manifest.json リファレンス](/reference/manifest#searchfilters) — `searchFilters`
 - [JS API 一覧](/reference/api#app-webbookmark-registersite) — `app.webBookmark`
-- [Hook 一覧](/reference/hooks#hook-web-bookmark-registered) — `web-bookmark:registered`
+- [Hook 一覧](/reference/hooks#hook-web-bookmark-registered) — `web-bookmark:registered` / `web-bookmark:thumbnail-fallback` / `web-bookmark:title`

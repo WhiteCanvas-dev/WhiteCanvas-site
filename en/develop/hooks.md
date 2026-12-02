@@ -53,7 +53,7 @@ A context menu item's `actionHook` and `batchActionHook` are names you pick. Whe
 | Kind | How it runs | Return value | Main hooks |
 |------|-------------|--------------|------------|
 | **Notification** | Delivered to every subscribed extension at once | Ignored | `media-indexed`, `media-deleted`, `app-started`, `media-focused`, `panel-action`, ... |
-| **Collecting** | Called one at a time; return values are collected (only `metadata-panel` is sent to all extensions at once) | Used by the core | `media-import-tag` (`{ tags }`), `web-bookmark:thumbnail-fallback` (`{ candidates }`), `metadata-panel` (`{ html }` / `{ fields }`) |
+| **Collecting** | Called one at a time; return values are collected (only `metadata-panel` is sent to all extensions at once) | Used by the core | `media-import-tag` (`{ tags }`), `web-bookmark:thumbnail-fallback` (`{ candidates }`), `web-bookmark:title` (`{ title }`), `metadata-panel` (`{ html }` / `{ fields }`) |
 | **Interceptor** | Called one at a time; stops as soon as one returns `false` | `false` stops the operation | `tag-assign-pre` (reject a tag), `viewer-open` (keep the built-in viewer closed) |
 | **Pipeline** | Called one at a time; each return value becomes the next handler's input | Becomes the next input | `tag-list-filter` (filter tag suggestions) |
 | **Targeted** | Delivered only to the extension concerned | Ignored | `settings-changed`, `ffmpeg-job-progress` / `ffmpeg-job-done` (to the extension that called `app.ffmpeg.start`), a notification button's hook (`action.hook` of `app.notify.post`) |
@@ -226,6 +226,8 @@ Actions in HTML an extension provided arrive through a fixed hook per placement.
 - `preview-action`'s `mediaId` is the media whose section was clicked. When your handler finishes, the app reloads the right panel, so values you `app.metadata.set` inside it show up right away.
 
 For how to write the HTML, see [HTML rules for side panels and modals](/en/develop/ui#ext-html).
+
+In a page modal (`app.ui.showModal({ page })`), the page's JS handles the actions inside it, so `modal-action` does not arrive. Instead, `modal-closed` arrives with `{ extensionId, page, reason }` when the user closes the modal (backdrop click, ✕, or Esc). It is delivered only to the extension that opened the modal ([In a modal](/en/develop/ui#page-modal)).
 
 ### `viewer-open` {#viewer-open}
 

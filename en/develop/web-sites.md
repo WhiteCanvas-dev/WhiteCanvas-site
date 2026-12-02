@@ -9,6 +9,7 @@ Web bookmarks (the feature that registers a URL as media) accept URLs from any s
 | Filter by `site:<site name>` in the search bar | `searchFilters` in the manifest + the `site` metadata |
 | Add extra information such as the uploader | [`app.metadata.set`](/en/reference/api#app-metadata-set) (plus `app.http.get` to fetch pages) |
 | Offer thumbnail candidates when there is no OGP image | The [`web-bookmark:thumbnail-fallback`](/en/reference/hooks#hook-web-bookmark-thumbnail-fallback) hook |
+| Give the bookmark the correct name | `titlePatterns` of `registerSite` / the [`web-bookmark:title`](/en/reference/hooks#hook-web-bookmark-title) hook ([Deciding the bookmark's name](#title)) |
 
 The official adapters (YouTube, Niconico, Vimeo) are built exactly as described on this page.
 
@@ -103,7 +104,7 @@ After installing it, register `https://example.com/videos/123` as a web bookmark
 | Field | Value |
 |-------|-------|
 | `permissions` | `metadata:write` is required (for `app.metadata.set`). Add others for the APIs you use (table below) |
-| `hooks` | `app-started` and `web-bookmark:registered`. Add `web-bookmark:thumbnail-fallback` if you offer thumbnail candidates |
+| `hooks` | `app-started` and `web-bookmark:registered`. Add `web-bookmark:thumbnail-fallback` if you offer thumbnail candidates, and `web-bookmark:title` if you decide the name |
 | `dependsOn` | `["web-bookmark"]`. Web bookmarks are provided by the `web-bookmark` core extension, and the extension list shows your adapter as its child |
 | `group` | Optional. The official adapters use `"web-bookmark"` |
 | `searchFilters` | The `site` entry ([the rules](#rules)). Put a `labelKey` next to `label` to show the suggestion name in the display language ([Localization](/en/develop/i18n#manifest-text)) |
@@ -225,6 +226,53 @@ app.hooks.register('web-bookmark:thumbnail-fallback', function (payload) {
 });
 ```
 
+## Deciding the bookmark's name {#title}
+
+A bookmark's name normally comes from the page's name (`og:title`, or `<title>` if there is none). On some sites, decoration or other text gets mixed into it. There are two ways to fix that.
+
+| Fix | Good for |
+|-----|----------|
+| `titlePatterns` of `registerSite` | Sites that put fixed decoration before or after the name ("… \| Site name" and the like), which a regular expression can cut out |
+| The [`web-bookmark:title`](/en/reference/hooks#hook-web-bookmark-title) hook | Sites where text other than decoration is mixed in and a regular expression can't cut it out. Return the correct name you know from an API or the like |
+
+`titlePatterns` is an array of regular expressions (Rust regex syntax). When the name of a bookmark whose URL contains `pattern` is taken from the page, the first capture group of the first pattern that matches becomes the name.
+
+```js
+app.webBookmark.registerSite({
+  pattern: 'example.com',
+  name: 'Example Video',
+  svgIcon: '<svg viewBox="0 0 24 24">…</svg>',
+  titlePatterns: ['^(.+?) \\| Example Video$'],   // "Title | Example Video" → "Title"
+});
+```
+
+`web-bookmark:title` is a hook whose return values the core collects. The payload is `{ sourceUrl, pageTitle }`, where `pageTitle` is the page's name after `titlePatterns` have been applied. Return `{ title }` for a URL of your site, and `null` otherwise. The first name returned is used; if no adapter returns one, the page's name stays.
+
+```js
+// manifest: "hooks": ["web-bookmark:title"]
+app.hooks.register('web-bookmark:title', function (payload) {
+  if (!isMine(payload.sourceUrl)) return null;      // null if it isn't your site
+  var data = loadDetails(payload.sourceUrl);        // from the site's API or the like (permission http:get)
+  return data && data.title ? { title: data.title } : null;
+});
+```
+
+- This hook is called from the registration dialog and from `app.webBookmark.refetchMeta` (when `opts.title` was not passed). The core waits up to 5 seconds.
+- **When your adapter calls `refetchMeta` itself, pass the name in `opts.title` instead of relying on the hook.** While it is making the call, the adapter can't answer the hook, so the call would be kept waiting. The same goes for the thumbnail: pass an image URL you already know in `opts.thumbnailUrl`.
+
+```js
+app.hooks.register('web-bookmark:registered', function (payload) {
+  if (!isMine(payload.sourceUrl)) return;
+  var data = loadDetails(payload.sourceUrl);
+  var opts = {};
+  if (data && data.title) opts.title = data.title;
+  if (data && data.thumbnailUrl) opts.thumbnailUrl = data.thumbnailUrl;
+  app.webBookmark.refetchMeta(payload.mediaId, opts);   // permission media:write
+});
+```
+
+- Reference implementation: the official `vimeo.adapter` (the name of a channel page has the channel name mixed in, so it returns the title from oEmbed).
+
 ## Things to know
 
 - **Only bookmarks registered after installation get values automatically.** Bookmarks registered before your adapter was installed never receive `web-bookmark:registered`. If you follow the shape in [Refreshing the information](#refresh) (also handling `media-indexed`), `site` and other values are added when the user chooses "Refresh Metadata" in the right-click menu. The badge is chosen from the URL, so existing bookmarks do show it.
@@ -244,4 +292,4 @@ app.hooks.register('web-bookmark:thumbnail-fallback', function (payload) {
 - [Localization](/en/develop/i18n): `labelKey` and `locales`
 - [manifest.json reference](/en/reference/manifest#searchfilters): `searchFilters`
 - [JS API](/en/reference/api#app-webbookmark-registersite): `app.webBookmark`
-- [Hooks](/en/reference/hooks#hook-web-bookmark-registered): `web-bookmark:registered`
+- [Hooks](/en/reference/hooks#hook-web-bookmark-registered): `web-bookmark:registered` / `web-bookmark:thumbnail-fallback` / `web-bookmark:title`
