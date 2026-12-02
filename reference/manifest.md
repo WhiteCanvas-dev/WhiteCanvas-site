@@ -40,7 +40,7 @@
 | [`previewOverlay`](#previewoverlay) | `{ label: string, labelKey?: string }` | — | プレビューの四隅バッジを出す Extension であることの宣言 |
 | [`metadataLabels`](#metadatalabels) | object | — | 右パネルに出すメタデータのキーの表示名 |
 | [`panelStyle`](#panelstyle) | string | — | 右パネル・ビューアーの詳細パネルの、自分のセクションに当てる CSS ファイル |
-| [`pages`](#pages) | object | — | Extension のページタブの宣言 |
+| [`pages`](#pages) | object | — | Extension のページ（タブ・サイドパネル・モーダルに出す）の宣言 |
 | [`locales`](#locales) | `Record<string, string>` | — | 翻訳ファイルのパス |
 | [`settings`](#settings) | object | — | 設定スキーマ。コアが設定画面を自動生成する |
 | [`mediaFilter`](#fields-for-skins) | object | — | **Skin 専用**。Skin のタブに自動で適用する絞り込み |
@@ -323,7 +323,7 @@ Web サイトのアダプターは、`site:` を `token` `site`・`key` `site`�
 
 ### `pages`
 
-Extension が自分のページをタブとして開くための宣言です。キーがページ ID、値がページを構成するファイルです。
+Extension が自分のページを開くための宣言です。ページは、タブのほか、サイドパネルとモーダルにも出せます。キーがページ ID、値がページを構成するファイルです。
 
 ```json
 "pages": {
@@ -336,12 +336,13 @@ Extension が自分のページをタブとして開くための宣言です。�
 | `html` | ✅ | ページの本文（`<body>` の中身）。`<script>` は動かないので、JS は `js` に書く |
 | `js` | — | ページで実行する JS |
 | `css` | — | ページに当てる CSS |
-| `title` | — | タブの見出し。省略時は Extension の `name` |
+| `title` | — | タブ・モーダルの見出し。省略時は Extension の `name` |
 
 - パスは Extension 内の相対パスだけです。各ファイルの上限は 2 MB です。ファイルはページを開くときに読み込まれ、読めないときはタブにエラーが表示されます
-- ページは [`app.tabs.openPage`](/reference/api#app-tabs-openpage) か、`page` を指定した [`app.ui.registerNavItem`](/reference/api#app-ui-registernavitem) で開きます
+- タブでは、[`app.tabs.openPage`](/reference/api#app-tabs-openpage) か、`page` を指定した [`app.ui.registerNavItem`](/reference/api#app-ui-registernavitem) で開きます
+- サイドパネルには [`app.ui.registerSidePanel({ id, page })`](/reference/api#app-ui-registersidepanel)、モーダルには [`app.ui.showModal({ page })`](/reference/api#app-ui-showmodal) で出します。どちらも、宣言の無いページを渡すとエラーになります
 
-ページの中の書き方は [ページタブ](/develop/ui#page-tabs) を参照してください。
+ページの中の書き方は [ページタブ](/develop/ui#page-tabs) と [ページをサイドパネル・モーダルに出す](/develop/ui#page-hosts) を参照してください。
 
 ### `locales`
 

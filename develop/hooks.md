@@ -53,7 +53,7 @@ app.settings.onChange(function () {
 | 種類 | 実行のされ方 | 戻り値 | 主な Hook |
 |------|------------|--------|----------|
 | **通知型** | 購読している全 Extension に同時に届く | 無視される | `media-indexed`・`media-deleted`・`app-started`・`media-focused`・`panel-action` など |
-| **収集型** | 1 つずつ順に呼び、戻り値を集める（`metadata-panel` だけは全 Extension に同時に送る） | コアが集めて使う | `media-import-tag`（`{ tags }`）・`web-bookmark:thumbnail-fallback`（`{ candidates }`）・`metadata-panel`（`{ html }` / `{ fields }`） |
+| **収集型** | 1 つずつ順に呼び、戻り値を集める（`metadata-panel` だけは全 Extension に同時に送る） | コアが集めて使う | `media-import-tag`（`{ tags }`）・`web-bookmark:thumbnail-fallback`（`{ candidates }`）・`web-bookmark:title`（`{ title }`）・`metadata-panel`（`{ html }` / `{ fields }`） |
 | **割り込み型** | 1 つずつ順に呼ぶ。どれかが `false` を返すとそこで中断 | `false` で処理を止める | `tag-assign-pre`（タグの付与を拒否）・`viewer-open`（内蔵ビューアーを開かせない） |
 | **パイプライン型** | 1 つずつ順に呼び、戻り値を次のハンドラに渡す | 次の入力になる | `tag-list-filter`（タグ候補の絞り込み） |
 | **自分宛て** | 対象の Extension にだけ届く | 無視される | `settings-changed`・`ffmpeg-job-progress` / `ffmpeg-job-done`（`app.ffmpeg.start` を呼んだ Extension）・通知のボタンの Hook（`app.notify.post` の `action.hook`） |
@@ -226,6 +226,8 @@ Extension が渡した HTML の中の操作は、置き場所ごとに決まっ�
 - `preview-action` の `mediaId` は、押された欄のメディアです。ハンドラが終わるとアプリが右パネルを読み直すので、中で `app.metadata.set` した値はすぐ表示に出ます。
 
 HTML の書き方は [サイドパネル・モーダルの HTML の決まり](/develop/ui#ext-html) を参照してください。
+
+ページのモーダル（`app.ui.showModal({ page })`）では、中の操作はページの JS が受けるので、`modal-action` は届きません。代わりに、利用者がモーダルを閉じたとき（背景のクリック・✕・Esc）に `modal-closed` が `{ extensionId, page, reason }` で届きます。こちらは開いた Extension にだけ届きます（[モーダルに出す](/develop/ui#page-modal)）。
 
 ### `viewer-open` {#viewer-open}
 

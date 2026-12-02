@@ -445,11 +445,14 @@ app.ui.registerNavItem({ id: 'my-page', icon: '<svg>…</svg>', tooltip: 'My Pag
         status: 'stable', since: null,
       },
       {
-        signature: 'app.ui.registerSidePanel({ id })',
+        signature: 'app.ui.registerSidePanel({ id, page? })',
         permission: null,
-        summary: 'サイドパネルの描画先を確保する。id は `registerNavItem` と同じ値。',
+        summary: 'サイドパネルの描画先を確保する。id は `registerNavItem` と同じ値。`page`（manifest の `pages` のキー）を渡すと、HTML（`setSidePanelHtml`）ではなくそのページでパネルを描く（パネルの中で Extension の JS が動く）。宣言の無いページを指定するとエラー。ページのパネルに `setSidePanelHtml` を呼んでも描かれない。ページはウィンドウに 1 つだけで、タブを切り替えても読み込み直さない。パネルを閉じる・別のパネルに切り替えると捨てられ、開くたびに読み込み直す。',
         returns: null,
-        example: `app.ui.registerSidePanel({ id: 'my-panel' })`,
+        example: `// HTML のパネル（setSidePanelHtml で描く）
+app.ui.registerSidePanel({ id: 'my-panel' })
+// ページのパネル（manifest の pages の "panel" で描く）
+app.ui.registerSidePanel({ id: 'my-panel', page: 'panel' })`,
         status: 'stable', since: null,
       },
       {
@@ -466,23 +469,27 @@ app.hooks.register('panel-action', p => {
         status: 'stable', since: null,
       },
       {
-        signature: 'app.ui.showModal({ html, title? })',
+        signature: 'app.ui.showModal({ html, title? } | { page, title?, params?, width?, height? })',
         permission: null,
-        summary: 'Extension の HTML をモーダルで表示する。操作は `modal-action` Hook で受け取り、入力値は `inputs` に入る。',
+        summary: 'モーダルを表示する。`html` と `page` はどちらか一方を渡す（両方・どちらも無しはエラー）。`html` は Extension の HTML を表示し、操作は `modal-action` Hook で受け取る（入力値は `inputs` に入る）。`page` は manifest の `pages` のページを表示し、中で Extension の JS が動く（宣言の無いページはエラー）。ページのモーダルの大きさは `width` / `height`（見出しを含む外枠の px。既定 640×480・下限 320×200・上限はウィンドウに収まる範囲）で決め、開いたまま同じ `page` で呼ぶと開き直さずに `params` と `title` だけを渡し直す。ページのモーダルは Esc でも閉じ、利用者が閉じると `modal-closed` Hook が届く。',
         returns: null,
-        example: `app.ui.showModal({
+        example: `// HTML のモーダル
+app.ui.showModal({
   title: '確認',
   html: '<input name="q"><button data-action="ok">OK</button>',
 })
 app.hooks.register('modal-action', p => {
   if (p.action === 'ok') { console.log(p.inputs.q); app.ui.closeModal() }
-})`,
+})
+
+// ページのモーダル（manifest の pages の "picker"）
+app.ui.showModal({ page: 'picker', title: '選ぶ', params: { mediaIds }, width: 720, height: 520 })`,
         status: 'stable', since: null,
       },
       {
         signature: 'app.ui.closeModal()',
         permission: null,
-        summary: '自分が開いたモーダルを閉じる。',
+        summary: '自分が開いたモーダルを閉じる（HTML のモーダルもページのモーダルも）。こちらで閉じたときは `modal-closed` Hook は届かない。',
         returns: null,
         example: `app.ui.closeModal()`,
         status: 'stable', since: 'T127',
@@ -1282,9 +1289,9 @@ const page = app.archive.extractEntry(archiveId, pages[0].entryPath, { maxEdge: 
         status: 'stable', since: null,
       },
       {
-        signature: 'app.webBookmark.registerSite({ pattern, name, svgIcon })',
+        signature: 'app.webBookmark.registerSite({ pattern, name, svgIcon, titlePatterns? })',
         permission: null,
-        summary: 'サイトのバッジ（サムネ右上のロゴ）を登録する。pattern は URL に含まれる文字列（部分一致）。',
+        summary: 'サイトのバッジ（サムネ右上のロゴ）を登録する。pattern は URL に含まれる文字列（部分一致）。`titlePatterns` は、ページの名前からサイトの飾り（「… | サイト名」など）を外す正規表現（Rust の regex の書き方）の配列。URL に `pattern` を含むブックマークの名前をページから取るとき（登録の画面・`refetchMeta`）、最初に当たったものの 1 つ目の括弧の中が名前になる。',
         returns: null,
         example: `app.webBookmark.registerSite({
   pattern: 'youtube.com',
@@ -1296,9 +1303,11 @@ const page = app.archive.extractEntry(archiveId, pages[0].entryPath, { maxEdge: 
       {
         signature: 'app.webBookmark.refetchMeta(mediaId, opts?)',
         permission: 'media:write',
-        summary: 'OGP を取り直してタイトル・サムネイルを更新する。',
+        summary: 'OGP を取り直してタイトル・サムネイルを更新する。`opts` は `{ thumbSize?, thumbWidth?, thumbHeight?, thumbnailUrl?, title? }`。`thumbSize`（縦横に同じ値）か `thumbWidth` / `thumbHeight` でサムネイルの大きさの上限を決める（縦横比は保つ。省くと設定の通常サムネイルサイズ）。`thumbnailUrl` は、ページに OGP 画像が無いときに使う絵の URL（渡さなければ `web-bookmark:thumbnail-fallback` Hook に尋ねる）。`title` はブックマークの名前で、ページの名前より優先される（渡さなければ `web-bookmark:title` Hook に尋ね、答えが無ければページの名前）。',
         returns: 'object',
-        example: `app.webBookmark.refetchMeta(mediaId, { thumbWidth: 640, thumbHeight: 360 })`,
+        example: `app.webBookmark.refetchMeta(mediaId, { thumbWidth: 640, thumbHeight: 360 })
+// アダプターが知っている名前とサムネイルを渡す
+app.webBookmark.refetchMeta(mediaId, { title: data.title, thumbnailUrl: data.thumbnail_url })`,
         status: 'stable', since: null,
       },
     ],
@@ -1455,6 +1464,7 @@ const hookSources: HookEntrySource[] = [
   { name: 'panel-action', category: 'UI', payload: '{ panelId, action, nodeId, filterValue, label, inputs, dataset }', returns: null, summary: 'サイドパネル HTML の `[data-action]` 操作と、`data-context-menu` のメニューで選んだ項目。`dataset` は押した要素の `data-*` すべて（camelCase）。' },
   { name: 'preview-action', category: 'UI', payload: '{ extensionId, action, nodeId, filterValue, label }', returns: null, summary: '右パネル HTML（setPreview / ext_panels）の `[data-action]` 操作。' },
   { name: 'modal-action', category: 'UI', payload: '{ extensionId, action, nodeId, inputs }', returns: null, summary: 'モーダル HTML の `[data-action]` 操作。' },
+  { name: 'modal-closed', category: 'UI', payload: "{ extensionId, page, reason: 'backdrop' | 'close-button' | 'escape' }", returns: null, summary: '`app.ui.showModal({ page })` で開いたページのモーダルを、利用者が閉じたとき（開いた Extension にだけ届く）。`reason` は `backdrop`（背景のクリック）/ `close-button`（✕）/ `escape`（Esc）。`app.ui.closeModal()` / `wcPage.close()` で閉じたときと、HTML のモーダルでは届かない。選ぶ用途のモーダルで、結果を待っている側の後始末に使う。' },
   { name: 'viewer-open', category: 'ビューアー', payload: '{ mediaId, itemIds, currentIndex }', returns: 'false で内蔵ビューアーを開かない', summary: 'ビューアーを開く直前。独自ビューアーへの差し替えに使う。' },
   { name: 'viewer-opened', category: 'ビューアー', payload: '{ mediaId }', returns: null, summary: 'ビューアーでメディアを開いたとき。' },
   { name: 'library-added', category: 'ライブラリ', payload: '{ libraryId, path }', returns: null, summary: 'ソースを登録したとき。' },
@@ -1467,6 +1477,7 @@ const hookSources: HookEntrySource[] = [
   { name: 'contact-sheet:generated', category: 'サムネイル', payload: '{ mediaId }', returns: null, summary: 'コンタクトシートキューが 1 件を作り終えたとき（キューは待たずに次へ進む）。生成を作業用スレッド（manifest の `workerHooks`）で動かす Extension が、本体のスレッドで結果を画面に出し直すのに使う。' },
   { name: 'web-bookmark:registered', category: 'Web ブックマーク', payload: '{ mediaId, sourceUrl }', returns: null, summary: 'Web ブックマーク登録直後。サイト固有情報の取得起点。' },
   { name: 'web-bookmark:thumbnail-fallback', category: 'Web ブックマーク', payload: '{ sourceUrl }', returns: '{ candidates: string[] } | null', summary: 'OGP 画像が取れないとき、サムネイル候補 URL を返す。' },
+  { name: 'web-bookmark:title', category: 'Web ブックマーク', payload: '{ sourceUrl, pageTitle }', returns: '{ title: string } | null', summary: 'ブックマークの名前をアダプターが決める（収集型）。登録の画面と、`app.webBookmark.refetchMeta`（`opts.title` を渡さなかったとき）から呼ばれる。`pageTitle` は、ページの名前に `registerSite` の `titlePatterns` を当てたもの。自分のサイトの URL なら正しい名前を返し、対象外の URL には `null` を返す。最初に返った名前が使われ、どのアダプターも返さなければページの名前のままになる。`refetchMeta` を自分で呼ぶアダプターは、この Hook ではなく `opts.title` で名前を渡す（呼んでいる間、そのアダプターは Hook に答えられず、待たされるため）。' },
   { name: 'settings-changed', category: 'Extension', payload: '{ extensionId }', returns: null, summary: '自分の設定が保存されたとき（自分にだけ届く）。' },
   { name: 'ffmpeg-job-progress', category: 'Extension', payload: '{ jobId, outTimeMs, progressPct, speed, meta }', returns: null, summary: '`app.ffmpeg.start` で裏で動かしている ffmpeg の進み具合（起動した Extension にだけ届く。1 秒に 1 回まで）。`progressPct` は `durationMs` を渡したときだけ 0〜1、無ければ null。' },
   { name: 'ffmpeg-job-done', category: 'Extension', payload: '{ jobId, ok, canceled, exitCode, error, meta }', returns: null, summary: '`app.ffmpeg.start` の ffmpeg が終わった・止められた・失敗したとき（起動した Extension にだけ届く）。`error` は標準エラーの末尾（止めたときは `"canceled"`）。進み具合より後に届く。' },

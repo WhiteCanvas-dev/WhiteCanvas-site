@@ -14,6 +14,7 @@ WhiteCanvas は「コアは小さく、機能は Extension で足す」という
 | 左パネルに独自のパネルを置く | `app.ui.registerNavItem` + `app.ui.registerSidePanel`（[画面に機能を足す](/develop/ui#nav-items)） |
 | 広い画面が要る独自のページをタブで開く | manifest の `pages` + `app.tabs.openPage`（[ページタブ](/develop/ui#page-tabs)） |
 | モーダルで確認・入力を受け取る | `app.ui.showModal`（[HTML の決まり](/develop/ui#ext-html)） |
+| サイドパネル・モーダルの中で自分の JS を動かす（ドラッグ & ドロップなど） | manifest の `pages` + `app.ui.registerSidePanel({ id, page })` / `app.ui.showModal({ page })`（[ページをサイドパネル・モーダルに出す](/develop/ui#page-hosts)） |
 | 手元の Web のツール（localhost）をタブで開く | `app.tabs.openUrl`（[URL タブ](/develop/ui#url-tabs)） |
 | 処理の進み具合や結果を知らせる | `app.notify.post` / `update` / `dismiss`（[通知](/develop/ui#notifications)） |
 | 取り込み時にメタデータを読む・タグを付ける | `media-indexed` / `media-import-tag` などの [Hook](/develop/hooks) |

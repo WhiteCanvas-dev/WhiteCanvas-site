@@ -1,6 +1,6 @@
 # Adding to the UI
 
-Extensions can add menus, panels, tabs, notifications, and more to the core's screens. This page explains how to choose among them, and how to write context menu items, side panel and modal HTML, preview replacement and badges, IconRail nav items, page tabs, URL tabs, and notifications.
+Extensions can add menus, panels, tabs, notifications, and more to the core's screens. This page explains how to choose among them, and how to write context menu items, side panel and modal HTML, preview replacement and badges, IconRail nav items, page tabs, pages in the side panel and in modals, URL tabs, and notifications.
 
 For the arguments and return values of each API, see [JS API](/en/reference/api).
 
@@ -10,7 +10,9 @@ For the arguments and return values of each API, see [JS API](/en/reference/api)
 |-------|----------|-----------|
 | Context menu | Actions on the selected media | [`app.ui.addContextMenuItem`](/en/reference/api#app-ui-addcontextmenuitem) ([Context menu items](#context-menu)) |
 | Left side panel | Small UI that stays next to the list (trees, chat, etc.) | [Nav item](#nav-items) + [`app.ui.registerSidePanel`](/en/reference/api#app-ui-registersidepanel) / `setSidePanelHtml` ([HTML rules](#ext-html)) |
+| Left side panel (page) | UI inside the panel that needs your own JS (reordering by drag and drop, etc.) | [Nav item](#nav-items) + `app.ui.registerSidePanel({ id, page })` ([In the side panel](#page-side-panel)) |
 | Modal | Asking for confirmation or input on the spot | [`app.ui.showModal`](/en/reference/api#app-ui-showmodal) ([HTML rules](#ext-html)) |
+| Modal (page) | Picking or input screens that need your own JS | `app.ui.showModal({ page })` ([In a modal](#page-modal)) |
 | Right panel / viewer detail panel | Per-media information | Return it from the `metadata-panel` hook; save small HTML with `app.metadata.set(..., { isHtml: true })` ([Storing Data](/en/develop/data-storage#right-panel)) |
 | Right panel preview | Replacing the selected media's preview with another image, video, or HTML | [`app.ui.setPreview`](/en/reference/api#app-ui-setpreview) ([Preview replacement and badges](#preview)) |
 | Preview corners | Badges that show a state | [`app.ui.setPreviewOverlay`](/en/reference/api#app-ui-setpreviewoverlay) ([Preview replacement and badges](#preview)) |
@@ -18,7 +20,7 @@ For the arguments and return values of each API, see [JS API](/en/reference/api)
 | URL tab | Opening a web tool running locally (localhost) as a tab | [URL tabs](#url-tabs) |
 | Notification center | Progress and results of long-running work | [Notifications](#notifications) |
 
-HTML in side panels, modals, and the right panel is sanitized and scripts do not run (interactions arrive through hooks). To run your extension's JS inside the screen, use a page tab.
+HTML in side panels, modals, and the right panel is sanitized and scripts do not run (interactions arrive through hooks). To run your extension's JS inside the screen, use a page (the manifest `pages`). A page can be shown as a tab, in the side panel, or in a modal.
 
 ## Context menu items {#context-menu}
 
@@ -65,6 +67,8 @@ app.hooks.register('my-ext:analyze-batch', function (p) {
 ## HTML rules for side panels and modals {#ext-html}
 
 Side panels and modals show HTML that your extension builds. The HTML is sanitized and scripts don't run. **For interaction, the core reads the `data-*` attributes in your HTML and tells you through hooks.**
+
+When you need your own JS, as with drag and drop, show a page instead of HTML ([Showing a page in the side panel or a modal](#page-hosts)).
 
 ### Side panel {#side-panel}
 
@@ -232,7 +236,7 @@ app.ui.clearPreview();                                      // Back to the thumb
 | Registration | On click |
 |--------------|----------|
 | With `page` | Opens that page from the manifest `pages` as a tab |
-| Without `page` | Toggles the side panel registered with [`app.ui.registerSidePanel`](/en/reference/api#app-ui-registersidepanel) under the same `id` |
+| Without `page` | Toggles the side panel registered with [`app.ui.registerSidePanel`](/en/reference/api#app-ui-registersidepanel) under the same `id` (an HTML panel or a [page panel](#page-side-panel)) |
 
 ```js
 app.hooks.register('app-started', function () {
@@ -248,7 +252,7 @@ How items appear in the IconRail is up to the user. An extension cannot change t
 
 ## Page tabs {#page-tabs}
 
-A page tab lets an extension open its own page as a tab, just like a media list. Use it for screens that are too cramped for a side panel or modal.
+A page tab lets an extension open its own page as a tab, just like a media list. Use it for screens that are too cramped for a side panel or modal. The same "page" can also be [shown in the side panel and in a modal](#page-hosts).
 
 ### Declaring and opening
 
@@ -302,8 +306,11 @@ The page's JS uses `wcPage` (also available as `window.wcPage`).
 | `wcPage.call(api, params?)` | Calls one of the page's own extension's provides APIs. Returns a Promise; exceptions thrown by the provider arrive as a rejection. Up to 120 seconds per call |
 | `wcPage.thumbUrl(mediaId)` | Thumbnail URL (for `<img src>`) |
 | `wcPage.openViewer(mediaId, mediaIds?)` | Opens the item in the built-in viewer. `mediaIds` sets the items to page through |
-| `wcPage.setTitle(title)` | Changes the tab heading |
-| `wcPage.panel.setMedia(mediaId \| null, { open? })` | Shows the core's right panel (the same information and tag editing as the default view) at the right edge of the page tab, displaying that media item. `null` clears it. With `open: false`, it does not open automatically and appears when the user opens it with the edge button. Pages that never call it get no right panel |
+| `wcPage.host` | Where the page is shown: `'tab'` / `'panel'` (side panel) / `'modal'` |
+| `wcPage.setTitle(title)` | Changes the heading of the tab or modal (does nothing in the side panel) |
+| `wcPage.close()` | Closes the modal (does nothing in a tab or the side panel). The `modal-closed` hook does not arrive when you close it this way |
+| `wcPage.ui.showContextMenu(items, { x, y })` | The core draws a right-click menu outside the page and returns the `id` of the chosen item as a Promise (`null` if it was closed without a choice). `items` is `[{ id, label, disabled?, danger? } \| { separator: true }]` (1 to 50 items; `id` / `label` are 1 to 100 characters; otherwise it rejects). `x` / `y` are coordinates inside the page (`clientX` / `clientY` of the `MouseEvent`). Call it from a `contextmenu` handler. A menu you draw yourself gets cut off at the edge of a narrow side panel, so use this instead (it works wherever the page is shown). Called from a page that is not visible, it shows nothing and returns `null` |
+| `wcPage.panel.setMedia(mediaId \| null, { open? })` | **Tabs only** (an error in the side panel or a modal). Shows the core's right panel (the same information and tag editing as the default view) at the right edge of the page tab, displaying that media item. `null` clears it. With `open: false`, it does not open automatically and appears when the user opens it with the edge button. Pages that never call it get no right panel |
 | `wcPage.viewer.getSettings()` / `wcPage.viewer.saveVolume(volume)` | Gets the core viewer's settings (`{ volumeMode, defaultVolume, lastVolume, initialVolume, volumeStep, seekStepSec, readingDirection, defaultSpread }`) / saves the "last volume" shared with the viewer. Use them to match the viewer's volume and steps when playing video inside the page |
 | `wcPage.clipboard.writeText(text)` | Writes text to the clipboard (up to 100,000 characters). The page can't write with `navigator.clipboard`, so the core writes for it |
 | `wcPage.revealMedia(mediaId)` | Opens File Explorer with that media's file selected. You ask by ID, not by path (for an image inside an archive, the archive file is shown) |
@@ -317,7 +324,7 @@ These events reach `wcPage.on`:
 | Event | When |
 |-------|------|
 | A name chosen by the extension | When the extension calls [`app.tabs.postToPage(pageId, event, payload)`](/en/reference/api#app-tabs-posttopage) |
-| `params` | When the same page is opened again and `params` is passed again |
+| `params` | When the same page is opened again and `params` is passed again (`openPage` for a tab, `showModal` for a modal) |
 | `library-changed` | When the library changes |
 | `thumb-generated` | When a thumbnail is generated |
 
@@ -365,6 +372,176 @@ render();
 The core's theme CSS variables (`--skin-*` / `--wc-color-*`) also apply to the page, and `color-scheme` is set from the lightness of the background. Written the same way as a right panel section, your colors follow the theme ([Choosing colors](/en/develop/data-storage#colors)). When the user changes the theme, the page updates right away.
 
 Clicking inside the page counts as clicking outside open side panels and the like, so they close (same as skins). If the page's JS throws during initialization, the core reports it in the notification center.
+
+## Showing a page in the side panel or a modal {#page-hosts}
+
+A page from the manifest `pages` can be shown not only as a tab but also in the side panel and in a modal. How you write the page, its restrictions, and `wcPage` are the same wherever it is shown. You can also show one page in several places (the page reads `wcPage.host` to tell where it is).
+
+| Where | How to open | Good for |
+|-------|-------------|----------|
+| Tab | `app.tabs.openPage(pageId)` / `registerNavItem({ page })` ([Page tabs](#page-tabs)) | Screens that need width and height |
+| Side panel | `app.ui.registerSidePanel({ id, page })` | Interactions inside the panel that need JS (reordering by drag and drop, etc.) |
+| Modal | `app.ui.showModal({ page, title?, params?, width?, height? })` | Picking or input screens that need JS |
+
+If an HTML side panel or modal ([HTML rules](#ext-html)) is enough, keep using it. Clicks, forms, and right-click menus can all be built with HTML and hooks. Use a page when you need your own JS running in the screen, as with drag and drop or a canvas.
+
+### In the side panel {#page-side-panel}
+
+Pass `page` (a key of the manifest `pages`) to [`app.ui.registerSidePanel`](/en/reference/api#app-ui-registersidepanel). The panel is then drawn by the page instead of HTML (`setSidePanelHtml`).
+
+```json
+{
+  "id": "my-ext",
+  "entry": "plugins/main.js",
+  "hooks": ["app-started"],
+  "provides": ["myExt.list", "myExt.move"],
+  "pages": {
+    "panel": { "html": "pages/panel.html", "js": "pages/panel.js", "css": "pages/panel.css" }
+  }
+}
+```
+
+```js
+// plugins/main.js (the extension itself; it keeps the state in app.storage)
+var PANEL = 'my-panel';
+
+function readOrder() {
+  var raw = app.storage.get('order');
+  try { return raw ? JSON.parse(raw) : ['a', 'b', 'c']; } catch (e) { return ['a', 'b', 'c']; }
+}
+
+app.hooks.register('app-started', function () {
+  app.ui.registerNavItem({ id: PANEL, icon: '<svg viewBox="0 0 24 24">…</svg>', tooltip: app.i18n.t('myExt.panel') });
+  app.ui.registerSidePanel({ id: PANEL, page: 'panel' });   // with page, the panel is drawn by the page
+});
+
+app.ext.provide('myExt.list', function () {
+  return { order: readOrder() };
+});
+app.ext.provide('myExt.move', function (params) {
+  app.storage.set('order', JSON.stringify(params.order));
+  return { order: params.order };                          // return the order as written (the page redraws from it)
+});
+```
+
+```js
+// pages/panel.js (the page; pages/panel.html is <ul id="list"></ul>)
+const list = document.getElementById('list');
+let order = [];
+let drag = null;   // { id, pointerId, startY, active }
+
+function render() {
+  list.innerHTML = order.map(id => `<li class="row" data-id="${wcPage.escapeHtml(id)}">${wcPage.escapeHtml(id)}</li>`).join('');
+}
+function save(next) {
+  wcPage.call('myExt.move', { order: next }).then(res => { order = res.order; render(); });
+}
+
+// The page is reloaded every time the panel opens, so read from the extension on open
+wcPage.call('myExt.list').then(res => { order = res.order; render(); });
+
+// Reorder by dragging
+list.addEventListener('pointerdown', e => {
+  const row = e.target.closest('.row');
+  if (e.button !== 0 || !row) return;
+  drag = { id: row.dataset.id, pointerId: e.pointerId, startY: e.clientY, active: false };   // don't capture the pointer here
+});
+list.addEventListener('pointermove', e => {
+  if (!drag || drag.active || Math.abs(e.clientY - drag.startY) < 4) return;
+  drag.active = true;
+  list.setPointerCapture(drag.pointerId);                  // capture once the movement has become a drag
+});
+list.addEventListener('pointerup', e => {
+  const d = drag;
+  drag = null;
+  if (!d || !d.active) return;                             // a plain click
+  const el = document.elementFromPoint(e.clientX, e.clientY);
+  const to = el && el.closest('.row');
+  if (!to || to.dataset.id === d.id) return;
+  const next = order.filter(id => id !== d.id);
+  next.splice(next.indexOf(to.dataset.id), 0, d.id);       // insert before the row it was dropped on
+  save(next);
+});
+list.addEventListener('pointercancel', () => { drag = null; });
+
+// Let the core draw the right-click menu
+list.addEventListener('contextmenu', e => {
+  e.preventDefault();
+  const row = e.target.closest('.row');
+  if (!row) return;
+  const id = row.dataset.id;
+  wcPage.ui.showContextMenu(
+    [{ id: 'top', label: wcPage.t('myExt.menu.top') }, { separator: true }, { id: 'remove', label: wcPage.t('myExt.menu.remove'), danger: true }],
+    { x: e.clientX, y: e.clientY },
+  ).then(picked => {
+    if (picked === 'top') save([id].concat(order.filter(x => x !== id)));
+    if (picked === 'remove') save(order.filter(x => x !== id));
+  });
+});
+```
+
+- Passing an undeclared `page` is an error. Calling `setSidePanelHtml` on a panel registered with `page` draws nothing.
+- Clicking the nav item behaves the same as for an HTML panel (it opens and closes the panel, and can't be moved next to the search bar).
+- **There is only one panel page per window.** It is not reloaded when you switch tabs, so the scroll position and the like are kept. While you are on a tab with no left panel (Settings, URL tabs, page tabs), it is only hidden.
+- **Closing the left panel or switching to another panel discards the page. It is reloaded every time the panel opens.** Keep the state you want to survive (the contents of a list, which folders are open, etc.) in `app.storage` on the extension side, and have the page read it with `wcPage.call` when it opens.
+- The page receives the theme colors of the current tab (for a skin tab, that skin's color theme).
+- Disabling, uninstalling, or reinstalling the extension (including updating it) closes its open panel.
+- **When you build dragging, don't capture the pointer (`setPointerCapture`) at `pointerdown`.** If you do, the `click` of a plain click goes to the capturing element, and click handlers on the rows stop working. Capture once the movement has become a drag, as in the example above.
+- Reference implementation: the bundled `saved-views` (Saved Views; reordering and grouping into folders by dragging).
+
+### In a modal {#page-modal}
+
+Pass `page` instead of `html` to [`app.ui.showModal`](/en/reference/api#app-ui-showmodal) (pass either `html` or `page`; both or neither is an error).
+
+```js
+// plugins/main.js
+// manifest: "hooks": ["modal-closed"], "provides": ["myExt.pick"],
+//           "pages": { "picker": { "html": "pages/picker.html", "js": "pages/picker.js" } }
+function openPicker(mediaIds) {
+  app.ui.showModal({
+    page: 'picker',
+    title: app.i18n.t('myExt.picker.title'),
+    params: { mediaIds: mediaIds },                        // the page receives it as wcPage.params
+    width: 720, height: 520,
+  });
+}
+
+app.ext.provide('myExt.pick', function (params) {
+  applyChoice(params.mediaId);
+  return { ok: true };
+});
+
+// The user closed it without picking (backdrop click, ✕, or Esc)
+app.hooks.register('modal-closed', function (p) {
+  // p: { extensionId, page, reason }. reason is 'backdrop' / 'close-button' / 'escape'
+  if (p.page === 'picker') cancelPending();
+});
+```
+
+```js
+// pages/picker.js (pages/picker.html is <div id="list"></div>)
+const list = document.getElementById('list');
+
+function show(params) {
+  const ids = (params && params.mediaIds) || [];
+  list.innerHTML = ids.map(id => `<img src="${wcPage.thumbUrl(id)}" data-id="${wcPage.escapeHtml(id)}">`).join('');
+}
+show(wcPage.params);
+wcPage.on('params', show);                                 // when showModal is called again while it is open
+
+list.addEventListener('click', e => {
+  const id = e.target.dataset.id;
+  if (!id) return;
+  wcPage.call('myExt.pick', { mediaId: id }).then(() => wcPage.close());   // modal-closed does not arrive when you close it yourself
+});
+```
+
+- `width` / `height` are the size of the outer frame including the heading, in px. The default is 640×480. The minimum is 320×200, and the maximum is whatever fits in the window.
+- The heading is chosen in this order: the `title` of `showModal` → the manifest `title` → the extension's `name`. The page can also change it with `wcPage.setTitle()`.
+- Calling it again with the same `page` while it is open does not reopen it; only `params` and `title` are passed again (the size stays as it was when opened). The page receives them with `wcPage.on('params', …)`.
+- It closes with a click on the backdrop, ✕, Esc, `app.ui.closeModal()`, or `wcPage.close()` from the page. HTML modals do not close with Esc. If the page uses Esc itself, call `preventDefault()` in `keydown` and the modal stays open.
+- **When the user closes it (backdrop, ✕, Esc), the [`modal-closed`](/en/reference/hooks#hook-modal-closed) hook arrives, only at the extension that opened it.** It does not arrive when the modal is closed with `app.ui.closeModal()` / `wcPage.close()`.
+- Disabling, uninstalling, or reinstalling the extension closes its open modal (`modal-closed` does not arrive then either).
 
 ## URL tabs {#url-tabs}
 
@@ -434,7 +611,7 @@ app.hooks.register('my-ext:open-result', function () {
 ## Related pages
 
 - [JS API](/en/reference/api) — details of `app.ui` / `app.tabs` / `app.notify`
-- [How Hooks Work](/en/develop/hooks#ui-action-hooks) — payloads of `panel-action` / `modal-action` / `preview-action`
+- [How Hooks Work](/en/develop/hooks#ui-action-hooks) — payloads of `panel-action` / `modal-action` / `preview-action`, and `modal-closed`
 - [manifest.json](/en/reference/manifest) — `pages` / `icon` / `panelStyle`
 - [Storing Data](/en/develop/data-storage) — right panel sections and their CSS
 - [Calling Other Extensions](/en/develop/extension-calls) — `app.ext.provide`

@@ -115,6 +115,12 @@ Hook の登録方法・実行順序・タイムアウトなどの仕組みは [H
 
 モーダル HTML の `[data-action]` 操作。
 
+### `modal-closed`（UI）
+
+- payload: { extensionId, page, reason: 'backdrop' | 'close-button' | 'escape' }
+
+`app.ui.showModal({ page })` で開いたページのモーダルを、利用者が閉じたとき（開いた Extension にだけ届く）。`reason` は `backdrop`（背景のクリック）/ `close-button`（✕）/ `escape`（Esc）。`app.ui.closeModal()` / `wcPage.close()` で閉じたときと、HTML のモーダルでは届かない。選ぶ用途のモーダルで、結果を待っている側の後始末に使う。
+
 ### `viewer-open`（ビューアー）
 
 - payload: { mediaId, itemIds, currentIndex }
@@ -190,6 +196,13 @@ Web ブックマーク登録直後。サイト固有情報の取得起点。
 - 戻り値: { candidates: string[] } | null
 
 OGP 画像が取れないとき、サムネイル候補 URL を返す。
+
+### `web-bookmark:title`（Web ブックマーク）
+
+- payload: { sourceUrl, pageTitle }
+- 戻り値: { title: string } | null
+
+ブックマークの名前をアダプターが決める（収集型）。登録の画面と、`app.webBookmark.refetchMeta`（`opts.title` を渡さなかったとき）から呼ばれる。`pageTitle` は、ページの名前に `registerSite` の `titlePatterns` を当てたもの。自分のサイトの URL なら正しい名前を返し、対象外の URL には `null` を返す。最初に返った名前が使われ、どのアダプターも返さなければページの名前のままになる。`refetchMeta` を自分で呼ぶアダプターは、この Hook ではなく `opts.title` で名前を渡す（呼んでいる間、そのアダプターは Hook に答えられず、待たされるため）。
 
 ### `settings-changed`（Extension）
 

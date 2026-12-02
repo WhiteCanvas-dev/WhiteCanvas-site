@@ -1,6 +1,6 @@
 # 画面に機能を足す
 
-Extension はコアの画面に、メニュー・パネル・タブ・通知などを足せます。このページでは、使える仕組みの選び方と、右クリックの項目・サイドパネルとモーダルの HTML・プレビューの差し替えとバッジ・アイコンパネルのナビ項目・ページタブ・URL タブ・通知の書き方を説明します。
+Extension はコアの画面に、メニュー・パネル・タブ・通知などを足せます。このページでは、使える仕組みの選び方と、右クリックの項目・サイドパネルとモーダルの HTML・プレビューの差し替えとバッジ・アイコンパネルのナビ項目・ページタブ・サイドパネルとモーダルに出すページ・URL タブ・通知の書き方を説明します。
 
 個々の API の引数と戻り値は [JS API 一覧](/reference/api) を参照してください。
 
@@ -10,7 +10,9 @@ Extension はコアの画面に、メニュー・パネル・タブ・通知な�
 |---------|--------------|-----------|
 | 右クリックメニュー | 選んだメディアに対する操作 | [`app.ui.addContextMenuItem`](/reference/api#app-ui-addcontextmenuitem)（[右クリックの項目](#context-menu)） |
 | 左のサイドパネル | 一覧の横に常に出しておく小さな UI（ツリー・チャットなど） | [ナビ項目](#nav-items) + [`app.ui.registerSidePanel`](/reference/api#app-ui-registersidepanel) / `setSidePanelHtml`（[HTML の決まり](#ext-html)） |
+| 左のサイドパネル（ページ） | パネルの中で自分の JS が要る UI（ドラッグ & ドロップでの並び替えなど） | [ナビ項目](#nav-items) + `app.ui.registerSidePanel({ id, page })`（[サイドパネルに出す](#page-side-panel)） |
 | モーダル | 確認・入力をその場で受け取る | [`app.ui.showModal`](/reference/api#app-ui-showmodal)（[HTML の決まり](#ext-html)） |
+| モーダル（ページ） | 自分の JS が要る選択・入力の画面 | `app.ui.showModal({ page })`（[モーダルに出す](#page-modal)） |
 | 右パネル・ビューアーの詳細パネル | メディアごとの情報を出す | `metadata-panel` Hook で返す。小さな HTML は `app.metadata.set(..., { isHtml: true })` で保存（[データの保存](/develop/data-storage#right-panel)） |
 | 右パネルのプレビュー | 選んだメディアのプレビューを、別の絵・動画・HTML に差し替える | [`app.ui.setPreview`](/reference/api#app-ui-setpreview)（[プレビューの差し替えとバッジ](#preview)） |
 | プレビューの四隅 | 状態を表すバッジ | [`app.ui.setPreviewOverlay`](/reference/api#app-ui-setpreviewoverlay)（[プレビューの差し替えとバッジ](#preview)） |
@@ -18,7 +20,7 @@ Extension はコアの画面に、メニュー・パネル・タブ・通知な�
 | URL タブ | 手元で動いている Web のツール（localhost）をタブで開く | [URL タブ](#url-tabs) |
 | 通知センター | 時間のかかる処理の進み具合と結果 | [通知](#notifications) |
 
-サイドパネル・モーダル・右パネルの HTML は無害化され、スクリプトは動きません（操作は Hook で受け取ります）。Extension の JS を画面の中で動かしたいときはページタブを使います。
+サイドパネル・モーダル・右パネルの HTML は無害化され、スクリプトは動きません（操作は Hook で受け取ります）。Extension の JS を画面の中で動かしたいときは、ページ（manifest の `pages`）を使います。ページは、タブ・サイドパネル・モーダルのどこにでも出せます。
 
 ## 右クリックの項目 {#context-menu}
 
@@ -65,6 +67,8 @@ app.hooks.register('my-ext:analyze-batch', function (p) {
 ## サイドパネル・モーダルの HTML の決まり {#ext-html}
 
 サイドパネルとモーダルには、Extension が組み立てた HTML を渡します。HTML は無害化され、スクリプトは動きません。**操作は、HTML に付けた `data-*` 属性をコアが読んで、Hook で知らせます。**
+
+ドラッグ & ドロップのように自分の JS が要るときは、HTML の代わりにページを出します（[ページをサイドパネル・モーダルに出す](#page-hosts)）。
 
 ### サイドパネル {#side-panel}
 
@@ -232,7 +236,7 @@ app.ui.clearPreview();                                      // サムネイル�
 | 登録内容 | クリックしたとき |
 |---------|----------------|
 | `page` を指定 | manifest の `pages` のそのページをタブで開く |
-| `page` を指定しない | 同じ `id` で [`app.ui.registerSidePanel`](/reference/api#app-ui-registersidepanel) したサイドパネルを開閉する |
+| `page` を指定しない | 同じ `id` で [`app.ui.registerSidePanel`](/reference/api#app-ui-registersidepanel) したサイドパネルを開閉する（HTML のパネルも、[ページのパネル](#page-side-panel)も） |
 
 ```js
 app.hooks.register('app-started', function () {
@@ -248,7 +252,7 @@ app.hooks.register('app-started', function () {
 
 ## ページタブ {#page-tabs}
 
-ページタブは、Extension が自分のページをメディアの一覧と同じタブとして開く仕組みです。サイドパネルやモーダルでは狭すぎる画面に使います。
+ページタブは、Extension が自分のページをメディアの一覧と同じタブとして開く仕組みです。サイドパネルやモーダルでは狭すぎる画面に使います。同じ「ページ」は、[サイドパネルとモーダルにも出せます](#page-hosts)。
 
 ### 宣言して開く
 
@@ -302,8 +306,11 @@ manifest の [`pages`](/reference/manifest#pages) にページを宣言します
 | `wcPage.call(api, params?)` | その Extension 自身の provides API を呼ぶ。Promise を返し、提供側で投げた例外は reject として届く。1 回 120 秒まで |
 | `wcPage.thumbUrl(mediaId)` | サムネイルの URL（`<img src>` に使う） |
 | `wcPage.openViewer(mediaId, mediaIds?)` | 内蔵ビューアーで開く。`mediaIds` を渡すと前後の送り先になる |
-| `wcPage.setTitle(title)` | タブの見出しを変える |
-| `wcPage.panel.setMedia(mediaId \| null, { open? })` | コアの右パネル（デフォルト表示と同じ情報・タグ編集）をページタブの右端に出し、そのメディアを表示する。`null` で空にする。`open: false` なら自動では開かず、ユーザーが端のボタンで開いたときに出る。一度も呼ばないページには右パネルを出さない |
+| `wcPage.host` | ページがどこに出ているか。`'tab'` / `'panel'`（サイドパネル）/ `'modal'` |
+| `wcPage.setTitle(title)` | タブ・モーダルの見出しを変える（サイドパネルでは何もしない） |
+| `wcPage.close()` | モーダルを閉じる（タブ・サイドパネルでは何もしない）。こちらで閉じたときは `modal-closed` Hook は届かない |
+| `wcPage.ui.showContextMenu(items, { x, y })` | コアがページの外側に右クリックのメニューを描き、選んだ項目の `id` を Promise で返す（選ばずに閉じたら `null`）。`items` は `[{ id, label, disabled?, danger? } \| { separator: true }]`（1〜50 個。`id` / `label` は 1〜100 文字。合わなければ reject）。`x` / `y` はページの中の座標（`MouseEvent` の `clientX` / `clientY`）。`contextmenu` のハンドラから呼ぶ。狭いサイドパネルの中で自分でメニューを描くと端で切れるので、こちらを使う（どこに出したページでも使える）。見えていないページから呼ぶと、何も出さずに `null` を返す |
+| `wcPage.panel.setMedia(mediaId \| null, { open? })` | **タブだけ**（サイドパネル・モーダルではエラー）。コアの右パネル（デフォルト表示と同じ情報・タグ編集）をページタブの右端に出し、そのメディアを表示する。`null` で空にする。`open: false` なら自動では開かず、ユーザーが端のボタンで開いたときに出る。一度も呼ばないページには右パネルを出さない |
 | `wcPage.viewer.getSettings()` / `wcPage.viewer.saveVolume(volume)` | コアのビューアーの設定（`{ volumeMode, defaultVolume, lastVolume, initialVolume, volumeStep, seekStepSec, readingDirection, defaultSpread }`）を取る / 「前回の音量」をビューアーと共有して保存する。ページの中で動画を再生するとき、音量や刻みをビューアーにそろえるのに使う |
 | `wcPage.clipboard.writeText(text)` | クリップボードに文字を書く（10 万文字まで）。ページの中からは `navigator.clipboard` で書けないので、コアが代わりに書く |
 | `wcPage.revealMedia(mediaId)` | そのメディアのファイルを、エクスプローラーで選んだ状態で開く。パスではなく ID で頼む（書庫の中の画像は、書庫のファイルが開く） |
@@ -317,7 +324,7 @@ manifest の [`pages`](/reference/manifest#pages) にページを宣言します
 | イベント | 届くとき |
 |---------|---------|
 | Extension が決めた名前 | Extension 本体が [`app.tabs.postToPage(pageId, event, payload)`](/reference/api#app-tabs-posttopage) を呼んだとき |
-| `params` | 同じページがもう一度開かれ、`params` が渡し直されたとき |
+| `params` | 同じページがもう一度開かれ、`params` が渡し直されたとき（タブの `openPage`・モーダルの `showModal`） |
 | `library-changed` | ライブラリに変化があったとき |
 | `thumb-generated` | サムネイルが生成されたとき |
 
@@ -365,6 +372,176 @@ render();
 コアのテーマの CSS 変数（`--skin-*` / `--wc-color-*`）がページにも当たり、背景の明暗から `color-scheme` も設定されます。右パネルのセクションと同じ書き方で、テーマに合った色になります（[色の指定](/develop/data-storage#colors)）。ユーザーがテーマを変えると、ページにもすぐ反映されます。
 
 ページの中をクリックすると、開いているサイドパネルなどは「外をクリックした」ものとして閉じます（Skin と同じ）。ページの JS が初期化中に例外を投げると、コアが通知センターに知らせます。
+
+## ページをサイドパネル・モーダルに出す {#page-hosts}
+
+manifest の `pages` のページは、タブのほかに、サイドパネルとモーダルにも出せます。ページの書き方・制約・`wcPage` は、どこに出しても同じです。1 つのページを複数の場所に出すこともできます（ページは `wcPage.host` で、どこに出ているかを見分けます）。
+
+| 出す場所 | 開き方 | 向いているもの |
+|---------|-------|--------------|
+| タブ | `app.tabs.openPage(pageId)` / `registerNavItem({ page })`（[ページタブ](#page-tabs)） | 幅と高さの要る画面 |
+| サイドパネル | `app.ui.registerSidePanel({ id, page })` | パネルの中で JS の要る操作（ドラッグ & ドロップでの並び替えなど） |
+| モーダル | `app.ui.showModal({ page, title?, params?, width?, height? })` | JS の要る選択・入力の画面 |
+
+HTML のサイドパネル・モーダル（[HTML の決まり](#ext-html)）で足りるものは、そちらのままで構いません。クリック・フォーム・右クリックのメニューまでは、HTML と Hook で作れます。ドラッグ & ドロップや canvas のように、画面の中で自分の JS を動かしたいときにページを使います。
+
+### サイドパネルに出す {#page-side-panel}
+
+[`app.ui.registerSidePanel`](/reference/api#app-ui-registersidepanel) に `page`（manifest の `pages` のキー）を渡します。そのパネルは、HTML（`setSidePanelHtml`）ではなくページで描かれます。
+
+```json
+{
+  "id": "my-ext",
+  "entry": "plugins/main.js",
+  "hooks": ["app-started"],
+  "provides": ["myExt.list", "myExt.move"],
+  "pages": {
+    "panel": { "html": "pages/panel.html", "js": "pages/panel.js", "css": "pages/panel.css" }
+  }
+}
+```
+
+```js
+// plugins/main.js（Extension 本体。状態はこちらが app.storage に持つ）
+var PANEL = 'my-panel';
+
+function readOrder() {
+  var raw = app.storage.get('order');
+  try { return raw ? JSON.parse(raw) : ['a', 'b', 'c']; } catch (e) { return ['a', 'b', 'c']; }
+}
+
+app.hooks.register('app-started', function () {
+  app.ui.registerNavItem({ id: PANEL, icon: '<svg viewBox="0 0 24 24">…</svg>', tooltip: app.i18n.t('myExt.panel') });
+  app.ui.registerSidePanel({ id: PANEL, page: 'panel' });   // page を渡すと、ページで描く
+});
+
+app.ext.provide('myExt.list', function () {
+  return { order: readOrder() };
+});
+app.ext.provide('myExt.move', function (params) {
+  app.storage.set('order', JSON.stringify(params.order));
+  return { order: params.order };                          // 書いたあとの並びを返す（ページはこれで描き直す）
+});
+```
+
+```js
+// pages/panel.js（ページ。pages/panel.html は <ul id="list"></ul>）
+const list = document.getElementById('list');
+let order = [];
+let drag = null;   // { id, pointerId, startY, active }
+
+function render() {
+  list.innerHTML = order.map(id => `<li class="row" data-id="${wcPage.escapeHtml(id)}">${wcPage.escapeHtml(id)}</li>`).join('');
+}
+function save(next) {
+  wcPage.call('myExt.move', { order: next }).then(res => { order = res.order; render(); });
+}
+
+// ページは開くたびに読み込み直されるので、開いたときに本体から読む
+wcPage.call('myExt.list').then(res => { order = res.order; render(); });
+
+// ドラッグで並び替える
+list.addEventListener('pointerdown', e => {
+  const row = e.target.closest('.row');
+  if (e.button !== 0 || !row) return;
+  drag = { id: row.dataset.id, pointerId: e.pointerId, startY: e.clientY, active: false };   // ここではポインタを掴まない
+});
+list.addEventListener('pointermove', e => {
+  if (!drag || drag.active || Math.abs(e.clientY - drag.startY) < 4) return;
+  drag.active = true;
+  list.setPointerCapture(drag.pointerId);                  // 動かし始めてドラッグになった時点で掴む
+});
+list.addEventListener('pointerup', e => {
+  const d = drag;
+  drag = null;
+  if (!d || !d.active) return;                             // ただのクリック
+  const el = document.elementFromPoint(e.clientX, e.clientY);
+  const to = el && el.closest('.row');
+  if (!to || to.dataset.id === d.id) return;
+  const next = order.filter(id => id !== d.id);
+  next.splice(next.indexOf(to.dataset.id), 0, d.id);       // 離した行の前に入れる
+  save(next);
+});
+list.addEventListener('pointercancel', () => { drag = null; });
+
+// 右クリックのメニューは、コアに描いてもらう
+list.addEventListener('contextmenu', e => {
+  e.preventDefault();
+  const row = e.target.closest('.row');
+  if (!row) return;
+  const id = row.dataset.id;
+  wcPage.ui.showContextMenu(
+    [{ id: 'top', label: wcPage.t('myExt.menu.top') }, { separator: true }, { id: 'remove', label: wcPage.t('myExt.menu.remove'), danger: true }],
+    { x: e.clientX, y: e.clientY },
+  ).then(picked => {
+    if (picked === 'top') save([id].concat(order.filter(x => x !== id)));
+    if (picked === 'remove') save(order.filter(x => x !== id));
+  });
+});
+```
+
+- 宣言の無い `page` を渡すとエラーになります。`page` を渡したパネルに `setSidePanelHtml` を呼んでも、何も描かれません。
+- ナビ項目を押したときの動き（開く・閉じる・検索バーの横には移せない）は、HTML のパネルと同じです。
+- **パネルのページは、ウィンドウに 1 つだけです。** タブを切り替えても読み込み直されないので、スクロール位置などが残ります。左パネルの無いタブ（設定・URL タブ・ページタブ）にいる間は、隠れるだけです。
+- **左パネルを閉じる・別のパネルに切り替えると、ページは捨てられます。開くたびに読み込み直されます。** 残したい状態（一覧の中身・開いているフォルダなど）は Extension 本体が `app.storage` に持ち、ページは開いたときに `wcPage.call` で読みます。
+- ページには、今のタブのテーマの色（Skin のタブなら、その Skin のカラーテーマ）が渡されます。
+- Extension を無効化・アンインストール・入れ直す（更新を含む）と、開いていたパネルは閉じます。
+- **ドラッグを作るときは、`pointerdown` の時点でポインタを掴みません（`setPointerCapture`）。** 掴むと、ただのクリックの `click` が掴んだ要素に届き、行に付けたクリックの処理が動かなくなります。上の例のように、動かし始めてドラッグになった時点で掴みます。
+- 参考実装: 同梱の `saved-views`（保存したビュー。並び替えとフォルダ分けをドラッグで行う）。
+
+### モーダルに出す {#page-modal}
+
+[`app.ui.showModal`](/reference/api#app-ui-showmodal) に、`html` の代わりに `page` を渡します（`html` と `page` はどちらか一方です。両方・どちらも無しはエラーになります）。
+
+```js
+// plugins/main.js
+// manifest: "hooks": ["modal-closed"], "provides": ["myExt.pick"],
+//           "pages": { "picker": { "html": "pages/picker.html", "js": "pages/picker.js" } }
+function openPicker(mediaIds) {
+  app.ui.showModal({
+    page: 'picker',
+    title: app.i18n.t('myExt.picker.title'),
+    params: { mediaIds: mediaIds },                        // ページは wcPage.params で受け取る
+    width: 720, height: 520,
+  });
+}
+
+app.ext.provide('myExt.pick', function (params) {
+  applyChoice(params.mediaId);
+  return { ok: true };
+});
+
+// 利用者が選ばずに閉じた（背景のクリック・✕・Esc）
+app.hooks.register('modal-closed', function (p) {
+  // p: { extensionId, page, reason }。reason は 'backdrop' / 'close-button' / 'escape'
+  if (p.page === 'picker') cancelPending();
+});
+```
+
+```js
+// pages/picker.js（pages/picker.html は <div id="list"></div>）
+const list = document.getElementById('list');
+
+function show(params) {
+  const ids = (params && params.mediaIds) || [];
+  list.innerHTML = ids.map(id => `<img src="${wcPage.thumbUrl(id)}" data-id="${wcPage.escapeHtml(id)}">`).join('');
+}
+show(wcPage.params);
+wcPage.on('params', show);                                 // 開いたままもう一度 showModal されたとき
+
+list.addEventListener('click', e => {
+  const id = e.target.dataset.id;
+  if (!id) return;
+  wcPage.call('myExt.pick', { mediaId: id }).then(() => wcPage.close());   // 自分で閉じたときは modal-closed は届かない
+});
+```
+
+- `width` / `height` は、見出しを含む外枠の大きさ（px）です。省くと 640×480 です。下限は 320×200、上限はウィンドウに収まる範囲です。
+- 見出しは、`showModal` の `title` → manifest の `title` → Extension の `name` の順に決まります。ページから `wcPage.setTitle()` で変えることもできます。
+- 開いたまま同じ `page` でもう一度呼ぶと、開き直さずに `params` と `title` だけを渡し直します（大きさは開いたときのままです）。ページは `wcPage.on('params', …)` で受け取ります。
+- 閉じ方は、背景のクリック・✕・Esc・`app.ui.closeModal()`・ページからの `wcPage.close()` です。HTML のモーダルは Esc では閉じません。ページが Esc を自分で使うときは、`keydown` で `preventDefault()` すると閉じません。
+- **利用者が閉じたとき（背景・✕・Esc）は、[`modal-closed`](/reference/hooks#hook-modal-closed) Hook が開いた Extension にだけ届きます。** `app.ui.closeModal()` / `wcPage.close()` で閉じたときは届きません。
+- Extension を無効化・アンインストール・入れ直すと、開いていたモーダルは閉じます（このときも `modal-closed` は届きません）。
 
 ## URL タブ {#url-tabs}
 
@@ -434,7 +611,7 @@ app.hooks.register('my-ext:open-result', function () {
 ## 関連ページ
 
 - [JS API 一覧](/reference/api) — `app.ui` / `app.tabs` / `app.notify` の詳細
-- [Hook の仕組み](/develop/hooks#ui-action-hooks) — `panel-action` / `modal-action` / `preview-action` の payload
+- [Hook の仕組み](/develop/hooks#ui-action-hooks) — `panel-action` / `modal-action` / `preview-action` の payload と `modal-closed`
 - [manifest.json](/reference/manifest) — `pages` / `icon` / `panelStyle`
 - [データの保存](/develop/data-storage) — 右パネルのセクションと CSS
 - [Extension 間の呼び出し](/develop/extension-calls) — `app.ext.provide`

@@ -14,6 +14,7 @@ For details on individual APIs and hooks, see the [JS API](/en/reference/api) an
 | Add your own panel to the left side | `app.ui.registerNavItem` + `app.ui.registerSidePanel` ([Adding to the UI](/en/develop/ui#nav-items)) |
 | Open your own page that needs a large screen as a tab | `pages` in the manifest + `app.tabs.openPage` ([Page tabs](/en/develop/ui#page-tabs)) |
 | Ask for confirmation or input in a modal | `app.ui.showModal` ([HTML rules](/en/develop/ui#ext-html)) |
+| Run your own JS inside the side panel or a modal (drag and drop, etc.) | `pages` in the manifest + `app.ui.registerSidePanel({ id, page })` / `app.ui.showModal({ page })` ([Showing a page in the side panel or a modal](/en/develop/ui#page-hosts)) |
 | Open a local web tool (localhost) as a tab | `app.tabs.openUrl` ([URL tabs](/en/develop/ui#url-tabs)) |
 | Report the progress and results of your work | `app.notify.post` / `update` / `dismiss` ([Notifications](/en/develop/ui#notifications)) |
 | Read metadata or add tags when media is imported | [Hooks](/en/develop/hooks) such as `media-indexed` and `media-import-tag` |
