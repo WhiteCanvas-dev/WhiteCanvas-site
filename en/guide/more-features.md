@@ -9,6 +9,7 @@ Web bookmarks, skins, the MCP server, notifications, keyboard shortcuts, languag
 WhiteCanvas can expose your library as an MCP (Model Context Protocol) server for AI clients such as Claude Code, Claude Desktop, Cursor and VS Code.
 
 - Clients can search, get media details and thumbnails, list tags and read statistics, as well as add / remove tags, set ratings and write memos.
+- Open what the AI found in the list with "Open this query in a new tab". The current tab stays as it is, so you can try a few queries and compare them.
 - Connections are limited to this PC (`127.0.0.1`) and protected by an access token. The server is off by default.
 - You can restrict which sources are exposed, hide media with certain tags, and turn writes off.
 - Settings show ready-to-copy connection snippets for each client.
@@ -143,7 +144,7 @@ The AI Chat extension adds a chat to the left panel where you can work with your
 - Connections to AI services are handled by provider extensions: one for Claude (Anthropic), and one for OpenAI-compatible APIs (OpenAI itself, services with compatible endpoints, and local runtimes such as LM Studio or ollama).
 - You need an API key for the service you use (or the URL of your local runtime). API keys are stored in the operating system's credential store.
 
-<Shots dir="/screenshots/features/" :items="[{ src: '/screenshots/home/ai-chat.webp', label: 'AI chat', mark: [3.5, 12.5, 19.5, 85], focus: [0, 6, 48, 80] }]" />
+<Shots dir="/screenshots/features/" :items="[{ src: '/screenshots/home/ai-chat.webp', label: 'AI chat', mark: [3.5, 12.5, 21.5, 85], focus: [0, 6, 48, 80] }]" />
 
 ### Saved Views {#saved-views}
 

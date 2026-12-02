@@ -204,7 +204,7 @@ node scripts/screenshots/encode-video.mjs screenshots-src/video/search-raw.mp4 s
 | レシピ | 録り方 | 窓 | 準備 | 書き出し |
 |---|---|---|---|---|
 | （スプライト） | 手で操作 | ビューアー | `search-set.json`（`type:video`）→ `open-viewer-by-name.json` で横長の動画を開く。スプライトは「細かい」で作り直し、ビューアーを開き直して読ませる | `--fps 30 --width 1280 --webm-maxrate 1600k --crop` で窓の縁を削る |
-| `ai-chat.mjs` | 自動 | メイン | `search-set.json`（空）・AI チャットのパネルを開き、会話を消しておく。「動物」はタグで引く（`animals-retag.json`） | 窓全体。終わりでモックの欄が戻るので `--to` で切り `--hold 1` |
+| `ai-chat.mjs` | 自動 | メイン | `search-set.json`（空）・AI チャットのパネルを開き、会話を消しておく（開いたタブが残っていれば閉じる）。「動物」はタグで引く（`animals-retag.json`）。「この条件を新しいタブで開く」で新しいタブが開き「tag: 動物」のピルになる（本体の T325。チャットのパネルは開いたまま） | 窓全体。終わりでモックの欄が戻るので `--to` で切り（2026-12-02 は 15.0 秒）`--fps 30 --hold 1` |
 | `fast.mjs` | 自動 | メイン | `search-set.json`（`path:Pictures`）・`masonry-columns.json`（7 列）・パネルを閉じる。飛んだ先の「空の枠 → 読み込み」を見せるので、アプリを起動し直した直後に録る | `--width 1440 --webm-crf 40 --webm-maxrate 1800k --mp4-crf 30`（つながるので余韻なし） |
 | `search.mjs` | 自動 | メイン | ライブラリのタブ（`prepare` で検索を外す） | `--crop 0,0,60,60 --width 1440 --hold 1` |
 | `tabs.mjs` | 自動 | メイン | `tabs-setup.json`（ライブラリ = 動物・新しいタブ = 動画だけ） | `--crop 0,0,62,62 --width 1440`（つながるので余韻なし） |
