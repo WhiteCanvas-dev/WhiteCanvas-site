@@ -138,6 +138,7 @@ These are installed automatically on first launch. Disable or uninstall them if 
 | [YouTube Adapter](#youtube-adapter) | `youtube.adapter` | JS | [GitHub](https://github.com/WhiteCanvas-dev/WhiteCanvas-ext-youtube.adapter) |
 | [Web Image Adapter](#web-image-adapter) | `web-image.adapter` | JS | [GitHub](https://github.com/WhiteCanvas-dev/WhiteCanvas-ext-web-image.adapter) |
 | [SD Launcher](#sd-launcher) | `sd-launcher` | JS | [GitHub](https://github.com/WhiteCanvas-dev/WhiteCanvas-ext-sd-launcher) |
+| [Saved Views](#saved-views) | `saved-views` | JS | [GitHub](https://github.com/WhiteCanvas-dev/WhiteCanvas-ext-saved-views) |
 
 ### AI Meta — Stable Diffusion / A1111 {#ai-meta-a1111}
 
@@ -210,6 +211,12 @@ When a direct image URL (`.jpg`, `.png`, `.webp` and so on) is registered as a w
 `sd-launcher` · JS · [GitHub](https://github.com/WhiteCanvas-dev/WhiteCanvas-ext-sd-launcher)
 
 Opens a web tool running on your machine (by default Stable Diffusion WebUI at `http://localhost:7860`) in a WhiteCanvas tab. Open it from the context menu or from the suggestions in the tab bar's URL dialog. The URL and tab name are configurable.
+
+### Saved Views {#saved-views}
+
+`saved-views` · JS · [GitHub](https://github.com/WhiteCanvas-dev/WhiteCanvas-ext-saved-views)
+
+Saves the current tab's state (search text, filter pills, sort order, view and skin) under a name, and reopens it in a new tab with one click from the Saved Views list in the side panel. If the skin supports it, the skin's own screen (such as "View all" in Cinema) is saved as well. You can rename items, reorder them by dragging and organize them into folders (up to 5 levels). For how to use it, see [More Features → Saved Views](/en/guide/more-features#saved-views).
 
 ## Bundled packs {#packs}
 

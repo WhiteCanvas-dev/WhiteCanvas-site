@@ -44,6 +44,8 @@ manifest の `permissions` に権限名を文字列で並べます。
 | `search:write` | `app.extSearchText.add` | 全文検索の対象にするテキストの登録 |
 | `search:query` | `app.search.setQuery` | アクティブなメディアタブの検索欄にクエリを入れて検索させる |
 | `tabs:open-url` | `app.tabs.openUrl` | localhost の URL をタブとして開く |
+| `tabs:read` | `app.tabs.getActive` | 今のタブの状態（検索・ピル・並び・表示・スキン・名前）の読み取り |
+| `tabs:open` | `app.tabs.open` | 状態を指定して新しいメディアのタブを開く |
 | `ext:call` | `app.ext.call`（`onChunk` 付きを含む） | 他の Extension が `provides` で公開した API の呼び出し |
 | `keychain:read` | `app.keychain.get` | OS のキーストアからの読み取り（自分の Extension の値のみ） |
 | `keychain:write` | `app.keychain.set` / `remove` | OS のキーストアへの書き込み・削除（自分の Extension の値のみ） |

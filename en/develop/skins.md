@@ -392,7 +392,7 @@ The reference implementation is `setup/03-player.js` and `styles/03-player.css` 
 
 Skin HTML / JS / CSS runs in its own environment, separate from the app: a `sandbox` iframe. From inside it, calls to Tauri's internal API (`__TAURI__`-style objects) are rejected, `fetch` / `XMLHttpRequest` / `WebSocket` / `EventSource` are blocked by CSP, and the app's own page (DOM) is unreachable. Core features are available only through `api.*`. `v-html` and `eval` / `new Function` work, since they stay inside the iframe. A `<script>` tag in layout.html is a Vue template compile error and the skin will not render, so it cannot be used.
 
-`localStorage` is unavailable too (different origin); use `api.storage` to persist skin data.
+`localStorage` is unavailable too (different origin); use `api.storage` to persist skin data. To remember the skin's own screen (such as which list is open) per tab, and bring it back after a restart or when the tab is reopened from Saved Views, use `api.tab` (see [Keeping screen state with the tab](./skin-api#tab-view-state)).
 
 These patterns that do not work are detected when a skin is installed and when it is packed into a `.wce`, with a warning in the notification center or on stderr (comments are ignored; the install is not blocked).
 

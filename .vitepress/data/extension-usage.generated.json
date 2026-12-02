@@ -49,6 +49,7 @@
       "ai-tagger",
       "claude.provider",
       "openai.provider",
+      "saved-views",
       "video-contact-sheet",
       "wd.tagger"
     ],
@@ -70,6 +71,7 @@
       "folder-tree",
       "meta-image",
       "meta-video",
+      "saved-views",
       "sd-launcher",
       "sprite-video",
       "thumb-image",
@@ -101,6 +103,7 @@
       "meta-image",
       "meta-video",
       "openai.provider",
+      "saved-views",
       "sd-launcher",
       "sprite-video",
       "video-contact-sheet",
@@ -180,6 +183,7 @@
     ],
     "app.notify.post": [
       "ai-tagger",
+      "saved-views",
       "wd.tagger"
     ],
     "app.runtime.isWorker": [
@@ -189,6 +193,7 @@
       "folder-tree"
     ],
     "app.search.registerSuggestions": [
+      "ai-tagger",
       "folder-tree"
     ],
     "app.search.setFilter": [
@@ -213,6 +218,7 @@
       "youtube.adapter"
     ],
     "app.settings.onChange": [
+      "ai-tagger",
       "sprite-video",
       "video-contact-sheet"
     ],
@@ -236,13 +242,21 @@
       "ai-chat",
       "ai-meta-a1111",
       "ai-meta-comfyui",
+      "saved-views",
       "youtube.adapter"
     ],
     "app.storage.set": [
       "ai-chat",
       "ai-meta-a1111",
       "ai-meta-comfyui",
+      "saved-views",
       "youtube.adapter"
+    ],
+    "app.tabs.getActive": [
+      "saved-views"
+    ],
+    "app.tabs.open": [
+      "saved-views"
     ],
     "app.tabs.openUrl": [
       "sd-launcher"
@@ -278,6 +292,7 @@
       "video-contact-sheet"
     ],
     "app.thumb.readFile": [
+      "sprite-video",
       "video-contact-sheet"
     ],
     "app.thumb.writeFile": [
@@ -304,11 +319,13 @@
     "app.ui.registerNavItem": [
       "ai-chat",
       "folder-tree",
+      "saved-views",
       "web-bookmark"
     ],
     "app.ui.registerSidePanel": [
       "ai-chat",
-      "folder-tree"
+      "folder-tree",
+      "saved-views"
     ],
     "app.ui.setContactSheet": [
       "video-contact-sheet"
@@ -348,6 +365,7 @@
       "folder-tree",
       "meta-image",
       "meta-video",
+      "saved-views",
       "sd-launcher",
       "sprite-video",
       "video-contact-sheet",
@@ -420,6 +438,7 @@
     ],
     "settings-changed": [
       "ai-chat",
+      "ai-tagger",
       "sprite-video",
       "video-contact-sheet",
       "wd.tagger"

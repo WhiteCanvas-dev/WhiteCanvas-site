@@ -72,6 +72,7 @@ export const bundledExtensions: BundledExtension[] = [
   { id: 'claude.provider', name: 'Claude Provider', kind: 'extension', runtime: 'js', summary: 'Claude を ai-chat のプロバイダーにする' },
   { id: 'openai.provider', name: 'OpenAI Compatible Provider', kind: 'extension', runtime: 'js', summary: 'OpenAI 互換 API をプロバイダーにする' },
   { id: 'sd-launcher', name: 'SD Launcher', kind: 'extension', runtime: 'js', summary: 'localhost のツールをタブで開く' },
+  { id: 'saved-views', name: 'Saved Views', kind: 'extension', runtime: 'js', summary: '今のタブの状態を保存して開き直す' },
   { id: 'youtube.adapter', name: 'YouTube Adapter', kind: 'extension', runtime: 'js', summary: 'YouTube の動画情報を取得する' },
   { id: 'web-image.adapter', name: 'Web Image Adapter', kind: 'extension', runtime: 'js', summary: '直リンク画像のブックマークを扱う' },
 ]
@@ -571,8 +572,29 @@ app.hooks.register('modal-action', p => {
   {
     id: 'tabs',
     name: 'app.tabs',
-    summary: 'URL タブ（localhost のツールを iframe で開く）と、Extension のページタブ',
+    summary: 'URL タブ（localhost のツールを iframe で開く）・Extension のページタブと、メディアのタブの状態を読む・状態を指定して開く',
     methods: [
+      {
+        signature: 'app.tabs.getActive()',
+        permission: 'tabs:read',
+        summary: '今のタブの状態を読む。今のタブがメディアのタブ（一覧）でなければ `null`（設定・URL・ページのタブ。起動の直後で状態がまだ届いていないときも `null`）。`query` は検索欄の文字、`filters` はピル、`sort.key` がランダムのときは `random:<種>`、`view.mode` は `grid` / `justified` / `masonry`、`skinId` はデフォルト表示なら `null`。`skinState` は Skin がタブに預けた画面の状態（Skin の `api.tab.setViewState`）で、中身は Skin が決める（預けていない・デフォルト表示なら `null`）。Extension は中身を解釈せず、`open` にそのまま渡す。Skin が預けていない独自の状態・スクロール位置・選択は入らない。状態は画面が変わるたびに写しを送ってくるので、最大 50ms ほど遅れる（`open` の直後は、Skin の読み込みが終わるまで `skinId` が `null` のことがある）。`app-started` の中で呼んでもよい。',
+        returns: '{ title, query, filters: [{ label, value }], sort: { key, dir }, view: { mode, gridColumns, mosaicColumns, rowHeight, gap }, skinId, skinState } | null',
+        example: `const state = app.tabs.getActive()
+if (state) app.storage.set('last', JSON.stringify(state))`,
+        status: 'stable', since: 'T327',
+      },
+      {
+        signature: 'app.tabs.open(state?, opts?)',
+        permission: 'tabs:open',
+        summary: '状態を指定して新しいメディアのタブを開き、前に出す（いつも新しいタブ。今あるタブの書き換え・ほかのタブの一覧は無い）。`state` は `getActive()` の戻り値と同じ形で、全部省ける（省いた項目は新しいタブの既定の値。`filters` の `label` を省くと `value` をそのまま出す）。`opts` は `{ title? }` で、名前は `opts.title` → `state.title` → 既定の名前の順（空・空白だけは指定なし）。`skinId` の Skin が入っていない・無効・Skin でないときは、Skin なしで開いて `skinMissing: true` を返す（本体は通知を出さないので、伝えるかは Extension が決める）。**エラーにするもの**: 型が違う・`query` が 2,000 文字超・`filters` が 50 個超（`label` / `value` は 500 文字まで）・`title` が 100 文字超・`skinState` が JSON にして 8,192 文字超。**エラーにせず既定の値にするもの**: 知らない並びの `key`（向きも既定になる）・知らない `sort.dir` / `view.mode`・範囲の外の列数など（版が違う本体で保存した状態でも開けるように）。`skinState` は `skinId` と組で、`skinId` が無い・Skin なしで開いたとき（`skinMissing`）は捨てる。',
+        returns: '{ skinMissing: boolean }',
+        example: `const res = app.tabs.open(
+  { query: 'sunset', filters: [{ value: 'type:image' }], sort: { key: 'imported_at', dir: 'desc' } },
+  { title: 'Sunset' },
+)
+if (res.skinMissing) app.notify.post({ title: 'スキンが使えないため、デフォルト表示で開きました' })`,
+        status: 'stable', since: 'T327',
+      },
       {
         signature: 'app.tabs.openUrl(url, title?)',
         permission: 'tabs:open-url',

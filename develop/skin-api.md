@@ -35,6 +35,7 @@ Skin に渡される `api` は、コアが決めた**固定の一覧**です。E
 | `api.search.addFilter({ label, value })` / `api.search.removeFilter(id)` | このタブの絞り込み（検索バーの pill）を足す / 外す。`value` は検索構文の語で、同じ値があれば足さない。`id` は `skinFilters` の要素の `id`。フォルダツリーで選んだのと同じ値（`folder:…` / `library:…`）を置けば、Skin の中の移動とフォルダツリーがそろう |
 | `api.search.setSort({ sortKey?, sortDir? })` | このタブの並び順を変える。`sortKey` は `imported_at` / `path` / `filename` / `mtime` / `size` / `random:<種>`（種は整数）、`sortDir` は `asc` / `desc`（`<sort-button>` と同じ。それ以外は失敗する）。`path` / `filename` はエクスプローラーと同じ自然順 |
 | `api.storage.get(key)` / `api.storage.set(key, value)` | この Skin 専用の保存領域（文字列） |
+| `api.tab.getViewState()` / `api.tab.setViewState(value)` | Skin が自分で出している画面の状態を、**タブごと**に本体へ預ける / 受け取る。値は JSON にできるもの（JSON にして 8,192 文字まで）。`null` で消す。預けていなければ `null` が返る（[画面の状態をタブに預ける](#tab-view-state)） |
 | `api.hooks.notifyMediaFocused(mediaId)` | 選択中のメディアが変わったことを Extension に知らせる（`media-focused` Hook） |
 | `api.events.*` | 本体で起きたことの購読（[イベントの購読](#イベントの購読)） |
 | `api.layout.set({ iconRail?, leftPanel?, rightPanel? })` / `api.layout.toggle(part)` | コアが Skin の外側に描くアイコンパネル・左パネル・右パネルの表示切替 |
@@ -72,6 +73,42 @@ const params = { mediaType: 'video', sort: 'random', seed: 12345 }
 const total = await api.media.searchCount(params)
 const page = await api.media.search({ ...params, limit: 200, offset: loaded.length })
 ```
+
+### 画面の状態をタブに預ける {#tab-view-state}
+
+Skin が自分で出している画面（「すべて見る」の一覧・Skin の中のタブなど）は、Skin の変数にしかありません。そのままでは、アプリを起動し直したときや、[保存したビュー](/guide/more-features#saved-views)（Saved Views）で開き直したときに失われます。戻したい画面は、小さな値にして `api.tab` で本体に預けます。本体は中身を見ずにタブと一緒に覚え、同じ Skin が開いたときに返します。
+
+```js
+// setup.js
+const saved = await api.tab.getViewState()          // 前に預けた値。無ければ null
+if (saved && saved.v === 1 && saved.shelfView) { /* その画面を開き直す */ }
+
+// 画面が変わったら預ける
+api.tab.setViewState({ v: 1, shelfView: { id: 'abc', sort: 'name', order: 'asc', filter: '' } })
+api.tab.setViewState(null)                          // 覚えるものが無い画面に戻った
+```
+
+- **値は JSON にできるもの・JSON にして 8,192 文字まで**: 超えたとき・JSON にできないときは `setViewState` がエラーになり、預けません
+- **タブごとに預かる**: `api.storage` は Skin ごとに 1 つで、どのタブでも同じです。列の定義のような設定は `api.storage`、今どの画面かは `api.tab` に置きます
+- **預けた Skin にしか返さない**: タブの Skin を替える・外すと、預けた値は捨てられます
+- **値に版の番号（`v`）を入れる**: 保存したビューは長く残るので、Skin を更新したあとに古い値が届きます。読めない値・知らない版・もう無い対象（消した列など）は捨てて、既定の画面を出します
+- **預けるのは「どの画面か」まで**: スクロールの位置や、詳細を開いた状態のように、対象が消えると戻せないものは預けません
+- **続けて変わる値は、少し待ってまとめて預ける**: 預けるたびに本体はタブを保存します。1 文字ごとに変わる入力欄などは、タイマーで 300ms ほど待ってから預けます
+
+::: warning 検索欄の文字とピルは、開いた時点から入っています
+検索欄の文字（`skinTextQuery`）とピル（`skinFilters`）は本体のタブが覚えていて、Skin が開いた時点でもう値が入っています。`watch` は変化が無いと走らないので、**開いた時点の値でも 1 回処理します**（`{ immediate: true }` を付けるか、最初に 1 回呼びます）。しないと、検索の入ったタブが最初の画面のまま開きます。
+:::
+
+今いる場所を本体のピルや検索欄に置いている Skin（Archive Shelf の今いるフォルダなど）は、この API を使わなくても戻ります。`api.tab` が要るのは、Skin の変数だけで持っている画面です。
+
+この API の無い版の WhiteCanvas でも Skin を動かすなら、あるかを確かめてから呼びます。
+
+```js
+const tabApi = api.tab && typeof api.tab.getViewState === 'function' ? api.tab : null
+const saved = tabApi ? await tabApi.getViewState() : null
+```
+
+参照実装は `skin-cinema` の `setup/05a-view-state.js` です（「すべて見る」のどの列か・並び・絞り込みの文字と、検索結果の並びを預けます）。
 
 ### イベントの購読
 

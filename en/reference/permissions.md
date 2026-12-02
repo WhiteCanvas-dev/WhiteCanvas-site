@@ -44,6 +44,8 @@ List permission names as strings in the manifest's `permissions`.
 | `search:write` | `app.extSearchText.add` | Registering text for full-text search |
 | `search:query` | `app.search.setQuery` | Putting a query into the search box of the active media tab and running it |
 | `tabs:open-url` | `app.tabs.openUrl` | Opening a localhost URL as a tab |
+| `tabs:read` | `app.tabs.getActive` | Reading the state of the current tab (search, pills, sort order, view, skin, name) |
+| `tabs:open` | `app.tabs.open` | Opening a new media tab with a given state |
 | `ext:call` | `app.ext.call` (including with `onChunk`) | Calling APIs that other extensions expose through `provides` |
 | `keychain:read` | `app.keychain.get` | Reading from the OS key store (your own extension's values only) |
 | `keychain:write` | `app.keychain.set` / `remove` | Writing to and deleting from the OS key store (your own extension's values only) |
