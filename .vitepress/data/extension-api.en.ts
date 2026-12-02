@@ -28,6 +28,7 @@ export const en: CatalogTranslation = {
     'claude.provider': { name: 'Claude Provider', summary: 'Makes Claude available as a provider for ai-chat.' },
     'openai.provider': { name: 'OpenAI Compatible Provider', summary: 'Makes OpenAI-compatible APIs available as a provider.' },
     'sd-launcher': { name: 'SD Launcher', summary: 'Opens tools running on localhost in a tab.' },
+    'saved-views': { name: 'Saved Views', summary: 'Saves the current tab\'s state and reopens it later.' },
     'youtube.adapter': { name: 'YouTube Adapter', summary: 'Fetches video information from YouTube.' },
     'web-image.adapter': { name: 'Web Image Adapter', summary: 'Handles bookmarks of direct image links.' },
   },
@@ -39,7 +40,7 @@ export const en: CatalogTranslation = {
     search: { summary: 'Control the search bar, filter pills, and suggestions' },
     extSearchText: { summary: 'Add extension-provided text to full-text search' },
     ui: { summary: 'UI extensions such as context menu items, side panels, previews, and modals' },
-    tabs: { summary: 'URL tabs (open localhost tools in an iframe) and extension page tabs' },
+    tabs: { summary: 'URL tabs (open localhost tools in an iframe), extension page tabs, and reading the state of a media tab or opening one with a given state' },
     notify: { summary: 'Notification center' },
     hooks: { summary: 'Subscribe to hooks (core events)' },
     event: { summary: 'Send events to skins and the core UI' },
@@ -292,6 +293,18 @@ app.hooks.register('modal-action', p => {
     },
 
     // app.tabs
+    'app.tabs.getActive()': {
+      summary: 'Reads the state of the current tab. Returns `null` if the current tab is not a media tab (a list): Settings, URL tabs and page tabs, and also right after startup before the state has arrived. `query` is the search text, `filters` are the pills, `sort.key` is `random:<seed>` for a random order, `view.mode` is `grid` / `justified` / `masonry`, and `skinId` is `null` in the default view. `skinState` is the screen state the skin deposited with the tab (the skin\'s `api.tab.setViewState`); its contents are up to the skin (`null` if nothing was deposited or in the default view). Extensions should not interpret it; pass it to `open` unchanged. State a skin has not deposited, the scroll position and the selection are not included. The UI sends a copy whenever the state changes, so it can lag by up to about 50 ms (right after `open`, `skinId` can be `null` until the skin has finished loading). It may be called inside `app-started`.',
+      returns: '{ title, query, filters: [{ label, value }], sort: { key, dir }, view: { mode, gridColumns, mosaicColumns, rowHeight, gap }, skinId, skinState } | null',
+    },
+    'app.tabs.open(state?, opts?)': {
+      summary: 'Opens a new media tab with the given state and brings it to the front (always a new tab; there is no way to rewrite an existing tab or list other tabs). `state` has the same shape as the return value of `getActive()`, and everything can be omitted (omitted fields take the defaults of a new tab; a filter without `label` shows its `value`). `opts` is `{ title? }`; the name is taken from `opts.title`, then `state.title`, then the default name (empty or whitespace-only counts as not given). If the skin in `skinId` is not installed, is disabled or is not a skin, the tab opens without a skin and `skinMissing: true` is returned (the app shows no notification, so the extension decides whether to tell the user). **Rejected with an error**: wrong types, `query` over 2,000 characters, more than 50 `filters` (`label` / `value` up to 500 characters each), `title` over 100 characters, `skinState` over 8,192 characters as JSON. **Silently replaced with the default**: an unknown sort `key` (the direction also becomes the default), an unknown `sort.dir` / `view.mode`, column counts out of range and the like (so that a state saved by a different app version still opens). `skinState` goes together with `skinId`: it is dropped when there is no `skinId` or when the tab opened without the skin (`skinMissing`).',
+      example: `const res = app.tabs.open(
+  { query: 'sunset', filters: [{ value: 'type:image' }], sort: { key: 'imported_at', dir: 'desc' } },
+  { title: 'Sunset' },
+)
+if (res.skinMissing) app.notify.post({ title: 'The skin is not available, so the tab opened in the default view' })`,
+    },
     'app.tabs.openUrl(url, title?)': {
       summary: 'Opens a localhost URL as a tab inside the app.',
     },

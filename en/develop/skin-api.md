@@ -35,6 +35,7 @@ The `api` passed to a skin is a **fixed list** defined by the core. Unlike an ex
 | `api.search.addFilter({ label, value })` / `api.search.removeFilter(id)` | Add / remove a filter for this tab (a pill in the search bar). `value` is a query term, and nothing is added if the same value is already there. `id` is the `id` of an element in `skinFilters`. Use the same value the folder tree uses (`folder:…` / `library:…`) so that moving around inside the skin and the folder tree stay in step |
 | `api.search.setSort({ sortKey?, sortDir? })` | Change this tab's sort order. `sortKey` is `imported_at` / `path` / `filename` / `mtime` / `size` / `random:<seed>` (the seed is an integer); `sortDir` is `asc` / `desc` (the same as `<sort-button>`; anything else is rejected). `path` / `filename` use the same natural order as File Explorer |
 | `api.storage.get(key)` / `api.storage.set(key, value)` | Storage private to this skin (strings) |
+| `api.tab.getViewState()` / `api.tab.setViewState(value)` | Deposit / get back the state of the skin's own screen with the core, **per tab**. The value is anything that can be turned into JSON (at most 8,192 characters as JSON). `null` clears it. Returns `null` if nothing was deposited (see [Keeping screen state with the tab](#tab-view-state)) |
 | `api.hooks.notifyMediaFocused(mediaId)` | Tell extensions the focused media changed (the `media-focused` hook) |
 | `api.events.*` | Subscribe to things that happen in the app (see [Subscribing to events](#subscribing-to-events)) |
 | `api.layout.set({ iconRail?, leftPanel?, rightPanel? })` / `api.layout.toggle(part)` | Show or hide the icon bar, left panel, and right panel that the core draws outside the skin |
@@ -72,6 +73,42 @@ const params = { mediaType: 'video', sort: 'random', seed: 12345 }
 const total = await api.media.searchCount(params)
 const page = await api.media.search({ ...params, limit: 200, offset: loaded.length })
 ```
+
+### Keeping screen state with the tab {#tab-view-state}
+
+Screens a skin shows on its own (a "View all" list, tabs inside the skin, and so on) exist only in the skin's variables. Left as they are, they are lost when the app restarts or when the tab is reopened from [Saved Views](/en/guide/more-features#saved-views). Turn the screen you want to bring back into a small value and deposit it with the core through `api.tab`. The core doesn't look inside; it remembers the value together with the tab and returns it when the same skin opens.
+
+```js
+// setup.js
+const saved = await api.tab.getViewState()          // the value deposited earlier, or null
+if (saved && saved.v === 1 && saved.shelfView) { /* reopen that screen */ }
+
+// Deposit when the screen changes
+api.tab.setViewState({ v: 1, shelfView: { id: 'abc', sort: 'name', order: 'asc', filter: '' } })
+api.tab.setViewState(null)                          // back on a screen with nothing to remember
+```
+
+- **The value must be convertible to JSON, at most 8,192 characters as JSON**: if it is larger or can't be converted, `setViewState` fails and nothing is deposited
+- **Kept per tab**: `api.storage` is one store per skin, the same in every tab. Put settings such as row definitions in `api.storage`, and "which screen is showing now" in `api.tab`
+- **Returned only to the skin that deposited it**: when the tab's skin is changed or removed, the value is dropped
+- **Put a version number (`v`) in the value**: saved views live for a long time, so old values arrive after the skin has been updated. Discard values you can't read, unknown versions and targets that no longer exist (a deleted row, for example), and show the default screen
+- **Deposit only "which screen"**: don't deposit things that can't be restored once their target is gone, such as the scroll position or an open detail view
+- **Wait a little and batch values that change in quick succession**: the core saves the tabs on every call. For something like an input that changes with every keystroke, wait about 300 ms with a timer before depositing
+
+::: warning The search text and pills are already filled in when the skin opens
+The search text (`skinTextQuery`) and pills (`skinFilters`) are remembered by the core's tab and already hold their values when the skin opens. A `watch` doesn't run without a change, so **handle the initial values once as well** (add `{ immediate: true }`, or call your handler once at the start). Otherwise a tab that has a search in it opens on the skin's first screen.
+:::
+
+Skins that keep their place in the core's pills or search box (such as the current folder in Archive Shelf) come back without this API. `api.tab` is for screens held only in the skin's variables.
+
+To keep the skin working on WhiteCanvas versions without this API, check that it exists before calling it.
+
+```js
+const tabApi = api.tab && typeof api.tab.getViewState === 'function' ? api.tab : null
+const saved = tabApi ? await tabApi.getViewState() : null
+```
+
+The reference implementation is `setup/05a-view-state.js` in `skin-cinema` (it deposits which row "View all" is showing, its sort order and filter text, and the sort order of search results).
 
 ### Subscribing to events
 

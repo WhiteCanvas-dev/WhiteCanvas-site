@@ -145,6 +145,20 @@ The AI Chat extension adds a chat to the left panel where you can work with your
 
 <Shots dir="/screenshots/features/" :items="[{ src: '/screenshots/home/ai-chat.webp', label: 'AI chat', mark: [3.5, 12.5, 19.5, 85], focus: [0, 6, 48, 80] }]" />
 
+### Saved Views {#saved-views}
+
+The Saved Views extension saves the current tab's state under a name so you can reopen it in a new tab later. Set up the filter combinations you keep coming back to once, save them, and bring them back right away.
+
+- **Saving**: set up a tab the way you want it, click the bookmark icon in the icon panel to open the Saved Views panel, and press "Save". A new item appears with the tab's name; type a name and press Enter.
+- **Opening**: click an item. It always opens in a new tab.
+- **Organizing**: you can create folders (up to 5 levels). Drag items to reorder them, or drop one on the middle of a folder to put it inside. The right-click menu offers Open in new tab, Overwrite with the current tab, Rename and Delete.
+- **Overwrite and Delete happen right away**, without a confirmation dialog; an "Undo" button appears for a few seconds afterwards. Deleting a folder keeps its contents, which move up one level.
+- **What is saved**: the search text, filter pills, sort order, view (grid / justified / masonry and its sizes) and skin. If the skin supports it, the skin's own screen is saved too (for Cinema: which row "View all" is showing, its sort order and filter text, and the sort order of search results).
+- **What is not saved**: the scroll position and the selection. Tabs that are not a library list (Settings, URL tabs, extension pages) cannot be saved.
+- If the saved skin is not available (uninstalled or disabled), the view opens in the default layout and a notification tells you. The saved view itself is not changed, so it opens with the skin again once the skin is back.
+
+<Shots dir="/screenshots/features/" :items="[{ src: 'saved-views.webp', label: 'Saved Views' }]" />
+
 ## Adding features with extensions {#add-extensions}
 
 You can add features by installing extensions and skins from the official index or from GitHub. For installing, updating and managing them, see [Installing Extensions](./extensions). The official index includes, for example, the following (described in [Official Extensions](/en/official-extensions)):

@@ -137,6 +137,7 @@ ZIP・CBZ 書庫をバーチャル展開し、中の画像・動画を個別の�
 | [YouTube Adapter](#youtube-adapter) | `youtube.adapter` | JS | [GitHub](https://github.com/WhiteCanvas-dev/WhiteCanvas-ext-youtube.adapter) |
 | [Web Image Adapter](#web-image-adapter) | `web-image.adapter` | JS | [GitHub](https://github.com/WhiteCanvas-dev/WhiteCanvas-ext-web-image.adapter) |
 | [SD Launcher](#sd-launcher) | `sd-launcher` | JS | [GitHub](https://github.com/WhiteCanvas-dev/WhiteCanvas-ext-sd-launcher) |
+| [Saved Views](#saved-views) | `saved-views` | JS | [GitHub](https://github.com/WhiteCanvas-dev/WhiteCanvas-ext-saved-views) |
 
 ### AI Meta — Stable Diffusion / A1111 {#ai-meta-a1111}
 
@@ -209,6 +210,12 @@ YouTube の URL を Web ブックマークとして登録したときに、投�
 `sd-launcher` · JS · [GitHub](https://github.com/WhiteCanvas-dev/WhiteCanvas-ext-sd-launcher)
 
 パソコンの中で動いている Web ツール（既定は `http://localhost:7860` の Stable Diffusion WebUI）を、WhiteCanvas のタブの中に開きます。右クリックメニューと、タブバーの URL 入力の候補から開けます。URL とタブ名は設定で変更できます。
+
+### Saved Views {#saved-views}
+
+`saved-views` · JS · [GitHub](https://github.com/WhiteCanvas-dev/WhiteCanvas-ext-saved-views)
+
+今のタブの状態（検索欄の文字・絞り込みのピル・並び替え・表示・スキン）を名前を付けて保存し、サイドパネルの「保存したビュー」の一覧から、クリック 1 回で新しいタブに開き直します。スキンが対応していれば、スキンが自分で出している画面（Cinema の「すべて見る」など）も一緒に保存します。一覧は、名前の変更・ドラッグでの並び替え・フォルダ分け（5 段まで）ができます。使い方は [そのほかの機能 → 保存したビュー](/guide/more-features#saved-views) を見てください。
 
 ## 同梱の Pack {#packs}
 
