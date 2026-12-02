@@ -147,6 +147,7 @@ Results update as you type. Plain words run a full-text search over file names, 
 | `mtime:` | File modified date (same format as `added:`) | `mtime:<2026-01-01` |
 | `last_viewed:` | Last viewed date (same format as `added:`) | `last_viewed:<-1m` |
 | `view_count:` | Number of views | `view_count:>10` |
+| `tagged:` | Whether the item has any tags: `yes` or `no`. Use `tagged:no` to find items you have not tagged yet | `tagged:no` |
 | `date:` | A quick way to filter by file modified date: `today`, `week` (last 7 days), `month` (last month), `year` (last year) | `date:week` |
 | `dir:` | Only the files directly in a folder (files in subfolders or inside archives are not included). `dir:<source ID>:<path>`; an empty path means directly in the source. Mainly used by skins (to show everything inside a folder, use `folder:`) | — |
 | `thumb:` | Thumbnail state: `encrypted` (password-protected archives), `noimage` (archives with no images), `failed` (could not be created), `none` (not created yet) | `thumb:encrypted` |
