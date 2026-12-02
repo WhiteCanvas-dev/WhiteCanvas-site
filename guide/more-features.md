@@ -157,7 +157,7 @@ Saved Views Extension を使うと、今のタブの状態を名前を付けて�
 - **保存しないもの**: スクロール位置と選択。一覧ではないタブ（設定・URL のタブ・Extension のページ）は保存できません。
 - 保存したスキンが使えないとき（外した・無効にした）は、デフォルト表示で開き、通知で知らせます。保存したビューは書き換えないので、スキンを戻せばまたそのスキンで開きます。
 
-<Shots dir="/screenshots/features/" :items="[{ src: 'saved-views.webp', label: '保存したビュー' }]" />
+<Shots dir="/screenshots/features/" :items="[{ src: 'saved-views.webp', label: '保存したビュー', mark: [3.5, 12.8, 21.6, 33] }]" />
 
 ## Extension で機能を足す {#add-extensions}
 

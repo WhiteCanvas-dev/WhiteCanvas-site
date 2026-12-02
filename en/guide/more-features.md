@@ -157,7 +157,7 @@ The Saved Views extension saves the current tab's state under a name so you can 
 - **What is not saved**: the scroll position and the selection. Tabs that are not a library list (Settings, URL tabs, extension pages) cannot be saved.
 - If the saved skin is not available (uninstalled or disabled), the view opens in the default layout and a notification tells you. The saved view itself is not changed, so it opens with the skin again once the skin is back.
 
-<Shots dir="/screenshots/features/" :items="[{ src: 'saved-views.webp', label: 'Saved Views' }]" />
+<Shots dir="/screenshots/features/" :items="[{ src: 'saved-views.webp', label: 'Saved Views', mark: [3.5, 12.8, 21.6, 33] }]" />
 
 ## Adding features with extensions {#add-extensions}
 
