@@ -203,9 +203,6 @@
       "ai-meta-a1111",
       "ai-meta-comfyui"
     ],
-    "app.search.setQuery": [
-      "ai-chat"
-    ],
     "app.settings.get": [
       "ai-chat",
       "ai-tagger",
@@ -256,6 +253,7 @@
       "saved-views"
     ],
     "app.tabs.open": [
+      "ai-chat",
       "saved-views"
     ],
     "app.tabs.openUrl": [

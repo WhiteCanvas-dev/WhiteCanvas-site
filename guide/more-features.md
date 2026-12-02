@@ -140,10 +140,11 @@ WD Tagger v3 は、初めて使うときにモデル（約 380 MB〜1.3 GB）と
 AI Chat Extension を使うと、左パネルのチャットから自然な言葉でライブラリを操作できます（例：「先月取り込んだ夕焼けの画像を探して、`風景` タグを付けて」）。
 
 - 検索・タグ付け・評価・メモの設定ができます。書き込みの前に確認を挟む設定（既定でオン）もあります。
+- AI が検索した結果は「この条件を新しいタブで開く」で一覧に出せます。今のタブはそのまま残るので、条件を変えて何度か試して見比べられます。
 - AI への接続はプロバイダー Extension が担当します。Claude（Anthropic）用と、OpenAI 互換 API 用（OpenAI のほか、互換エンドポイントを持つサービスや LM Studio・ollama などのローカル実行環境）があります。
 - 利用するには、各サービスの API キー（ローカル実行環境ならその URL）を設定する必要があります。API キーは OS の資格情報ストアに保存されます。
 
-<Shots dir="/screenshots/features/" :items="[{ src: '/screenshots/home/ai-chat.webp', label: 'AI チャット', mark: [3.5, 12.5, 19.5, 85], focus: [0, 6, 48, 80] }]" />
+<Shots dir="/screenshots/features/" :items="[{ src: '/screenshots/home/ai-chat.webp', label: 'AI チャット', mark: [3.5, 12.5, 21.5, 85], focus: [0, 6, 48, 80] }]" />
 
 ### 保存したビュー {#saved-views}
 
