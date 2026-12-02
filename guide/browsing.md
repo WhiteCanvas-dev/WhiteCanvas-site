@@ -147,6 +147,7 @@ Skin を適用していないタブ（デフォルト表示）の配色を選べ
 | `mtime:` | ファイルの更新日時（書き方は `added:` と同じ） | `mtime:<2026-01-01` |
 | `last_viewed:` | 最後に見た日時（書き方は `added:` と同じ） | `last_viewed:<-1m` |
 | `view_count:` | 見た回数 | `view_count:>10` |
+| `tagged:` | タグが付いているか。`yes`（ある）`no`（無い）。まだタグを付けていないものを探すときは `tagged:no` | `tagged:no` |
 | `date:` | ファイルの更新日時を簡単に。`today`（今日）`week`（7 日以内）`month`（1 か月以内）`year`（1 年以内） | `date:week` |
 | `dir:` | フォルダの直下だけ（サブフォルダの中・書庫の中のファイルは入らない）。`dir:<ソースの ID>:<パス>`、パスを空にするとソースの直下。主に Skin が使います（フォルダの中を全部出すのは `folder:`） | — |
 | `thumb:` | サムネイルの状態。`encrypted`（パスワード付きの書庫）`noimage`（画像の入っていない書庫）`failed`（作れなかったもの）`none`（まだ作っていないもの） | `thumb:encrypted` |
