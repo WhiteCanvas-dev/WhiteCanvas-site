@@ -141,7 +141,7 @@ See [Running Locally](/en/develop/local) for more.
 
 ::: tip If something doesn't work
 - If a notification mentions an unknown permission name, check the spelling in `permissions`.
-- If the menu item doesn't show up, check the DevTools console for errors (DevTools is one of the [extensions for development](/en/develop/dev-extensions#devtools)). Your `console.log` output appears there too.
+- If the menu item doesn't show up, check DevTools' [Output](/en/develop/dev-extensions#output-log) tab for errors (DevTools is one of the [extensions for development](/en/develop/dev-extensions#devtools)). Your `console.log` output appears there too.
 - If installation fails with a search-token error, make sure your `token` doesn't clash with a reserved word (`tag`, `type`, `rating`, ...).
 :::
 

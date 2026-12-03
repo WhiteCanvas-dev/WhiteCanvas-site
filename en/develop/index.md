@@ -142,7 +142,7 @@ try {
 }
 ```
 
-Output from `console.log` and friends shows up in the DevTools console (DevTools is one of the [extensions for development](/en/develop/dev-extensions#devtools)).
+Output from `console.log` and friends shows up in DevTools' [Output](/en/develop/dev-extensions#output-log) tab (DevTools is one of the [extensions for development](/en/develop/dev-extensions#devtools)).
 
 APIs that need a permission can only be called if that permission is declared in the manifest's `permissions`. See [Permissions](/en/reference/permissions) for which API needs which permission.
 

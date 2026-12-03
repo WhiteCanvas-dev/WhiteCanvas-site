@@ -141,7 +141,7 @@ tar --format zip -cf ../my-first-ext.wce *
 
 ::: tip うまく動かないとき
 - 通知に「未知の権限名」と出る場合は、`permissions` の綴りを確認してください。
-- メニューが出ない場合は、DevTools のコンソールでエラーを確認します（DevTools は[開発用 Extension](/develop/dev-extensions#devtools)です）。`console.log` の出力もここに出ます。
+- メニューが出ない場合は、DevTools の[出力ログ](/develop/dev-extensions#output-log)でエラーを確認します（DevTools は[開発用 Extension](/develop/dev-extensions#devtools)です）。`console.log` の出力もここに出ます。
 - インストール時に検索トークンのエラーが出る場合は、`token` が予約語（`tag` / `type` / `rating` など）と重なっていないか確認してください。
 :::
 

@@ -142,7 +142,7 @@ try {
 }
 ```
 
-`console.log` などの出力は DevTools のコンソールに表示されます（DevTools は [開発用 Extension](/develop/dev-extensions#devtools) です）。
+`console.log` などの出力は DevTools の[出力ログ](/develop/dev-extensions#output-log)に表示されます（DevTools は [開発用 Extension](/develop/dev-extensions#devtools) です）。
 
 権限が必要な API は、manifest の `permissions` に宣言しないと呼べません。どの API にどの権限が要るかは [権限一覧](/reference/permissions) を参照してください。
 
