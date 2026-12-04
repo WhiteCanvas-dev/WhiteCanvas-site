@@ -148,7 +148,7 @@ From the template you can reference:
 | Value | Details |
 |-------|---------|
 | `skinSettings` | Setting values. Entries the user hasn't saved yet are filled in from `default` in the manifest's `settings` |
-| `skinFilters` | Current filters (an array of `{ id, label, value }`; pass `id` to `api.search.removeFilter`) |
+| `skinFilters` | Current filters (an array of `{ id, label, value, or? }`; pass `id` to `api.search.removeFilter`. `or` is present only for ["any of" pills](./skin-api#or-pills)) |
 | `skinTextQuery` | Current search text |
 | `iconRailOpen` / `toggleIconRail()` | Whether the icon bar is shown, and a function that opens and closes the icon bar together with the side panel |
 | `iconRailDocked` | Whether the icon bar is pinned to the left edge (see [How the icon bar is shown](#how-the-icon-bar-is-shown)) |

@@ -17,9 +17,10 @@ Skin に渡される `api` は、コアが決めた**固定の一覧**です。E
 | `api.media.open(mediaId)` / `api.media.openViewer(...)` | メディアを開く（`open` は「設定 → 開き方」に従う。デフォルト表示のダブルクリックと同じ） |
 | `api.media.getMetadata(mediaId)` / `api.media.getByIds(ids)` | 詳細情報の取得 |
 | `api.media.getExtInfo(mediaId)` | アイテムごとに Extension が持っている情報（YouTube の再生数など）。`[{ extensionId, name, fields: [{ key, label, value, raw }] }]` で、`label` は表示名（表示言語）、`value` は整形した値（例: `4.5億 回`）、`raw` は保存してある値。本体の右パネルと同じ名前・同じ形の値になる。表示用の HTML と `_` で始まるキーは含めない。**呼ぶたびに本体が Extension に問い合わせる**ので、一覧の全部のカードでは呼ばず、選んだ・止まったアイテムで呼ぶ |
-| `api.media.getPreviewInfo(mediaId)` | 動画のプレビューに要るもの（読み取りだけ）。`{ durationSec, startSec, playable, frames: [{ timeSec, url }] }`。`startSec` はサムネイルの位置、`playable` は Skin の中の `<video>` で再生できるか、`frames` は作ってあるコンタクトシートのコマ。`<hover-preview>` / `<preview-clip>` を置くだけなら自分で呼ぶ必要は無い |
+| `api.media.getPreviewInfo(mediaId)` | 動画のプレビューに要るもの（読み取りだけ）。`{ durationSec, startSec, playable, frames: [{ timeSec, url }], spriteVtt? }`。`startSec` はサムネイルの位置、`playable` は Skin の中の `<video>` で再生できるか、`frames` は作ってあるコンタクトシートのコマ。スプライトを作ってある動画には `spriteVtt`（スプライトの VTT の中身。無ければ `null`）も入る。`<hover-preview>` / `<preview-clip>` を置くだけなら自分で呼ぶ必要は無い |
 | `api.media.setRating(mediaId, rating)` | 評価を変える（1〜5 の整数、`null` で未評価）。Extension の `app.media.setRating` と同じ処理で、本体の右パネル・ビューアーにも反映される |
 | `api.media.recordView(mediaId)` | 閲覧を記録する（閲覧回数と最後に見た日時）。Skin 独自のプレーヤーで開いたときに呼ぶ |
+| `api.media.isOversized(mediaId)` | とても大きな画像（256MB を超えるもの）で、`thumb://` の `?size=full` が元のファイルではなく縮小版（L サイズ）を返すなら `true`。Skin 独自のプレーヤーで「縮小版を表示しています」と出すのに使う。画像以外・書庫の中の画像は `false` |
 | `api.webBookmark.getSiteBadge(mediaId)` | Web ブックマークのサイトのバッジ（YouTube などの Adapter が登録したもの）。`{ name, svgIcon }` か `null`（Web ブックマークでない・どのサイトにも当たらない）。`svgIcon` は本体が無害化済みなので `v-html` で出してよい。`<media-grid>` のセルは自分で出す |
 | `api.archive.listPages(mediaId)` / `api.archive.readPage(mediaId, entryPath)` | 書庫の画像ページの一覧 / そのページの画像（data URL）。一覧は本体のビューアーと同じページ順（パスの自然順。`9` → `10` → `100`）で返るので、**Skin の側で並べ替えない**（`sort()` するとバイト順に戻る） |
 | `api.viewer.getSettings()` / `api.viewer.saveVolume(volume)` | コアのビューアー設定（音量・シークの刻み・読み方向・見開き）の取得（項目は [Skin の中で動画・画像・書庫を開く](./skins#skin-の中で動画・画像・書庫を開く)） / 「前回の音量」（0〜1）をビューアーと共有して保存（設定そのものは変えない） |
@@ -33,6 +34,7 @@ Skin に渡される `api` は、コアが決めた**固定の一覧**です。E
 | `api.search.availableFilters()` | Extension が追加した検索トークンの一覧（`[{ token, label, extensionName }]`）。`api.media.search` の `metaFilters` にそのまま使える |
 | `api.search.clear()` | このタブの検索文字列と絞り込みをすべてクリア（検索バーの × と同じ） |
 | `api.search.addFilter({ label, value })` / `api.search.removeFilter(id)` | このタブの絞り込み（検索バーの pill）を足す / 外す。`value` は検索構文の語で、同じ値があれば足さない。`id` は `skinFilters` の要素の `id`。フォルダツリーで選んだのと同じ値（`folder:…` / `library:…`）を置けば、Skin の中の移動とフォルダツリーがそろう |
+| `api.search.mergeFilters(srcId, dstId)` / `api.search.removeFilterMember(id, index)` / `api.search.splitFilter(id)` | 「どれか」（OR）のピルの操作。`mergeFilters` はピル `srcId` をピル `dstId` に重ねて 1 つにまとめる（`srcId` のピルは無くなる。1 つのピルに 20 条件まで）。`removeFilterMember` はまとめたピルから条件を 1 つ外す（`index` は 0 が先頭の `label` / `value`、1 以降が `or` の順。残りが 1 つならふつうのピルに戻る）。`splitFilter` はばらして条件ごとのピルに戻す。`id` は `skinFilters` の要素の `id`（[「どれか」のピル](#or-pills)） |
 | `api.search.setSort({ sortKey?, sortDir? })` | このタブの並び順を変える。`sortKey` は `imported_at` / `path` / `filename` / `mtime` / `size` / `random:<種>`（種は整数）、`sortDir` は `asc` / `desc`（`<sort-button>` と同じ。それ以外は失敗する）。`path` / `filename` はエクスプローラーと同じ自然順 |
 | `api.storage.get(key)` / `api.storage.set(key, value)` | この Skin 専用の保存領域（文字列） |
 | `api.tab.getViewState()` / `api.tab.setViewState(value)` | Skin が自分で出している画面の状態を、**タブごと**に本体へ預ける / 受け取る。値は JSON にできるもの（JSON にして 8,192 文字まで）。`null` で消す。預けていなければ `null` が返る（[画面の状態をタブに預ける](#tab-view-state)） |
@@ -73,6 +75,22 @@ const params = { mediaType: 'video', sort: 'random', seed: 12345 }
 const total = await api.media.searchCount(params)
 const page = await api.media.search({ ...params, limit: 200, offset: loaded.length })
 ```
+
+### 「どれか」のピル {#or-pills}
+
+検索バーのピルどうしは「すべて」（AND）です。利用者がピルを別のピルへドラッグして重ねると、1 つのピルの中で「どれか」（OR）になります。まとめたピルは、`skinFilters` の要素に `or` を持ちます。
+
+```js
+// ふつうのピル
+{ id: 'f1', label: '猫', value: 'tag:猫' }
+// 「どれか」のピル: 先頭の条件が label / value、2 つめ以降が or
+{ id: 'f2', label: '猫', value: 'tag:猫', or: [{ label: '犬', value: 'tag:犬' }] }
+```
+
+- `<media-provider>` で一覧を出している Skin は、何もしなくても「どれか」で絞り込まれます。
+- `skinFilters` を自分で読んで `api.media.search` などに渡している Skin は、`or` のあるピルを 1 つの条件として扱わないでください。検索構文にするなら `( tag:猫 OR tag:犬 )` の形です（`api.media.searchPaged` の `query` と `api.media.search` の `text` で使えます）。
+- 今いる場所を `folder:` などのピルで持っている Skin が自分のピルを探すときは、`or` のあるピルを飛ばします（利用者がまとめたものなので、外したり置き換えたりしません）。
+- 自前の検索欄でピルを描く Skin は、`api.search.mergeFilters` / `removeFilterMember` / `splitFilter` で同じ操作を出せます。
 
 ### 画面の状態をタブに預ける {#tab-view-state}
 

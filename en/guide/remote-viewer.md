@@ -81,6 +81,7 @@ Browse from a source through its folders, and see what's in the current folder i
 | **Bookshelf** | Folders, archives and images, like a bookshelf |
 
 - The search box uses the same [search syntax](./browsing#search-syntax) as the app. Inside a folder it searches that folder; in the list of sources it searches the whole library.
+- The browser's back and forward (on a phone, swiping from the edge of the screen) take you to the folder or screen you were on before. Switching views, searching and sorting are not steps in the history; going back keeps the current view.
 - You can sort too.
 
 ## Videos {#video}

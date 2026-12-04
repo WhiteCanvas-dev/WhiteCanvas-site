@@ -6,7 +6,7 @@ How to add folders (sources) to your library, importing and file watching, and s
 
 - **Register sources (watched folders)**: Add a folder of images or videos as a "source" and its files are imported into your library. Local drives, external drives and NAS shares all work. Files are never copied — WhiteCanvas only records their paths.
 - **Per-source settings**: Each source has a display name, exclude patterns (one glob per line, e.g. `**/*.tmp`), automatic virtual expansion of archives, and a "NAS mtime trust mode" for NAS shares (the file list of a folder whose modification time hasn't changed is not read again. A folder's modification time only changes when files are added, deleted or renamed, so changes to a file's contents alone go unnoticed; in that case, rescan to check again).
-- **Profiles**: Create multiple profiles, each with its own library, extensions, thumbnails and settings — for example, one for work and one for hobbies. Profiles can be open side by side in separate windows. From the person icon in the icon bar (the profile button), you can switch to another profile (the current window closes and the other profile opens), open one in a new window, or create a profile and switch to it. Deleting profiles and changing the default are done in Settings → Profile.
+- **Profiles**: Create multiple profiles, each with its own library, extensions, thumbnails and settings — for example, one for work and one for hobbies. Profiles can be open side by side in separate windows. From the person icon in the icon bar (the profile button), you can switch to another profile (the current window closes and the other profile opens), open one in a new window, or create a profile and switch to it. Deleting profiles, changing the default and **renaming** are done in Settings → Profile. Renaming keeps the library, settings, extension API keys and open tabs. To rename the profile you have open, WhiteCanvas closes and reopens with the new name. A profile that is open in another window can be renamed only after that window is closed.
 - **Merging sources**: When a folder you add contains an existing source (or sits inside one), you are asked "Merge into the new source?". If you choose "**Merge into the new source**", the tags, ratings, memos and viewing history of files from the old source carry over, because the same file records are attached to the new source (tags and ratings on individual images inside archives carry over too). Choosing "**Don't add (keep existing)**" changes nothing. For example, if `D:\Photos\2024` is a source and you later add `D:\Photos`, your 2024 organization stays and only the range grows.
 - **Reordering sources**: In Settings → Sources, drag the handle at the left end of a row to reorder sources. The sources in the folder tree follow the same order.
 - **When the drive letter changes**: Even if a drive letter changes (`X:` → `D:`) — because you plugged a USB drive back in or moved it to another PC, for example — WhiteCanvas recognizes the same drive and points the source at it automatically (a notification tells you when it does). Tags and ratings stay as they are.
@@ -34,6 +34,18 @@ How to add folders (sources) to your library, importing and file watching, and s
 - **Absent files**: A file that can no longer be found is not deleted from the library; it is marked as "absent" and comes back automatically when it reappears. If a whole drive is disconnected, that source is marked "root missing" as a unit. The "absent" button in the status bar lists these items and lets you remove the records you no longer need from the database (the files themselves are never touched). To keep absent files out of the list, turn off "Show absent files in grid view" in Settings → File management.
 
 <!-- shot: absent-modal.webp — the list of absent files opened from the "absent" button in the status bar -->
+
+### Finding where an absent file was moved {#relink}
+
+When you move files in Explorer or another app, WhiteCanvas recognizes them as the same files by size, modified time and name, and carries their tags and ratings over automatically. When it can't tell, the original record stays "absent" and the moved file is imported as a new one. You can then point to the new location yourself.
+
+1. Right-click the absent file and choose "**Find file…**" (also available in the list opened from the "absent" button in the status bar, when one absent file is selected).
+2. Candidates appear: files of the same size and type that were added later (including files in other sources). If the file isn't among them, use "**Search a folder…**" and choose the folder it was moved to (only folders that are in a source).
+3. Press "Use this file" to connect the absent record to the new location. Its tags, rating, memo and metadata stay as they are.
+
+- If the file you chose also has tags, a rating or a memo, pick one of "Keep the missing file's", "Keep the selected file's" or "Combine".
+- Choosing a file that was edited after the move (different modified time or size) rebuilds its thumbnail and metadata.
+- **Files moved together, all at once**: When a whole folder was moved, connecting one file finds the other absent files that seem to have been moved the same way, and "Apply to all" connects them in one go (subfolders included).
 
 ## Using large libraries {#large-libraries}
 

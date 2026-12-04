@@ -17,9 +17,10 @@ The `api` passed to a skin is a **fixed list** defined by the core. Unlike an ex
 | `api.media.open(mediaId)` / `api.media.openViewer(...)` | Open media (`open` follows Settings → Open with, the same as double-clicking in the default view) |
 | `api.media.getMetadata(mediaId)` / `api.media.getByIds(ids)` | Get details |
 | `api.media.getExtInfo(mediaId)` | Information extensions hold for an item (such as a YouTube view count). Returns `[{ extensionId, name, fields: [{ key, label, value, raw }] }]`: `label` is the display name (in the display language), `value` is the formatted value (for example `450M views`), and `raw` is the stored value. Names and values match the app's right panel. Display HTML and keys starting with `_` are not included. **Each call makes the app ask the extensions**, so don't call it for every card in a list; call it for the item that is selected or has come to rest |
-| `api.media.getPreviewInfo(mediaId)` | What a video preview needs (read-only): `{ durationSec, startSec, playable, frames: [{ timeSec, url }] }`. `startSec` is the thumbnail position, `playable` tells whether a `<video>` inside the skin can play it, and `frames` are the frames of the contact sheet, if one has been made. If you only place `<hover-preview>` / `<preview-clip>`, you don't need to call it yourself |
+| `api.media.getPreviewInfo(mediaId)` | What a video preview needs (read-only): `{ durationSec, startSec, playable, frames: [{ timeSec, url }], spriteVtt? }`. `startSec` is the thumbnail position, `playable` tells whether a `<video>` inside the skin can play it, and `frames` are the frames of the contact sheet, if one has been made. Videos with a sprite also carry `spriteVtt` (the contents of the sprite's VTT; `null` if there is none). If you only place `<hover-preview>` / `<preview-clip>`, you don't need to call it yourself |
 | `api.media.setRating(mediaId, rating)` | Change the rating (an integer from 1 to 5, or `null` for unrated). The same processing as an extension's `app.media.setRating`, and it shows up in the app's right panel and viewer too |
 | `api.media.recordView(mediaId)` | Record a view (view count and last-viewed time). Call it when your skin's own player opens an item |
+| `api.media.isOversized(mediaId)` | `true` for a very large image (over 256 MB) where `?size=full` on `thumb://` returns a reduced version (the L size) instead of the original file. Use it to show a "showing a reduced version" notice in your skin's own player. `false` for anything that isn't an image, and for images inside archives |
 | `api.webBookmark.getSiteBadge(mediaId)` | The site badge of a web bookmark (registered by adapters such as YouTube's). `{ name, svgIcon }`, or `null` if it isn't a web bookmark or no site matches. The app has already sanitized `svgIcon`, so you may show it with `v-html`. `<media-grid>` cells show it on their own |
 | `api.archive.listPages(mediaId)` / `api.archive.readPage(mediaId, entryPath)` | List an archive's image pages / read one page's image (a data URL). The list comes back in the same page order as the app's viewer (natural order of paths: `9` → `10` → `100`), so **don't re-sort it in the skin** (`sort()` brings back byte order) |
 | `api.viewer.getSettings()` / `api.viewer.saveVolume(volume)` | Get the core viewer's settings (volume, seek step, reading direction, spread; the fields are listed in [Opening videos, images, and archives inside a skin](./skins#opening-videos-images-and-archives-inside-a-skin)) / save the "last volume" (0 to 1) shared with the viewer (the settings themselves are not changed) |
@@ -33,6 +34,7 @@ The `api` passed to a skin is a **fixed list** defined by the core. Unlike an ex
 | `api.search.availableFilters()` | List search tokens added by extensions (`[{ token, label, extensionName }]`). Usable as-is in the `metaFilters` of `api.media.search` |
 | `api.search.clear()` | Clear this tab's search text and all filters (the same as the × in the search bar) |
 | `api.search.addFilter({ label, value })` / `api.search.removeFilter(id)` | Add / remove a filter for this tab (a pill in the search bar). `value` is a query term, and nothing is added if the same value is already there. `id` is the `id` of an element in `skinFilters`. Use the same value the folder tree uses (`folder:…` / `library:…`) so that moving around inside the skin and the folder tree stay in step |
+| `api.search.mergeFilters(srcId, dstId)` / `api.search.removeFilterMember(id, index)` / `api.search.splitFilter(id)` | Operations on "any of" (OR) pills. `mergeFilters` drops pill `srcId` onto pill `dstId` and combines them into one (the `srcId` pill goes away; up to 20 conditions per pill). `removeFilterMember` removes one condition from a combined pill (`index` 0 is the leading `label` / `value`, 1 and up follow the order of `or`; when one condition is left it becomes an ordinary pill again). `splitFilter` splits it back into one pill per condition. `id` is the `id` of an element of `skinFilters` (["Any of" pills](#or-pills)) |
 | `api.search.setSort({ sortKey?, sortDir? })` | Change this tab's sort order. `sortKey` is `imported_at` / `path` / `filename` / `mtime` / `size` / `random:<seed>` (the seed is an integer); `sortDir` is `asc` / `desc` (the same as `<sort-button>`; anything else is rejected). `path` / `filename` use the same natural order as File Explorer |
 | `api.storage.get(key)` / `api.storage.set(key, value)` | Storage private to this skin (strings) |
 | `api.tab.getViewState()` / `api.tab.setViewState(value)` | Deposit / get back the state of the skin's own screen with the core, **per tab**. The value is anything that can be turned into JSON (at most 8,192 characters as JSON). `null` clears it. Returns `null` if nothing was deposited (see [Keeping screen state with the tab](#tab-view-state)) |
@@ -73,6 +75,22 @@ const params = { mediaType: 'video', sort: 'random', seed: 12345 }
 const total = await api.media.searchCount(params)
 const page = await api.media.search({ ...params, limit: 200, offset: loaded.length })
 ```
+
+### "Any of" pills {#or-pills}
+
+Pills in the search bar are combined with "all" (AND). When the user drags a pill onto another pill, the two become one pill that matches "any of" its conditions (OR). A combined pill has an `or` member in its `skinFilters` element.
+
+```js
+// An ordinary pill
+{ id: 'f1', label: 'cat', value: 'tag:cat' }
+// An "any of" pill: the first condition is label / value, the rest are in or
+{ id: 'f2', label: 'cat', value: 'tag:cat', or: [{ label: 'dog', value: 'tag:dog' }] }
+```
+
+- A skin that lists items with `<media-provider>` is filtered by "any of" without doing anything.
+- A skin that reads `skinFilters` itself and passes it to `api.media.search` and the like must not treat a pill with `or` as a single condition. In search syntax it is `( tag:cat OR tag:dog )` (usable in `query` of `api.media.searchPaged` and `text` of `api.media.search`).
+- A skin that keeps its current location in a pill such as `folder:` should skip pills with `or` when looking for its own pill (the user combined them, so don't remove or replace them).
+- A skin that draws pills in its own search box can offer the same operations with `api.search.mergeFilters` / `removeFilterMember` / `splitFilter`.
 
 ### Keeping screen state with the tab {#tab-view-state}
 

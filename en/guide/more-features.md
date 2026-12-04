@@ -19,7 +19,7 @@ WhiteCanvas can expose your library as an MCP (Model Context Protocol) server fo
 
 ## Web bookmarks
 
-Register URLs of videos and web pages, from YouTube and other sites, in your library alongside local files. Enter the URL from the button on the icon bar.
+Register URLs of videos and web pages, from YouTube and other sites, in your library alongside local files. Enter the URL from the button on the icon bar. A URL without `https://` (`youtube.com/watch?v=…`) works too.
 
 - **You can add any page.** How much information you get depends on whether an adapter extension for that site is installed.
 
@@ -44,6 +44,7 @@ Apply a skin to change the look and layout of a tab. Skins aren't bundled with t
 Results of imports, scans, errors and so on are collected in the notification center.
 
 - New notifications also pop up at the bottom right of the window. When several arrive at once, up to four are stacked.
+- When the same notification arrives several times in a row, it is shown as one with a count such as "×3". Count notifications — thumbnails created, scans finished and the like — add up the counts that arrive in a row into one notification.
 - Some notifications have a button — for example, when thumbnail generation fails, the button opens the "Errors" tab of the queue monitor.
 - If the scan at launch finds no changes, no "Scan complete" notification is shown.
 - You are also notified when a drive's location is changed, when a rename finishes, when a bulk operation is stopped partway, when the database's unused space has grown large, and when a new version of the app or an extension is available.
@@ -100,7 +101,7 @@ The interface is available in Japanese and English. On first launch it follows y
 
 ## Logs {#logs}
 
-WhiteCanvas keeps a record of what it does (a log) in `logs/whitecanvas.log` in the profile folder. Normally only warnings and errors are kept; turn on "Detailed logging" in Settings → Logs to keep information lines too. The log is split every 5 MB, and up to 5 files are kept.
+WhiteCanvas keeps a record of what it does (a log) in `logs/whitecanvas.log` in the profile folder. Normally only warnings and errors are kept; turn on "Detailed logging" in Settings → Logs to keep information lines too. The log is split every 5 MB, and up to 5 files are kept. The log file is always written in English, whatever the display language (so that whoever receives a report can read it).
 
 When you report a problem, use "Review what will be exported" in Settings → Logs to create a file (zip) to attach. You can check the files and their contents before saving.
 

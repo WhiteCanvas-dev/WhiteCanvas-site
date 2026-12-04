@@ -51,6 +51,12 @@ An installed extension runs from a copy unpacked into the profile. Editing the s
 
 If the behavior doesn't change, disable and re-enable the extension, or restart the app. You only need to bump the version when you distribute it ([Bump the version only when you distribute](/en/develop/distribute#when-to-bump)).
 
+Open tabs are reloaded automatically when you reinstall.
+
+- **Skins**: reinstalling or updating a skin rebuilds the tabs that use it (from the list, from a file, from GitHub, or with Dev Installer).
+- **Extension pages** (`pages`): when the extension's JS is loaded again, the tabs showing its pages are rebuilt. Pages in the side panel and in modals are closed.
+- **What survives a reload**: only the tab's search text and pills, and the screen state a skin stored with `api.tab` ([Keeping screen state with the tab](/en/develop/skin-api#tab-view-state)). Anything held in the skin's or page's variables, and anything half-typed, is lost.
+
 Uninstalling deletes the extension's metadata, settings, and secrets (keystore values). To reinstall, install over the existing one instead of uninstalling first.
 
 ## Building a `.wce` {#build}
