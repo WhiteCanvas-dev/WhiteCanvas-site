@@ -124,6 +124,7 @@ interface SidebarLabels {
   skins: string
   skinDesign: string
   devExtensions: string
+  ai: string
   local: string
   distribute: string
   reference: string
@@ -173,6 +174,7 @@ function sidebar(prefix: string, l: SidebarLabels, headings: HeadingLookup): Def
         page(l.overview, `${prefix}/develop/`),
         page(l.setup, `${prefix}/develop/setup`),
         page(l.devExtensions, `${prefix}/develop/dev-extensions`),
+        page(l.ai, `${prefix}/develop/ai`),
         page(l.runtimes, `${prefix}/develop/runtimes`),
         page(l.quickstart, `${prefix}/develop/quickstart`),
         page(l.hooks, `${prefix}/develop/hooks`),
@@ -249,6 +251,7 @@ const jaLabels: SidebarLabels = {
   skins: 'Skin の作り方',
   skinDesign: 'Skin はなぜこういう作りなのか',
   devExtensions: '開発用 Extension',
+  ai: 'AI で作る',
   local: '手元で動かす',
   distribute: '配布する',
   reference: 'リファレンス',
@@ -293,6 +296,7 @@ const enLabels: SidebarLabels = {
   skins: 'Building Skins',
   skinDesign: 'Why Skins Are Built This Way',
   devExtensions: 'Extensions for Development',
+  ai: 'Building with AI',
   local: 'Running Locally',
   distribute: 'Distributing',
   reference: 'Reference',
@@ -313,8 +317,9 @@ export default async () => {
     base: '/WhiteCanvas-site/',
     // ページ間リンクが多いので、リンク切れはビルドで検出する（localhost へのリンクだけ許可）
     ignoreDeadLinks: 'localhostLinks',
-    // 書き方メモ（changelog/README.md など）はページにしない
-    srcExclude: ['**/README.md', ...draftChangelogFiles()],
+    // 書き方メモ（changelog/README.md など）はページにしない。
+    // public/ の .md（作者に配る AGENTS.md・CLAUDE.md）はファイルのまま配るので、ページにしない
+    srcExclude: ['**/README.md', 'public/**', ...draftChangelogFiles()],
     markdown: MARKDOWN_OPTIONS,
 
     // AI に読ませる人向けに、各ページの .md を出す。日本語のページだけで作る（英語も入れると同じ内容が 2 回入り、読む量が倍になる）。

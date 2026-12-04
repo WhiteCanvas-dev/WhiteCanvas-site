@@ -12,6 +12,7 @@ WhiteCanvas のライブラリを MCP（Model Context Protocol）サーバーと
 - 接続はこの PC 内（`127.0.0.1`）に限られ、アクセストークンで保護されます。既定では無効です。
 - 公開するソース・AI に見せないタグ・書き込みの可否を設定で絞れます。
 - 設定画面に、各クライアント向けの接続設定がコピーできる形で表示されます。
+- Extension を作る人向けに、別の窓口「開発者向けの MCP」（`/mcp/dev`）もあります（設定 → MCP サーバー の「Extension を作る（開発者向け）」タブ）。AI が Extension を入れ直し、Hook を送り、ログとデータベースを見られます。開発用のプロファイルでだけ動きます（[AI で作る](/develop/ai)）。
 
 <Shots dir="/screenshots/features/" :items="[{ src: '/screenshots/home/mcp.webp', label: 'MCP サーバーの設定', mark: [14.5, 6.5, 38.5, 43.5] }]" />
 

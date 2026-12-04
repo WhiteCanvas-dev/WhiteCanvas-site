@@ -182,5 +182,6 @@ Dev Installer は、ほかの入れ方で出る[入れる前の確認](/guide/ex
 ## 関連ページ
 
 - [手元で動かす](/develop/local) — 入れ方・入れ直し方・`.wce` の作り方
+- [AI で作る](/develop/ai) — DevTools の機能を AI のエージェントから使う（開発者向けの MCP）
 - [Hook の仕組み](/develop/hooks)
 - [クイックスタート](/develop/quickstart)

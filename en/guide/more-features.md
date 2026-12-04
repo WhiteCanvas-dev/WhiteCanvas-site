@@ -13,6 +13,7 @@ WhiteCanvas can expose your library as an MCP (Model Context Protocol) server fo
 - Connections are limited to this PC (`127.0.0.1`) and protected by an access token. The server is off by default.
 - You can restrict which sources are exposed, hide media with certain tags, and turn writes off.
 - Settings show ready-to-copy connection snippets for each client.
+- For extension developers there is a separate endpoint, the developer MCP (`/mcp/dev`), on the Build extensions (developers) tab of Settings → MCP Server. It lets AI reinstall extensions, send hooks, and read the logs and the database. It works only on development profiles (see [Building with AI](/en/develop/ai)).
 
 <Shots dir="/screenshots/features/" :items="[{ src: '/screenshots/home/mcp.webp', label: 'MCP server settings', mark: [14.5, 6.5, 38.5, 43.5] }]" />
 
