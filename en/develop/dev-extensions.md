@@ -182,5 +182,6 @@ For other ways to install (Add from file, Add from GitHub, and so on), see [Runn
 ## Related pages
 
 - [Running Locally](/en/develop/local): installing, reinstalling, and building a `.wce`
+- [Building with AI](/en/develop/ai): using what DevTools does from an AI coding agent (the developer MCP)
 - [How Hooks Work](/en/develop/hooks)
 - [Quick Start](/en/develop/quickstart)

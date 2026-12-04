@@ -162,6 +162,7 @@ try {
 |-------|------|
 | [開発の準備](/develop/setup) | WhiteCanvas で使っている技術と、手元に用意するもの |
 | [開発用 Extension](/develop/dev-extensions) | DevTools と Dev Installer の使い方 |
+| [AI で作る](/develop/ai) | AI のエージェントに作らせ、動いているアプリで確かめさせる（開発者向けの MCP・`AGENTS.md`） |
 | [Runtime（JS / Native / Hybrid）](/develop/runtimes) | 3 種類の実行方式と選び方 |
 | [クイックスタート](/develop/quickstart) | 最小の Extension を作って動かす |
 | [Hook の仕組み](/develop/hooks) | イベントの受け取り方と戻り値による割り込み |

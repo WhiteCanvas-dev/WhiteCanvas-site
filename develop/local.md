@@ -108,6 +108,7 @@ tar --format zip -cf ../my-extension.wce *
 スクリプトで作るときは、次のものはどの階層にあっても `.wce` に入りません。
 
 - `target`・`node_modules`・`.git`・`.github`・`.gitattributes`・`.gitignore`・`.wceignore`・`.wcefetch.json`
+- `AGENTS.md`・`CLAUDE.md`（AI のエージェント向けの覚え書き。[AI で作る](/develop/ai#agents-md)）
 - `*.wce`（前に作ったもの）
 
 ほかに外したいものは、直下に `.wceignore` を置いて 1 行に 1 つ書きます（`#` でコメント）。フォルダ名・ファイル名がどの階層でも一致すれば外れます。

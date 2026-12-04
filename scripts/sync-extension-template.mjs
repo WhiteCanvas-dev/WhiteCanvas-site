@@ -8,6 +8,7 @@
 //   scripts/pack-wce.mjs                                    → pack-wce.mjs
 //   scripts/ext-repo-template/.gitattributes                → gitattributes（public に . で始まる名前を置かない）
 //   scripts/ext-repo-template/.gitignore                    → gitignore
+//   scripts/ext-repo-template/AGENTS.md・CLAUDE.md           → AGENTS.md・CLAUDE.md（AI のエージェント向け。「AI で作る」のページが使う）
 //   必須の 2 つ（release.yml・pack-wce.mjs）を、リポジトリに置く形（.github/…）で固めた whitecanvas-extension-template.zip
 //   （.gitattributes・.gitignore は作者がすでに持っていることが多く、上書きすると消えるので ZIP に入れない。
 //    入れるかは作者が判断する。ページでは個別のファイルと中身を示す）
@@ -35,6 +36,8 @@ const FILES = [
   ['scripts/pack-wce.mjs', 'pack-wce.mjs', '.github/scripts/pack-wce.mjs'],
   ['scripts/ext-repo-template/.gitattributes', 'gitattributes', null],
   ['scripts/ext-repo-template/.gitignore', 'gitignore', null],
+  ['scripts/ext-repo-template/AGENTS.md', 'AGENTS.md', null],
+  ['scripts/ext-repo-template/CLAUDE.md', 'CLAUDE.md', null],
 ]
 
 /** 中身が同じなら書かない（日時だけの差分を作らない）。書いたら true */

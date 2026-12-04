@@ -162,6 +162,7 @@ You can read the source of working extensions here.
 |------|----------------|
 | [Getting Set Up](/en/develop/setup) | What WhiteCanvas uses, and what to have on your machine |
 | [Extensions for Development](/en/develop/dev-extensions) | Using DevTools and the Dev Installer |
+| [Building with AI](/en/develop/ai) | Having an AI coding agent build an extension and test it in the running app (the developer MCP, `AGENTS.md`) |
 | [Runtimes (JS / Native / Hybrid)](/en/develop/runtimes) | The three ways to run code and how to choose |
 | [Quick Start](/en/develop/quickstart) | Build and run a minimal extension |
 | [How Hooks Work](/en/develop/hooks) | Receiving events and intercepting them with return values |

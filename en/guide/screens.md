@@ -159,10 +159,10 @@ The gear in the icon bar (or `Ctrl` + `,`) opens the Settings tab. Choose a sect
 | Search | Which filters appear when you open the search box, and their order ([Search](./browsing#search)) |
 | Extension | The extension list and details (settings, permissions, updates, uninstalling), and Extension lists (adding lists other than the official one) |
 | Skin | Color theme of the default view, per-skin settings, how the icon panel is shown |
-| Profile | Create and delete profiles, change the default, open in a new window |
+| Profile | Create profiles (optionally as a development profile) and delete them, change the default, open in a new window |
 | Backup | Full backup and restore, automatic backup, settings export / import |
 | Database | Database optimization (size, free space and the last result) and the periodic integrity check |
-| MCP Server | On / off, access token, sources to expose, tags hidden from AI, whether writes are allowed, connection settings |
+| MCP Server | On / off, access token, sources to expose, tags hidden from AI, whether writes are allowed, connection settings. The developer MCP and UI control (remote debugging; see [Building with AI](/en/develop/ai)) |
 
 - Most settings apply right away (or when you click "Save"). Only the cache location takes effect after restarting the app.
 - Settings are saved per profile (the display language is shared by all profiles).
