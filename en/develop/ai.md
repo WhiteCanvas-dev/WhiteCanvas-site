@@ -18,7 +18,7 @@ You do only two things in the app. Then you paste one text into your AI, and it 
 
 Reinstalling and sending hooks can change the data in the profile. Try things on **a profile separate from the library you use every day**.
 
-- In Settings → Profiles, check **Create as a development profile**, create the profile and open it.
+- In Settings → Profiles, press **+ New profile**, check **Create as a development profile** below the name, create the profile and switch to it.
 - Register a folder with only test files as a source.
 - To mark the current profile instead, press **Make development profile** in Settings → MCP Server (it shows how many media items the profile has and asks first).
 
@@ -30,12 +30,14 @@ In Settings → MCP Server → **Developer MCP**, turn on **Enable the developer
 
 ### 3. Paste it into your AI {#paste}
 
-Open your AI client in the folder where you will build the extension (an empty folder is fine) and paste the text. The agent then:
+Open your AI client (Claude Code or another) and paste the text. The agent then:
 
-1. Registers the developer MCP (in Claude Code it runs `claude mcp add …`)
-2. Puts [`AGENTS.md`](#agents-md) in the folder (the rules for WhiteCanvas extensions and how to test them)
-3. Checks the connection
-4. Asks you what you want to build
+1. Asks you where to create the extension's folder. If it is somewhere else, the agent creates the folder and asks you to open the client there and paste the text again (the MCP is registered per folder)
+2. Registers the developer MCP (in Claude Code it runs `claude mcp add …`)
+3. Checks the connection and the profile (it stops and tells you if the profile is not a development profile, and shows you the profile name and media count)
+4. If the DevTools extension is not installed, asks whether to install it (if you agree, the agent installs it)
+5. Puts [`AGENTS.md`](#agents-md) in the folder (the rules for WhiteCanvas extensions and how to test them)
+6. Asks you what you want to build
 
 All that is left is to say what you want. For example:
 
@@ -71,8 +73,8 @@ An endpoint for building extensions, served at `/mcp/dev` on the same port as th
 
 - It opens **only on profiles with the development mark**.
 - The token, the on / off switch and **Allow writes** are **separate** from the regular MCP server (`/mcp`).
-- With **Allow writes** off, the agent can only read logs, the database and settings (no reinstalling, sending hooks, or changing settings and storage).
-- While it is on, the app collects logs even without the DevTools extension. With DevTools installed, you can see the same logs in its window.
+- With **Allow writes** off, the agent can only read logs, the database and settings (no installing DevTools, reinstalling, sending hooks, or changing settings and storage).
+- While it is on, the app collects logs even without the DevTools extension. With [DevTools](/en/develop/dev-extensions#devtools) installed, you can see the same logs, the database and reinstalls in its window (the agent asks whether to install it).
 - Connections are limited to this PC (`127.0.0.1`).
 - To register it by hand, use the "Claude Code (run in a terminal)" command in the same section:
 
@@ -84,6 +86,8 @@ claude mcp add --transport http whitecanvas-dev http://127.0.0.1:38451/mcp/dev -
 
 | Tool | What it does |
 |---|---|
+| `get_status` | App version, the open profile (name, development mark, media count), whether writes are allowed, whether DevTools is installed, and the UI control state. The agent calls it first |
+| `install_devtools` | Installs the DevTools extension from the official list (with the same checks as Browse). Only DevTools can be installed this way. The agent asks you first |
 | `reinstall_extension` | Reinstalls from a source folder (the one with `manifest.json`) and reloads it. Returns warnings (unknown permissions, missing executable) and errors (JS load / start). Same as the [Dev Installer](/en/develop/dev-extensions#dev-installer) |
 | `list_extensions` / `get_extension` | Installed extensions. One extension's settings, storage keys and metadata count |
 | `get_logs` / `clear_logs` | Hook fires (each handler's result, error and time), API calls, console output and refused calls. Pass the previous `nextSeq` as `since_seq` to read only new entries |
