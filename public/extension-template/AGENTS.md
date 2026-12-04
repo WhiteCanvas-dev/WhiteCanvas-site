@@ -66,14 +66,16 @@ Never packed: `target`, `node_modules`, `.git`, `.github`, `.gitattributes`, `.g
 WhiteCanvas can be driven by an agent through MCP. The user sets this up once:
 
 1. In WhiteCanvas, **Settings → Profiles**: create a profile with **Create as a development profile** checked, and open it (or use **Make development profile** in Settings → MCP Server). Use a library made for testing, never the user's real one.
-2. Install and enable the **DevTools** extension (Extension → Browse).
-3. **Settings → MCP Server → Developer MCP**: turn on **Enable the developer MCP**, save, and copy the command it shows. It looks like this:
+2. **Settings → MCP Server → Developer MCP**: turn on **Enable the developer MCP**, save, and press **Copy text for AI**. The user pastes that text to you.
 
-   ```bash
-   claude mcp add --transport http whitecanvas-dev http://127.0.0.1:38451/mcp/dev --header "Authorization: Bearer <token>"
-   ```
+The text has the URL, the token, and the command that registers the MCP. In Claude Code it looks like this; run it yourself:
 
-If the `whitecanvas-dev` tools are not available to you, ask the user to do the steps above. Do not try to reach the app another way.
+```bash
+claude mcp add --transport http whitecanvas-dev http://127.0.0.1:38451/mcp/dev --header "Authorization: Bearer <token>"
+```
+
+A newly added MCP server may not be usable until the conversation is reopened. If so, tell the user to reopen it and continue afterwards.
+If the `whitecanvas-dev` tools are not available and you have no such text, ask the user for the steps above. Do not try to reach the app another way (do not read its database or settings files directly).
 
 ### Developer MCP tools (`/mcp/dev`)
 
@@ -102,7 +104,7 @@ Tools that change something (`reinstall_extension`, `fire_hook`, settings, stora
 
 The developer MCP does not show the screen. To let an agent see and click the app:
 
-1. The user starts WhiteCanvas with remote debugging, on the development profile (it opens only there):
+1. Only when you need it: ask the user to close WhiteCanvas, then start it again with remote debugging on the development profile (it opens only there). The text from **Copy text for AI** has this command with the real path and profile:
 
    ```powershell
    & "<path>\white-canvas.exe" --profile "<dev profile>" --dev-remote-debug=9222

@@ -6,46 +6,81 @@ const tpl = (name) => withBase(`/extension-template/${name}`)
 
 # Building with AI
 
-How to have an AI coding agent (Claude Code, Codex, Cursor and others) build extensions and skins. The agent does more than write code: it can **reinstall the extension in a running WhiteCanvas, send hooks, and check the logs and the database** to see that it works.
+How to have an AI coding agent (Claude Code, Codex, Cursor and others) build extensions and skins. The agent does more than write code: it **reinstalls the extension in a running WhiteCanvas, sends hooks, and checks the logs and the database** on its own.
+
+You do only two things in the app. Then you paste one text into your AI, and it sets up the rest.
 
 [[toc]]
 
-## The flow {#flow}
+## Getting started {#start}
 
-| | What | Who |
-|---|---|---|
-| 1 | Create a development profile and install DevTools | You (once) |
-| 2 | Turn on the developer MCP and add it to your AI client | You (once) |
-| 3 | In a folder with `AGENTS.md`, tell the agent what to build | You |
-| 4 | Write → reinstall → send a hook / ask you to act → read the logs and the database, and repeat | The agent |
-| 5 | To let it see the UI, start the app with remote debugging (optional) | You |
-
-## 1. Prepare a development profile {#profile}
+### 1. Open a development profile {#profile}
 
 Reinstalling and sending hooks can change the data in the profile. Try things on **a profile separate from the library you use every day**.
 
 - In Settings → Profiles, check **Create as a development profile**, create the profile and open it.
-- To mark the current profile instead, press **Make development profile** in Settings → MCP Server (it shows how many media items the profile has and asks first).
-- The developer MCP and the remote debugging below work **only on profiles with this mark**.
 - Register a folder with only test files as a source.
+- To mark the current profile instead, press **Make development profile** in Settings → MCP Server (it shows how many media items the profile has and asks first).
 
-Also install and enable [WhiteCanvas DevTools](/en/develop/dev-extensions#devtools) (Extension → Browse). The developer MCP answers only while DevTools is enabled, because DevTools is what collects the logs.
+### 2. Turn on the developer MCP and copy the text for AI {#mcp-dev}
 
-## 2. Add the developer MCP {#mcp-dev}
+In Settings → MCP Server → **Developer MCP**, turn on **Enable the developer MCP** and save. Once it is listening, **Text for your AI (recommended)** appears. Press **Copy text for AI**.
 
-In Settings → MCP Server → **Developer MCP**, turn on **Enable the developer MCP** and save. It listens on `/mcp/dev`, on the same port as the regular MCP server. Copy the command shown there and run it (Claude Code example):
+<!-- shot: features/settings-mcp-dev.webp (not taken yet) — Settings → MCP Server → Developer MCP, showing the "Text for your AI" box. Hide the token -->
+
+### 3. Paste it into your AI {#paste}
+
+Open your AI client in the folder where you will build the extension (an empty folder is fine) and paste the text. The agent then:
+
+1. Registers the developer MCP (in Claude Code it runs `claude mcp add …`)
+2. Puts [`AGENTS.md`](#agents-md) in the folder (the rules for WhiteCanvas extensions and how to test them)
+3. Checks the connection
+4. Asks you what you want to build
+
+All that is left is to say what you want. For example:
+
+> Build an extension that adds a "checked" metadata value to images from the context menu, searchable with `checked:yes`.
+
+::: tip If it asks you to reopen the conversation
+In Claude Code, a newly registered MCP may not be usable in the same conversation. If the agent asks, reopen the conversation and say "continue".
+:::
+
+::: warning The text contains a token
+The text for AI contains the developer MCP's token. Do not share it. If it leaks, revoke it with **Regenerate** in Settings → MCP Server.
+:::
+
+## What the agent does {#loop}
+
+Following `AGENTS.md`, the agent repeats:
+
+1. Write the code (and build native code if there is any)
+2. `reinstall_extension`, then fix the warnings and errors it returns
+3. `fire_hook`, or ask you to do something in the app (select files, use the context menu; the files you select reach it through `get_selection`)
+4. `get_logs` to see the handlers' results, errors and `console.log`
+5. `get_media_detail`, `query_db` and `get_storage` to check what was written
+
+When it needs to see the UI, the agent asks you to close the app and starts it again with [remote debugging](#ui).
+
+---
+
+The rest of this page explains what the agent uses. You do not need it to get started.
+
+## The developer MCP {#about-mcp-dev}
+
+An endpoint for building extensions, served at `/mcp/dev` on the same port as the regular [MCP server](/en/guide/more-features#mcp-server). It offers what [DevTools](/en/develop/dev-extensions#devtools) does, in a form the agent can call.
+
+- It opens **only on profiles with the development mark**.
+- The token, the on / off switch and **Allow writes** are **separate** from the regular MCP server (`/mcp`).
+- With **Allow writes** off, the agent can only read logs, the database and settings (no reinstalling, sending hooks, or changing settings and storage).
+- While it is on, the app collects logs even without the DevTools extension. With DevTools installed, you can see the same logs in its window.
+- Connections are limited to this PC (`127.0.0.1`).
+- To register it by hand, use the "Claude Code (run in a terminal)" command in the same section:
 
 ```bash
 claude mcp add --transport http whitecanvas-dev http://127.0.0.1:38451/mcp/dev --header "Authorization: Bearer <token>"
 ```
 
-- The token, the on / off switch and **Allow writes** are **separate** from the regular MCP server (`/mcp`).
-- With **Allow writes** off, the agent can only read logs, the database and settings (no reinstalling, sending hooks, or changing settings and storage).
-- Connections are limited to this PC (`127.0.0.1`). If the token leaks, revoke it with **Regenerate**.
-
 ### Tools {#tools}
-
-What DevTools does, in a form the agent can call.
 
 | Tool | What it does |
 |---|---|
@@ -59,30 +94,24 @@ What DevTools does, in a form the agent can call.
 
 `query_db` reads the whole database, regardless of the "sources to expose" and "tags hidden from AI" of the regular MCP server. That is why it works only on development profiles.
 
-## 3. Add AGENTS.md {#agents-md}
+## AGENTS.md {#agents-md}
 
-`AGENTS.md` is the file an AI coding agent reads first when it opens a folder. There is one written for WhiteCanvas:
+The file an AI coding agent reads first when it opens a folder. There is one written for WhiteCanvas. The text for AI tells the agent to put it in place, so you usually do not need to add it by hand.
+
+What it says:
 
 - The kinds of WhiteCanvas extensions, and reading [llms-develop.txt](#docs) instead of guessing API names
 - The rules (`version`, `permissions`, `hooks` and `minAppVersion` in the manifest, translations, internal metadata keys starting with `_`, `workerHooks` for slow hooks, not touching the user's files, building native code itself)
 - How to build a `.wce` and release (asking you before pushing a tag)
-- How to reinstall and test through the MCP above
-
-Where to get it:
-
-- **To start a new extension**, the quickest way is [WhiteCanvas-samples](https://github.com/WhiteCanvas-dev/WhiteCanvas-samples). It has `AGENTS.md` at the top, and you can copy a sample (`hello-ext`, `hello-native`, `skin-hello`) to begin.
-- **To add it to your own repository**, put these two files at the top of the repository. They are written for a repository whose top is the extension folder (where `manifest.json` is).
+- How to reinstall and test through the developer MCP
 
 | File | What it is for |
 |---|---|
-| <a :href="tpl('AGENTS.md')" download="AGENTS.md">AGENTS.md</a> | Notes for AI coding agents |
+| <a :href="tpl('AGENTS.md')" download="AGENTS.md">AGENTS.md</a> | Notes for AI coding agents. Written for a repository whose top is the extension folder (where `manifest.json` is) |
 | <a :href="tpl('CLAUDE.md')" download="CLAUDE.md">CLAUDE.md</a> | Just the line `@AGENTS.md`. Claude Code reads this file, and it pulls in `AGENTS.md` |
 
-```bash
-curl.exe -fsSL -o AGENTS.md https://whitecanvas-dev.github.io/WhiteCanvas-site/extension-template/AGENTS.md -o CLAUDE.md https://whitecanvas-dev.github.io/WhiteCanvas-site/extension-template/CLAUDE.md
-```
-
-`AGENTS.md` and `CLAUDE.md` are not packed into the `.wce` ([Keeping files out of the `.wce`](/en/develop/local#wceignore)). Feel free to add notes for your own extension (build commands, things to watch when testing).
+- [WhiteCanvas-samples](https://github.com/WhiteCanvas-dev/WhiteCanvas-samples) also has `AGENTS.md` at the top (for starting from a copy of a sample).
+- `AGENTS.md` and `CLAUDE.md` are not packed into the `.wce` ([Keeping files out of the `.wce`](/en/develop/local#wceignore)). Feel free to add notes for your own extension (build commands, things to watch when testing).
 
 ::: details What AGENTS.md says
 
@@ -90,26 +119,9 @@ curl.exe -fsSL -o AGENTS.md https://whitecanvas-dev.github.io/WhiteCanvas-site/e
 
 :::
 
-## 4. Let the agent build it {#loop}
+## UI control (remote debugging) {#ui}
 
-Open your AI client in that folder and say what you want. For example:
-
-> Build an extension that adds a "checked" metadata value to images from the context menu, searchable with `checked:yes`. Reinstall it through the developer MCP and check that it works.
-
-The agent repeats:
-
-1. Write the code (and build native code if there is any)
-2. `reinstall_extension`, then fix the warnings and errors it returns
-3. `get_logs` and remember `nextSeq`
-4. `fire_hook`, or ask you to do something in the app (select files, use the context menu)
-5. `get_logs` with `since_seq` and `extension_id` to see the handlers' results, errors and `console.log`
-6. `get_media_detail`, `query_db` and `get_storage` to check what was written
-
-For actions the agent cannot do directly, such as the context menu, it asks you. The files you select reach the agent through `get_selection`. To let the agent use the UI itself, see the next section.
-
-## 5. Showing the UI (optional) {#ui}
-
-The developer MCP cannot see the screen. To let the agent see and click the UI, start the app with the `--dev-remote-debug` option and connect a browser-automation MCP (the Chrome DevTools MCP or the Playwright MCP) to that port. The WhiteCanvas UI is WebView2 (Chromium), so it is driven the same way as a browser.
+The developer MCP cannot see the screen. To let the agent see and click the UI, start the app with the `--dev-remote-debug` option and connect a browser-automation MCP (the Chrome DevTools MCP or the Playwright MCP) to that port. The WhiteCanvas UI is WebView2 (Chromium), so it is driven the same way as a browser. The text for AI contains the start command, so the agent usually does this.
 
 ```powershell
 & "<WhiteCanvas folder>\white-canvas.exe" --profile "<development profile>" --dev-remote-debug=9222
@@ -131,7 +143,7 @@ claude mcp add whitecanvas-ui -- cmd /c npx -y @playwright/mcp@latest --cdp-endp
 
 ## Giving the agent the docs {#docs}
 
-So that the agent does not guess API names or hook payloads, give it the documentation. `AGENTS.md` says the same.
+So that the agent does not guess API names or hook payloads, `AGENTS.md` tells it to read:
 
 - <a href="/WhiteCanvas-site/llms-develop.txt">llms-develop.txt</a>: the development and reference pages in one file (about 300K characters; **generated from the Japanese pages**)
 - <a href="/WhiteCanvas-site/llms.txt">llms.txt</a>: the list of pages. Change `.html` to `.md` in a page's URL to read just that page as Markdown

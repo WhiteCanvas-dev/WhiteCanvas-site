@@ -6,46 +6,81 @@ const tpl = (name) => withBase(`/extension-template/${name}`)
 
 # AI で作る
 
-Claude Code・Codex・Cursor などの AI のエージェントに、Extension・Skin を作らせる方法です。AI がコードを書くだけでなく、**動いている WhiteCanvas に入れ直し、Hook を送り、ログとデータベースを見て確かめる**ところまで任せられます。
+Claude Code・Codex・Cursor などの AI のエージェントに、Extension・Skin を作らせる方法です。AI はコードを書くだけでなく、**動いている WhiteCanvas に入れ直し、Hook を送り、ログとデータベースを見て確かめる**ところまで自分で進めます。
+
+あなたがアプリでするのは 2 つだけです。あとは AI に文を 1 つ貼れば、AI が準備を進めます。
 
 [[toc]]
 
-## 全体の流れ {#flow}
+## 始め方 {#start}
 
-| | すること | 誰が |
-|---|---|---|
-| 1 | 開発用のプロファイルを作り、DevTools を入れる | あなた（最初の 1 回） |
-| 2 | 開発者向けの MCP を有効にし、AI のクライアントに登録する | あなた（最初の 1 回） |
-| 3 | `AGENTS.md` を置いたフォルダで、AI に作りたいものを伝える | あなた |
-| 4 | 書く → 入れ直す → Hook を送る / 操作してもらう → ログと DB を見る、をくり返す | AI |
-| 5 | 画面を見せたいときは、リモートデバッグを付けて起動する（任意） | あなた |
-
-## 1. 開発用のプロファイルを用意する {#profile}
+### 1. 開発用のプロファイルを開く {#profile}
 
 AI は、入れ直しや Hook の送信で、プロファイルのデータを書き換えることがあります。**ふだん使っているライブラリとは別のプロファイル**で試してください。
 
 - 設定 → プロファイル で「**開発用のプロファイルとして作る**」に印を付けて作り、そのプロファイルを開きます。
-- 今のプロファイルを開発用にするときは、設定 → MCP サーバー の「**開発用にする**」を押します（メディアの件数を見せて確かめます）。
-- 開発者向けの MCP と、下のリモートデバッグは、**この印のあるプロファイルでだけ**動きます。
 - 試すためのファイルだけを入れたフォルダを、ソースに登録しておきます。
+- 今のプロファイルを開発用にするときは、設定 → MCP サーバー の「**開発用にする**」を押します（メディアの件数を見せて確かめます）。
 
-あわせて [WhiteCanvas DevTools](/develop/dev-extensions#devtools) を入れて有効にします（Extension → 探す）。開発者向けの MCP は、DevTools が有効な間だけ応えます（ログを貯めるのが DevTools のため）。
+### 2. 開発者向けの MCP をオンにして、AI に渡す文をコピーする {#mcp-dev}
 
-## 2. 開発者向けの MCP を登録する {#mcp-dev}
+設定 → MCP サーバー の「**開発者向けの MCP**」で、「**開発者向けの MCP を有効にする**」をオンにして保存します。待ち受けが始まると「**AI に渡す文（おすすめ）**」が出るので、「**AI に渡す文をコピー**」を押します。
 
-設定 → MCP サーバー の「**開発者向けの MCP**」で「開発者向けの MCP を有効にする」をオンにして保存すると、ふつうの MCP サーバーと同じポートの `/mcp/dev` で待ち受けます。そこに出る登録のコマンドをコピーして実行します（Claude Code の例）。
+<!-- shot: features/settings-mcp-dev.webp（未撮影） — 設定 → MCP サーバー の開発者向けの MCP。「AI に渡す文（おすすめ）」の枠が見える所。トークンは隠す -->
+
+### 3. AI に貼る {#paste}
+
+Extension を作るフォルダ（空のフォルダでかまいません）で AI のクライアントを開き、コピーした文を貼ります。AI は次を自分で進めます。
+
+1. 開発者向けの MCP を登録する（Claude Code なら `claude mcp add …` を実行）
+2. フォルダに [`AGENTS.md`](#agents-md) を置く（WhiteCanvas の Extension の決まりと、試し方が書いてある）
+3. つながったことを確かめる
+4. 何を作りたいかを、あなたに尋ねる
+
+あとは作りたいものを伝えるだけです。例:
+
+> 右クリックで選んだ画像に「確認済み」のメタデータを付け、`checked:yes` で検索できる Extension を作って。
+
+::: tip 会話を開き直すように言われたら
+Claude Code では、登録した MCP がその会話ですぐには使えないことがあります。AI に言われたら会話を開き直し、「続けて」と伝えてください。
+:::
+
+::: warning 文にはトークンが入っています
+AI に渡す文には、開発者向けの MCP のトークンが入っています。ほかの人に渡さないでください。漏れたら設定 → MCP サーバー の「再生成」で無効にできます。
+:::
+
+## AI がしていること {#loop}
+
+AI は `AGENTS.md` に従って、次をくり返します。
+
+1. コードを書く（Native があればビルドする）
+2. `reinstall_extension` で入れ直し、返ってきた警告・エラーを直す
+3. `fire_hook` で Hook を送るか、あなたに操作を頼む（ファイルを選ぶ・右クリックのメニューを押すなど。選んだファイルは `get_selection` で AI に伝わる）
+4. `get_logs` で、ハンドラの結果・エラー・`console.log` を見る
+5. `get_media_detail`・`query_db`・`get_storage` で、書いた値を確かめる
+
+画面を見る必要が出たときは、AI があなたにアプリを閉じるよう頼み、[リモートデバッグ](#ui)を付けて起動し直します。
+
+---
+
+以下は、AI が使っている仕組みの解説です。始めるだけなら読まなくてかまいません。
+
+## 開発者向けの MCP {#about-mcp-dev}
+
+ふつうの [MCP サーバー](/guide/more-features#mcp-server)と同じポートの `/mcp/dev` で待ち受ける、Extension を作るための窓口です。[DevTools](/develop/dev-extensions#devtools) でできることを、AI が呼べる形で出しています。
+
+- **開発用の印のあるプロファイルでだけ**開きます。
+- トークン・オン / オフ・書き込みの許可は、ふつうの MCP サーバー（`/mcp`）と**別**です。
+- 「書き込みを許可する」をオフにすると、ログ・DB・設定を読むだけになります（入れ直し・Hook の送信・設定と storage の変更はできません）。
+- オンの間は、DevTools の Extension が無くても本体がログを貯めます。DevTools を入れると、同じログを DevTools の窓でも見られます。
+- 接続はこの PC の中（`127.0.0.1`）だけです。
+- 手で登録するときは、同じ欄の「Claude Code（ターミナルで実行）」のコマンドを使います。
 
 ```bash
 claude mcp add --transport http whitecanvas-dev http://127.0.0.1:38451/mcp/dev --header "Authorization: Bearer <トークン>"
 ```
 
-- トークン・オン / オフ・書き込みの許可は、ふつうの MCP サーバー（`/mcp`）と**別**です。
-- 「書き込みを許可する」をオフにすると、ログ・DB・設定を読むだけになります（入れ直し・Hook の送信・設定と storage の変更はできません）。
-- 接続はこの PC の中（`127.0.0.1`）だけです。トークンが漏れたら「再生成」で無効にします。
-
 ### 使えるツール {#tools}
-
-DevTools でできることを、AI が呼べる形で出しています。
 
 | ツール | できること |
 |---|---|
@@ -59,30 +94,24 @@ DevTools でできることを、AI が呼べる形で出しています。
 
 `query_db` は、ふつうの MCP サーバーで絞った「公開するソース」「AI に見せないタグ」に関係なく、データベース全体を読めます。開発用のプロファイルに限っているのはこのためです。
 
-## 3. AGENTS.md を置く {#agents-md}
+## AGENTS.md {#agents-md}
 
-`AGENTS.md` は、AI のエージェントがフォルダを開いたときに最初に読む覚え書きです。WhiteCanvas 用のもの（英語）を用意しています。
+AI のエージェントがフォルダを開いたときに最初に読む覚え書きです。WhiteCanvas 用のもの（英語）を用意しています。AI に渡す文に従って AI が自分で置くので、ふつうは手で置かなくてかまいません。
+
+書いてあること:
 
 - WhiteCanvas の Extension の種類と、API の名前を推測せずに [llms-develop.txt](#docs) を読むこと
 - 守る決まり（manifest の `version`・`permissions`・`hooks`・`minAppVersion`、翻訳、内部用のメタデータのキーは `_` から、重い Hook は `workerHooks` に、利用者のファイルに触らない、Native は自分でビルドする）
 - `.wce` の作り方と Release の手順（タグを push する前にあなたに確かめる）
-- 上の MCP で入れ直して確かめる手順
-
-置き方:
-
-- **新しく作るとき**は、[WhiteCanvas-samples](https://github.com/WhiteCanvas-dev/WhiteCanvas-samples) を使うのが早道です。直下に `AGENTS.md` があり、サンプル（`hello-ext`・`hello-native`・`skin-hello`）を写して始められます。
-- **自分のリポジトリに足すとき**は、下の 2 つのファイルをリポジトリの直下に置きます。リポジトリの直下が Extension のフォルダ（`manifest.json` がある所）の形に合わせて書いてあります。
+- 開発者向けの MCP で入れ直して確かめる手順
 
 | ファイル | 役割 |
 |---|---|
-| <a :href="tpl('AGENTS.md')" download="AGENTS.md">AGENTS.md</a> | AI のエージェント向けの覚え書き |
+| <a :href="tpl('AGENTS.md')" download="AGENTS.md">AGENTS.md</a> | AI のエージェント向けの覚え書き。リポジトリの直下が Extension のフォルダ（`manifest.json` がある所）の形に合わせて書いてある |
 | <a :href="tpl('CLAUDE.md')" download="CLAUDE.md">CLAUDE.md</a> | `@AGENTS.md` の 1 行だけ。Claude Code はこのファイルを読むので、ここから `AGENTS.md` を読み込ませる |
 
-```bash
-curl.exe -fsSL -o AGENTS.md https://whitecanvas-dev.github.io/WhiteCanvas-site/extension-template/AGENTS.md -o CLAUDE.md https://whitecanvas-dev.github.io/WhiteCanvas-site/extension-template/CLAUDE.md
-```
-
-`AGENTS.md`・`CLAUDE.md` は `.wce` に入りません（[`.wce` に入れないもの](/develop/local#wceignore)）。中身は自分の Extension に合わせて書き足してかまいません（ビルドのコマンド・試すときの注意など）。
+- [WhiteCanvas-samples](https://github.com/WhiteCanvas-dev/WhiteCanvas-samples) の直下にも `AGENTS.md` があります（サンプルを写して始めるとき）。
+- `AGENTS.md`・`CLAUDE.md` は `.wce` に入りません（[`.wce` に入れないもの](/develop/local#wceignore)）。自分の Extension に合わせて書き足してかまいません（ビルドのコマンド・試すときの注意など）。
 
 ::: details AGENTS.md の中身
 
@@ -90,26 +119,9 @@ curl.exe -fsSL -o AGENTS.md https://whitecanvas-dev.github.io/WhiteCanvas-site/e
 
 :::
 
-## 4. AI に作ってもらう {#loop}
+## 画面の操作（リモートデバッグ） {#ui}
 
-AI のクライアントをそのフォルダで開き、作りたいものを伝えます。例:
-
-> 右クリックで選んだ画像に「確認済み」のメタデータを付け、`checked:yes` で検索できる Extension を作って。開発者向けの MCP で入れ直して、動くことを確かめて。
-
-AI は次をくり返します。
-
-1. コードを書く（Native があればビルドする）
-2. `reinstall_extension` で入れ直し、返ってきた警告・エラーを直す
-3. `get_logs` で `nextSeq` を覚える
-4. `fire_hook` で Hook を送るか、あなたに操作を頼む（ファイルを選ぶ・右クリックのメニューを押すなど）
-5. `get_logs`（`since_seq`・`extension_id`）で、ハンドラの結果・エラー・`console.log` を見る
-6. `get_media_detail`・`query_db`・`get_storage` で、書いた値を確かめる
-
-右クリックのメニューなど、AI が直に押せない操作は、AI があなたに頼みます。選んだファイルは `get_selection` で AI に伝わります。画面も AI に操作させたいときは、次の「画面を見せる」を使います。
-
-## 5. 画面を見せる（任意） {#ui}
-
-開発者向けの MCP は画面を見られません。画面を見せる・押させるときは、起動オプション `--dev-remote-debug` でアプリを起動し、ブラウザを操作する MCP（Chrome DevTools の MCP・Playwright の MCP）をそのポートにつなぎます。WhiteCanvas の画面は WebView2（Chromium）なので、ブラウザと同じ方法で操作できます。
+開発者向けの MCP は画面を見られません。画面を見せる・押させるときは、起動オプション `--dev-remote-debug` でアプリを起動し、ブラウザを操作する MCP（Chrome DevTools の MCP・Playwright の MCP）をそのポートにつなぎます。WhiteCanvas の画面は WebView2（Chromium）なので、ブラウザと同じ方法で操作できます。AI に渡す文に起動のコマンドが入っているので、ふつうは AI が進めます。
 
 ```powershell
 & "<WhiteCanvas のフォルダ>\white-canvas.exe" --profile "<開発用のプロファイル>" --dev-remote-debug=9222
@@ -131,7 +143,7 @@ claude mcp add whitecanvas-ui -- cmd /c npx -y @playwright/mcp@latest --cdp-endp
 
 ## 文書を読ませる {#docs}
 
-AI が API の名前や Hook の payload を推測で書かないように、文書を渡します。`AGENTS.md` にも同じことを書いています。
+AI が API の名前や Hook の payload を推測で書かないように、`AGENTS.md` は次の文書を読むように書いています。
 
 - <a href="/WhiteCanvas-site/llms-develop.txt">llms-develop.txt</a>：開発とリファレンスのページを 1 つにまとめたもの（約 30 万文字）
 - <a href="/WhiteCanvas-site/llms.txt">llms.txt</a>：ページの一覧。各ページの URL の `.html` を `.md` に変えると、そのページだけを Markdown で読めます
