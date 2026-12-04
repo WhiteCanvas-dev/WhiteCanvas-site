@@ -341,6 +341,13 @@ console.log(r.total + ' 件中 ' + r.items.length + ' 件');
 | `app.mcp.listTools()` | ツールの定義 `[{ name, description, inputSchema }]`。権限は不要。MCP サーバーを有効にしていなくても使える |
 | `app.mcp.callTool(name, args?)` | ツールを実行する（権限 `mcp:call`）。戻り値は `{ content: [{ type: 'text', text }], isError }` で、`text` は JSON の文字列 |
 
+ツールは次の 9 つです。引数の形は `listTools()` の `inputSchema` で確かめられます。
+
+| 種類 | ツール |
+|------|--------|
+| 読み取り | `search_media`（検索）・`get_media`（1 件の情報）・`get_thumbnail`（サムネイル）・`list_tags`（タグの一覧）・`get_stats`（統計） |
+| 書き込み | `add_tag`・`remove_tag`・`set_rating`・`set_memo` |
+
 公開する範囲（ソース・除外タグ）と書き込みの許可は、利用者が設定 → MCP サーバー で決めた値がそのまま当たります。
 
 ## ストレージ

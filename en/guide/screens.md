@@ -52,6 +52,7 @@ The menu that appears when you right-click a file in the list. The items depend 
 | Copy path | Copy the file's path |
 | Move file | Move to another folder |
 | Rename | Change the file's name (when one file is selected) |
+| Find file… | Choose where an absent file was moved and reconnect it, keeping its tags and rating (when one absent file is selected; see [Finding where an absent file was moved](./library#relink)) |
 | Set custom thumbnail | For videos, "Pick while playing (thumbnail & contact sheet)" or "Choose an image"; for archives, pick from the pages inside |
 | Virtual expand... | Register the files inside an archive one by one |
 | Regenerate | "Regenerate thumbnail", "Regenerate Sprite", "Regenerate Contact Sheet" |
@@ -154,7 +155,7 @@ The gear in the icon bar (or `Ctrl` + `,`) opens the Settings tab. Choose a sect
 | General settings → Viewer | Volume (carry-over, default volume, scroll step), seek step, window size and position, spread view and reading direction, page thumbnails |
 | General settings → Display | Hover preview, preview badge order |
 | General settings → File management | Whether absent files are shown in the list, confirmation before deleting, days until the trash is emptied automatically, the URL tab warning |
-| General settings → Default apps / Context menu apps | The app that opens each file extension on double-click, and the apps shown under "Open with" |
+| External apps → Context menu apps / Default apps | The apps shown under "Open with", and the app that opens each file extension on double-click. Arguments passed to the app (such as the playback position), with argument examples per player |
 | Tags | Search, sort, filter and bulk-edit tags; export and import |
 | Search | Which filters appear when you open the search box, and their order ([Search](./browsing#search)) |
 | Extension | The extension list and details (settings, permissions, updates, uninstalling), and Extension lists (adding lists other than the official one) |

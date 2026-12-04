@@ -29,7 +29,7 @@ The DevTools window has these tabs. It opens on **System**.
 | [Media](#media) | List imported media with their thumbnail status |
 | [Dev Installer](#dev-installer) | Reinstall from your source folder without zipping, or automatically when you save |
 
-At the top right of the window you can switch the **language** (Japanese / English) and the **color theme** right away. They are saved the same way as in Settings, and the main window switches too. Handy for checking that text isn't cut off in English, for example.
+At the top right of the window you can switch the **language** (Japanese / English) and the **color theme** right away. They are saved the same way as in Settings, and the main window switches too. Handy for checking that text isn't cut off in English, for example. The DevTools window itself also takes the colors of the chosen theme (the window frame matches the theme colors on Windows 11; on Windows 10 only light / dark follows).
 
 ::: tip When DevTools is disabled
 The logs, DB Browser, Dev Installer, and the rest work only while the DevTools extension is enabled. Disabling it also discards the logs it kept.
@@ -96,6 +96,7 @@ Shows the `app.*` calls extensions make, with arguments, results, time taken, an
 Shows your extensions' `console.log` and `console.error` output and WhiteCanvas's own warnings and errors, in the order they happen. Messages a native extension sends with `log` appear here too.
 
 - Filter by extension, level, or text.
+- Lines from the core appear in the display language (Japanese / English). Switching the language also switches the lines already shown. Text written by extensions is shown as is. The log file (`logs/whitecanvas.log`) is always written in English, whatever the display language.
 - When a context menu item doesn't show up or a panel stays empty, check here for errors first.
 
 ### Denied calls {#denied}

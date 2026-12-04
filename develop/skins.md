@@ -146,7 +146,7 @@ Skin ランタイムが用意したコンポーネントを、ケバブケース
 | 値 | 内容 |
 |----|------|
 | `skinSettings` | 設定値。利用者がまだ保存していない項目は、manifest の `settings` の `default` で補って渡されます |
-| `skinFilters` | 現在の絞り込み（`{ id, label, value }` の配列。`id` は `api.search.removeFilter` に渡す） |
+| `skinFilters` | 現在の絞り込み（`{ id, label, value, or? }` の配列。`id` は `api.search.removeFilter` に渡す。`or` は [「どれか」のピル](./skin-api#or-pills)のときだけ入る） |
 | `skinTextQuery` | 現在の検索文字列 |
 | `iconRailOpen` / `toggleIconRail()` | アイコンパネルの表示状態と、アイコンパネルとサイドパネルをまとめて開閉する関数 |
 | `iconRailDocked` | アイコンパネルが左端に固定で出ているか（[アイコンパネルの出し方](#アイコンパネルの出し方)） |

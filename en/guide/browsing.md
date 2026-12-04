@@ -12,6 +12,7 @@ How the list and tabs work, search, tags and ratings: the features for finding a
 - **Random**: Choose "Random" in the sort menu to shuffle into a new order each time. While it is random, a "**Shuffle again**" button appears in place of the ascending/descending button. Each tab remembers its order, so it stays the same when you change the search or filters, and after restarting the app.
 - **Hover previews**: Hovering over a video thumbnail plays 5 seconds from the thumbnail position, muted and looping (it starts after a short pause and stops as soon as you move away). Under "Hover preview" in Settings → Display, choose **Off / Preview (default) / Cycle contact sheet / Scrub**. "Cycle contact sheet" steps through the frames of the video's contact sheet, if one has been created. "Scrub" shows the frame at the mouse position as you move across the thumbnail (only for videos with a sprite; others show the preview). For videos that can't be played in the list, the contact sheet is shown instead of the preview when there is one. This setting applies to skins' lists too.
 - **Archive notes**: Password-protected archives show "Password protected" and archives with no images show "No images" (they are not treated as errors; filter them with [`thumb:`](#search-syntax)).
+- **Drag to other apps**: Drag thumbnails from the list onto Explorer, an image editor, a chat app and so on to hand them over as files. If several are selected, they go together (up to 1,000 at a time). Files are only copied; nothing in your library moves. For a file inside an archive, that one file is extracted and handed over. Web bookmarks and absent files can't be dragged out.
 - **Built for large libraries**: Virtual scrolling and incremental loading keep scrolling smooth even with hundreds of thousands of items. In grid, fit and mosaic alike, you can grab the scroll bar and jump anywhere at once.
 - **Tabs**: Open a tab per search and switch between them. Each tab can use a different skin.
 - **URL tabs**: Right-click the "+" button in the tab bar and enter a URL to open a tool running on your machine (for example Stable Diffusion WebUI at `http://localhost:7860`) inside a tab.
@@ -126,6 +127,9 @@ Results update as you type. Plain words run a full-text search over file names, 
 - Pick a filter to see value suggestions (tags, types, example dates and so on). Values that would return nothing are suggested too (for example, `site:` lists every supported site, even ones with no bookmarks yet). For filters without a fixed set of values (such as `author:`), a note appears while there are no values yet, and you can search for what you type.
 - Installing, removing, enabling or disabling an extension updates the suggestions right away (no restart needed).
 - **Choose which filters appear and in what order in Settings → Search.** Use each row's toggle to show or hide it and drag rows to reorder them. Hidden filters still appear when you type their first letters, and typed filters keep working.
+- **Filters become "pills".** A filter you pick from the suggestions sits in the search box as a rounded chip (a pill). Pressing Enter without picking a suggestion turns the words you typed into a pill too (`tag:`, `type:`, `rating:`, `date:` and so on become a pill of that filter). Remove a pill with its ×.
+- **Pills side by side mean "all"; stacked pills mean "any of".** Pills next to each other find items matching all of them (AND). Drag a pill onto another pill to combine them into one pill that finds items matching any of them (OR; shown as "cat or dog"). You can mix kinds — tags, folders, text. Click a combined pill for a menu that removes conditions one by one or offers "Split back into separate pills (AND)".
+- **Recent searches**: Click the search box to see up to 20 recent searches (pills are remembered with them). Click one to go back to that search. "Clear search history" removes them. For searches you use again and again, give them a name in [Saved Views](./more-features#saved-views).
 
 <Shots dir="/screenshots/features/" :items="[{ src: 'search-suggest.webp', label: 'After clicking the search box', mark: [6.6, 7.1, 92.1, 39.4] }, { src: 'search-values.webp', label: 'Value suggestions (added:)', mark: [6.6, 7.1, 92.1, 20.7] }, { src: 'settings-search.webp', label: 'Settings → Search' }]" />
 
@@ -136,6 +140,9 @@ Results update as you type. Plain words run a full-text search over file names, 
 | `word word` | Must contain all words (AND) | `sunset beach` |
 | `OR` | Contains either | `cat OR dog` |
 | `-word` | Exclude items containing the word | `landscape -night` |
+| `"…"` | Search for a phrase with spaces as one term (the words in the same order). `-"…"` excludes it. Also works in a filter's value | `"blue sky"`, `filename:"my file"` |
+| `( … )` | Group. Inside, filters can be joined with `OR` / `AND` / `NOT` too | `(tag:cat OR tag:dog) type:image` |
+| `*` | Anything in between (wildcard). Works in words and in partial-match filters such as file name | `img*final`, `filename:a*.png` |
 | `tag:` | Filter by tag, including `parent/child` paths | `tag:characters/alice` |
 | `type:` | Media type: `image` `video` `archive` `virtual` `web_bookmark` `has_video` `other`. `-type:virtual` excludes files inside archives (virtual expansion children) | `type:video` |
 | `rating:` | Rating (supports `>=` `<=` `>` `<` `=`) | `rating:>=4` |
@@ -157,7 +164,7 @@ Results update as you type. Plain words run a full-text search over file names, 
 | `negative:` | Negative prompt | `negative:lowres` |
 | `model:` | Model used for generation | `model:sdxl` |
 
-To include a space in a value, write `%20` (e.g. `tag:blue%20sky`).
+To include a space in a value, write `%20` (e.g. `tag:blue%20sky`). A parenthesis without a partner, or parentheses closed inside a single word — as in the file name `(1).jpg` — are searched as plain characters.
 
 ### Search keys added by extensions
 

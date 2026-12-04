@@ -341,6 +341,13 @@ The core exposes search, tagging, rating, and more as tools of its MCP server. E
 | `app.mcp.listTools()` | The tool definitions `[{ name, description, inputSchema }]`. No permission needed. Works even if the MCP server is disabled |
 | `app.mcp.callTool(name, args?)` | Run a tool (permission `mcp:call`). Returns `{ content: [{ type: 'text', text }], isError }`, where `text` is a JSON string |
 
+There are nine tools. Check the shape of the arguments in `inputSchema` from `listTools()`.
+
+| Kind | Tools |
+|------|-------|
+| Read | `search_media` (search), `get_media` (one item's information), `get_thumbnail` (thumbnail), `list_tags` (tag list), `get_stats` (statistics) |
+| Write | `add_tag`, `remove_tag`, `set_rating`, `set_memo` |
+
 What is exposed (sources, excluded tags) and whether writes are allowed follow exactly what the user set in Settings → MCP Server.
 
 ## Storage
