@@ -102,19 +102,19 @@ Tools that change something (`reinstall_extension`, `fire_hook`, settings, stora
 
 ### Seeing and clicking the UI
 
-The developer MCP does not show the screen. To let an agent see and click the app:
+The developer MCP does not show the screen. When you need to see or click the app (checking how something looks, using the context menu), **ask the user whether to set up UI control** first: it needs an app restart, and while the port is open other programs on this PC can also control the app. If the user agrees, do it yourself:
 
-1. Only when you need it: ask the user to close WhiteCanvas, then start it again with remote debugging on the development profile (it opens only there). The text from **Copy text for AI** has this command with the real path and profile:
+1. Ask the user to close WhiteCanvas, then start it again with remote debugging on the development profile (it opens only there). The text from **Copy text for AI** has this command with the real path and profile:
 
    ```powershell
    & "<path>\white-canvas.exe" --profile "<dev profile>" --dev-remote-debug=9222
    ```
 
-2. Register a browser-automation MCP that talks to that port. **Settings → MCP Server → UI control (remote debugging)** shows these commands:
+2. Register a browser-automation MCP that talks to that port (one of these; the Chrome DevTools MCP is the default choice). If the new MCP is not usable until the conversation is reopened, tell the user. **Settings → MCP Server → UI control (remote debugging)** shows these commands:
 
    ```bash
    claude mcp add whitecanvas-ui -- cmd /c npx -y chrome-devtools-mcp@latest --browserUrl http://127.0.0.1:9222 --usageStatistics=false
    claude mcp add whitecanvas-ui -- cmd /c npx -y @playwright/mcp@latest --cdp-endpoint http://127.0.0.1:9222
    ```
 
-Each app window is a page: the main window, and the viewer (its URL has `?viewer=1`). Skins and extension pages are iframes inside the main window. With the Playwright MCP, list the tabs once before selecting one.
+Each app window is a page: the main window, and the viewer (its URL has `?viewer=1`). Skins and extension pages are iframes inside the main window. With the Playwright MCP, list the tabs once before selecting one. When you are done, tell the user they can restart the app without `--dev-remote-debug`.

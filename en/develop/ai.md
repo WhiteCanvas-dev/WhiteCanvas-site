@@ -59,7 +59,7 @@ Following `AGENTS.md`, the agent repeats:
 4. `get_logs` to see the handlers' results, errors and `console.log`
 5. `get_media_detail`, `query_db` and `get_storage` to check what was written
 
-When it needs to see the UI, the agent asks you to close the app and starts it again with [remote debugging](#ui).
+When it needs to see or click the UI, the agent asks whether to set up [UI control](#ui). If you agree, it asks you to close the app, starts it again with remote debugging, and registers a browser-automation MCP itself. When you are done, you can restart the app without it.
 
 ---
 
@@ -121,7 +121,7 @@ What it says:
 
 ## UI control (remote debugging) {#ui}
 
-The developer MCP cannot see the screen. To let the agent see and click the UI, start the app with the `--dev-remote-debug` option and connect a browser-automation MCP (the Chrome DevTools MCP or the Playwright MCP) to that port. The WhiteCanvas UI is WebView2 (Chromium), so it is driven the same way as a browser. The text for AI contains the start command, so the agent usually does this.
+The developer MCP cannot see the screen. To let the agent see and click the UI, start the app with the `--dev-remote-debug` option and connect a browser-automation MCP (the Chrome DevTools MCP or the Playwright MCP) to that port. The WhiteCanvas UI is WebView2 (Chromium), so it is driven the same way as a browser. The text for AI contains the start and register commands, so the agent usually asks you first and then does this itself. The rest of this section is for setting it up by hand.
 
 ```powershell
 & "<WhiteCanvas folder>\white-canvas.exe" --profile "<development profile>" --dev-remote-debug=9222
