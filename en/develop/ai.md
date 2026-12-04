@@ -20,13 +20,13 @@ Reinstalling and sending hooks can change the data in the profile. Try things on
 
 - In Settings → Profiles, press **+ New profile**, check **Create as a development profile** below the name, create the profile and switch to it.
 - Register a folder with only test files as a source.
-- To mark the current profile instead, press **Make development profile** in Settings → MCP Server (it shows how many media items the profile has and asks first).
+- To mark the current profile instead, press **Make development profile** on the **Build extensions (developers)** tab of Settings → MCP Server (it shows how many media items the profile has and asks first).
 
 ### 2. Turn on the developer MCP and copy the text for AI {#mcp-dev}
 
-In Settings → MCP Server → **Developer MCP**, turn on **Enable the developer MCP** and save. Once it is listening, **Text for your AI (recommended)** appears. Press **Copy text for AI**.
+Open the **Build extensions (developers)** tab of Settings → MCP Server (a development profile opens on this tab), turn on **Enable the developer MCP** and save. Once it is listening, **Text for your AI (recommended)** appears. Press **Copy text for AI**.
 
-<!-- shot: features/settings-mcp-dev.webp (not taken yet) — Settings → MCP Server → Developer MCP, showing the "Text for your AI" box. Hide the token -->
+<!-- shot: features/settings-mcp-dev.webp (not taken yet) — Settings → MCP Server → Build extensions (developers) tab, showing the "Text for your AI" box. Hide the token -->
 
 ### 3. Paste it into your AI {#paste}
 
@@ -138,7 +138,7 @@ claude mcp add whitecanvas-ui -- cmd /c npx -y chrome-devtools-mcp@latest --brow
 claude mcp add whitecanvas-ui -- cmd /c npx -y @playwright/mcp@latest --cdp-endpoint http://127.0.0.1:9222
 ```
 
-- Settings → MCP Server → **UI control (remote debugging)** shows the current state, and these commands with this PC's executable and profile filled in.
+- **UI control (remote debugging)** on the Build extensions (developers) tab of Settings → MCP Server shows the current state, and these commands with this PC's executable and profile filled in.
 - Change the port with `--dev-remote-debug=<port>` (1024 to 65535; 9222 if omitted).
 - **It opens only on a development profile.** On a profile without the mark, the app starts normally without it and tells you so. It also tells you when it opens.
 - While the port is open, other programs on this PC can also control the app. When you are done, restart without the option.
