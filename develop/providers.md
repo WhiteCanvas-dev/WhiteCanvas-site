@@ -273,11 +273,34 @@ app.thumb.registerThumbnailer('thumbnailer:image/heic', function (payload) {
 });
 ```
 
-- **`outputPathS` に WebP を書き出す**のがハンドラの役目です。戻り値は見られません。例外を投げるか、120 秒を過ぎると、そのメディアのサムネイルは失敗になります。
+- **`outputPathS` に WebP を書き出す**のがハンドラの役目です。例外なく返ると、コアがそのメディアを「作成済み」にします。例外を投げるか、120 秒を過ぎると、そのメディアのサムネイルは失敗になります。
 - `cap` は、`thumbnailer:image/heic` のように拡張子まで書いたものが、`thumbnailer:image/*` より先に選ばれます。当てはまる登録が無ければ、コアが自分で作ります。
 - 登録そのものに権限は要りません。ハンドラの中で呼ぶ API の権限（`app.ffmpeg.exec` なら `ffmpeg:exec`）を宣言します。
-- コアの作り方に任せたいときは、ハンドラの中で `app.thumb.generateCore(payload.mediaId)`（権限 `thumb:write`）を呼びます。
+- **コアの作り方に任せたいときは、`{ fallback: true }` を返します**。コアが、登録が無いときと同じ作り方でそのまま作ります。「このファイルは自分では作らない」と Extension が決められるので、当てはまるファイルだけを引き受ける使い方ができます（下の例）。
+- ハンドラの中で `app.thumb.generateCore(payload.mediaId)`（権限 `thumb:write`）を呼んでも任せられますが、作り終わるまで Extension のスレッドがふさがります。多くのファイルを任せるときは `{ fallback: true }` を使います。
 - 取り込む拡張子そのものを足すには、manifest の [`fileTypes`](/reference/manifest#filetypes) に宣言します。
+
+### 当てはまるファイルだけを引き受ける {#thumbnailer-fallback}
+
+コアが作れる形式でも、登録すればハンドラが先に呼ばれます。公式の [Sidecar Thumbnail](/official-extensions#sidecar-thumb) は、動画の隣に同じ名前の画像があるときだけその画像をサムネイルにし、無ければコアに任せます。
+
+```js
+// manifest: "permissions": ["media:read", "thumb:write"]
+app.thumb.registerThumbnailer('thumbnailer:video/*', function (payload) {
+  // 同じフォルダの movie.jpg・movie-poster.jpg などを、見つかった順に返す（取り込んでいない画像も出る）
+  var images = app.media.sidecarImages(payload.mediaId, { suffixes: ['-poster', '-thumb'] });
+  if (images.length > 0) {
+    // 右クリックの「画像から選ぶ」と同じ扱いで、サムネイルにする
+    app.thumb.setFromSidecar(payload.mediaId, images[0].name);
+    return { sidecar: images[0].name };
+  }
+  return { fallback: true }; // 画像が無ければコアが動画から作る
+});
+```
+
+- [`app.media.sidecarImages`](/reference/api#app-media-sidecarimages) は、メディアと同じフォルダの画像のうち、同じ名前・名前 + 接尾辞・フォルダの画像（`poster` など）に当たるものを返します。返すのはファイル名だけで、フォルダの中を自由に読む口ではありません。
+- [`app.thumb.setFromSidecar`](/reference/api#app-thumb-setfromsidecar) で付けたサムネイルは、利用者が手で選んだ画像と同じ扱いです。「今の大きさと品質で全部作り直す」では作り直されず、右クリックの「再生成」でハンドラがもう一度呼ばれます。
+- ハンドラは、サムネイルを作るファイル 1 つごとに呼ばれます。設定は呼ばれるたびに読まず、[`settings-changed`](/reference/hooks) で読み直します。
 
 ## 生成キュー（スプライト・コンタクトシート） {#queues}
 

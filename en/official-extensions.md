@@ -13,6 +13,7 @@ The official extensions and skins that are not bundled with WhiteCanvas. You can
 | [mpv Player](#player-mpv) | `player-mpv` | Native | Play videos in formats the app cannot play, without converting them | [GitHub](https://github.com/WhiteCanvas-dev/WhiteCanvas-ext-player-mpv) |
 | [Duplicate Finder](#dup-finder) | `dup-finder` | JS | Find files with identical contents and clean them up | [GitHub](https://github.com/WhiteCanvas-dev/WhiteCanvas-ext-dup-finder) |
 | [Quick Flag](#quick-flag) | `quick-flag` | JS | Mark items with one button, separately from the stars | [GitHub](https://github.com/WhiteCanvas-dev/WhiteCanvas-ext-quick-flag) |
+| [Sidecar Thumbnail](#sidecar-thumb) | `sidecar-thumb` | JS | Use an image with the same name as a video as that video's thumbnail | Coming soon |
 | [Niconico Adapter](#niconico-adapter) | `niconico.adapter` | JS | Add details to Niconico Douga web bookmarks | [GitHub](https://github.com/WhiteCanvas-dev/WhiteCanvas-ext-niconico.adapter) |
 | [Vimeo Adapter](#vimeo-adapter) | `vimeo.adapter` | JS | Add details to Vimeo web bookmarks | [GitHub](https://github.com/WhiteCanvas-dev/WhiteCanvas-ext-vimeo.adapter) |
 | [WhiteCanvas DevTools](#devtools) | `devtools` | JS | Development tools for people who write extensions and skins | [GitHub](https://github.com/WhiteCanvas-dev/WhiteCanvas-ext-devtools) |
@@ -151,6 +152,28 @@ Adds one-click buttons to mark items as positive or negative, separate from the 
 | Positive icon / Negative icon | The button's icon (1–2 emoji) | 👍 / 👎 |
 
 <!-- shot: quick-flag.webp — The Quick Flag buttons in a corner of the preview in the right panel -->
+
+## Sidecar Thumbnail {#sidecar-thumb}
+
+`sidecar-thumb` · JS · Coming soon
+
+Uses an image that sits next to a video and has the same name (`movie.jpg` for `movie.mp4`) as that video's thumbnail. For libraries where each video already has a cover image.
+
+- When WhiteCanvas makes a video's thumbnail, it looks in the same folder for an image and uses it instead of a frame from the video. Videos with no image get their thumbnail from the video as usual.
+- The image does not have to be imported. It is used even if you keep it out of the list with the source's [exclude patterns](/en/guide/library#exclude-patterns) (for example `*.jpg`).
+- For `movie.mp4`, it looks in this order:
+  1. An image with the same name: `movie.jpg`, `.jpeg`, `.png`, `.webp`, `.gif`, `.bmp`, `.avif`, `.tbn`
+  2. The name plus a suffix from the settings: `movie-poster.jpg`, `movie-thumb.jpg`
+  3. A folder image from the settings (off by default): `poster.jpg`, `folder.jpg`
+- **For videos already in the library**, select them, right-click, and choose "Regenerate" → "Regenerate thumbnail". Do the same **when you add or replace an image later** (it is not picked up automatically).
+- Thumbnails set this way are kept when you use "Regenerate all at the current size and quality" in the settings.
+- A thumbnail you picked yourself (a scene or an image) stays until you regenerate that video.
+- An image that cannot be read is skipped and the next candidate is tried. If none can be used, the thumbnail is made from the video.
+
+| Setting | What it controls | Default |
+|------|------|------|
+| Suffixes after the name | Text that follows the video's name, comma-separated. Tried in order when there is no image with the same name. Leave blank to use only images with the same name | `-poster, -thumb` |
+| Folder image names | Image names (without extension, e.g. `poster, folder`) to use for every video in the folder when a video has no image of its own. Suits one title per folder | (blank) |
 
 ## Niconico Adapter {#niconico-adapter}
 

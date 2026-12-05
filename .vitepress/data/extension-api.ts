@@ -221,6 +221,15 @@ console.log(head.read, head.size)`,
         status: 'stable', since: 'T306',
       },
       {
+        signature: 'app.media.sidecarImages(mediaId, opts?)',
+        permission: 'media:read',
+        summary: 'メディアと同じフォルダにある「隣の画像」の一覧を返す。動画と同じ名前の画像（`movie.mp4` に対する `movie.jpg`）をサムネイルにする使い方のための口で、取り込んでいない画像（ソースの除外パターンで外したもの）も出る。`opts.suffixes` は名前のあとに付く形（`["-poster", "-thumb"]`）、`opts.folderNames` はフォルダの画像の名前（`["poster", "folder"]`。拡張子は書かない）。どちらも 32 個まで。並びは `kind` が `same`（同じ名前）→ `suffix`（渡した順）→ `folder`（渡した順）。見るのは画像の拡張子（jpg / jpeg / png / webp / gif / bmp / avif / tbn）だけ。フォルダの一覧は読まず、候補の名前があるかを確かめるので、`name` は拡張子が小文字の名前になる。書庫の中身（バーチャル子）と Web ブックマークには使えない。返すのはファイル名だけ（サムネイルにするのは `app.thumb.setFromSidecar`）。',
+        returns: '[{ name, kind, size, mtime }]',
+        example: `const images = app.media.sidecarImages(mediaId, { suffixes: ['-poster'] })
+if (images.length > 0) app.thumb.setFromSidecar(mediaId, images[0].name)`,
+        status: 'stable', since: 'T342',
+      },
+      {
         signature: 'app.media.playbackInfo(mediaId)',
         permission: 'media:read',
         summary: '動画の再生の情報を返す。`actualFormat` は ffprobe の形式名（`mov` / `mpegts` など）。`codec` / `audioCodec` / `durationMs` / `width` / `height` は、取れていなければ null。',
@@ -975,21 +984,30 @@ app.ext.provide('tagger:my.tag', (params, ctx) => {
       {
         signature: 'app.thumb.registerThumbnailer(cap, handler)',
         permission: null,
-        summary: '特定の種類のサムネイル生成を自前の実装に差し替える（Service 登録）。',
+        summary: '特定の種類のサムネイル生成を自前の実装に差し替える（Service 登録）。ハンドラが例外なく返ると、コアがそのメディアを作成済みにする。`{ fallback: true }` を返すと、コアの作り方にそのまま進む（当てはまるファイルだけを引き受けるとき）。',
         returns: null,
-        example: `app.thumb.registerThumbnailer('thumbnailer:pdf', p => {
-  // 生成できなければコアに委譲
-  return app.thumb.generateCore(p.mediaId)
+        example: `app.thumb.registerThumbnailer('thumbnailer:video/*', p => {
+  const images = app.media.sidecarImages(p.mediaId)
+  if (images.length === 0) return { fallback: true } // コアに任せる
+  app.thumb.setFromSidecar(p.mediaId, images[0].name)
 })`,
         status: 'stable', since: null,
       },
       {
         signature: 'app.thumb.generateCore(mediaId)',
         permission: 'thumb:write',
-        summary: 'コア内蔵のサムネイル生成を明示的に呼ぶ（`registerThumbnailer` からの委譲用）。',
+        summary: 'コア内蔵のサムネイル生成を明示的に呼ぶ（`registerThumbnailer` からの委譲用）。作り終わるまで Extension のスレッドがふさがるので、多くのファイルを任せるときはハンドラから `{ fallback: true }` を返す。',
         returns: 'any',
         example: `return app.thumb.generateCore(mediaId)`,
         status: 'stable', since: null,
+      },
+      {
+        signature: 'app.thumb.setFromSidecar(mediaId, name)',
+        permission: 'thumb:write',
+        summary: '隣の画像（`app.media.sidecarImages` が返した `name`）を、そのメディアのサムネイルにする。右クリックの「画像から選ぶ」と同じく、手で選んだ画像として記録するので、「今の大きさと品質で全部作り直す」で動画のコマに戻らない。`name` はファイル名だけ（パスの区切り・`..`・`:` は断る）で、メディアと同じフォルダの画像に限る。無いファイル・画像でない拡張子・読めない画像は例外になる。',
+        returns: null,
+        example: `app.thumb.setFromSidecar(mediaId, 'movie-poster.jpg')`,
+        status: 'stable', since: 'T342',
       },
       {
         signature: 'app.thumb.getFrameDir(mediaId)',

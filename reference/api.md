@@ -199,6 +199,18 @@ const head = app.media.readBytes(mediaId, 0, 4096, { encoding: 'hex' })
 console.log(head.read, head.size)
 ```
 
+#### `app.media.sidecarImages(mediaId, opts?)`
+
+- 権限: `media:read`
+- 戻り値: [{ name, kind, size, mtime }]
+
+メディアと同じフォルダにある「隣の画像」の一覧を返す。動画と同じ名前の画像（`movie.mp4` に対する `movie.jpg`）をサムネイルにする使い方のための口で、取り込んでいない画像（ソースの除外パターンで外したもの）も出る。`opts.suffixes` は名前のあとに付く形（`["-poster", "-thumb"]`）、`opts.folderNames` はフォルダの画像の名前（`["poster", "folder"]`。拡張子は書かない）。どちらも 32 個まで。並びは `kind` が `same`（同じ名前）→ `suffix`（渡した順）→ `folder`（渡した順）。見るのは画像の拡張子（jpg / jpeg / png / webp / gif / bmp / avif / tbn）だけ。フォルダの一覧は読まず、候補の名前があるかを確かめるので、`name` は拡張子が小文字の名前になる。書庫の中身（バーチャル子）と Web ブックマークには使えない。返すのはファイル名だけ（サムネイルにするのは `app.thumb.setFromSidecar`）。
+
+```js
+const images = app.media.sidecarImages(mediaId, { suffixes: ['-poster'] })
+if (images.length > 0) app.thumb.setFromSidecar(mediaId, images[0].name)
+```
+
 #### `app.media.playbackInfo(mediaId)`
 
 - 権限: `media:read`
@@ -1063,12 +1075,13 @@ app.thumb.generateFromUrl(mediaId, 'https://example.com/og.jpg')
 
 - 権限: 不要
 
-特定の種類のサムネイル生成を自前の実装に差し替える（Service 登録）。
+特定の種類のサムネイル生成を自前の実装に差し替える（Service 登録）。ハンドラが例外なく返ると、コアがそのメディアを作成済みにする。`{ fallback: true }` を返すと、コアの作り方にそのまま進む（当てはまるファイルだけを引き受けるとき）。
 
 ```js
-app.thumb.registerThumbnailer('thumbnailer:pdf', p => {
-  // 生成できなければコアに委譲
-  return app.thumb.generateCore(p.mediaId)
+app.thumb.registerThumbnailer('thumbnailer:video/*', p => {
+  const images = app.media.sidecarImages(p.mediaId)
+  if (images.length === 0) return { fallback: true } // コアに任せる
+  app.thumb.setFromSidecar(p.mediaId, images[0].name)
 })
 ```
 
@@ -1077,10 +1090,20 @@ app.thumb.registerThumbnailer('thumbnailer:pdf', p => {
 - 権限: `thumb:write`
 - 戻り値: any
 
-コア内蔵のサムネイル生成を明示的に呼ぶ（`registerThumbnailer` からの委譲用）。
+コア内蔵のサムネイル生成を明示的に呼ぶ（`registerThumbnailer` からの委譲用）。作り終わるまで Extension のスレッドがふさがるので、多くのファイルを任せるときはハンドラから `{ fallback: true }` を返す。
 
 ```js
 return app.thumb.generateCore(mediaId)
+```
+
+#### `app.thumb.setFromSidecar(mediaId, name)`
+
+- 権限: `thumb:write`
+
+隣の画像（`app.media.sidecarImages` が返した `name`）を、そのメディアのサムネイルにする。右クリックの「画像から選ぶ」と同じく、手で選んだ画像として記録するので、「今の大きさと品質で全部作り直す」で動画のコマに戻らない。`name` はファイル名だけ（パスの区切り・`..`・`:` は断る）で、メディアと同じフォルダの画像に限る。無いファイル・画像でない拡張子・読めない画像は例外になる。
+
+```js
+app.thumb.setFromSidecar(mediaId, 'movie-poster.jpg')
 ```
 
 #### `app.thumb.getFrameDir(mediaId)`

@@ -13,6 +13,7 @@ WhiteCanvas に同梱していない、公式の Extension と Skin の一覧で
 | [mpv プレーヤー](#player-mpv) | `player-mpv` | Native | 再生できない形式の動画を、変換せずにそのまま再生する | [GitHub](https://github.com/WhiteCanvas-dev/WhiteCanvas-ext-player-mpv) |
 | [Duplicate Finder](#dup-finder) | `dup-finder` | JS | 中身が同じファイルを探して片付ける | [GitHub](https://github.com/WhiteCanvas-dev/WhiteCanvas-ext-dup-finder) |
 | [Quick Flag](#quick-flag) | `quick-flag` | JS | 星とは別に、ワンボタンで印を付ける | [GitHub](https://github.com/WhiteCanvas-dev/WhiteCanvas-ext-quick-flag) |
+| [Sidecar Thumbnail](#sidecar-thumb) | `sidecar-thumb` | JS | 動画と同じ名前の画像を、その動画のサムネイルにする | 公開の準備中 |
 | [ニコニコ Adapter](#niconico-adapter) | `niconico.adapter` | JS | ニコニコ動画の Web ブックマークに情報を足す | [GitHub](https://github.com/WhiteCanvas-dev/WhiteCanvas-ext-niconico.adapter) |
 | [Vimeo Adapter](#vimeo-adapter) | `vimeo.adapter` | JS | Vimeo の Web ブックマークに情報を足す | [GitHub](https://github.com/WhiteCanvas-dev/WhiteCanvas-ext-vimeo.adapter) |
 | [WhiteCanvas DevTools](#devtools) | `devtools` | JS | Extension・Skin を作る人向けの開発ツール | [GitHub](https://github.com/WhiteCanvas-dev/WhiteCanvas-ext-devtools) |
@@ -151,6 +152,28 @@ WhiteCanvas だけでは再生できない動画（wmv・flv・avi、中身が M
 | アイコン | ボタンのアイコン（絵文字 1〜2 文字） | 👍 / 👎 |
 
 <Shots :items="[{ src: '/screenshots/features/quick-flag.webp', label: 'プレビューの Pick / Reject', ratio: 0.556 }]" />
+
+## Sidecar Thumbnail {#sidecar-thumb}
+
+`sidecar-thumb` · JS · 公開の準備中
+
+動画の隣にある同じ名前の画像（`movie.mp4` に対する `movie.jpg`）を、その動画のサムネイルに使います。動画ごとに表紙の画像を置いているライブラリ向けです。
+
+- WhiteCanvas が動画のサムネイルを作るときに、同じフォルダの画像を探し、動画のコマの代わりにその画像を使います。画像の無い動画は、今までどおり動画から作ります。
+- 画像は取り込んでいなくてもかまいません。ソースの[除外パターン](/guide/library#exclude-patterns)で一覧から外していても使われます（例: `*.jpg`）。
+- `movie.mp4` の場合、次の順に探します。
+  1. 同じ名前の画像: `movie.jpg`・`.jpeg`・`.png`・`.webp`・`.gif`・`.bmp`・`.avif`・`.tbn`
+  2. 名前のあとに設定の文字が付いたもの: `movie-poster.jpg`・`movie-thumb.jpg`
+  3. 設定で指定したフォルダの画像（既定ではオフ）: `poster.jpg`・`folder.jpg`
+- **すでに取り込んである動画**は、選んで右クリック →「再生成」→「サムネイルを再作成」で付きます。**画像を後から置いた・差し替えたとき**も同じです（自動では追従しません）。
+- こうして付けたサムネイルは、設定の「今の大きさと品質で全部作り直す」でも残ります。
+- 自分で選んだサムネイル（シーン・画像）は、その動画を「再生成」するまで残ります。
+- 読めない画像は飛ばして次の候補を使います。使える画像が無ければ、動画から作ります。
+
+| 設定 | 内容 | 既定 |
+|------|------|------|
+| 名前のあとに付く形 | 動画の名前のあとに付く文字（カンマ区切り）。同じ名前の画像が無いときに、書いた順に探します。空にすると同じ名前の画像だけを使います | `-poster, -thumb` |
+| フォルダの画像の名前 | 動画ごとの画像が無いときに、そのフォルダのすべての動画に使う画像の名前（拡張子なし。例 `poster, folder`）。1 フォルダに 1 作品の置き方に向いています | （空） |
 
 ## ニコニコ Adapter {#niconico-adapter}
 
