@@ -157,6 +157,10 @@ Adds one-click buttons to mark items as positive or negative, separate from the 
 
 `sidecar-thumb` · JS · Coming soon
 
+::: info Not available yet
+This extension is still in development. Once it is published, it will appear under "Browse" in the Extensions panel.
+:::
+
 Uses an image that sits next to a video and has the same name (`movie.jpg` for `movie.mp4`) as that video's thumbnail. For libraries where each video already has a cover image.
 
 - When WhiteCanvas makes a video's thumbnail, it looks in the same folder for an image and uses it instead of a frame from the video. Videos with no image get their thumbnail from the video as usual.

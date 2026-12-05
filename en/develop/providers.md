@@ -282,7 +282,7 @@ app.thumb.registerThumbnailer('thumbnailer:image/heic', function (payload) {
 
 ### Taking on only the files that apply {#thumbnailer-fallback}
 
-Even for formats the core can make, a registered handler is called first. The official [Sidecar Thumbnail](/en/official-extensions#sidecar-thumb) uses an image as the thumbnail only when one with the same name sits next to the video, and otherwise leaves it to the core.
+Even for formats the core can make, a registered handler is called first. The example below uses an image as the thumbnail only when one with the same name sits next to the video, and otherwise leaves it to the core.
 
 ```js
 // manifest: "permissions": ["media:read", "thumb:write"]

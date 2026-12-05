@@ -40,10 +40,6 @@ When a source has files you don't want imported, open the source's settings unde
 - Below the input, WhiteCanvas shows **how many imported files match**, with examples, and any patterns it could not read. Files that are not imported yet are not counted.
 - When you save a pattern that matches imported files, WhiteCanvas asks what to do with their records. Check "**Delete the matching records**" to delete just the records (tags, ratings and memos are deleted too; the files are kept). If you leave it unchecked, the records stay and the next scan marks them as missing in the list.
 
-::: tip If you keep an image with the same name as each video
-If `movie.jpg` sits next to `movie.mp4`, the [Sidecar Thumbnail](/en/official-extensions#sidecar-thumb) extension can use that image as the video's thumbnail even when you exclude the images with a pattern such as `*.jpg`.
-:::
-
 ## Importing and file watching
 
 - **Scanning**: Adding a source scans it and registers its files. You can rescan later from Settings or from the folder tree's context menu ("Rescan this source" / "Rescan this folder"). Choosing a folder checks only the files inside that folder again.

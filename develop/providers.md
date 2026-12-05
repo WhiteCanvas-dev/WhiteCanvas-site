@@ -282,7 +282,7 @@ app.thumb.registerThumbnailer('thumbnailer:image/heic', function (payload) {
 
 ### 当てはまるファイルだけを引き受ける {#thumbnailer-fallback}
 
-コアが作れる形式でも、登録すればハンドラが先に呼ばれます。公式の [Sidecar Thumbnail](/official-extensions#sidecar-thumb) は、動画の隣に同じ名前の画像があるときだけその画像をサムネイルにし、無ければコアに任せます。
+コアが作れる形式でも、登録すればハンドラが先に呼ばれます。次の例は、動画の隣に同じ名前の画像があるときだけその画像をサムネイルにし、無ければコアに任せます。
 
 ```js
 // manifest: "permissions": ["media:read", "thumb:write"]
