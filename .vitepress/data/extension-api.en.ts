@@ -131,6 +131,11 @@ app.media.delete(ids, { permanent: true })  // Delete permanently`,
     'app.media.readBytes(mediaId, offset, length, opts?)': {
       summary: 'Reads part of a media file. `length` is at most 64 KB. If `offset` is at or past the end of the file, `read` is 0. `opts.encoding` is `base64` (default) or `hex`. Contents of archives (virtual children) and missing files are refused. It is meant for inspecting file headers (such as MP4 boxes), not for reading whole files.',
     },
+    'app.media.sidecarImages(mediaId, opts?)': {
+      summary: 'Returns the "sidecar images" in the same folder as a media item. It exists for using an image with the same name as a video (`movie.jpg` for `movie.mp4`) as its thumbnail, and it also returns images that are not imported (ones left out by the source\'s exclude patterns). `opts.suffixes` are forms that follow the name (`["-poster", "-thumb"]`); `opts.folderNames` are folder image names (`["poster", "folder"]`, without extension). Up to 32 of each. Results are ordered by `kind`: `same` (same name), then `suffix` (in the order given), then `folder` (in the order given). Only image extensions are looked at (jpg / jpeg / png / webp / gif / bmp / avif / tbn). The folder is not listed; each candidate name is checked for existence, so `name` has a lower-case extension. Not available for contents of archives (virtual children) or web bookmarks. Only file names are returned (use `app.thumb.setFromSidecar` to set the thumbnail).',
+      example: `const images = app.media.sidecarImages(mediaId, { suffixes: ['-poster'] })
+if (images.length > 0) app.thumb.setFromSidecar(mediaId, images[0].name)`,
+    },
     'app.media.playbackInfo(mediaId)': {
       summary: 'Returns playback information for a video. `actualFormat` is the ffprobe format name (`mov` / `mpegts`, and so on). `codec` / `audioCodec` / `durationMs` / `width` / `height` are null when they are not known.',
       example: `const info = app.media.playbackInfo(mediaId)
@@ -456,14 +461,18 @@ app.hooks.register('my-ext:open-result', () => app.tabs.openPage('main'))`,
       summary: 'Downloads an image from a URL and uses it as the thumbnail.',
     },
     'app.thumb.registerThumbnailer(cap, handler)': {
-      summary: 'Replaces thumbnail generation for a specific type with your own implementation (service registration).',
-      example: `app.thumb.registerThumbnailer('thumbnailer:pdf', p => {
-  // Delegate to the core if we cannot generate it
-  return app.thumb.generateCore(p.mediaId)
+      summary: 'Replaces thumbnail generation for a specific type with your own implementation (service registration). When the handler returns without throwing, the core marks the thumbnail as generated. Returning `{ fallback: true }` makes the core go on with its own method (for taking on only the files that apply).',
+      example: `app.thumb.registerThumbnailer('thumbnailer:video/*', p => {
+  const images = app.media.sidecarImages(p.mediaId)
+  if (images.length === 0) return { fallback: true } // leave it to the core
+  app.thumb.setFromSidecar(p.mediaId, images[0].name)
 })`,
     },
     'app.thumb.generateCore(mediaId)': {
-      summary: 'Explicitly calls the core\'s built-in thumbnail generation (for delegating from `registerThumbnailer`).',
+      summary: 'Explicitly calls the core\'s built-in thumbnail generation (for delegating from `registerThumbnailer`). It blocks the extension\'s thread until the thumbnail is done, so return `{ fallback: true }` from the handler when you hand many files back.',
+    },
+    'app.thumb.setFromSidecar(mediaId, name)': {
+      summary: 'Sets a sidecar image (a `name` returned by `app.media.sidecarImages`) as the media item\'s thumbnail. Like "Choose an image" in the context menu, it is recorded as an image picked by hand, so "Regenerate all at the current size and quality" does not turn it back into a video frame. `name` is a file name only (path separators, `..` and `:` are refused) and must be an image in the same folder as the media item. A missing file, a non-image extension, or an unreadable image throws.',
     },
     'app.thumb.getFrameDir(mediaId)': {
       summary: 'Returns the calling extension\'s per-media folder (the frame cache), creating it if needed. Use it as the ffmpeg output location. `writeFile` / `readFile` / `fileExists` / `removeFile` look at the same folder. Folders are separate per extension, so files made by other extensions are not visible.',

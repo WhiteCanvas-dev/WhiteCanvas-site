@@ -5,7 +5,7 @@ How to add folders (sources) to your library, importing and file watching, and s
 [[toc]]
 
 - **Register sources (watched folders)**: Add a folder of images or videos as a "source" and its files are imported into your library. Local drives, external drives and NAS shares all work. Files are never copied — WhiteCanvas only records their paths.
-- **Per-source settings**: Each source has a display name, exclude patterns (one glob per line, e.g. `**/*.tmp`), automatic virtual expansion of archives, and a "NAS mtime trust mode" for NAS shares (the file list of a folder whose modification time hasn't changed is not read again. A folder's modification time only changes when files are added, deleted or renamed, so changes to a file's contents alone go unnoticed; in that case, rescan to check again).
+- **Per-source settings**: Each source has a display name, [exclude patterns](#exclude-patterns) (globs for files you don't want imported), automatic virtual expansion of archives, and a "NAS mtime trust mode" for NAS shares (the file list of a folder whose modification time hasn't changed is not read again. A folder's modification time only changes when files are added, deleted or renamed, so changes to a file's contents alone go unnoticed; in that case, rescan to check again).
 - **Profiles**: Create multiple profiles, each with its own library, extensions, thumbnails and settings — for example, one for work and one for hobbies. Profiles can be open side by side in separate windows. From the person icon in the icon bar (the profile button), you can switch to another profile (the current window closes and the other profile opens), open one in a new window, or create a profile and switch to it. Deleting profiles, changing the default and **renaming** are done in Settings → Profile. Renaming keeps the library, settings, extension API keys and open tabs. To rename the profile you have open, WhiteCanvas closes and reopens with the new name. A profile that is open in another window can be renamed only after that window is closed.
 - **Merging sources**: When a folder you add contains an existing source (or sits inside one), you are asked "Merge into the new source?". If you choose "**Merge into the new source**", the tags, ratings, memos and viewing history of files from the old source carry over, because the same file records are attached to the new source (tags and ratings on individual images inside archives carry over too). Choosing "**Don't add (keep existing)**" changes nothing. For example, if `D:\Photos\2024` is a source and you later add `D:\Photos`, your 2024 organization stays and only the range grows.
 - **Reordering sources**: In Settings → Sources, drag the handle at the left end of a row to reorder sources. The sources in the folder tree follow the same order.
@@ -22,6 +22,23 @@ How to add folders (sources) to your library, importing and file watching, and s
 <Shots :items="[{ src: '/screenshots/features/settings-sources.webp', label: 'Settings → Sources' }, { src: '/screenshots/features/profile-menu.webp', label: 'Profile button menu', mark: [4, 68.4, 16.3, 23.5], focus: [0, 44, 50, 56] }]" />
 
 <Shots dir="/screenshots/features/" :items="[{ src: '/screenshots/home/local.webp', label: 'Source settings', mark: [14, 10.5, 47, 40] }, { src: '/screenshots/home/files-stay.webp', label: 'Folder tree', mark: [3.7, 13.6, 19.1, 61.4], focus: [0, 4, 50, 80] }]" />
+
+## Exclude patterns {#exclude-patterns}
+
+When a source has files you don't want imported, open the source's settings under Settings → Sources and write them in "Exclude patterns", one per line. Matching files are **not imported** (they don't appear in the list and can't be tagged or rated). The files themselves are not touched.
+
+| Pattern | What it matches |
+|------|------|
+| `*.tmp` | Files whose name ends in `.tmp` (in any folder) |
+| `thumbs/**` | Everything inside the `thumbs` folder directly under the source |
+| `anime/*.jpg` | Every jpg anywhere under the `anime` folder |
+| `D:\video\anime\*.jpg` | Same as above (when the source is `D:\video`) |
+
+- Write either a **path from the source folder** or a **file name**. Upper and lower case are not distinguished.
+- **`*` also matches files in subfolders.** `anime/*.jpg` matches `anime/season1/01.jpg` too (there is no way to write "this level only").
+- You can also write `\` separators and absolute paths such as `D:\video\…` (so you can paste a path from Explorer as is). A path that points outside the source matches nothing.
+- Below the input, WhiteCanvas shows **how many imported files match**, with examples, and any patterns it could not read. Files that are not imported yet are not counted.
+- When you save a pattern that matches imported files, WhiteCanvas asks what to do with their records. Check "**Delete the matching records**" to delete just the records (tags, ratings and memos are deleted too; the files are kept). If you leave it unchecked, the records stay and the next scan marks them as missing in the list.
 
 ## Importing and file watching
 

@@ -273,11 +273,34 @@ app.thumb.registerThumbnailer('thumbnailer:image/heic', function (payload) {
 });
 ```
 
-- **The handler's job is to write a WebP to `outputPathS`.** The return value isn't looked at. If it throws or takes longer than 120 seconds, that media item's thumbnail fails.
+- **The handler's job is to write a WebP to `outputPathS`.** When it returns without throwing, the core marks that media item's thumbnail as generated. If it throws or takes longer than 120 seconds, that media item's thumbnail fails.
 - A `cap` that names the file extension, such as `thumbnailer:image/heic`, is chosen before `thumbnailer:image/*`. If no registration matches, the core makes the thumbnail itself.
 - Registering needs no permission. Declare the permissions for the APIs you call inside the handler (`ffmpeg:exec` for `app.ffmpeg.exec`).
-- To leave it to the core's method, call `app.thumb.generateCore(payload.mediaId)` (permission `thumb:write`) inside the handler.
+- **To leave it to the core's method, return `{ fallback: true }`.** The core then makes the thumbnail the same way it does when nothing is registered. This lets an extension decide "I won't make this one", so it can take on only the files that apply (see the example below).
+- Calling `app.thumb.generateCore(payload.mediaId)` (permission `thumb:write`) inside the handler also works, but it blocks the extension's thread until the thumbnail is done. When you hand many files back to the core, use `{ fallback: true }`.
 - To add the file extensions to import in the first place, declare them in the manifest's [`fileTypes`](/en/reference/manifest#filetypes).
+
+### Taking on only the files that apply {#thumbnailer-fallback}
+
+Even for formats the core can make, a registered handler is called first. The example below uses an image as the thumbnail only when one with the same name sits next to the video, and otherwise leaves it to the core.
+
+```js
+// manifest: "permissions": ["media:read", "thumb:write"]
+app.thumb.registerThumbnailer('thumbnailer:video/*', function (payload) {
+  // Returns movie.jpg, movie-poster.jpg, ... from the same folder, in the order found (images that are not imported too)
+  var images = app.media.sidecarImages(payload.mediaId, { suffixes: ['-poster', '-thumb'] });
+  if (images.length > 0) {
+    // Set it as the thumbnail, the same way "Choose an image" in the context menu does
+    app.thumb.setFromSidecar(payload.mediaId, images[0].name);
+    return { sidecar: images[0].name };
+  }
+  return { fallback: true }; // No image: the core makes it from the video
+});
+```
+
+- [`app.media.sidecarImages`](/en/reference/api#app-media-sidecarimages) returns the images in the media item's folder that have the same name, the name plus a suffix, or a folder image name (such as `poster`). It returns file names only; it is not a way to read the folder freely.
+- A thumbnail set with [`app.thumb.setFromSidecar`](/en/reference/api#app-thumb-setfromsidecar) is treated like an image the user picked by hand. "Regenerate all at the current size and quality" leaves it alone, and "Regenerate" in the context menu calls the handler again.
+- The handler is called once for each file that needs a thumbnail. Don't read settings on every call; reload them on [`settings-changed`](/en/reference/hooks).
 
 ## Generation queues (sprites and contact sheets) {#queues}
 
