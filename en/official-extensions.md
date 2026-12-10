@@ -90,7 +90,7 @@ Finds videos that cannot be played in the app (AVI, FLV, WMV, MP4 files that are
 - A file whose length differs a little from the original is not treated as failed; it is marked "Needs a look" with the reason "Length differs from the original". Often the original is damaged partway, so play it to check.
 - To watch a video as it is without converting it, use [Video Player Extension (mpv)](#player-mpv) ([Videos that cannot be played](/en/guide/viewer#unplayable-videos)).
 
-<!-- shot: video-convert.webp — The Video Converter page (the list of candidates; conversion settings on the left, before and after on each row) -->
+<Shots :items="[{ src: '/screenshots/features/video-convert.webp', label: 'Convert to MP4' }]" />
 <!-- shot: video-convert-check.webp — The "Check" screen of Video Converter (playing a converted file) -->
 
 ## Video Player Extension (mpv) {#player-mpv}
@@ -190,7 +190,7 @@ Adds one-click buttons to mark items as positive or negative, separate from the 
 | Positive label / Negative label | The button's text (leave blank to show only the icon) | `Pick` / `Reject` |
 | Positive icon / Negative icon | The button's icon (1–2 emoji) | 👍 / 👎 |
 
-<!-- shot: quick-flag.webp — The Quick Flag buttons in a corner of the preview in the right panel -->
+<Shots :items="[{ src: '/screenshots/features/quick-flag.webp', label: 'Pick / Reject on the preview', ratio: 0.556 }]" />
 
 ## Sidecar Thumbnail {#sidecar-thumb}
 
