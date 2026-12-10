@@ -138,6 +138,8 @@ Makes a sharper copy of a video with AI. It supports upscaling and denoising for
 - It uses the GPU (DirectML; on NVIDIA GPUs, TensorRT is faster). The time depends heavily on the GPU and the video: on an RTX 4070 SUPER, one minute of 360p video takes about 4–8 minutes.
 - The models and ONNX Runtime are downloaded from their publishers the first time they are used (about 40 MB and up). The TensorRT set (about 1.3 GB) is downloaded only if you choose it.
 
+<Shots :items="[{ src: '/screenshots/features/video-enhance-compare.webp', label: 'Compare (old color film)', mark: [7, 30, 86, 41] }, { src: '/screenshots/features/video-enhance-compare-bw.webp', label: 'Compare (old black-and-white film)', mark: [7, 30, 86, 41] }]" />
+
 ## Duplicate Finder {#dup-finder}
 
 `dup-finder` · JS · [GitHub](https://github.com/WhiteCanvas-dev/WhiteCanvas-ext-dup-finder)
@@ -168,7 +170,7 @@ Switch to "Similar names" at the top and press "Start search" to group files who
 - Names with fewer than 4 non-digit characters (numbered files such as `001.jpg`) are not compared.
 - If a group turns out to be different works, press "**Not duplicates**" at the top of the group and it will not be shown again. It reappears if a new file with the same name joins it.
 
-<Shots dir="/screenshots/features/" :items="[{ src: 'dup-finder.webp', label: 'The Duplicate files tab' }]" />
+<Shots dir="/screenshots/features/" :items="[{ src: 'dup-finder.webp', label: 'The Duplicate files tab' }, { src: 'dup-finder-names.webp', label: 'Similar names' }]" />
 
 ## Quick Flag {#quick-flag}
 
@@ -226,6 +228,8 @@ Pick folders and tag everything inside them at once. Save the folders and tags a
 - Enter tags (several, `parent/child`, and new ones are created) and press "Apply". You see the folder tree and the tags each folder will get before adding them. Even tens of thousands of items finish quickly.
 - The "Folder name" menu turns folder names into tags (the folder the file is in, n levels up, or n levels down from the checked folder). For example, type `Author/` and choose "1 down" to create a tag for each author's name under the parent tag "Author".
 - Images inside expanded archives are included. Tags added this way are treated like tags you add by hand.
+
+<Shots :items="[{ src: '/screenshots/features/folder-tagger.webp', label: 'Folder Tagger' }]" />
 
 ## Web Bookmark Pack {#web-bookmark-pack}
 
