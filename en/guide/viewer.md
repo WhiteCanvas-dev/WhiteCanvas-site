@@ -61,7 +61,7 @@ While a video plays, you can pick the position used for its thumbnail and the po
 
 ## Videos that can't be played {#unplayable-videos}
 
-The WhiteCanvas viewer plays videos a browser can play — H.264, VP8, VP9, AV1 and so on in MP4, MOV or WebM — as they are. When you open any other video (wmv, flv, avi, an mp4 whose contents are MPEG-TS, and so on), it shows "The app cannot play this format by itself. Install the "mpv Player" extension to play it." and an "**Open in external app**" button. You have three options:
+The WhiteCanvas viewer plays videos a browser can play — H.264, VP8, VP9, AV1 and so on in MP4, MOV or WebM — as they are. When you open any other video (wmv, flv, avi, an mp4 whose contents are MPEG-TS, and so on), it shows "The app cannot play this format by itself. Install the "Video Player Extension (mpv)" to play it." and an "**Open in external app**" button. You have three options:
 
 | Option | What happens | Good when |
 |------|------|------|

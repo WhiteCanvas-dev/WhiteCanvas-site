@@ -65,7 +65,7 @@ title: ビューアー
 
 ## 再生できない動画 {#unplayable-videos}
 
-WhiteCanvas のビューアーは、MP4・MOV・WebM に入った H.264・VP8・VP9・AV1 などの、ブラウザが再生できる動画をそのまま再生します。それ以外の動画（wmv・flv・avi、中身が MPEG-TS の mp4 など）を開くと、「この形式はアプリ内で再生できません。Extension「mpv プレーヤー」を入れると再生できます」と出て、「**外部アプリで開く**」ボタンが出ます。次の 3 つの方法があります。
+WhiteCanvas のビューアーは、MP4・MOV・WebM に入った H.264・VP8・VP9・AV1 などの、ブラウザが再生できる動画をそのまま再生します。それ以外の動画（wmv・flv・avi、中身が MPEG-TS の mp4 など）を開くと、「この形式はアプリ内で再生できません。Extension「動画プレーヤー拡張（mpv）」を入れると再生できます」と出て、「**外部アプリで開く**」ボタンが出ます。次の 3 つの方法があります。
 
 | 方法 | どうなるか | 向いているとき |
 |------|------|------|
@@ -91,7 +91,7 @@ WhiteCanvas のビューアーは、MP4・MOV・WebM に入った H.264・VP8・
 - 効くのは mpv で再生している動画だけです。既定では、アプリが再生できない形式だけを mpv で再生します。ふつうの mp4 にもかけたいときは、設定「mpv で再生する動画」を「すべての動画」にします。
 
 <Shots :items="[{ src: '/screenshots/features/viewer-upscale.webp', label: '「超解像」「アップスケーラー」のボタン', mark: [86.8, 96, 4.2, 4] }]" />
-<!-- shot: viewer-unplayable.webp — 再生できない形式を開いたときの案内（「mpv プレーヤーを入れると再生できます」と「外部アプリで開く」） -->
+<!-- shot: viewer-unplayable.webp — 再生できない形式を開いたときの案内（「動画プレーヤー拡張（mpv）を入れると再生できます」と「外部アプリで開く」） -->
 <Shots :items="[{ src: '/screenshots/features/video-convert.webp', label: 'MP4 に変換' }]" />
 
 ## 書庫のバーチャル展開 {#virtual-expansion-of-archives}
