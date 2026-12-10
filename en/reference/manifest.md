@@ -428,6 +428,9 @@ Adding `optionsFrom` to a `select` makes the core call a provides API and build 
 | `path` | the return value itself | Key in the return value that holds the array (e.g. `"models"`) |
 | `value` | `"id"` | Key for each item's value. If an item is a string, the string itself |
 | `label` | `"label"` | Key for each item's display name. Falls back to the value |
+| `allowCustom` | `true` | When `false`, the field never switches to manual input (values not in the list can't be chosen; if fetching fails, only an error is shown) |
+| `import` | — | `{ api, extensions?, multiple? }`. Adds a "Browse…" button. The core lets the user pick files (`extensions` filters by extension, `multiple` allows several) and passes `{ paths: string[] }` to `api`. The extension adds them to the options, for example by copying the files to its own folder, and returns `{ id }`. The core reloads the options and selects `id` |
+| `remove` | — | `{ api }`. Shows "Remove" while an option whose item has `removable: true` is selected. After confirmation, passes `{ id }` to `api`, resets the value to the setting's `default`, and reloads |
 
 ```json
 "model": {
@@ -438,7 +441,7 @@ Adding `optionsFrom` to a `select` makes the core call a provides API and build 
 }
 ```
 
-If the options cannot be fetched (no API key yet, offline, and so on), the field switches to manual input, so the setting can always be changed.
+If the options cannot be fetched (no API key yet, offline, and so on), the field switches to manual input, so the setting can always be changed (except with `allowCustom: false`). When the value is empty, and after "Remove", the setting's `default` is shown as selected.
 
 #### `secret`
 
@@ -454,6 +457,7 @@ If the options cannot be fetched (no API key yet, offline, and so on), the field
 | `boolean` / `toggle` | Toggle switch (`toggle` is an alias of `boolean`) | — |
 | `number` | Same as for extensions | `min` / `max` / `step` / `placeholder` |
 | `select` | Same as for extensions | `options` / `display` |
+| `string` | Single-line text input. Saved when confirmed (Enter or leaving the field) | `placeholder` |
 | `color` | Color picker | `css_var` (CSS custom property that reflects changes immediately) |
 | `theme` | Choose from theme cards. Choosing one overrides a set of CSS custom properties at once | `options` (keys are theme IDs, values are `{ label, labelKey?, vars }`) |
 | `select_or_input` | Preset buttons + number input | `options` (`{ label, value: number }[]`) / `min` / `max` |

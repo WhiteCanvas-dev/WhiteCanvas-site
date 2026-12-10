@@ -165,16 +165,17 @@ Apply a skin to change the look and layout of a tab. WhiteCanvas doesn't bundle 
 - **Settings**: Each skin has its own color and display settings. Change them in the details panel that opens when you click the skin's row, or in Settings → Skin. Uninstalling is also done from the details panel.
 - **Default view**: "Default view" at the top of the Skins tab is how tabs look without a skin. Click its row to choose a [color theme](./browsing#color-themes).
 - **Ratings and tags**: You can set ratings (stars) and add or remove tags inside a skin too (in skins that support it: CoverFlow and Cinema). Changes show up right away in the right panel and the viewer.
-- **Hover previews**: "Hover preview" in Settings → Display also applies to skins' lists.
+- **Hover previews**: "Hover preview" in Settings → Display settings → Mouse hover also applies to skins' lists.
+- **Back and forward**: In skins that support it (Cinema, Archive Shelf), use `Alt` + `←` / `Alt` + `→` or the mouse back / forward buttons to move between the screens you visited inside the skin. Cinema goes back between the home screen and "View all"; Archive Shelf goes back to the place and tab you had open.
 - **Icon bar**: Some skins don't show the icon bar on the left edge and open it with a button (three lines) instead, for example at the skin's top left. Under "Icon panel" in Settings → Skin, you can choose "Always show" or "Menu button" for each skin ("Skin default" is what the skin chose). For a skin without that button, the icon bar stays on the left edge even if you choose "Menu button".
 
 The official list has these skins:
 
 | Skin | Best for | What it does |
 |------|------|------|
-| CoverFlow | Browsing images and videos one at a time | A 3D view that flows sideways. Move with drag, the wheel or the scrubber; double-click opens the skin's own player. Choose the item size (S / M / L); wide items are shown wider. Hovering over the centered item shows its information (type, resolution, duration, ★ and so on) above it and the contact sheet frames below it. Click the information to open all of its details and edit the rating and tags. A video that stops at the center previews without sound |
-| Cinema | Videos | A large hero and shelves that scroll sideways. Each shelf can be filtered by tags, folders and type, with its own order. Reorder shelves by dragging the handle (⠿) in their heading. The hero and the detail view preview videos without sound, and so do cards when you hover over them. "View all" and search results can be sorted (date added, play count, last played, file name, rating, random). In the detail view you can play from a contact sheet frame and edit the rating and tags |
-| Archive Shelf | Manga and other archives, and images | Walk through it like a bookshelf: source → folder → archives and images, with a breadcrumb at the top. Sorting and name search (partial match). Favorites are colored stars you can put on folders, archives and images, and filter by color. On the Favorites tab you can reorder them by drag and drop and stack them into groups. The background image can be turned off in favor of black, white or a color of your choice |
+| CoverFlow | Browsing images and videos one at a time | A 3D view that flows sideways. Move with drag, the wheel or the scrubber; double-click opens the skin's own player. Choose the item size (S / M / L); wide items are shown wider. Hovering over the centered item shows its information (type, resolution, duration, ★ and so on) above it and the contact sheet frames in a row below it. Click the information to open all of its details and edit the rating and tags. A video that stops at the center previews without sound |
+| Cinema | Videos | A large hero and shelves that scroll sideways. Each shelf can be filtered by tags, folders, type and extension filters such as site (pick the value from the suggestions), with its own order. Reorder shelves by dragging the handle (⠿) in their heading. The hero and the detail view preview videos without sound, and so do cards when you hover over them. "View all" and search results can be sorted (date added, play count, last played, file name, rating, random) and narrowed with the box in their heading (combined with the search). In the detail view you can play from a contact sheet frame and edit the rating and tags |
+| Archive Shelf | Manga and other archives, and images | Walk through it like a bookshelf: source → folder → archives and images, with a breadcrumb at the top. Sorting and name search (partial match). Favorites are colored stars you can put on folders, archives and images, and filter by color. On the Favorites tab you can reorder them by drag and drop and stack them into groups. Folder cards show an archive or image inside them as a cover; right-click a folder to choose another ("Back to automatic" undoes it). Archive cards carry the same kind of mark as folders. The background image can be turned off in favor of black, white or a color of your choice |
 
 <Shots dir="/screenshots/features/" :items="[{ src: 'skin-coverflow.webp', label: 'CoverFlow' }, { src: 'skin-cinema.webp', label: 'Cinema' }, { src: 'skin-archive.webp', label: 'Archive Shelf' }]" />
 
@@ -187,8 +188,8 @@ The main settings of each skin:
 | Skin | Main settings |
 |------|------|
 | CoverFlow | Item size (S / M / L), Show info card, Show contact sheet, Preview the centered video |
-| Cinema | Adding and filtering shelves, the "View all" limit, the hero's display order (Date added / Random) and automatic switching, "Preview videos (muted)", "Loop the preview", "Open details with a single click on a thumbnail" |
-| Archive Shelf | Show file extensions, Show background image, Background color when the image is off (Black / White / Custom) |
+| Cinema | Adding and filtering shelves, the "View all" limit, the hero's display order (Date added / Random) and automatic switching, "Preview videos (muted)", "Loop the preview", "Open details with a single click on a thumbnail", "Sites to show even without a duration" (sites such as Netflix whose web bookmarks have no duration) |
+| Archive Shelf | Show file extensions, Show folder covers automatically, Show background image, Background color when the image is off (Black / White / Custom) |
 
 ## Safety {#safety}
 

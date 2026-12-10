@@ -15,7 +15,8 @@ Traffic is not encrypted (HTTPS is not used). Do not open a port on your router 
 - Browse from a source through its folders, and see what's in the current folder in [three views](#views)
 - [Play videos](#video) (formats the browser can't play are converted on the PC while they are sent)
 - [Read archives like comics](#comics) and view images
-- Search with the same syntax as the app (e.g. `tag:travel rating:4`) and sort
+- [Search](#search) the whole library for folders, tags and files, also with the same syntax as the app (e.g. `tag:travel rating:4`)
+- Sort
 - Change ratings and tags (this can be turned off in the settings)
 - [Bookmark](#bookmarks) folders you visit often, and pick up where you left off from the [history](#bookmarks)
 
@@ -80,9 +81,18 @@ Browse from a source through its folders, and see what's in the current folder i
 | **Videos** | Folders and videos as 16:9 thumbnails, like a video site |
 | **Bookshelf** | Folders, archives and images, like a bookshelf |
 
-- The search box uses the same [search syntax](./browsing#search-syntax) as the app. Inside a folder it searches that folder; in the list of sources it searches the whole library.
+- The search box above the list filters the current screen: inside a folder, the folders and files directly in it; in the list of sources, the source names. Inside a folder you can also use the app's [search syntax](./browsing#search-syntax). To search the whole library, use [Search all](#search).
 - The browser's back and forward (on a phone, swiping from the edge of the screen) take you to the folder or screen you were on before. Switching views, searching and sorting are not steps in the history; going back keeps the current view.
 - You can sort too.
+
+## Search all {#search}
+
+To search the whole library, click "**Search all**" in the sidebar or the magnifying glass at the top right.
+
+- Items whose names contain what you typed appear in sections: **folders → tags → files**. It searches file names, folder names and tags, and the app's syntax (`tag:travel rating:4` and so on) works too.
+- Click a folder to go to it, a tag to show only files with that tag, or a file to open it.
+- The browser's back button returns you to the results.
+- Folders in sources that aren't in "Sources to share", and tags in "Tags to hide", don't appear.
 
 ## Videos {#video}
 

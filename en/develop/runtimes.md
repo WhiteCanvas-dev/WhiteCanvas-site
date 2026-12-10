@@ -33,7 +33,7 @@ Extensions written in JavaScript run in QuickJS inside the app. They are fully i
 - Each extension gets its own thread, and its JS runs on that thread.
 - Every `app.*` call is **synchronous**. Database queries and HTTP requests block until the result comes back.
 - Handlers in the same extension run **one at a time**. While one handler is busy (for example, receiving a stream via `app.net.stream`), the next hook for that extension waits. Other extensions are not affected.
-- There is no `setTimeout` and no `import`. You can't split code across files, so keep the entry point in a single file.
+- There is no `setTimeout` and no `import`. To do something after a short wait, use `app.timer.after(ms, meta?)` (when the time comes, the `timer` hook arrives for your extension only). You can't split code across files, so keep the entry point in a single file.
 
 ### Worker thread (`workerHooks`) {#worker-hooks}
 
@@ -239,6 +239,6 @@ If the same API name is provided both from JS (`app.ext.provide`) and from Nativ
 | `video-contact-sheet` | JS | Moves the generation hook, which calls ffmpeg many times, to a worker thread with `workerHooks` |
 | `video-convert` | JS | Runs conversions in the background with `app.ffmpeg.start` and shows the results in a page tab |
 | `remote-viewer` | Hybrid | Native listens over HTTP (`net:listen`) and calls `app.*` through stdout to search and serve |
-| `player-mpv` (being prepared for release) | Native | Draws video inside the app's window (`window:embed`). Exposes `player:mpv.*` through `provides` |
+| `player-mpv` | Native | Draws video inside the app's window (`window:embed`). Exposes `player:mpv.*` through `provides` |
 
 Official extensions that aren't bundled (`video-convert`, `remote-viewer`, ...) can be installed from **Browse** in the Extensions panel. Once installed, an extension's source can be read in `<profile>/ext-cache/<ID>/`. The minimal samples `hello-ext` (JS) and `hello-native` (hybrid: JS handles the context menu and the notification, and Native code written in Rust does the file work) are in the [samples](https://github.com/WhiteCanvas-dev/WhiteCanvas-samples).

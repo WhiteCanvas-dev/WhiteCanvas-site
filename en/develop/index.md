@@ -121,7 +121,7 @@ JS extensions run in QuickJS, a lightweight JavaScript engine that is completely
 | Not available | Use instead |
 |---------------|-------------|
 | `fetch` / `XMLHttpRequest` | `app.net.fetch` / `app.net.stream` (permission `net:fetch`), or `app.http.get` for simple GETs (permission `http:get`) |
-| `setTimeout` / `setInterval` | Not available. Structure your work around hooks. Run long ffmpeg work in the background with `app.ffmpeg.start` and receive its end through a hook |
+| `setTimeout` / `setInterval` | Not available. Structure your work around hooks. To look again a little later, use `app.timer.after(ms)` (the `timer` hook arrives when the time comes). Run long ffmpeg work in the background with `app.ffmpeg.start` and receive its end through a hook |
 | `localStorage` | `app.storage`, `app.metadata`, `app.settings` |
 | `document` / `window` / DOM access | `app.ui.*` (hand HTML to the core to display) |
 | Direct file access | Purpose-specific APIs (the [cache folder](/en/develop/data-storage#cache-dir), `app.media.readBytes`, and so on; see [Processing Video and Images](/en/develop/media-processing)) or the [Native Runtime](/en/develop/runtimes) |

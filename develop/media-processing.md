@@ -124,6 +124,20 @@ app.hooks.register('ffmpeg-job-done', function (p) {
 - Extension を無効にした・外した・アプリを終えたときは、動いているジョブは止められます。JS の変数（上の `running`）は消えるので、**続きが要る状態は `app.storage` に書いて**、`app-started` で読み直します。
 - 出力先の制限は `exec` と同じです。`exec` と違い、GPU でのデコードは自動では付きません（長い変換は、途中で失敗しても CPU でやり直せないためです）。使う方式は引数で決めます。
 
+### Native の部分とコマを受け渡す（名前付きパイプ） {#ffmpeg-pipe}
+
+`exec` と `start` は、**呼んだ Extension 自身の名前付きパイプ** `\\.\pipe\wc-<Extension の ID>~<名前>` を入力・出力に使えます。ffmpeg でデコードしたコマを自分の Native の部分（Hybrid）で処理し、また ffmpeg でエンコードするときに、コマをディスクに書かずに受け渡せます（標準出力は進み具合に使うので、受け渡しには使えません）。
+
+```js
+// Native の部分が先にパイプを作って待ち受け、JS が ffmpeg に渡す
+var raw = '\\\\.\\pipe\\wc-my-ext~frames-in';   // 自分の ID が my-ext のとき
+app.ffmpeg.start(['-i', src, '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-y', raw], { meta: { mediaId: mediaId } });
+```
+
+- 名前は `[A-Za-z0-9_-]` で 1〜64 文字です。ID と名前の区切りは `~` です。
+- ほかの Extension のパイプは断られます。ID に英数字・`.`・`_`・`-` 以外を含む Extension はパイプを使えません。
+- パイプを作るのは Native の部分です。今の利用者だけがつなげるようにして作ります。
+
 ### H.264 のエンコーダーを選ぶ {#h264-encoders}
 
 同梱の ffmpeg には、H.264 のソフトウェアのエンコーダー（x264）が入っていません。再エンコードするときは、その PC で使えるエンコーダーを `app.ffmpeg.h264Encoders(options?)` で確かめます。

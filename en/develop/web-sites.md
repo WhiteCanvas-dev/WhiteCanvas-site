@@ -123,6 +123,7 @@ After installing it, register `https://example.com/videos/123` as a web bookmark
 Call `app.webBookmark.registerSite({ pattern, name, svgIcon })` in `app-started`.
 
 - `pattern` is a string contained in the URL (a substring match, not a regular expression). For a site with several domains, register each one (for example, `youtube.com` and `youtu.be`).
+- When a URL matches the `pattern` of several sites, the site with **the longest `pattern`** wins (for both the badge and `titlePatterns`). For example, if both `nicovideo.jp` and `anime.nicovideo.jp` are registered, a URL on `anime.nicovideo.jp` belongs to the latter. This lets a separate adapter handle just part of a domain.
 - `name` is the site's name. It is also what appears in the value suggestions for `site:`.
 - `svgIcon` is the inline SVG shown as the badge. Nothing is registered if `pattern` or `svgIcon` is empty.
 - Registrations are lost when the app closes. Register them in `app-started` every time (`app-started` fires at startup, and also right after your extension is installed or enabled).

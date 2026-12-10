@@ -61,6 +61,7 @@ export const en: CatalogTranslation = {
     source: { summary: 'Read sources (watched folders) and core settings' },
     i18n: { summary: 'Extension localization' },
     viewer: { summary: 'Read the settings of the built-in viewer' },
+    timer: { summary: 'Send yourself a hook after a short wait (instead of `setTimeout`)' },
     runtime: { summary: 'Information about the runtime your script is running in' },
     meta: { summary: 'Legacy metadata extraction API (deprecated)' },
   },
@@ -189,7 +190,7 @@ app.hooks.register('app-started', () => {
 
     // app.tags
     'app.tags.list(opts?)': {
-      summary: 'Returns the list of tags. Use `query` for a partial name match.',
+      summary: 'Returns the list of tags. `opts` is `{ query?, limit? }` (`query` is a partial name match; `limit` defaults to 15). Sorted by how many media items have the tag, then by name. `path` is the `parent/child` path and can be passed as is to `app.tags.add` and the like (passing only the name of a child tag creates a top-level tag with that name).',
     },
     'app.tags.listForMedia(mediaId)': {
       summary: 'Returns the tags assigned to a media item. `path` is in `parent/child` form.',
@@ -199,6 +200,15 @@ app.hooks.register('app-started', () => {
     },
     'app.tags.remove(mediaId, tagName)': {
       summary: 'Removes a tag.',
+    },
+    'app.tags.assignBulk({ tags, query, includeAbsent? })': {
+      summary: 'Assigns tags to everything that matches a search string, in one go. `tags` is an array of names or `parent/child` paths (created if missing; ancestors are assigned too). `query` uses the same syntax as the search bar (`folder:` / `dirx:` / parentheses and `OR`, and so on). `includeAbsent` includes missing files (default `false`; use the same value if you count the targets with `app.media.query`). The app looks up the targets and runs the same process as tagging a selection in the list (1,000 items at a time, progress in the status bar, the user can stop it, `tag-assign-pre` once per batch). The source of the tags is `user`, as a user action (unlike `app.tags.add`). If any tag name is invalid, nothing is created and an error is thrown (`tag_name:<code>`). If there are no targets, no tags are created either. It does not return until it finishes (about 23 seconds for 160,000 items), so consider running it in the worker thread.',
+      returns: '{ total, done, failed, cancelled, virtualCount, error } (done includes items that already had the tag)',
+      example: `const r = app.tags.assignBulk({
+  tags: ['author/Yamada'],
+  query: 'dirx:' + libraryId + ':' + storagePath,
+})
+if (r.cancelled) { /* the user stopped it */ }`,
     },
 
     // app.search
@@ -307,11 +317,11 @@ app.ui.showModal({ page: 'picker', title: 'Pick', params: { mediaIds }, width: 7
 
     // app.tabs
     'app.tabs.getActive()': {
-      summary: 'Reads the state of the current tab. Returns `null` if the current tab is not a media tab (a list): Settings, URL tabs and page tabs, and also right after startup before the state has arrived. `query` is the search text, `filters` are the pills, `sort.key` is `random:<seed>` for a random order, `view.mode` is `grid` / `justified` / `masonry`, and `skinId` is `null` in the default view. `skinState` is the screen state the skin deposited with the tab (the skin\'s `api.tab.setViewState`); its contents are up to the skin (`null` if nothing was deposited or in the default view). Extensions should not interpret it; pass it to `open` unchanged. State a skin has not deposited, the scroll position and the selection are not included. The UI sends a copy whenever the state changes, so it can lag by up to about 50 ms (right after `open`, `skinId` can be `null` until the skin has finished loading). It may be called inside `app-started`.',
-      returns: '{ title, query, filters: [{ label, value }], sort: { key, dir }, view: { mode, gridColumns, mosaicColumns, rowHeight, gap }, skinId, skinState } | null',
+      summary: 'Reads the state of the current tab. Returns `null` if the current tab is not a media tab (a list): Settings, URL tabs and page tabs, and also right after startup before the state has arrived. `query` is the search text, `filters` are the pills, `sort.key` is `random:<seed>` for a random order, `view.mode` is `grid` / `justified` / `masonry`, `view.gap` is the spacing of the current view and `view.gaps` the spacing of each view, and `skinId` is `null` in the default view. `skinState` is the screen state the skin deposited with the tab (the skin\'s `api.tab.setViewState`); its contents are up to the skin (`null` if nothing was deposited or in the default view). Extensions should not interpret it; pass it to `open` unchanged. State a skin has not deposited, the scroll position and the selection are not included. The UI sends a copy whenever the state changes, so it can lag by up to about 50 ms (right after `open`, `skinId` can be `null` until the skin has finished loading). It may be called inside `app-started`.',
+      returns: '{ title, query, filters: [{ label, value }], sort: { key, dir }, view: { mode, gridColumns, mosaicColumns, rowHeight, gap, gaps: { grid, justified, masonry } }, skinId, skinState } | null',
     },
     'app.tabs.open(state?, opts?)': {
-      summary: 'Opens a new media tab with the given state and brings it to the front (always a new tab; there is no way to rewrite an existing tab or list other tabs). `state` has the same shape as the return value of `getActive()`, and everything can be omitted (omitted fields take the defaults of a new tab; a filter without `label` shows its `value`). `opts` is `{ title? }`; the name is taken from `opts.title`, then `state.title`, then the default name (empty or whitespace-only counts as not given). If the skin in `skinId` is not installed, is disabled or is not a skin, the tab opens without a skin and `skinMissing: true` is returned (the app shows no notification, so the extension decides whether to tell the user). **Rejected with an error**: wrong types, `query` over 2,000 characters, more than 50 `filters` (`label` / `value` up to 500 characters each), `title` over 100 characters, `skinState` over 8,192 characters as JSON. **Silently replaced with the default**: an unknown sort `key` (the direction also becomes the default), an unknown `sort.dir` / `view.mode`, column counts out of range and the like (so that a state saved by a different app version still opens). `skinState` goes together with `skinId`: it is dropped when there is no `skinId` or when the tab opened without the skin (`skinMissing`).',
+      summary: 'Opens a new media tab with the given state and brings it to the front (always a new tab; there is no way to rewrite an existing tab or list other tabs). `state` has the same shape as the return value of `getActive()`, and everything can be omitted (omitted fields take the new-tab defaults the user set in Settings → Display → New tab; omitting `skinId` uses the default skin, and `null` means the default view; when the default skin is used, the view, sort, column counts and spacing are the built-in defaults of the app; a filter without `label` shows its `value`). For spacing, `view.gaps` takes priority; without it, `view.gap` is used for all three views. `opts` is `{ title? }`; the name is taken from `opts.title`, then `state.title`, then the default name (empty or whitespace-only counts as not given). If the skin in `skinId` is not installed, is disabled or is not a skin, the tab opens without a skin and `skinMissing: true` is returned (the app shows no notification, so the extension decides whether to tell the user). **Rejected with an error**: wrong types, `query` over 2,000 characters, more than 50 `filters` (`label` / `value` up to 500 characters each), `title` over 100 characters, `skinState` over 8,192 characters as JSON. **Silently replaced with the default**: an unknown sort `key` (the direction also becomes the default), an unknown `sort.dir` / `view.mode`, column counts out of range and the like (so that a state saved by a different app version still opens). `skinState` goes together with `skinId`: it is dropped when there is no `skinId` or when the tab opened without the skin (`skinMissing`).',
       example: `const res = app.tabs.open(
   { query: 'sunset', filters: [{ value: 'type:image' }], sort: { key: 'imported_at', dir: 'desc' } },
   { title: 'Sunset' },
@@ -513,10 +523,10 @@ app.hooks.register('my-ext:open-result', () => app.tabs.openPage('main'))`,
 
     // app.ffmpeg
     'app.ffmpeg.exec(args, options?)': {
-      summary: 'Runs ffmpeg or ffprobe. Output is restricted to the library or the thumbnail cache area. `options`: `binary` (`ffmpeg` / `ffprobe`), `timeout_ms` (default 60 s; when exceeded the process is killed and an error is thrown, except when `progressEvent` is given, where it only stops waiting), `useGpu` (use the configured GPU decoder, falling back to CPU on failure), and `progressEvent` / `durationMs` / `progressMeta` (receive progress as a Tauri event).',
+      summary: 'Runs ffmpeg or ffprobe. Output is restricted to the library or the thumbnail cache area. `options`: `binary` (`ffmpeg` / `ffprobe`), `timeout_ms` (default 60 s; when exceeded the process is killed and an error is thrown, except when `progressEvent` is given, where it only stops waiting), `useGpu` (use the configured GPU decoder, falling back to CPU on failure), and `progressEvent` / `durationMs` / `progressMeta` (receive progress as a Tauri event). The calling extension\'s own named pipes `\\\\.\\pipe\\wc-<extension ID>~<name>` can be used for input and output (the name is 1–64 characters of `[A-Za-z0-9_-]`; another extension\'s pipes are refused).',
     },
     'app.ffmpeg.start(args, options?)': {
-      summary: 'Starts ffmpeg in the background and returns `{ jobId }` right away (for conversions that take minutes or tens of minutes; `exec` does not return until ffmpeg finishes, and the extension\'s JS is blocked meanwhile). Output is restricted in the same way as `exec`. `options`: `durationMs` (the length of the input; when given, progress is reported as a ratio), `limitThreads` (default `true`; adds the thread count from the app\'s generation load setting), and `meta` (attached to the notifications as is). Progress arrives through the `ffmpeg-job-progress` hook and the end through `ffmpeg-job-done`, delivered only to the extension that started the job. The job is stopped when the extension is disabled or removed, or when the app quits.',
+      summary: 'Starts ffmpeg in the background and returns `{ jobId }` right away (for conversions that take minutes or tens of minutes; `exec` does not return until ffmpeg finishes, and the extension\'s JS is blocked meanwhile). Output is restricted in the same way as `exec`. `options`: `durationMs` (the length of the input; when given, progress is reported as a ratio), `limitThreads` (default `true`; adds the thread count from the app\'s generation load setting), and `meta` (attached to the notifications as is). Progress arrives through the `ffmpeg-job-progress` hook and the end through `ffmpeg-job-done`, delivered only to the extension that started the job. The job is stopped when the extension is disabled or removed, or when the app quits. As with `exec`, your own named pipes (`\\\\.\\pipe\\wc-<extension ID>~<name>`) can be used for input and output (to pass frames to and from your native part; standard output is used for progress).',
     },
     'app.ffmpeg.cancel(jobId)': {
       summary: 'Stops a job started with `app.ffmpeg.start`. When stopped, `ffmpeg-job-done` arrives with `canceled: true`. Returns `false` for another extension\'s job or a job that has already finished.',
@@ -603,7 +613,12 @@ app.webBookmark.refetchMeta(mediaId, { title: data.title, thumbnailUrl: data.thu
       summary: 'Returns the list of folders under a source. It reads every file in the source, so use it to build the whole tree (do not call it on every move).',
     },
     'app.source.childFolders({ libraryId, storagePath? })': {
-      summary: 'Returns only the folders directly inside a folder, sorted by name (directly inside the source if `storagePath` is omitted). It looks up the index once per child folder, regardless of how much is underneath. Folders are counted the same way as in `folderList`.',
+      summary: 'Returns only the folders directly inside a folder, sorted by name (directly inside the source if `storagePath` is omitted). It looks up the index once per child folder, regardless of how much is underneath. Folders are counted the same way as in `folderList`. `hasChildren` tells whether the folder contains further folders (so a tree can show whether it can be expanded before opening it).',
+      returns: '{ libraryId, name, relPath, storagePath, hasChildren }[]',
+    },
+    'app.source.searchFolders({ query, libraryIds?, limit? })': {
+      summary: 'Finds folders by name. Returns the folders whose names contain **all** the words of `query` split by spaces (letter case is ignored; no words means an empty result). Omit `libraryIds` to search every source. `limit` defaults to 50 (max 500); when the result is cut, `truncated` is `true`. Sorted by: names starting with the first word, then shallower folders, then natural name order. Intermediate folders that contain only subfolders are included. Sources themselves (the roots) are not. It is based on `folderList`, so the time it takes grows with the number of files in the sources.',
+      example: `const { items } = app.source.searchFolders({ query: '2024 trip', limit: 20 })`,
     },
     'app.source.scan({ libraryId, folder? })': {
       summary: 'Checks a source, or a folder inside a source (`folder` is a `storagePath` from `folderList`), again. It starts in the background and returns right away; the app shows the progress and completion in notifications. When it finishes, `library-changed` and `library-scan-completed` (with `folder` in the payload) arrive. For a single folder, everything is checked without using the NAS mtime trust mode.',
@@ -630,6 +645,15 @@ app.webBookmark.refetchMeta(mediaId, { title: data.title, thumbnailUrl: data.thu
     // app.viewer
     'app.viewer.getSettings()': {
       summary: 'Returns, from the settings of the built-in viewer, the default for two-page spreads and the reading direction for archives. Use them as the defaults when your extension lets people read archives on its own screen.',
+    },
+
+    // app.timer
+    'app.timer.after(ms, meta?)': {
+      summary: 'After `ms` milliseconds, sends the `timer` hook (`{ id, meta }`) only to the calling extension. JS extensions have no `setTimeout`, so use this to "look again a little later", for example while waiting for a download or re-checking progress. `ms` is an integer from 100 to 3,600,000 (values out of range or with decimals throw). `meta` is attached to the notification as is (JSON). An extension can have up to 64 timers waiting at once (beyond that, an exception starting with `timer_limit` is thrown). Add `timer` to the manifest `hooks`. When the extension is disabled or removed, its JS is reloaded, or the app quits, waiting timers are discarded and never arrive.',
+    },
+    'app.timer.cancel(id)': {
+      summary: 'Stops a waiting timer. Returns `false` for another extension\'s timer or a timer that has already fired.',
+      returns: 'boolean (true if stopped)',
     },
 
     // app.runtime
@@ -690,6 +714,7 @@ app.webBookmark.refetchMeta(mediaId, { title: data.title, thumbnailUrl: data.thu
     'settings-changed': { summary: 'When your settings are saved (delivered only to you).' },
     'ffmpeg-job-progress': { summary: 'Progress of an ffmpeg job running in the background from `app.ffmpeg.start` (delivered only to the extension that started it; at most once per second). `progressPct` is 0–1 only when `durationMs` was given; otherwise null.' },
     'ffmpeg-job-done': { summary: 'When an ffmpeg job from `app.ffmpeg.start` finishes, is stopped, or fails (delivered only to the extension that started it). `error` is the tail of standard error (`"canceled"` when stopped). It arrives after the progress notifications.' },
+    timer: { summary: 'When the time requested with `app.timer.after(ms, meta?)` comes (delivered only to the extension that requested it). `meta` is the value passed at the time of the request. Timers that were waiting when the extension was disabled or removed, its JS was reloaded, or the app quit are discarded and never arrive.' },
     'locale-changed': { summary: 'When the display language changes.' },
   },
 }

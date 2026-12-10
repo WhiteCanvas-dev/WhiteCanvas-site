@@ -428,6 +428,9 @@ JS Extension 以外（翻訳だけの Extension など）でも読み込まれ�
 | `path` | 戻り値そのもの | 戻り値の中で配列が入っているキー（例: `"models"`） |
 | `value` | `"id"` | 各要素の値のキー。要素が文字列ならその文字列 |
 | `label` | `"label"` | 各要素の表示名のキー。無ければ値を表示 |
+| `allowCustom` | `true` | `false` にすると手入力に切り替えない（一覧に無い値は選ばせない。取得に失敗したらエラーだけ出す） |
+| `import` | — | `{ api, extensions?, multiple? }`。横に「参照…」を出す。コアがファイルを選ばせ（`extensions` で拡張子を絞る・`multiple` で複数）、`api` に `{ paths: string[] }` を渡す。Extension はファイルを自分の置き場に写すなどして選択肢に足し、`{ id }` を返す。コアは選択肢を読み直して `id` を選ぶ |
+| `remove` | — | `{ api }`。選択肢の要素に `removable: true` があり、それを選んでいるときに「削除」を出す。確認のあと `api` に `{ id }` を渡し、値を設定の `default` に戻して読み直す |
 
 ```json
 "model": {
@@ -438,7 +441,7 @@ JS Extension 以外（翻訳だけの Extension など）でも読み込まれ�
 }
 ```
 
-選択肢を取得できないとき（API キーが未設定、オフラインなど）は手入力に切り替わるので、設定自体はいつでもできます。
+選択肢を取得できないとき（API キーが未設定、オフラインなど）は手入力に切り替わるので、設定自体はいつでもできます（`allowCustom: false` のときを除く）。値が空のときと「削除」のあとは、設定の `default` を選んでいるものとして見せます。
 
 #### `secret`
 
@@ -454,6 +457,7 @@ JS Extension 以外（翻訳だけの Extension など）でも読み込まれ�
 | `boolean` / `toggle` | トグルスイッチ（`toggle` は `boolean` の別名） | — |
 | `number` | Extension と同じ | `min` / `max` / `step` / `placeholder` |
 | `select` | Extension と同じ | `options` / `display` |
+| `string` | 1 行のテキスト入力。確定（Enter・欄を離れる）で保存する | `placeholder` |
 | `color` | カラーピッカー | `css_var`（変更が即座に反映される CSS カスタムプロパティ名） |
 | `theme` | テーマのカードから選ぶ。選ぶと CSS カスタムプロパティを一括で上書きする | `options`（キーがテーマ ID、値が `{ label, labelKey?, vars }`） |
 | `select_or_input` | プリセットのボタン + 数値入力 | `options`（`{ label, value: number }[]`） / `min` / `max` |

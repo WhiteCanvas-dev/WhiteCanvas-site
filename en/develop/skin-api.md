@@ -30,14 +30,16 @@ The `api` passed to a skin is a **fixed list** defined by the core. Unlike an ex
 | `api.tags.listForMedia(mediaId)` | The tags attached to an item (`[{ tagId, name, parentTagId, path, source, color }]`; `path` is the `parent/child` path) |
 | `api.tags.add(mediaId, tagName)` / `api.tags.remove(mediaId, tagName)` | Add / remove a tag. `tagName` can be a `parent/child` path. `add` creates the tag if it doesn't exist and adds its ancestors too. The source is recorded as `user`, as a user action. Invalid names are reported by the app as a notification, and the Promise rejects. If you pass `remove` only a name and two or more tags have that name, it is refused with `tag_name:ambiguous` (use the path) |
 | `api.source.list()` / `api.source.folderList(libraryId?)` | List sources and folders. A source's `relative_root` is the part of a folder's `storagePath` above the source (use it for breadcrumbs and the like). `folderList` reads every file in the source, so call it only once, when building the whole tree |
-| `api.source.childFolders(libraryId, storagePath?)` | Only the folders directly inside a folder (directly inside the source if `storagePath` is omitted). It is fast regardless of how much is underneath, so screens that browse folders should use it on every move |
+| `api.source.childFolders(libraryId, storagePath?)` | Only the folders directly inside a folder (directly inside the source if `storagePath` is omitted). `hasChildren` tells whether a folder contains further folders. It is fast regardless of how much is underneath, so screens that browse folders should use it on every move |
 | `api.search.availableFilters()` | List search tokens added by extensions (`[{ token, label, extensionName }]`). Usable as-is in the `metaFilters` of `api.media.search` |
+| `api.search.filterValues(token)` | Candidate values for that token (`[{ value, label }]`), from the same sources as the search bar's suggestions (suggestions registered by the extension, the names of site badges, and the first 20 stored values). `metaFilters` matches only values identical to what is stored (case-sensitive), so let the user pick from these instead of typing. `[]` if it is not an extension token |
 | `api.search.clear()` | Clear this tab's search text and all filters (the same as the × in the search bar) |
 | `api.search.addFilter({ label, value })` / `api.search.removeFilter(id)` | Add / remove a filter for this tab (a pill in the search bar). `value` is a query term, and nothing is added if the same value is already there. `id` is the `id` of an element in `skinFilters`. Use the same value the folder tree uses (`folder:…` / `library:…`) so that moving around inside the skin and the folder tree stay in step |
 | `api.search.mergeFilters(srcId, dstId)` / `api.search.removeFilterMember(id, index)` / `api.search.splitFilter(id)` | Operations on "any of" (OR) pills. `mergeFilters` drops pill `srcId` onto pill `dstId` and combines them into one (the `srcId` pill goes away; up to 20 conditions per pill). `removeFilterMember` removes one condition from a combined pill (`index` 0 is the leading `label` / `value`, 1 and up follow the order of `or`; when one condition is left it becomes an ordinary pill again). `splitFilter` splits it back into one pill per condition. `id` is the `id` of an element of `skinFilters` (["Any of" pills](#or-pills)) |
 | `api.search.setSort({ sortKey?, sortDir? })` | Change this tab's sort order. `sortKey` is `imported_at` / `path` / `filename` / `mtime` / `size` / `random:<seed>` (the seed is an integer); `sortDir` is `asc` / `desc` (the same as `<sort-button>`; anything else is rejected). `path` / `filename` use the same natural order as File Explorer |
 | `api.storage.get(key)` / `api.storage.set(key, value)` | Storage private to this skin (strings) |
 | `api.tab.getViewState()` / `api.tab.setViewState(value)` | Deposit / get back the state of the skin's own screen with the core, **per tab**. The value is anything that can be turned into JSON (at most 8,192 characters as JSON). `null` clears it. Returns `null` if nothing was deposited (see [Keeping screen state with the tab](#tab-view-state)) |
+| `api.nav.push(state)` / `replace` / `onChange` / `back` / `forward` / `state` | Lets the user move between pages inside the skin with back / forward (`Alt+←` / `Alt+→`, mouse buttons). The core keeps the history per tab (see [Back / forward](#nav)) |
 | `api.hooks.notifyMediaFocused(mediaId)` | Tell extensions the focused media changed (the `media-focused` hook) |
 | `api.events.*` | Subscribe to things that happen in the app (see [Subscribing to events](#subscribing-to-events)) |
 | `api.layout.set({ iconRail?, leftPanel?, rightPanel? })` / `api.layout.toggle(part)` | Show or hide the icon bar, left panel, and right panel that the core draws outside the skin |
@@ -68,6 +70,7 @@ The fields of the object you pass to `api.media.search` / `api.media.searchCount
 | `metaFilters` | Search tokens from extensions (`[{ token, value }]`; `token` is the `token` from `api.search.availableFilters()`) |
 | `text` | A query string in the same syntax as the search bar (`filename:`, `tag:`, `-word`, OR, and so on) |
 | `filterGroups` | An array of objects holding the filter fields above. Fetches everything that matches any of the sets in one call, sorts them together and cuts them at `limit` (for a shelf row with several conditions). Combined with AND with the filters at the top level |
+| `videoSites` | An array of strings (up to 50). `mediaType: 'has_video'` and `hasDuration: true` let through only web bookmarks with a known length, but web bookmarks whose URL contains one of these strings pass even without a length (for example `['netflix.com', 'amazon.co.jp/gp/video/']`; case-insensitive). Meant for title pages of streaming services that don't report a length. Write it only at the top level; it applies to every set in `filterGroups`. It has no effect on `type:has_video` in the search bar or on `<media-provider>` |
 
 ```js
 // "See all": load 200 items at a time
@@ -127,6 +130,58 @@ const saved = tabApi ? await tabApi.getViewState() : null
 ```
 
 The reference implementation is `setup/05a-view-state.js` in `skin-cinema` (it deposits which row "View all" is showing, its sort order and filter text, and the sort order of search results).
+
+### Back / forward {#nav}
+
+`api.nav` lets the user move between "pages" inside a skin (such as "View all" or folders) with back / forward (**`Alt+←` / `Alt+→` and the mouse back / forward buttons**). **The core keeps the history per tab and picks up the keys and mouse buttons** (including those pressed inside the skin's iframe). The skin only does two things:
+
+1. When it moves to another page, push it with `api.nav.push(state)`
+2. Register `api.nav.onChange(fn)` and draw the page for the value it receives
+
+```js
+// Example: make "View all" (the list for one row) a page. Home is null
+const navApi = api.nav && typeof api.nav.push === 'function' ? api.nav : null  // still works on app versions without it
+let applying = false
+
+async function openShelf(def) {
+  // ...open the screen...
+  if (navApi && !applying) navApi.push({ v: 1, shelf: def.id }).catch(() => {})
+}
+
+if (navApi) {
+  navApi.onChange(async (state) => {
+    applying = true                  // don't push while redrawing
+    try {
+      const def = state && state.v === 1 ? shelves.find((d) => d.id === state.shelf) : null
+      if (def) await openShelf(def)  // if it's gone (the row was deleted, etc.), show home
+      else closeShelf()
+    } finally {
+      applying = false
+    }
+  })
+}
+
+// The on-screen "← Back" button uses the same history (go home if there's nowhere to go back to)
+function onBackButton() {
+  navApi.back().then((moved) => { if (!moved) closeShelf() })
+}
+```
+
+| API | Meaning |
+|-----|---------|
+| `push(state)` | Pushes after the current position and drops anything ahead (forward). Returns `{ state, canBack, canForward }` |
+| `replace(state)` | Rewrites the value of the current page (without pushing). Rewriting the first page (whose value is `null`) is fine |
+| `onChange(fn)` | Calls `fn(state, { state, canBack, canForward })` with the value of the page reached by back / forward |
+| `back()` / `forward()` | Moves through the same history from the skin's own buttons. `true` if it moved (`onChange` is called as well) |
+| `state()` | The current position, `{ state, canBack, canForward }` (to show or hide your own back / forward buttons) |
+
+- **Don't `push` inside `onChange` (while redrawing).** Pushing drops the forward history.
+- **Keep the value to "which page"** (at most 8,192 characters as JSON). Reload the contents when drawing. Put a version number (`v`) in the value, and show the default screen if what it points to (a row, a folder) is gone.
+- **Push only what looks like moving to another screen.** If you also push sorting, filter text or modals, the user has to press back many times. A skin that keeps its location in pills should push once after things settle, not in the middle of replacing a pill.
+- **The history lives only in memory**: it is lost when the app restarts, the skin changes or the iframe is recreated (up to 100 pages per tab). Restoring the screen after a restart is the job of [`api.tab`](#tab-view-state). The core doesn't remember the scroll position; to restore it, put it into the value with `replace` before leaving.
+- In a skin that doesn't use `api.nav`, pressing back / forward does nothing.
+
+The reference implementations are `setup/05b-nav.js` in `skin-cinema` (home ⇄ "View all") and `setup/03c-nav.js` in `skin-archive` (location and tab together).
 
 ### Subscribing to events
 

@@ -119,7 +119,7 @@ Native → {"jsonrpc":"2.0","id":42,"result":null}
 |--------|----|------|
 | `appVersion` | string | WhiteCanvas のバージョン |
 | `dataDir` | string | Extension 専用の永続データ置き場（プロファイル内の `ext-data/<id>/`）。コアが作成しておく。Extension の更新やアンインストールでは消えないので、モデルやキャッシュなど大きなファイルはここに置く |
-| `extensionDir` | string | 実行ファイルのあるディレクトリ。同梱した補助ファイルの参照に使う。Extension を更新すると中身は置き換わるため、書き込み先には使わない |
+| `extensionDir` | string | 実行ファイルのあるディレクトリ（例: `bin/windows`）。Extension の直下ではない。同梱した補助ファイルの参照に使う（Extension の直下に置いたファイルは、ここから `manifest.json` のあるフォルダまで上がって探す）。Extension を更新すると中身は置き換わるため、書き込み先には使わない |
 
 - 戻り値の形は自由です（コアはログに記録するだけです）。同梱の実装は `{ "ok": true }` などを返しています
 - `initialize` が 60 秒以内に返らない、またはエラーを返すと起動は失敗扱いになり、その呼び出しはエラーになります
@@ -337,7 +337,7 @@ API 名がそのまま JSON-RPC の `method` として届きます。
 | `player:<id>.info` | — | `{ id, label, ready: boolean, reason?: string, mode: 'fallback' \| 'all' }`。`ready` が `false` なら、コアは任せずに `reason` を案内に添える |
 | `player:<id>.open` | 下の表 | `{ ok: true }`。開けなければエラーを返す（コアが「再生できませんでした」と理由を出す） |
 | `player:<id>.command` | `{ window, name, value? }`（下の表） | `{ ok: true }` |
-| `player:<id>.state` | `{ window }` | `{ loaded, failed, timeSec, durationSec, paused, ended, volume, muted, speed, width, height }` |
+| `player:<id>.state` | `{ window }` | `{ loaded, failed, timeSec, durationSec, paused, ended, volume, muted, speed, width, height, toggles? }`。`toggles` は動画バーに並べる切り替えのボタン（`[{ id, label, labelKey?, icon?, active }]`。[切り替えのボタン](/develop/providers#player-toggles)） |
 | `player:<id>.close` | `{ window }` | `{ ok: true }`。その窓の再生を止めて映像を消す。再生していなくても失敗にしない |
 
 - `state` は、再生中は 0.1 秒ごと、停止中は 0.3 秒ごとに呼ばれます
@@ -367,6 +367,7 @@ API 名がそのまま JSON-RPC の `method` として届きます。
 | `setVolume` | 0〜1 | 音量 |
 | `setMuted` / `setLoop` | 真偽値 | 消音 / 繰り返し |
 | `setSpeed` | 倍率 | 再生の速さ |
+| `setToggle` | `{ id, active }` | `state` の `toggles` のボタンが押された。断るならエラーを返す（次の `state` の `active` で見た目が戻る） |
 | `setMargins` | `{ left, top, right, bottom }` | 映像を出す範囲。窓の端からの余白を、窓の幅・高さに対する割合（0〜1）で受け取る。映像は窓の全体の裏に描かれるので、操作部やパネルの下に潜らないよう、コアが動画の欄の外側を余白として渡す（欄の大きさが変わるたびに呼ばれる） |
 
 実装するときの決まり:

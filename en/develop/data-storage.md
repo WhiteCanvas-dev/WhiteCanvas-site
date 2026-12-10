@@ -318,10 +318,12 @@ console.log(r.items.length + ' of ' + r.total);
 |-----|---------|
 | `app.source.list()` | The list of sources (`library_id` / `name` / `full_path` / `relative_root` / `virtual_expansion`, ...) |
 | `app.source.folderList(libraryId?)` | The folders inside a source. **It reads every file in the source to build this**, so call it only once, when building a whole tree |
-| `app.source.childFolders({ libraryId, storagePath? })` | Only the folders directly under a folder (`[{ libraryId, name, relPath, storagePath }]`). Fast regardless of how much is below, so screens that walk folders use this on every move |
+| `app.source.childFolders({ libraryId, storagePath? })` | Only the folders directly under a folder (`[{ libraryId, name, relPath, storagePath, hasChildren }]`; `hasChildren` tells whether it contains further folders). Fast regardless of how much is below, so screens that walk folders use this on every move |
+| `app.source.searchFolders({ query, libraryIds?, limit? })` | Finds folders by name. Returns the folders whose names contain all the space-separated words, as `{ items, truncated }` (`limit` defaults to 50, max 500). Folders that contain only subfolders are included |
 | `app.source.scan({ libraryId, folder? })` | Recheck a source, or a folder in it (permission `source:scan`). It starts in the background and returns right away. When done, `library-changed` and `library-scan-completed` arrive |
 
-- The value for filtering by folder is `storagePath`. For everything below it, use the search syntax `folder:<source ID>:<storagePath>`; for direct children only, `dir:<source ID>:<storagePath>`.
+- The value for filtering by folder is `storagePath`. For everything below it, use the search syntax `folder:<source ID>:<storagePath>`; for direct children only, `dir:<source ID>:<storagePath>`. `dirx:<source ID>:<storagePath>` adds the contents of archives directly inside (those already expanded) to the direct files.
+- To tag everything that matches a search, don't collect the IDs and tag them one by one; pass the search string to `app.tags.assignBulk({ tags, query })` (permission `tags:write`). The app looks up the targets and runs it the same way as tagging a selection in the list: 1,000 items at a time, with progress, and the user can stop it.
 - When the sources were only reordered, `library-changed` arrives with `reason: "sources-reordered"`. Reload just `app.source.list()` ([How Hooks Work](/en/develop/hooks#library-changed)).
 
 ### Driving the search bar {#search-ui}

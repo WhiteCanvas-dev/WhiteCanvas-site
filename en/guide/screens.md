@@ -36,7 +36,7 @@ This is the screen you see first when WhiteCanvas starts. It lists your files as
 13. **Queue monitor**: Shows the progress and errors of thumbnail, sprite and contact-sheet generation. The icon shows a dot while work is in progress. Click it to open the monitor: pause and resume in the "Progress" tab, and retry or ignore failed files in the "Errors" tab (see [Queue monitor](./thumbnails#queue-monitor)).
 14. **Missing files**: The number of files that can no longer be found in your source folders. Click it to see the list and delete records you no longer need (the files themselves are not touched).
 15. **Notification center**: Messages such as finished imports and errors (see [Notifications](./more-features#notifications)).
-16. **Profile button**: Shows the name of the current profile. From here you can switch to another profile (the current window closes), "Open in a new window", "Create and switch", and "Manage profiles".
+16. **Profile button**: Shows the name of the current profile. Click another profile to open it in a separate window (the current window stays open; profiles already running can't be clicked). There are also "Create and open" and "Manage profiles".
 
 ### The context menu {#context-menu}
 
@@ -120,14 +120,14 @@ When an image takes a while to load, a "読み込み中…" (loading) message an
 
 ### Videos {#viewer-video}
 
-For a video, the bottom bar changes to playback controls. From left to right: play/pause, previous file, next file, volume, time, pick thumbnail & frames (the film-frame button), loop, full screen and position.
+For a video, the bottom bar changes to playback controls. From left to right: play/pause, previous file, next file, volume, time, pick thumbnail & frames (the film-frame button), loop, full screen and position. While the [Video Player Extension (mpv)](./viewer#upscale) is playing the video, toggle buttons for "Super resolution" and "Upscaler" appear as well.
 
 - Click the video to play or pause, and double-click it for full screen.
 - Use the mouse wheel to change the volume.
 - Hover over the seek bar to preview the frame at that position (when a sprite image has been created).
 - Change the seek step and the initial volume in Settings → Viewer.
 - The film-frame button switches to the screen for picking the positions of the thumbnail and contact sheet frames (see [Pick mode](./viewer#frame-picker)).
-- Formats the app can't play by itself (wmv, flv, avi and so on) play as they are in the same screen once the "mpv Player" extension is installed. Without it, a notice and an "Open in external app" button appear (see [Videos that can't be played](./viewer#unplayable-videos)).
+- Formats the app can't play by itself (wmv, flv, avi and so on) play as they are in the same screen once the "Video Player Extension (mpv)" is installed. Without it, a notice and an "Open in external app" button appear (see [Videos that can't be played](./viewer#unplayable-videos)).
 
 <!-- shot: screens/screen-viewer-video.webp — the viewer with a video open (the whole bottom bar visible; for the numbered description) -->
 <Shots :items="[{ src: '/screenshots/features/frame-picker.webp', label: 'Pick mode' }]" />
@@ -144,7 +144,7 @@ In pick mode, `,` / `.` go back / forward one frame, `Ctrl` + `Z` undoes and `Ct
 
 ## Settings {#settings}
 
-The gear in the icon bar (or `Ctrl` + `,`) opens the Settings tab. Choose a section from the list on the left.
+The gear in the icon bar (or `Ctrl` + `,`) opens the Settings tab. Choose a section from the list on the left. Clicking "General settings" or "Display settings" shows their sections one after another.
 
 | Section | What you can do |
 |------|------|
@@ -152,9 +152,11 @@ The gear in the icon bar (or `Ctrl` + `,`) opens the Settings tab. Choose a sect
 | General settings → General | Display language; checking for and downloading updates |
 | General settings → Thumbnails & previews | Normal thumbnail size, thumbnail quality, regenerate all at the current size and quality, automatic sprite / contact sheet creation, cache location and limit, cache breakdown |
 | General settings → Performance | Generation load (Low / Balanced / High / Custom) |
-| General settings → Viewer | Volume (carry-over, default volume, scroll step), seek step, window size and position, spread view and reading direction, page thumbnails |
-| General settings → Display | Hover preview, preview badge order |
 | General settings → File management | Whether absent files are shown in the list, confirmation before deleting, days until the trash is emptied automatically, the URL tab warning |
+| Display settings → Viewer | Volume (carry-over, default volume, scroll step), seek step, window size and position, spread view and reading direction, page thumbnails |
+| Display settings → New tab | Skin, view mode, sort order, columns and spacing of newly opened tabs ([Browsing and tabs](./browsing#list-and-tabs)) |
+| Display settings → Mouse hover | Hover preview |
+| Display settings → Preview badges | Preview badge order |
 | External apps → Context menu apps / Default apps | The apps shown under "Open with", and the app that opens each file extension on double-click. Arguments passed to the app (such as the playback position), with argument examples per player |
 | Tags | Search, sort, filter and bulk-edit tags; export and import |
 | Search | Which filters appear when you open the search box, and their order ([Search](./browsing#search)) |
@@ -163,9 +165,10 @@ The gear in the icon bar (or `Ctrl` + `,`) opens the Settings tab. Choose a sect
 | Profile | Create profiles (optionally as a development profile) and delete them, change the default, open in a new window |
 | Backup | Full backup and restore, automatic backup, settings export / import |
 | Database | Database optimization (size, free space and the last result) and the periodic integrity check |
+| Logs | "Detailed logging" and exporting a file (zip) for a report ([Logs](./more-features#logs)) |
 | MCP Server | On / off, access token, sources to expose, tags hidden from AI, whether writes are allowed, connection settings. The developer MCP and UI control (remote debugging; see [Building with AI](/en/develop/ai)) |
 
 - Most settings apply right away (or when you click "Save"). Only the cache location takes effect after restarting the app.
 - Settings are saved per profile (the display language is shared by all profiles).
 
-<Shots :items="[{ src: '/screenshots/features/settings-thumbnail.webp', label: 'Settings → Thumbnails & previews' }, { src: '/screenshots/features/settings-performance.webp', label: 'Settings → Performance' }, { src: '/screenshots/features/settings-display.webp', label: 'Settings → Display' }, { src: '/screenshots/features/settings-sources.webp', label: 'Settings → Sources' }, { src: '/screenshots/features/settings-tags.webp', label: 'Settings → Tags' }, { src: '/screenshots/features/settings-extension.webp', label: 'Settings → Extension' }, { src: '/screenshots/features/settings-skin.webp', label: 'Settings → Skin' }, { src: '/screenshots/features/settings-backup.webp', label: 'Settings → Backup' }, { src: '/screenshots/features/settings-database.webp', label: 'Settings → Database' }]" />
+<Shots :items="[{ src: '/screenshots/features/settings-thumbnail.webp', label: 'Settings → Thumbnails & previews' }, { src: '/screenshots/features/settings-performance.webp', label: 'Settings → Performance' }, { src: '/screenshots/features/settings-display.webp', label: 'Settings → Mouse hover' }, { src: '/screenshots/features/settings-sources.webp', label: 'Settings → Sources' }, { src: '/screenshots/features/settings-tags.webp', label: 'Settings → Tags' }, { src: '/screenshots/features/settings-extension.webp', label: 'Settings → Extension' }, { src: '/screenshots/features/settings-skin.webp', label: 'Settings → Skin' }, { src: '/screenshots/features/settings-backup.webp', label: 'Settings → Backup' }, { src: '/screenshots/features/settings-database.webp', label: 'Settings → Database' }]" />

@@ -318,10 +318,12 @@ console.log(r.total + ' 件中 ' + r.items.length + ' 件');
 |-----|------|
 | `app.source.list()` | ソースの一覧（`library_id` / `name` / `full_path` / `relative_root` / `virtual_expansion` など） |
 | `app.source.folderList(libraryId?)` | ソースの中のフォルダの一覧。**ソースの全ファイルを読んで作る**ので、ツリー全体を作るときに 1 回だけ呼ぶ |
-| `app.source.childFolders({ libraryId, storagePath? })` | フォルダの直下のフォルダだけ（`[{ libraryId, name, relPath, storagePath }]`）。配下の量によらず速いので、フォルダを辿る画面は移動のたびにこちらを使う |
+| `app.source.childFolders({ libraryId, storagePath? })` | フォルダの直下のフォルダだけ（`[{ libraryId, name, relPath, storagePath, hasChildren }]`。`hasChildren` は中にさらにフォルダがあるか）。配下の量によらず速いので、フォルダを辿る画面は移動のたびにこちらを使う |
+| `app.source.searchFolders({ query, libraryIds?, limit? })` | フォルダを名前で探す。空白で分けた語をすべて名前に含むフォルダを `{ items, truncated }` で返す（`limit` は既定 50・最大 500）。サブフォルダしか持たないフォルダも出す |
 | `app.source.scan({ libraryId, folder? })` | ソース、またはその中のフォルダを確かめ直す（権限 `source:scan`）。裏で始めてすぐ返る。終わると `library-changed` と `library-scan-completed` が届く |
 
-- フォルダで絞るときの値は `storagePath` です。配下すべてなら検索構文の `folder:<ソースの ID>:<storagePath>`、直下だけなら `dir:<ソースの ID>:<storagePath>` です。
+- フォルダで絞るときの値は `storagePath` です。配下すべてなら検索構文の `folder:<ソースの ID>:<storagePath>`、直下だけなら `dir:<ソースの ID>:<storagePath>` です。`dirx:<ソースの ID>:<storagePath>` は直下のファイルに、直下の書庫の中身（展開済みのもの）も加えます。
+- 検索に合うものすべてにまとめてタグを付けるときは、ID を集めて 1 件ずつ付けず、`app.tags.assignBulk({ tags, query })`（権限 `tags:write`）に検索の文字を渡します。対象は本体が引き、一覧で選んで付けるのと同じく 1,000 件ずつ・進み具合つき・利用者が止められる形で進みます。
 - ソースの並べ替えだけのときは、`library-changed` が `reason: "sources-reordered"` で届きます。`app.source.list()` だけを読み直します（[Hook の仕組み](/develop/hooks#library-changed)）。
 
 ### 検索欄を動かす {#search-ui}

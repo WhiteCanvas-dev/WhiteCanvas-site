@@ -211,8 +211,7 @@
       "sd-launcher",
       "sprite-video",
       "video-contact-sheet",
-      "wd.tagger",
-      "youtube.adapter"
+      "wd.tagger"
     ],
     "app.settings.onChange": [
       "ai-tagger",

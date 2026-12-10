@@ -1,6 +1,6 @@
 # Official Extensions
 
-The official extensions and skins that are not bundled with WhiteCanvas. You can install any of them from **Browse** in the Extension panel ([Install from the index](/en/guide/extensions#browse)). For the ones that ship with the app, see [Bundled Extensions](/en/bundled-extensions).
+The official extensions and skins that are not bundled with WhiteCanvas. Except for the ones marked "Coming soon", you can install them from **Browse** in the Extension panel ([Install from the index](/en/guide/extensions#browse)). For the ones that ship with the app, see [Bundled Extensions](/en/bundled-extensions).
 
 [[toc]]
 
@@ -10,12 +10,19 @@ The official extensions and skins that are not bundled with WhiteCanvas. You can
 |------|------|------|------|------|
 | [Remote Viewer](#remote-viewer) | `remote-viewer` | Hybrid | View your library from a browser on a phone, tablet or another PC | [GitHub](https://github.com/WhiteCanvas-dev/WhiteCanvas-ext-remote-viewer) |
 | [Video Converter](#video-convert) | `video-convert` | JS | Find videos that cannot be played and convert them to MP4 | [GitHub](https://github.com/WhiteCanvas-dev/WhiteCanvas-ext-video-convert) |
-| [mpv Player](#player-mpv) | `player-mpv` | Native | Play videos in formats the app cannot play, without converting them | [GitHub](https://github.com/WhiteCanvas-dev/WhiteCanvas-ext-player-mpv) |
-| [Duplicate Finder](#dup-finder) | `dup-finder` | JS | Find files with identical contents and clean them up | [GitHub](https://github.com/WhiteCanvas-dev/WhiteCanvas-ext-dup-finder) |
+| [Video Player Extension (mpv)](#player-mpv) | `player-mpv` | Native | Play videos in formats the app cannot play, and sharpen them with GPU super resolution or upscalers while playing | [GitHub](https://github.com/WhiteCanvas-dev/WhiteCanvas-ext-player-mpv) |
+| [AI Video Enhance](#video-enhance) | `video-enhance` | Hybrid | Make a sharper copy of a video with AI | [GitHub](https://github.com/WhiteCanvas-dev/WhiteCanvas-ext-video-enhance) |
+| [Duplicate Finder](#dup-finder) | `dup-finder` | JS | Find files with identical contents or nearly identical names and clean them up | [GitHub](https://github.com/WhiteCanvas-dev/WhiteCanvas-ext-dup-finder) |
 | [Quick Flag](#quick-flag) | `quick-flag` | JS | Mark items with one button, separately from the stars | [GitHub](https://github.com/WhiteCanvas-dev/WhiteCanvas-ext-quick-flag) |
 | [Sidecar Thumbnail](#sidecar-thumb) | `sidecar-thumb` | JS | Use an image with the same name as a video as that video's thumbnail | Coming soon |
+| [Folder Tagger](#folder-tagger) | `folder-tagger` | JS | Pick folders and tag everything inside them at once | [GitHub](https://github.com/WhiteCanvas-dev/WhiteCanvas-ext-folder-tagger) |
+| [Web Bookmark Pack](#web-bookmark-pack) | `web-bookmark-pack` | Pack | Install six video-site adapters at once | [Source](https://github.com/WhiteCanvas-dev/WhiteCanvas-extensions/tree/main/extras/web-bookmark-pack) |
 | [Niconico Adapter](#niconico-adapter) | `niconico.adapter` | JS | Add details to Niconico Douga web bookmarks | [GitHub](https://github.com/WhiteCanvas-dev/WhiteCanvas-ext-niconico.adapter) |
 | [Vimeo Adapter](#vimeo-adapter) | `vimeo.adapter` | JS | Add details to Vimeo web bookmarks | [GitHub](https://github.com/WhiteCanvas-dev/WhiteCanvas-ext-vimeo.adapter) |
+| [Netflix Adapter](#netflix-adapter) | `netflix.adapter` | JS | Add title details to Netflix web bookmarks | [GitHub](https://github.com/WhiteCanvas-dev/WhiteCanvas-ext-netflix.adapter) |
+| [Prime Video Adapter](#primevideo-adapter) | `primevideo.adapter` | JS | Add title details to Prime Video web bookmarks | [GitHub](https://github.com/WhiteCanvas-dev/WhiteCanvas-ext-primevideo.adapter) |
+| [TikTok Adapter](#tiktok-adapter) | `tiktok.adapter` | JS | Add post details to TikTok web bookmarks | Coming soon |
+| [Twitch Adapter](#twitch-adapter) | `twitch.adapter` | JS | Add details to Twitch channel, video and clip bookmarks | Coming soon |
 | [WhiteCanvas DevTools](#devtools) | `devtools` | JS | Development tools for people who write extensions and skins | [GitHub](https://github.com/WhiteCanvas-dev/WhiteCanvas-ext-devtools) |
 
 For skins, see [Skins](#skins). The runtimes are explained in [Bundled Extensions → About runtimes](/en/bundled-extensions#about-runtimes). Native and Hybrid extensions include an executable ([Safety](/en/guide/extensions#safety)).
@@ -81,39 +88,61 @@ Finds videos that cannot be played in the app (AVI, FLV, WMV, MP4 files that are
 
 - The MP4 in the cache is only for checking. The viewer and skins do not play it. It becomes part of your library only when you replace the original or save it under another name.
 - A file whose length differs a little from the original is not treated as failed; it is marked "Needs a look" with the reason "Length differs from the original". Often the original is damaged partway, so play it to check.
-- To watch a video as it is without converting it, use [mpv Player](#player-mpv) ([Videos that cannot be played](/en/guide/viewer#unplayable-videos)).
+- To watch a video as it is without converting it, use [Video Player Extension (mpv)](#player-mpv) ([Videos that cannot be played](/en/guide/viewer#unplayable-videos)).
 
 <!-- shot: video-convert.webp — The Video Converter page (the list of candidates; conversion settings on the left, before and after on each row) -->
 <!-- shot: video-convert-check.webp — The "Check" screen of Video Converter (playing a converted file) -->
 
-## mpv Player {#player-mpv}
+## Video Player Extension (mpv) {#player-mpv}
 
 `player-mpv` · Native · [GitHub](https://github.com/WhiteCanvas-dev/WhiteCanvas-ext-player-mpv)
 
-Plays videos that WhiteCanvas cannot play by itself (wmv, flv, avi, MP4 files that are MPEG-TS inside, and so on) with [mpv](https://mpv.io/), as they are. Nothing is converted.
+Extends video playback in the viewer with [mpv](https://mpv.io/). It plays videos that WhiteCanvas cannot play by itself (wmv, flv, avi, MP4 files that are MPEG-TS inside, and so on) as they are, and can sharpen rough old videos with GPU super resolution or upscalers while they play. Nothing is converted either way.
 
 - Open a video in the viewer. If the built-in player cannot play it, mpv takes over automatically. There is nothing else to do.
 - The viewer's own controls work as usual (the seek bar, play and pause, volume, loop, keyboard shortcuts and [pick mode](/en/guide/viewer#frame-picker)).
 - You can also have every video played with mpv, not only the formats the app cannot play.
+- **Super resolution**: enlarges videos smaller than the screen up to the screen height (at most 4×) with the GPU video processor (NVIDIA RTX Video Super Resolution / Intel Video Super Resolution) while making them sharper. For NVIDIA, turn on "Super Resolution" under Video in the NVIDIA App.
+- **Upscaler**: sharpens anime and drawings more visibly with mpv shaders. Anime4K (HQ / Fast) and ArtCNN are included. You can add any mpv shader (`.glsl`), such as one for live action, with "Browse…" next to "Upscaler to use".
+- Both can also be switched with buttons on the viewer's video bar while playing (the setting is saved too). One of the two is usually enough (the upscaler for anime and drawings, super resolution for live action).
 
 | Setting | What it does | Default |
 |------|------|------|
 | Videos played with mpv | "Only formats the app cannot play" or "All videos" | Only formats the app cannot play |
 | Decode on the GPU | Turn off to decode on the CPU only. Try this if the picture is corrupted | On |
+| Super resolution (upscaling) | Enlarges and sharpens with the GPU video processor | Off |
+| Super resolution method | NVIDIA or Intel | NVIDIA |
+| Upscaler | Enlarges and sharpens with GPU shaders | Off |
+| Upscaler to use | Anime4K (HQ), Anime4K (Fast), ArtCNN, and any you added with "Browse…" | Anime4K (HQ) |
 
 **Good to know**
 
+- Super resolution and the upscaler only apply to videos played with mpv. With the default "Only formats the app cannot play", ordinary MP4 files are not affected. Choose "All videos" to apply them to MP4 too.
+- A shader is compiled for your GPU the first time it is used, so the picture takes a moment to appear (it is quick from then on). Shaders with a very large single pass (such as ArtCNN C4F32) cannot be added.
 - Windows only. The mpv library (about 50 MB) is included in the extension, so nothing else needs to be installed.
 - Subtitle files must be UTF-8.
 - Videos on the web and files inside archives are not handled.
 - It works in the viewer. Players inside skins, the hover preview in the list and the preview in the right panel are not affected.
 - mpv's own on-screen controls, key bindings, configuration files and scripts are turned off. The viewer handles all input.
 
+## AI Video Enhance {#video-enhance}
+
+`video-enhance` · Hybrid · [GitHub](https://github.com/WhiteCanvas-dev/WhiteCanvas-ext-video-enhance)
+
+Makes a sharper copy of a video with AI. It supports upscaling and denoising for anime and live action (Real-ESRGAN) and frame interpolation (RIFE). The original file does not change until you choose to replace it. Unlike [Video Player Extension (mpv)](#player-mpv), which sharpens while playing, it takes its time and writes a new file.
+
+- Right-click videos and choose "Send to AI Video Enhance" to add them to the queue, then press "Start" on the "AI Video Enhance" page in the icon bar. Videos are processed one at a time in the background. If you pause, it continues from where it stopped.
+- Choose how to enhance (upscaling model, maximum output height, frame interpolation) under "Current settings" on the left. "Anime" and "Live action" presets are included, and you can save your own.
+- "10-second preview" lets you check the effect and the time before processing the whole video.
+- When it is done, "Compare" plays the original and the result side by side. Then choose "Replace" (the original goes to the trash; tags, rating and notes are kept), "Save as copy" or "Discard".
+- It uses the GPU (DirectML; on NVIDIA GPUs, TensorRT is faster). The time depends heavily on the GPU and the video: on an RTX 4070 SUPER, one minute of 360p video takes about 4–8 minutes.
+- The models and ONNX Runtime are downloaded from their publishers the first time they are used (about 40 MB and up). The TensorRT set (about 1.3 GB) is downloaded only if you choose it.
+
 ## Duplicate Finder {#dup-finder}
 
 `dup-finder` · JS · [GitHub](https://github.com/WhiteCanvas-dev/WhiteCanvas-ext-dup-finder)
 
-Finds files in your library whose contents are identical, and lists them one group per row in a tab of their own. Pick the copy to keep and move the others to the trash. It compares file contents, not names, so files with different names are grouped if their contents match.
+Finds files in your library whose contents are identical, and files whose names are nearly the same, and lists them one group per row in a tab of their own. Pick the copy to keep and move the others to the trash. "Same content" compares file contents, not names, so files with different names are grouped if their contents match. Each file shows its size, resolution, length, modified date and folder underneath.
 
 1. Click "Duplicate files" in the icon bar to open the tab.
 2. Choose the sources to search under "Sources" (all by default), and press "Start search". Progress is also shown in the notification center, and "Stop" cancels the search.
@@ -130,6 +159,14 @@ Finds files in your library whose contents are identical, and lists them one gro
 - The results are kept, so the next time you open the tab you continue from where you left off. After the first search, the button reads "Search again". Only files that are new or have changed since the last search are read again, so it finishes faster.
 - Check "Delete permanently (skip the trash; cannot be undone)" to delete files instead of moving them to the trash.
 - Files inside archives are not compared one by one. Duplicates are found per archive file.
+
+**Files with similar names**
+
+Switch to "Similar names" at the top and press "Start search" to group files whose contents differ but whose names are nearly the same (for example `[test]Sample File.zip` and `[file][test]Sample File.rar`). "Types" chooses archives, videos and images (archives and videos by default).
+
+- The extension, brackets (`[]`, `()`, `【】` and so on) with their contents, and symbols are removed from the name, full-width and half-width characters and upper and lower case are unified, and files whose remaining names match are grouped.
+- Names with fewer than 4 non-digit characters (numbered files such as `001.jpg`) are not compared.
+- If a group turns out to be different works, press "**Not duplicates**" at the top of the group and it will not be shown again. It reappears if a new file with the same name joins it.
 
 <Shots dir="/screenshots/features/" :items="[{ src: 'dup-finder.webp', label: 'The Duplicate files tab' }]" />
 
@@ -179,6 +216,42 @@ Uses an image that sits next to a video and has the same name (`movie.jpg` for `
 | Suffixes after the name | Text that follows the video's name, comma-separated. Tried in order when there is no image with the same name. Leave blank to use only images with the same name | `-poster, -thumb` |
 | Folder image names | Image names (without extension, e.g. `poster, folder`) to use for every video in the folder when a video has no image of its own. Suits one title per folder | (blank) |
 
+## Folder Tagger {#folder-tagger}
+
+`folder-tagger` · JS · [GitHub](https://github.com/WhiteCanvas-dev/WhiteCanvas-ext-folder-tagger)
+
+Pick folders and tag everything inside them at once. Save the folders and tags as a named "condition" and apply it again whenever you like.
+
+- Open the tab with "Folder Tagger" in the icon bar and check folders in the tree on the left (uncheck a folder inside to exclude it; "This folder only" is also available).
+- Enter tags (several, `parent/child`, and new ones are created) and press "Apply". You see the folder tree and the tags each folder will get before adding them. Even tens of thousands of items finish quickly.
+- The "Folder name" menu turns folder names into tags (the folder the file is in, n levels up, or n levels down from the checked folder). For example, type `Author/` and choose "1 down" to create a tag for each author's name under the parent tag "Author".
+- Images inside expanded archives are included. Tags added this way are treated like tags you add by hand.
+
+## Web Bookmark Pack {#web-bookmark-pack}
+
+`web-bookmark-pack` · Pack · [Source](https://github.com/WhiteCanvas-dev/WhiteCanvas-extensions/tree/main/extras/web-bookmark-pack)
+
+A [pack](/en/guide/extensions#packs) that installs the web bookmark adapters together. Once installed, bookmarking a page on each site adds a name, thumbnail and title details.
+
+| Display name | ID | Site |
+|------|------|------|
+| [YouTube Adapter](/en/bundled-extensions#youtube-adapter) | `youtube.adapter` | youtube.com, youtu.be |
+| [Niconico Adapter](#niconico-adapter) | `niconico.adapter` | nicovideo.jp, nico.ms |
+| [N Anime Adapter](#nanime-adapter) | `nanime.adapter` | Title pages on anime.nicovideo.jp |
+| [Vimeo Adapter](#vimeo-adapter) | `vimeo.adapter` | vimeo.com |
+| [Netflix Adapter](#netflix-adapter) | `netflix.adapter` | netflix.com |
+| [Prime Video Adapter](#primevideo-adapter) | `primevideo.adapter` | primevideo.com, and video pages on amazon.co.jp / amazon.com |
+
+- Each adapter inside can be updated, disabled and removed on its own. When you remove the pack, you can remove them all together.
+- YouTube Adapter is bundled with the app. If it is already installed, the pack updates it only when the pack's version is newer.
+- N Anime Adapter is available only through this pack.
+
+### N Anime Adapter {#nanime-adapter}
+
+`nanime.adapter` · JS · Included in Web Bookmark Pack
+
+Recognizes bookmarks of title pages on N Anime (`anime.nicovideo.jp`), shows the N Anime icon on them, trims the name in the list to the title, and shows the season, cast and introduction in the right panel. You can find them with `site:Nアニメ`. Episode videos (`nicovideo.jp/watch/…`) are handled by Niconico Adapter.
+
 ## Niconico Adapter {#niconico-adapter}
 
 `niconico.adapter` · JS · [GitHub](https://github.com/WhiteCanvas-dev/WhiteCanvas-ext-niconico.adapter)
@@ -187,13 +260,49 @@ Recognizes Niconico Douga links (`nicovideo.jp` and `nico.ms`) registered as web
 
 - The "View count" setting chooses how the view count is shown: all digits (23,132,768 views) or short (23M views). The default is all digits.
 - To update the details, use "Refresh info" in the right panel or "Refresh Metadata" in the right-click menu.
-- It needs the core "Web ブックマーク登録" (Web bookmark registration) extension. In the Extension panel, it is listed under that extension.
+- It needs the core "Web Bookmarks" extension. In the Extension panel, it is listed under that extension.
 
 ## Vimeo Adapter {#vimeo-adapter}
 
 `vimeo.adapter` · JS · [GitHub](https://github.com/WhiteCanvas-dev/WhiteCanvas-ext-vimeo.adapter)
 
-Recognizes Vimeo links registered as web bookmarks, shows the Vimeo icon on them and marks them as videos. You can then find them with `site:Vimeo`. To update the details, use "Refresh info" in the right panel or "Refresh Metadata" in the right-click menu (the site name, title and thumbnail). It needs the core "Web ブックマーク登録" (Web bookmark registration) extension.
+Recognizes Vimeo links registered as web bookmarks (including embed links and videos inside channels and showcases), shows the Vimeo icon on them and marks them as videos. It shows the title, uploader, upload date and description in the right panel, and uses the title as the bookmark's name. You can then find them with `site:Vimeo`. To update the details, use "Refresh info" in the right panel or "Refresh Metadata" in the right-click menu. No account or key is needed. It needs the core "Web Bookmarks" extension.
+
+## Netflix Adapter {#netflix-adapter}
+
+`netflix.adapter` · JS · [GitHub](https://github.com/WhiteCanvas-dev/WhiteCanvas-ext-netflix.adapter)
+
+Recognizes Netflix title pages (`netflix.com/title/…`) registered as web bookmarks and shows the Netflix icon on them. It shows the title, year, rating, genres, number of seasons, cast, director and synopsis in the right panel, and lets you search with `site:Netflix` or by title, cast and synopsis. Details are stored in the page's language. Playback pages (`netflix.com/watch/…`) are not read. It needs the core "Web Bookmarks" extension.
+
+## Prime Video Adapter {#primevideo-adapter}
+
+`primevideo.adapter` · JS · [GitHub](https://github.com/WhiteCanvas-dev/WhiteCanvas-ext-primevideo.adapter)
+
+Recognizes Prime Video title pages (`primevideo.com`, and video pages on `amazon.co.jp` / `amazon.com`) registered as web bookmarks and shows the Prime Video icon on them. It shows the title, year, rating, genres, cast, synopsis and more in the right panel, and lets you search with `site:Prime Video`. When Amazon refuses to let the app read a page, the right panel shows why and when to try again. It needs the core "Web Bookmarks" extension.
+
+## TikTok Adapter {#tiktok-adapter}
+
+`tiktok.adapter` · JS · Coming soon
+
+::: info Not available yet
+This extension is still in development. Once it is published, it will appear under "Browse" in the Extensions panel.
+:::
+
+Adds a name (the first line of the caption), the cover as the thumbnail and the length to TikTok posts registered as web bookmarks (short links, photo posts and embed links too), and shows the creator, post date, view count, likes and caption in the right panel. You can find them with `site:TikTok`. No account or key is needed. It reads data embedded in the post page, so it may stop working if TikTok changes its pages. It needs the core "Web Bookmarks" extension.
+
+## Twitch Adapter {#twitch-adapter}
+
+`twitch.adapter` · JS · Coming soon
+
+::: info Not available yet
+This extension is still in development. Once it is published, it will appear under "Browse" in the Extensions panel.
+:::
+
+Adds names, thumbnails and details to Twitch channels, videos (VODs) and clips registered as web bookmarks. You can find them with `site:Twitch`.
+
+- Channels get their name, icon and description without a key.
+- Videos and clips (title, thumbnail, channel, stream date, view count, length) come from the Twitch API, so you need **the Client ID and Client Secret of a Twitch application you create yourself**. Register an application in the [dev.twitch.tv Console](https://dev.twitch.tv/console/apps) and enter them in Twitch Adapter's settings. The keys are stored only on this PC (the Client Secret in the OS credential store) and are sent nowhere except the Twitch API.
+- It needs the core "Web Bookmarks" extension.
 
 ## WhiteCanvas DevTools {#devtools}
 

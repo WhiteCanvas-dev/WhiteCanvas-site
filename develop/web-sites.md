@@ -123,6 +123,7 @@ app.hooks.register('web-bookmark:registered', function (payload) {
 `app-started` の中で `app.webBookmark.registerSite({ pattern, name, svgIcon })` を呼びます。
 
 - `pattern` は URL に含まれる文字列です（部分一致。正規表現ではありません）。ドメインが複数あるサイトは、1 つずつ登録します（例: `youtube.com` と `youtu.be`）。
+- URL が複数のサイトの `pattern` に当たるときは、**いちばん長い `pattern`** のサイトになります（バッジ・`titlePatterns` とも）。たとえば `nicovideo.jp` と `anime.nicovideo.jp` の両方が登録されていれば、`anime.nicovideo.jp` の URL は後者です。同じドメインの一部だけを別のアダプターで受け持てます。
 - `name` はサイトの名前です。`site:` の値の候補にもこの名前が出ます。
 - `svgIcon` はバッジに出すインライン SVG です。`pattern` か `svgIcon` が空だと登録されません。
 - 登録はアプリを閉じると消えます。毎回 `app-started` で登録してください（`app-started` は起動時のほか、インストール直後・有効化直後にも発火します）。
