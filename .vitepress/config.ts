@@ -319,7 +319,7 @@ export default async () => {
     ignoreDeadLinks: 'localhostLinks',
     // 書き方メモ（changelog/README.md など）はページにしない。
     // public/ の .md（作者に配る AGENTS.md・CLAUDE.md）はファイルのまま配るので、ページにしない
-    srcExclude: ['**/README.md', 'public/**', ...draftChangelogFiles()],
+    srcExclude: ['**/README.md', '**/README.*.md', 'public/**', ...draftChangelogFiles()],
     markdown: MARKDOWN_OPTIONS,
 
     // AI に読ませる人向けに、各ページの .md を出す。日本語のページだけで作る（英語も入れると同じ内容が 2 回入り、読む量が倍になる）。
