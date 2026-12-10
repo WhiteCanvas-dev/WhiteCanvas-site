@@ -55,8 +55,7 @@ When you add from GitHub, add from a file, or install from a list you added (or 
 
 The list can be filtered by All / Updates / Not installed / Installed.
 
-<!-- shot: ext-browse.webp — Browse in the Extension panel (with the Official, Pack and Includes an executable badges visible) -->
-<!-- shot: ext-detail-modal.webp — the details opened by clicking a row in Browse (README, versions, permissions) -->
+<Shots :items="[{ src: '/screenshots/features/ext-browse.webp', label: 'Browse in the Extension panel', mark: [3.5, 13.5, 21.2, 84], focus: [0, 6, 50, 92] }, { src: '/screenshots/features/ext-detail-modal.webp', label: 'Details (README, versions, permissions)' }]" />
 
 When you install from the index, the app checks that the downloaded file matches the index before installing it, and picks the version that works on your WhiteCanvas. Rows can carry these badges:
 
@@ -107,7 +106,7 @@ When you add from GitHub, add from a file, install from a list you added, or ins
 
 Check it and click **Install** (or **Update**) to install, or **Cancel** to stop. You can't install an extension with only some of its permissions. If you're not comfortable with what it requests, don't install it.
 
-<!-- shot: ext-install-confirm.webp — the confirmation dialog before installing (permissions and the "Contains executables" warning) -->
+<Shots :items="[{ src: '/screenshots/features/ext-install-confirm.webp', label: 'Confirmation before installing (update)' }]" />
 
 ### Packs (install several together) {#packs}
 
@@ -120,7 +119,7 @@ A **pack** installs several extensions together. In the index it carries a **Pac
 - When a pack has an update, a dot appears on its row
 - Packs are not counted in the number shown on the Extensions tab
 
-<!-- shot: ext-pack-confirm.webp — the confirmation dialog when installing a pack (each extension inside listed) -->
+<Shots :items="[{ src: '/screenshots/features/ext-pack-confirm.webp', label: 'Confirmation when installing a pack' }]" />
 
 The extensions that read RAR and 7Z archives ship with the app as the [Archive Pack](/en/bundled-extensions#archive-pack).
 
@@ -177,10 +176,8 @@ The official list has these skins:
 | Cinema | Videos | A large hero and shelves that scroll sideways. Each shelf can be filtered by tags, folders, type and extension filters such as site (pick the value from the suggestions), with its own order. Reorder shelves by dragging the handle (⠿) in their heading. The hero and the detail view preview videos without sound, and so do cards when you hover over them. "View all" and search results can be sorted (date added, play count, last played, file name, rating, random) and narrowed with the box in their heading (combined with the search). In the detail view you can play from a contact sheet frame and edit the rating and tags |
 | Archive Shelf | Manga and other archives, and images | Walk through it like a bookshelf: source → folder → archives and images, with a breadcrumb at the top. Sorting and name search (partial match). Favorites are colored stars you can put on folders, archives and images, and filter by color. On the Favorites tab you can reorder them by drag and drop and stack them into groups. Folder cards show an archive or image inside them as a cover; right-click a folder to choose another ("Back to automatic" undoes it). Archive cards carry the same kind of mark as folders. The background image can be turned off in favor of black, white or a color of your choice |
 
-<Shots dir="/screenshots/features/" :items="[{ src: 'skin-coverflow.webp', label: 'CoverFlow' }, { src: 'skin-cinema.webp', label: 'Cinema' }, { src: 'skin-archive.webp', label: 'Archive Shelf' }]" />
+<Shots dir="/screenshots/features/" :items="[{ src: 'skin-coverflow.webp', label: 'CoverFlow' }, { src: 'skin-cinema.webp', label: 'Cinema' }, { src: 'skin-cinema-detail.webp', label: 'Cinema details' }, { src: 'skin-cinema-refine.webp', label: 'Refining Cinema search results', mark: [66.5, 10.3, 20.5, 3.9] }, { src: 'skin-archive.webp', label: 'Archive Shelf' }, { src: 'skin-archive-folders.webp', label: 'Archive Shelf folder covers' }, { src: 'skin-archive-cover-picker.webp', label: 'Choosing a cover (right-click)' }]" />
 
-<!-- shot: skin-coverflow.webp (retake) — CoverFlow with the mouse over the centered video, showing the info card and the contact sheet frames -->
-<!-- shot: skin-cinema.webp (retake) — the current look of Cinema (hero + shelves; plus one more with the detail view open) -->
 <Shots :items="[{ src: '/screenshots/features/skin-panel.webp', label: 'Color theme of the default view', mark: [18.5, 13, 21.8, 40], focus: [0, 6, 50, 56] }, { src: '/screenshots/features/settings-skin.webp', label: 'Settings → Skin' }]" />
 
 The main settings of each skin:
