@@ -26,7 +26,7 @@ Reinstalling and sending hooks can change the data in the profile. Try things on
 
 Open the **Build extensions (developers)** tab of Settings → MCP Server (a development profile opens on this tab), turn on **Enable the developer MCP** and save. Once it is listening, **Text for your AI (recommended)** appears. Press **Copy text for AI**.
 
-<!-- shot: features/settings-mcp-dev.webp (not taken yet) — Settings → MCP Server → Build extensions (developers) tab, showing the "Text for your AI" box. Hide the token -->
+<Shots :items="[{ src: '/screenshots/features/settings-mcp-dev.webp', label: 'Settings → MCP Server (developers)' }]" />
 
 ### 3. Paste it into your AI {#paste}
 

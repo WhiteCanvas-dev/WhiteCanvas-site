@@ -19,9 +19,7 @@ Double-click an item in the grid to open it in the viewer window. You can step t
   - For videos whose extension has a default app, double-clicking a contact-sheet frame in the right panel opens that app at the frame's position (without a default app, the built-in viewer opens at that position).
 - **Very large images**: For images over 256 MB, the viewer shows a reduced version (1280 px on the long side) instead of the original file, with a notice at the top. The reduced version is created the first time you open the image, which can take a few seconds. To view the image at its original size, use an external app, for example via "Open with" in the context menu.
 
-<!-- shot: viewer-image.webp / viewer-detail.webp / viewer-spread.webp (retake) — same framing, with the current look where the seek bar is rounded and set in from the edges -->
-
-<Shots dir="/screenshots/features/" :items="[{ src: 'viewer-image.webp', label: 'Image' }, { src: 'viewer-detail.webp', label: 'Right panel', mark: [70.8, 0, 29.2, 39] }, { src: 'viewer-spread.webp', label: 'Archive spread' }, { src: 'viewer-context-menu.webp', label: 'Context menu', mark: [31.1, 25.7, 11.8, 29.9] }]" />
+<Shots dir="/screenshots/features/" :items="[{ src: 'viewer-image.webp', label: 'Image' }, { src: 'viewer-detail.webp', label: 'Right panel', mark: [78.8, 0, 21.2, 32] }, { src: 'viewer-spread.webp', label: 'Archive spread' }, { src: 'viewer-context-menu.webp', label: 'Context menu', mark: [31.1, 25.7, 11.8, 29.9] }]" />
 
 ## Pick mode (choosing the thumbnail and contact sheet frames) {#frame-picker}
 
@@ -88,6 +86,7 @@ The Video Player Extension (mpv) has two ways to improve rough-looking old video
 - While a video plays, "Super resolution" and "Upscaler" buttons appear on the viewer's video bar so you can switch them on the spot (the change is saved to the settings too).
 - They only apply to videos played with mpv. By default, only formats the app can't play are played with mpv. To use them on ordinary mp4 files too, set "Videos played with mpv" to "All videos".
 
+<Shots :items="[{ src: '/screenshots/features/viewer-upscale.webp', label: 'The “Super resolution” and “Upscaler” buttons', mark: [86.8, 96, 4.2, 4] }]" />
 <!-- shot: viewer-unplayable.webp — the notice shown when opening a format that can't be played ("Install the mpv Player…" and "Open in external app") -->
 <Shots :items="[{ src: '/screenshots/features/video-convert.webp', label: 'Convert to MP4' }]" />
 

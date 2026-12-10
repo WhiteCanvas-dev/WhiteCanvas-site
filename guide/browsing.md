@@ -18,10 +18,8 @@
 - **新しいタブの初期値**：新しく開くタブのスキン・表示モード・並び順・列数・間隔は、設定 → 表示設定 → 新しいタブ で決められます。「新しいタブ」のボタン・起動時のライブラリのタブに使い、開いているタブは変わりません。スキンを選んだときは、表示モード・並び順・列数・間隔はスキンが決めます。
 - **URL タブ**：タブバーの「＋」を右クリックして URL を入力すると、パソコンの中で動いているツール（`http://localhost:7860` の Stable Diffusion WebUI など）をタブの中に開けます。
 
-<!-- shot: hover-preview.webp — 一覧の動画のセルにマウスを乗せてプレビューが動いている状態 -->
-<!-- shot: settings-display.webp（撮り直し） — 設定 → 表示設定 → マウスオーバー（左の並びが「一般設定」「表示設定」に分かれた今の見た目）。新しいタブの欄も 1 枚 -->
-<Shots :items="[{ src: '/screenshots/features/settings-display.webp', label: '設定 → マウスオーバー' }]" />
-<!-- shot: archive-notes.webp — 一覧の「パスワード付き」「画像なし」の書庫のセル -->
+<Shots :items="[{ src: '/screenshots/video/hover.webp', video: { webm: '/screenshots/video/hover.webm', mp4: '/screenshots/video/hover.mp4' }, label: 'マウスを乗せたときのプレビュー' }, { src: '/screenshots/features/settings-display.webp', label: '設定 → マウスオーバー' }, { src: '/screenshots/features/settings-new-tab.webp', label: '設定 → 新しいタブ' }]" />
+<Shots :items="[{ src: '/screenshots/features/archive-notes.webp', label: '「パスワード付き」「画像なし」の書庫', mark: [3.5, 13, 27.5, 22] }]" />
 <Shots :items="[{ src: '/screenshots/features/sort-random.webp', label: 'ランダムの並びと「混ぜ直す」' }]" />
 
 <Shots dir="/screenshots/features/" :items="[{ src: 'view-grid.webp', label: 'グリッド' }, { src: 'view-justified.webp', label: 'フィット' }, { src: 'view-masonry.webp', label: 'マソンリー' }]" />

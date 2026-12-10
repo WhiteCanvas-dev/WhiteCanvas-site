@@ -55,8 +55,7 @@ GitHub から追加・ファイルから追加・足した一覧から入れる�
 
 一覧は「すべて / 更新あり / 未インストール / インストール済み」で絞り込めます。
 
-<!-- shot: ext-browse.webp — Extension 欄の「探す」（公式・Pack・実行ファイルを含む の印が見える状態） -->
-<!-- shot: ext-detail-modal.webp — 「探す」の行を押して開く詳細（README・バージョン・求める権限） -->
+<Shots :items="[{ src: '/screenshots/features/ext-browse.webp', label: 'Extension 欄の「探す」', mark: [3.5, 13.5, 21.2, 84], focus: [0, 6, 50, 92] }, { src: '/screenshots/features/ext-detail-modal.webp', label: '詳細（README・版・求める権限）' }]" />
 
 一覧から入れるときは、ダウンロードしたファイルが一覧の内容と一致するかを確かめてから入れます。使っている WhiteCanvas で動く版を、アプリが選びます。行には次の印が付きます。
 
@@ -107,7 +106,7 @@ GitHub から追加・ファイルから追加・足した一覧から入れる�
 
 中身を確かめて「**入れる**」（更新なら「**更新する**」）を押すと入ります。「**やめる**」を押すと入れません。権限を 1 つずつ外して入れることはできません。求める権限に納得できないときは、入れないでください。
 
-<!-- shot: ext-install-confirm.webp — 入れる前の確認のダイアログ（求める権限と「実行ファイルを含む」の警告） -->
+<Shots :items="[{ src: '/screenshots/features/ext-install-confirm.webp', label: '入れる前の確認（更新）' }]" />
 
 ### Pack（まとめて入れる） {#packs}
 
@@ -120,7 +119,7 @@ GitHub から追加・ファイルから追加・足した一覧から入れる�
 - Pack に更新があると、Pack の行に点が付きます
 - Extension のタブに出る件数に、Pack は数えません
 
-<!-- shot: ext-pack-confirm.webp — Pack を入れるときの確認のダイアログ（中の Extension が 1 つずつ並ぶ） -->
+<Shots :items="[{ src: '/screenshots/features/ext-pack-confirm.webp', label: 'Pack を入れるときの確認' }]" />
 
 RAR と 7Z の書庫を読む Extension は、「[書庫パック](/bundled-extensions#archive-pack)」としてアプリに同梱しています。
 
@@ -177,10 +176,8 @@ Skin を適用すると、タブごとに見た目やレイアウトを変えら
 | Cinema | 動画 | 大きなヒーローと、横に流れる棚。棚ごとにタグ・フォルダ・種類と、サイトなど Extension の絞り込み（値は候補から選ぶ）で絞り込み、並びを決められる。棚は見出しのつまみ（⠿）のドラッグで並べ替えられる。ヒーローと詳細では動画を無音でプレビューし、カードにマウスを乗せてもプレビューする。「すべて見る」と検索結果では並び替え（追加日・再生回数・最終再生日・ファイル名・レーティング・ランダム）と、見出しの欄での絞り込み（検索の条件にかけ合わせる）ができる。詳細では、コンタクトシートのコマから再生でき、評価・タグを編集できる |
 | Archive Shelf | 漫画などの書庫と画像 | 本棚のように、ソース → フォルダ → 書庫と画像 と辿る（上にパンくず）。並び替え・名前の部分一致の検索。お気に入りは色付きの★で、フォルダ・書庫・画像に付けられ、色で絞り込める。お気に入りタブでは、ドラッグ & ドロップで手動で並べ、重ねて「まとめ」にできる。フォルダのカードには配下の書庫・画像が表紙として出て、右クリックで選び直せる（「自動に戻す」で元に戻る）。書庫のカードにはフォルダと同じ形の印が付く。背景画像は消して黒・白・好きな色にもできる |
 
-<Shots dir="/screenshots/features/" :items="[{ src: 'skin-coverflow.webp', label: 'CoverFlow' }, { src: 'skin-cinema.webp', label: 'Cinema' }, { src: 'skin-archive.webp', label: 'Archive Shelf' }]" />
+<Shots dir="/screenshots/features/" :items="[{ src: 'skin-coverflow.webp', label: 'CoverFlow' }, { src: 'skin-cinema.webp', label: 'Cinema' }, { src: 'skin-cinema-detail.webp', label: 'Cinema の詳細' }, { src: 'skin-cinema-refine.webp', label: 'Cinema の検索結果の絞り込み', mark: [66.5, 10.3, 20.5, 3.9] }, { src: 'skin-archive.webp', label: 'Archive Shelf' }, { src: 'skin-archive-folders.webp', label: 'Archive Shelf のフォルダの表紙' }, { src: 'skin-archive-cover-picker.webp', label: '表紙を選ぶ（右クリック）' }]" />
 
-<!-- shot: skin-coverflow.webp（撮り直し） — CoverFlow で中央の動画にマウスを乗せ、情報の板とコンタクトシートのコマが出た状態 -->
-<!-- shot: skin-cinema.webp（撮り直し） — Cinema の今の見た目（ヒーロー + 棚。もう 1 枚、詳細を開いた状態） -->
 <Shots :items="[{ src: '/screenshots/features/skin-panel.webp', label: 'デフォルト表示のカラーテーマ', mark: [18.5, 13, 21.8, 40], focus: [0, 6, 50, 56] }, { src: '/screenshots/features/settings-skin.webp', label: '設定 → スキン' }]" />
 
 Skin ごとの主な設定は次のとおりです。

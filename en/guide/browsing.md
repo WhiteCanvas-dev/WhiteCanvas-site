@@ -18,10 +18,8 @@ How the list and tabs work, search, tags and ratings: the features for finding a
 - **New tab defaults**: Choose the skin, view mode, sort order, columns and spacing of newly opened tabs in Settings → Display settings → New tab. They are used by the New tab button and the library tab at startup; tabs that are already open don't change. When you choose a skin, the skin decides the view mode, sort order, columns and spacing.
 - **URL tabs**: Right-click the "+" button in the tab bar and enter a URL to open a tool running on your machine (for example Stable Diffusion WebUI at `http://localhost:7860`) inside a tab.
 
-<!-- shot: hover-preview.webp — the mouse over a video cell in the list, with the preview playing -->
-<!-- shot: settings-display.webp (retake) — Settings → Display settings → Mouse hover (the current look, with the left list split into "General settings" and "Display settings"). One more of the New tab section -->
-<Shots :items="[{ src: '/screenshots/features/settings-display.webp', label: 'Settings → Mouse hover' }]" />
-<!-- shot: archive-notes.webp — "Password protected" and "No images" archive cells in the list -->
+<Shots :items="[{ src: '/screenshots/video/hover.webp', video: { webm: '/screenshots/video/hover.webm', mp4: '/screenshots/video/hover.mp4' }, label: 'Hover preview' }, { src: '/screenshots/features/settings-display.webp', label: 'Settings → Mouse hover' }, { src: '/screenshots/features/settings-new-tab.webp', label: 'Settings → New tab' }]" />
+<Shots :items="[{ src: '/screenshots/features/archive-notes.webp', label: '“Password protected” and “No images” archives', mark: [3.5, 13, 27.5, 22] }]" />
 <Shots :items="[{ src: '/screenshots/features/sort-random.webp', label: 'Random order and “Shuffle again”' }]" />
 
 <Shots dir="/screenshots/features/" :items="[{ src: 'view-grid.webp', label: 'Grid' }, { src: 'view-justified.webp', label: 'Fit' }, { src: 'view-masonry.webp', label: 'Masonry' }]" />

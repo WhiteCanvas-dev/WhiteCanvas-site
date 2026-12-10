@@ -138,6 +138,8 @@ Skin は [Skin](#skins) を見てください。Runtime の違いは [同梱 Ext
 - 処理には GPU を使います（DirectML。NVIDIA の GPU なら TensorRT でさらに速くできます）。時間は GPU と動画で大きく変わり、RTX 4070 SUPER で 360p の動画 1 分に約 4〜8 分かかります。
 - モデルと ONNX Runtime は、最初に使うときに配布元から取ってきます（約 40MB〜）。TensorRT の一式（約 1.3GB）は、選んだときだけ取ってきます。
 
+<Shots :items="[{ src: '/screenshots/features/video-enhance-compare.webp', label: '見比べる（カラーの古い映像）', mark: [7, 30, 86, 41] }, { src: '/screenshots/features/video-enhance-compare-bw.webp', label: '見比べる（白黒の古い映像）', mark: [7, 30, 86, 41] }]" />
+
 ## Duplicate Finder {#dup-finder}
 
 `dup-finder` · JS · [GitHub](https://github.com/WhiteCanvas-dev/WhiteCanvas-ext-dup-finder)
@@ -168,7 +170,7 @@ Skin は [Skin](#skins) を見てください。Runtime の違いは [同梱 Ext
 - 数字以外の文字が 4 文字に満たない名前（`001.jpg` のような連番）は比べません。
 - 別のものだった組は、組の上の「**別物として除外**」を押すと、次から出なくなります。同じ名前のファイルが増えたときは、もう一度出ます。
 
-<Shots dir="/screenshots/features/" :items="[{ src: 'dup-finder.webp', label: '重複ファイルのタブ' }]" />
+<Shots dir="/screenshots/features/" :items="[{ src: 'dup-finder.webp', label: '重複ファイルのタブ' }, { src: 'dup-finder-names.webp', label: '名前が似ている' }]" />
 
 ## Quick Flag {#quick-flag}
 
@@ -226,6 +228,8 @@ Skin は [Skin](#skins) を見てください。Runtime の違いは [同梱 Ext
 - タグ（複数・`親/子` も可・無ければ作る）を入れて「適用」を押すと、フォルダの木と付くタグを確かめてから付けられます。何万件でもすぐ終わります。
 - 「フォルダ名」のメニューで、フォルダの名前をタグにできます（直上・n つ上・選んだフォルダから n つ下）。たとえば `作者/` と打ってから「1 つ下」を選ぶと、親のタグ「作者」の下に作者の名前のタグができます。
 - 展開済みの書庫の中の画像も対象です。付けたタグは、手で付けたタグと同じ扱いです。
+
+<Shots :items="[{ src: '/screenshots/features/folder-tagger.webp', label: 'フォルダでタグ付け' }]" />
 
 ## Web ブックマークパック {#web-bookmark-pack}
 

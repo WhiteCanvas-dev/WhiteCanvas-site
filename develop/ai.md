@@ -26,7 +26,7 @@ AI は、入れ直しや Hook の送信で、プロファイルのデータを�
 
 設定 → MCP サーバー の「**Extension を作る（開発者向け）**」タブを開き（開発用のプロファイルでは最初からこちらが開きます）、「**開発者向けの MCP を有効にする**」をオンにして保存します。待ち受けが始まると「**AI に渡す文（おすすめ）**」が出るので、「**AI に渡す文をコピー**」を押します。
 
-<!-- shot: features/settings-mcp-dev.webp（未撮影） — 設定 → MCP サーバー の「Extension を作る（開発者向け）」タブ。「AI に渡す文（おすすめ）」の枠が見える所。トークンは隠す -->
+<Shots :items="[{ src: '/screenshots/features/settings-mcp-dev.webp', label: '設定 → MCP サーバー（開発者向け）' }]" />
 
 ### 3. AI に貼る {#paste}
 

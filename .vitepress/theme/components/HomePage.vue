@@ -230,6 +230,7 @@ const ja: Copy = {
           title: 'シーンプレビュー',
           body: '動画のサムネイルにマウスを乗せると、その場で数秒を無音で再生。開かなくても、どんな場面か分かります。コンタクトシートを順に見せる・マウスの位置でコマを替える、に切り替えることもできます。',
           link: { text: '一覧表示とタブ', href: '/guide/browsing#list-and-tabs' },
+          note: '※ マウスの位置でコマを替えるのは、スプライトを作った動画だけです。',
         },
         {
           id: 'contact-sheet',
@@ -455,6 +456,7 @@ const en: Copy = {
           title: 'Hover previews',
           body: 'Hover over a video thumbnail and a few seconds play right there, muted. See what a scene looks like without opening it. You can also switch to cycling the contact sheet, or to scrubbing frames with the mouse.',
           link: { text: 'Browsing and tabs', href: '/en/guide/browsing#list-and-tabs' },
+          note: '* Scrubbing frames with the mouse works only for videos that have a sprite.',
         },
         {
           id: 'contact-sheet',

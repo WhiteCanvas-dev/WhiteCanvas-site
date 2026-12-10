@@ -8,9 +8,7 @@ This page explains what each part of the WhiteCanvas screens does, with numbered
 
 This is the screen you see first when WhiteCanvas starts. It lists your files as thumbnails, and you search, filter and tag them here.
 
-<ScreenGuide src="/screenshots/screens/screen-list.webp" alt="Library screen" :pins="[{ x: 7.9, y: 1.8, label: 'Tabs' }, { x: 29.2, y: 1.8, label: 'New tab' }, { x: 2.0, y: 40, label: 'Icon bar' }, { x: 9.5, y: 14.7, label: 'Left panel' }, { x: 12.8, y: 5.3, label: 'Search bar' }, { x: 42.5, y: 10, label: 'Type filter' }, { x: 75.6, y: 10, label: 'Sort' }, { x: 89.6, y: 13.2, label: 'Filter' }, { x: 95.6, y: 12.9, label: 'View modes' }, { x: 24.2, y: 15.2, label: 'Grid' }, { x: 80, y: 14.5, label: 'Right panel' }, { x: 8.6, y: 98.9, label: 'Item count' }, { x: 93.2, y: 96.2, label: 'Queue monitor' }, { x: 96.1, y: 93.0, label: 'Missing files' }, { x: 99.0, y: 96.2, label: 'Notification center' }, { x: 2.0, y: 90.5, label: 'Profile' }]" />
-
-<!-- shot: screens/screen-list.webp (retake) — the library screen with the current look (profile button in the icon bar). Re-align the pin coordinates. Pin 16 uses placeholder coordinates -->
+<ScreenGuide src="/screenshots/screens/screen-list.webp" alt="Library screen" :pins="[{ x: 5, y: 1.8, label: 'Tabs' }, { x: 27.6, y: 1.7, label: 'New tab' }, { x: 2, y: 40, label: 'Icon bar' }, { x: 9.5, y: 14.7, label: 'Left panel' }, { x: 12.8, y: 5.3, label: 'Search bar' }, { x: 42.5, y: 10, label: 'Type filter' }, { x: 80.6, y: 10, label: 'Sort' }, { x: 90, y: 13.2, label: 'Filter' }, { x: 96.3, y: 12.9, label: 'View modes' }, { x: 26.5, y: 15.2, label: 'Grid' }, { x: 81.5, y: 14.5, label: 'Right panel' }, { x: 4, y: 98.9, label: 'Item count' }, { x: 93.8, y: 96.2, label: 'Queue monitor' }, { x: 96.1, y: 93, label: 'Missing files' }, { x: 98.6, y: 96.2, label: 'Notification center' }, { x: 2, y: 91.7, label: 'Profile' }]" />
 
 1. **Tabs**: Keep a separate tab for each search and switch between them. Click the name of the active tab to rename it, and drag tabs to reorder them. Each tab can use a different [skin](./more-features#skins). Closing the last tab opens a new "Library" tab.
 2. **New tab (+)**: Click to open a new tab. **Right-click** it to enter a URL and open a tool running on your computer (such as Stable Diffusion WebUI at `http://localhost:7860`) inside a tab.
@@ -101,13 +99,12 @@ For details, see [Installing Extensions](./extensions#panel).
 
 Double-clicking in the list opens the viewer in its own window. You can move back and forth through images, videos and archives in the current search order. The picture shows an archive in two-page spread with the right panel open.
 
-<ScreenGuide src="/screenshots/screens/screen-viewer.webp" alt="Viewer" :pins="[{ x: 6.0, y: 1.9, label: 'Filename' }, { x: 58.6, y: 2.0, label: 'Title bar' }, { x: 80.5, y: 2.6, label: 'Right panel' }, { x: 5.7, y: 94.3, label: 'Spread' }, { x: 36.9, y: 94.3, label: 'Seek bar' }, { x: 59.2, y: 94.3, label: 'Page thumbnails' }, { x: 62.5, y: 91.0, label: 'Wheel action' }, { x: 65.4, y: 94.3, label: 'Drag to move' }, { x: 68.4, y: 91.0, label: 'Full screen' }, { x: 71.3, y: 94.3, label: 'Position' }]" />
+<ScreenGuide src="/screenshots/screens/screen-viewer.webp" alt="Viewer" :pins="[{ x: 6, y: 1.9, label: 'Filename' }, { x: 58.6, y: 2, label: 'Title bar' }, { x: 84, y: 2.2, label: 'Right panel' }, { x: 5, y: 95, label: 'Spread' }, { x: 39.4, y: 95, label: 'Seek bar' }, { x: 65.5, y: 95, label: 'Page thumbnails' }, { x: 69.6, y: 92, label: 'Wheel action' }, { x: 72, y: 95, label: 'Drag to move' }, { x: 74.4, y: 92, label: 'Full screen' }, { x: 76.8, y: 95, label: 'Position' }]" />
 
 1. **Filename**: The name of the file being shown.
 2. **Title bar**: Appears **only when you move the mouse to the top edge of the window**. From left to right: Details (opens and closes the right panel), minimize, maximize and close.
 3. **Right panel**: Shows the filename, rating, path, tags and AI prompts; you can edit tags and the rating here. Close it with the **×** at the top right or the Details button on the title bar.
 
-<!-- shot: screens/screen-viewer.webp (retake) — the viewer with the current look (the seek bar is rounded and set in from the edges). Re-align the pin coordinates -->
 4. **Spread** (archives): From left to right: toggle two-page spread, shift back one page, shift forward one page (to change how pages are paired) and reading direction (right-to-left or left-to-right). Landscape pages are shown on their own automatically.
 5. **Seek bar**: Your position in the current search results (or in the pages of an archive). Drag to move, and hover to see a thumbnail of that position.
 6. **Page thumbnails** (archives): Progress of creating the page thumbnails shown on the seek bar. It says "キャッシュ済み" (cached) when done.
@@ -120,7 +117,22 @@ When an image takes a while to load, a "読み込み中…" (loading) message an
 
 ### Videos {#viewer-video}
 
-For a video, the bottom bar changes to playback controls. From left to right: play/pause, previous file, next file, volume, time, pick thumbnail & frames (the film-frame button), loop, full screen and position. While the [Video Player Extension (mpv)](./viewer#upscale) is playing the video, toggle buttons for "Super resolution" and "Upscaler" appear as well.
+For a video, the bottom bar changes to playback controls. The picture shows a video played by the [Video Player Extension (mpv)](./viewer#upscale).
+
+<ScreenGuide src="/screenshots/screens/screen-viewer-video.webp" alt="Viewer (video)" :pins="[{ x: 1.5, y: 92, label: 'Play / pause' }, { x: 3.5, y: 89, label: 'Previous file' }, { x: 5.5, y: 92, label: 'Next file' }, { x: 7.5, y: 89, label: 'Volume' }, { x: 10.5, y: 92, label: 'Time' }, { x: 40, y: 92, label: 'Seek bar' }, { x: 87.8, y: 92, label: 'Super resolution' }, { x: 89.6, y: 89, label: 'Upscaler' }, { x: 91.7, y: 92, label: 'Pick frames' }, { x: 93.7, y: 89, label: 'Loop' }, { x: 95.6, y: 92, label: 'Full screen' }, { x: 98, y: 89, label: 'Position' }]" />
+
+1. **Play / pause**
+2. **Previous file**: moves to the previous file in the current search results.
+3. **Next file**: moves to the next file.
+4. **Volume**: you can also change it with the mouse wheel.
+5. **Time**: the current position and the length of the video.
+6. **Seek bar**: drag to move. Hovering previews the frame at that position (when a sprite image has been created).
+7. **Super resolution** (when playing with mpv): enlarges videos smaller than the screen and improves their quality using the GPU's video processing ([Playing in higher quality](./viewer#upscale)).
+8. **Upscaler** (when playing with mpv): enlarges and improves quality with GPU shaders.
+9. **Pick frames** (the film-frame button): opens the screen for choosing the thumbnail and contact sheet frame positions ([Pick mode](./viewer#frame-picker)).
+10. **Loop**: repeats the current video.
+11. **Full screen**: shows the viewer full screen.
+12. **Position**: which file this is, out of how many.
 
 - Click the video to play or pause, and double-click it for full screen.
 - Use the mouse wheel to change the volume.
@@ -129,7 +141,6 @@ For a video, the bottom bar changes to playback controls. From left to right: pl
 - The film-frame button switches to the screen for picking the positions of the thumbnail and contact sheet frames (see [Pick mode](./viewer#frame-picker)).
 - Formats the app can't play by itself (wmv, flv, avi and so on) play as they are in the same screen once the "Video Player Extension (mpv)" is installed. Without it, a notice and an "Open in external app" button appear (see [Videos that can't be played](./viewer#unplayable-videos)).
 
-<!-- shot: screens/screen-viewer-video.webp — the viewer with a video open (the whole bottom bar visible; for the numbered description) -->
 <Shots :items="[{ src: '/screenshots/features/frame-picker.webp', label: 'Pick mode' }]" />
 
 ### Keyboard {#viewer-keys}

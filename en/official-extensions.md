@@ -90,7 +90,7 @@ Finds videos that cannot be played in the app (AVI, FLV, WMV, MP4 files that are
 - A file whose length differs a little from the original is not treated as failed; it is marked "Needs a look" with the reason "Length differs from the original". Often the original is damaged partway, so play it to check.
 - To watch a video as it is without converting it, use [Video Player Extension (mpv)](#player-mpv) ([Videos that cannot be played](/en/guide/viewer#unplayable-videos)).
 
-<!-- shot: video-convert.webp — The Video Converter page (the list of candidates; conversion settings on the left, before and after on each row) -->
+<Shots :items="[{ src: '/screenshots/features/video-convert.webp', label: 'Convert to MP4' }]" />
 <!-- shot: video-convert-check.webp — The "Check" screen of Video Converter (playing a converted file) -->
 
 ## Video Player Extension (mpv) {#player-mpv}
@@ -138,6 +138,8 @@ Makes a sharper copy of a video with AI. It supports upscaling and denoising for
 - It uses the GPU (DirectML; on NVIDIA GPUs, TensorRT is faster). The time depends heavily on the GPU and the video: on an RTX 4070 SUPER, one minute of 360p video takes about 4–8 minutes.
 - The models and ONNX Runtime are downloaded from their publishers the first time they are used (about 40 MB and up). The TensorRT set (about 1.3 GB) is downloaded only if you choose it.
 
+<Shots :items="[{ src: '/screenshots/features/video-enhance-compare.webp', label: 'Compare (old color film)', mark: [7, 30, 86, 41] }, { src: '/screenshots/features/video-enhance-compare-bw.webp', label: 'Compare (old black-and-white film)', mark: [7, 30, 86, 41] }]" />
+
 ## Duplicate Finder {#dup-finder}
 
 `dup-finder` · JS · [GitHub](https://github.com/WhiteCanvas-dev/WhiteCanvas-ext-dup-finder)
@@ -168,7 +170,7 @@ Switch to "Similar names" at the top and press "Start search" to group files who
 - Names with fewer than 4 non-digit characters (numbered files such as `001.jpg`) are not compared.
 - If a group turns out to be different works, press "**Not duplicates**" at the top of the group and it will not be shown again. It reappears if a new file with the same name joins it.
 
-<Shots dir="/screenshots/features/" :items="[{ src: 'dup-finder.webp', label: 'The Duplicate files tab' }]" />
+<Shots dir="/screenshots/features/" :items="[{ src: 'dup-finder.webp', label: 'The Duplicate files tab' }, { src: 'dup-finder-names.webp', label: 'Similar names' }]" />
 
 ## Quick Flag {#quick-flag}
 
@@ -188,7 +190,7 @@ Adds one-click buttons to mark items as positive or negative, separate from the 
 | Positive label / Negative label | The button's text (leave blank to show only the icon) | `Pick` / `Reject` |
 | Positive icon / Negative icon | The button's icon (1–2 emoji) | 👍 / 👎 |
 
-<!-- shot: quick-flag.webp — The Quick Flag buttons in a corner of the preview in the right panel -->
+<Shots :items="[{ src: '/screenshots/features/quick-flag.webp', label: 'Pick / Reject on the preview', ratio: 0.556 }]" />
 
 ## Sidecar Thumbnail {#sidecar-thumb}
 
@@ -226,6 +228,8 @@ Pick folders and tag everything inside them at once. Save the folders and tags a
 - Enter tags (several, `parent/child`, and new ones are created) and press "Apply". You see the folder tree and the tags each folder will get before adding them. Even tens of thousands of items finish quickly.
 - The "Folder name" menu turns folder names into tags (the folder the file is in, n levels up, or n levels down from the checked folder). For example, type `Author/` and choose "1 down" to create a tag for each author's name under the parent tag "Author".
 - Images inside expanded archives are included. Tags added this way are treated like tags you add by hand.
+
+<Shots :items="[{ src: '/screenshots/features/folder-tagger.webp', label: 'Folder Tagger' }]" />
 
 ## Web Bookmark Pack {#web-bookmark-pack}
 
