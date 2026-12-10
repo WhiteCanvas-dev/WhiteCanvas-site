@@ -23,9 +23,7 @@ title: ビューアー
   - デフォルトアプリを決めた拡張子の動画は、右パネルのコンタクトシートのコマをダブルクリックすると、そのアプリでコマの位置から開きます（決めていなければ、内蔵のビューアーでその位置から開きます）。
 - **とても大きな画像**：256MB を超える画像は、元のファイルの代わりに縮小版（長辺 1280px）を表示し、上部にその旨を出します。縮小版は最初に開いたときに作るので、数秒かかることがあります。元の大きさで見るときは、右クリックの「プログラムから開く」などで外部アプリを使ってください。
 
-<!-- shot: viewer-image.webp / viewer-detail.webp / viewer-spread.webp（撮り直し） — シークバーが端から離れて丸くなった今の見た目で、同じ構図 -->
-
-<Shots dir="/screenshots/features/" :items="[{ src: 'viewer-image.webp', label: '画像' }, { src: 'viewer-detail.webp', label: '右パネル', mark: [70.8, 0, 29.2, 39] }, { src: 'viewer-spread.webp', label: '書庫の見開き' }, { src: 'viewer-context-menu.webp', label: '右クリックメニュー', mark: [31.1, 25.7, 11.8, 29.9] }]" />
+<Shots dir="/screenshots/features/" :items="[{ src: 'viewer-image.webp', label: '画像' }, { src: 'viewer-detail.webp', label: '右パネル', mark: [78.8, 0, 21.2, 32] }, { src: 'viewer-spread.webp', label: '書庫の見開き' }, { src: 'viewer-context-menu.webp', label: '右クリックメニュー', mark: [31.1, 25.7, 11.8, 29.9] }]" />
 
 ## 選ぶモード（サムネイルとコンタクトシートのコマを選ぶ） {#frame-picker}
 
@@ -92,6 +90,7 @@ WhiteCanvas のビューアーは、MP4・MOV・WebM に入った H.264・VP8・
 - 再生中は、ビューアーの動画のバーに「超解像」「アップスケーラー」のボタンが出て、その場で切り替えられます（切り替えた内容は設定にも残ります）。
 - 効くのは mpv で再生している動画だけです。既定では、アプリが再生できない形式だけを mpv で再生します。ふつうの mp4 にもかけたいときは、設定「mpv で再生する動画」を「すべての動画」にします。
 
+<Shots :items="[{ src: '/screenshots/features/viewer-upscale.webp', label: '「超解像」「アップスケーラー」のボタン', mark: [86.8, 96, 4.2, 4] }]" />
 <!-- shot: viewer-unplayable.webp — 再生できない形式を開いたときの案内（「mpv プレーヤーを入れると再生できます」と「外部アプリで開く」） -->
 <Shots :items="[{ src: '/screenshots/features/video-convert.webp', label: 'MP4 に変換' }]" />
 
