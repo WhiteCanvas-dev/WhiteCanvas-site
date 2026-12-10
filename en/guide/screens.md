@@ -127,7 +127,7 @@ For a video, the bottom bar changes to playback controls. From left to right: pl
 - Hover over the seek bar to preview the frame at that position (when a sprite image has been created).
 - Change the seek step and the initial volume in Settings → Viewer.
 - The film-frame button switches to the screen for picking the positions of the thumbnail and contact sheet frames (see [Pick mode](./viewer#frame-picker)).
-- Formats the app can't play by itself (wmv, flv, avi and so on) play as they are in the same screen once the "Video Player Extension (mpv)" (coming soon) is installed. Without it, a notice and an "Open in external app" button appear (see [Videos that can't be played](./viewer#unplayable-videos)).
+- Formats the app can't play by itself (wmv, flv, avi and so on) play as they are in the same screen once the "Video Player Extension (mpv)" is installed. Without it, a notice and an "Open in external app" button appear (see [Videos that can't be played](./viewer#unplayable-videos)).
 
 <!-- shot: screens/screen-viewer-video.webp — the viewer with a video open (the whole bottom bar visible; for the numbered description) -->
 <Shots :items="[{ src: '/screenshots/features/frame-picker.webp', label: 'Pick mode' }]" />

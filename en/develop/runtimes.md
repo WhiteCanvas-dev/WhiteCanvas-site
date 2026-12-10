@@ -239,6 +239,6 @@ If the same API name is provided both from JS (`app.ext.provide`) and from Nativ
 | `video-contact-sheet` | JS | Moves the generation hook, which calls ffmpeg many times, to a worker thread with `workerHooks` |
 | `video-convert` | JS | Runs conversions in the background with `app.ffmpeg.start` and shows the results in a page tab |
 | `remote-viewer` | Hybrid | Native listens over HTTP (`net:listen`) and calls `app.*` through stdout to search and serve |
-| `player-mpv` (being prepared for release) | Native | Draws video inside the app's window (`window:embed`). Exposes `player:mpv.*` through `provides` |
+| `player-mpv` | Native | Draws video inside the app's window (`window:embed`). Exposes `player:mpv.*` through `provides` |
 
 Official extensions that aren't bundled (`video-convert`, `remote-viewer`, ...) can be installed from **Browse** in the Extensions panel. Once installed, an extension's source can be read in `<profile>/ext-cache/<ID>/`. The minimal samples `hello-ext` (JS) and `hello-native` (hybrid: JS handles the context menu and the notification, and Native code written in Rust does the file work) are in the [samples](https://github.com/WhiteCanvas-dev/WhiteCanvas-samples).

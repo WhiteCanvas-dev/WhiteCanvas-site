@@ -178,8 +178,10 @@ Saved Views Extension を使うと、今のタブの状態を名前を付けて�
 |------|------|
 | [Remote Viewer](./remote-viewer) | ライブラリを、スマホ・タブレット・別の PC のブラウザから見る |
 | [Video Converter](/official-extensions#video-convert) | 再生できない動画を見つけて、MP4 に変換する |
-| [動画プレーヤー拡張（mpv）](/official-extensions#player-mpv) | 再生できない形式の動画（wmv・flv・avi など）を、変換せずにそのまま再生する。GPU で高画質にして再生もできる（公開の準備中） |
+| [動画プレーヤー拡張（mpv）](/official-extensions#player-mpv) | 再生できない形式の動画（wmv・flv・avi など）を、変換せずにそのまま再生する。GPU で高画質にして再生もできる |
+| [AI 高画質化](/official-extensions#video-enhance) | 動画を AI で拡大・ノイズ除去・フレーム補間して、高画質にしたコピーを作る |
 | [Duplicate Finder](/official-extensions#dup-finder) | 中身が同じファイル・名前がほぼ同じファイルを探して、まとめて片付ける |
+| [フォルダでタグ付け](/official-extensions#folder-tagger) | フォルダを選んで、中のファイルにまとめてタグを付ける。フォルダの名前をタグにもできる |
 | [Quick Flag](/official-extensions#quick-flag) | 星とは別に、ワンボタンで印を付ける |
 | [Web ブックマークパック](/official-extensions#web-bookmark-pack) | YouTube・ニコニコ動画・Nアニメ・Vimeo・Netflix・Prime Video の Web ブックマークに、サイト名や再生数などの情報を足すアダプターをまとめて入れる |
 | Skin（CoverFlow / Cinema / Archive Shelf） | 見た目とレイアウトを変える（[Skin を使う](./extensions#skins)） |

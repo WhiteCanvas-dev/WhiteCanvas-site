@@ -239,6 +239,6 @@ app.hooks.register('my-hybrid:analyze', function (payload) {
 | `video-contact-sheet` | JS | ffmpeg を何度も呼ぶ生成の Hook を `workerHooks` で作業用スレッドに回す |
 | `video-convert` | JS | `app.ffmpeg.start` で変換を裏に回し、ページタブで結果を見せる |
 | `remote-viewer` | Hybrid | Native が HTTP で待ち受け（`net:listen`）、標準出力から `app.*` を呼んで検索・配信する |
-| `player-mpv`（公開の準備中） | Native | アプリの窓の中に映像を描く（`window:embed`）。`player:mpv.*` を `provides` で公開 |
+| `player-mpv` | Native | アプリの窓の中に映像を描く（`window:embed`）。`player:mpv.*` を `provides` で公開 |
 
 同梱していない公式の Extension（`video-convert`・`remote-viewer` など）は、Extension 欄の **探す** から入れられます。Extension のソースは、インストール後に `<プロファイル>/ext-cache/<ID>/` で読めます。最小構成のサンプル `hello-ext`（JS）と `hello-native`（Hybrid。JS が右クリックのメニューと通知、Rust で書いた Native がファイルの処理）は、[サンプル集](https://github.com/WhiteCanvas-dev/WhiteCanvas-samples) で読めます。

@@ -10,12 +10,12 @@ WhiteCanvas に同梱していない、公式の Extension と Skin の一覧で
 |------|------|------|------|------|
 | [Remote Viewer](#remote-viewer) | `remote-viewer` | Hybrid | スマホ・タブレット・別の PC のブラウザからライブラリを見る | [GitHub](https://github.com/WhiteCanvas-dev/WhiteCanvas-ext-remote-viewer) |
 | [Video Converter](#video-convert) | `video-convert` | JS | 再生できない動画を見つけて MP4 に変換する | [GitHub](https://github.com/WhiteCanvas-dev/WhiteCanvas-ext-video-convert) |
-| [動画プレーヤー拡張（mpv）](#player-mpv) | `player-mpv` | Native | 再生できない形式の動画をそのまま再生し、GPU の超解像やアップスケーラーで高画質にして再生する | 公開の準備中 |
-| [AI 高画質化](#video-enhance) | `video-enhance` | Hybrid | 動画を AI で高画質にしたコピーを作る | 公開の準備中 |
+| [動画プレーヤー拡張（mpv）](#player-mpv) | `player-mpv` | Native | 再生できない形式の動画をそのまま再生し、GPU の超解像やアップスケーラーで高画質にして再生する | [GitHub](https://github.com/WhiteCanvas-dev/WhiteCanvas-ext-player-mpv) |
+| [AI 高画質化](#video-enhance) | `video-enhance` | Hybrid | 動画を AI で高画質にしたコピーを作る | [GitHub](https://github.com/WhiteCanvas-dev/WhiteCanvas-ext-video-enhance) |
 | [Duplicate Finder](#dup-finder) | `dup-finder` | JS | 中身が同じファイル・名前がほぼ同じファイルを探して片付ける | [GitHub](https://github.com/WhiteCanvas-dev/WhiteCanvas-ext-dup-finder) |
 | [Quick Flag](#quick-flag) | `quick-flag` | JS | 星とは別に、ワンボタンで印を付ける | [GitHub](https://github.com/WhiteCanvas-dev/WhiteCanvas-ext-quick-flag) |
 | [Sidecar Thumbnail](#sidecar-thumb) | `sidecar-thumb` | JS | 動画と同じ名前の画像を、その動画のサムネイルにする | 公開の準備中 |
-| [フォルダでタグ付け](#folder-tagger) | `folder-tagger` | JS | フォルダを選んで、中のファイルにまとめてタグを付ける | 公開の準備中 |
+| [フォルダでタグ付け](#folder-tagger) | `folder-tagger` | JS | フォルダを選んで、中のファイルにまとめてタグを付ける | [GitHub](https://github.com/WhiteCanvas-dev/WhiteCanvas-ext-folder-tagger) |
 | [Web ブックマークパック](#web-bookmark-pack) | `web-bookmark-pack` | Pack | 動画サイトの Adapter 6 つをまとめて入れる | [ソース](https://github.com/WhiteCanvas-dev/WhiteCanvas-extensions/tree/main/extras/web-bookmark-pack) |
 | [ニコニコ Adapter](#niconico-adapter) | `niconico.adapter` | JS | ニコニコ動画の Web ブックマークに情報を足す | [GitHub](https://github.com/WhiteCanvas-dev/WhiteCanvas-ext-niconico.adapter) |
 | [Vimeo Adapter](#vimeo-adapter) | `vimeo.adapter` | JS | Vimeo の Web ブックマークに情報を足す | [GitHub](https://github.com/WhiteCanvas-dev/WhiteCanvas-ext-vimeo.adapter) |
@@ -95,11 +95,7 @@ Skin は [Skin](#skins) を見てください。Runtime の違いは [同梱 Ext
 
 ## 動画プレーヤー拡張（mpv） {#player-mpv}
 
-`player-mpv` · Native · 公開の準備中
-
-::: info まだ入れられません
-開発中の Extension です。公開すると、Extension 欄の「探す」に出ます。
-:::
+`player-mpv` · Native · [GitHub](https://github.com/WhiteCanvas-dev/WhiteCanvas-ext-player-mpv)
 
 ビューアーの動画の再生を [mpv](https://mpv.io/) で広げます。WhiteCanvas だけでは再生できない動画（wmv・flv・avi、中身が MPEG-TS の mp4 など）をそのまま再生し、画質の荒い古い動画を GPU の超解像やアップスケーラーで高画質にして再生します。どちらもファイルの変換はしません。
 
@@ -131,11 +127,7 @@ Skin は [Skin](#skins) を見てください。Runtime の違いは [同梱 Ext
 
 ## AI 高画質化 {#video-enhance}
 
-`video-enhance` · Hybrid · 公開の準備中
-
-::: info まだ入れられません
-開発中の Extension です。公開すると、Extension 欄の「探す」に出ます。
-:::
+`video-enhance` · Hybrid · [GitHub](https://github.com/WhiteCanvas-dev/WhiteCanvas-ext-video-enhance)
 
 動画を AI で高画質にしたコピーを作ります。アニメ・実写向けの拡大（Real-ESRGAN）とノイズ除去、フレーム補間（RIFE）に対応します。置き換えを選ぶまで、元のファイルは変えません。再生しながらかける[動画プレーヤー拡張（mpv）](#player-mpv)と違い、時間をかけて高画質にしたファイルを作ります。
 
@@ -226,11 +218,7 @@ Skin は [Skin](#skins) を見てください。Runtime の違いは [同梱 Ext
 
 ## フォルダでタグ付け {#folder-tagger}
 
-`folder-tagger` · JS · 公開の準備中
-
-::: info まだ入れられません
-開発中の Extension です。公開すると、Extension 欄の「探す」に出ます。
-:::
+`folder-tagger` · JS · [GitHub](https://github.com/WhiteCanvas-dev/WhiteCanvas-ext-folder-tagger)
 
 フォルダを選んで、中のファイルにまとめてタグを付けます。選んだフォルダと付けるタグを「条件」として名前を付けて保存しておけば、あとから何度でも付け直せます。
 

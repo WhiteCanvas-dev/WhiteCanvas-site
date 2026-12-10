@@ -178,8 +178,10 @@ You can add features by installing extensions and skins from the official index 
 |------|------|
 | [Remote Viewer](./remote-viewer) | View your library from a browser on a phone, tablet or another PC |
 | [Video Converter](/en/official-extensions#video-convert) | Find videos that can't be played and convert them to MP4 |
-| [Video Player Extension (mpv)](/en/official-extensions#player-mpv) | Play videos in formats the app can't play (wmv, flv, avi and so on) as they are, without converting, and sharpen them with the GPU while playing (coming soon) |
+| [Video Player Extension (mpv)](/en/official-extensions#player-mpv) | Play videos in formats the app can't play (wmv, flv, avi and so on) as they are, without converting, and sharpen them with the GPU while playing |
+| [AI Video Enhance](/en/official-extensions#video-enhance) | Make a sharper copy of a video with AI upscaling, denoising and frame interpolation |
 | [Duplicate Finder](/en/official-extensions#dup-finder) | Find files with the same contents or nearly the same names, and clean them up together |
+| [Folder Tagger](/en/official-extensions#folder-tagger) | Pick folders and tag everything inside them at once. Folder names can become tags |
 | [Quick Flag](/en/official-extensions#quick-flag) | Add a one-click flag, separate from star ratings |
 | [Web Bookmark Pack](/en/official-extensions#web-bookmark-pack) | Install adapters that add the site name, view count and other details to YouTube, Niconico, N Anime, Vimeo, Netflix and Prime Video web bookmarks, all at once |
 | Skins (CoverFlow / Cinema / Archive Shelf) | Change the look and layout ([Using skins](./extensions#skins)) |

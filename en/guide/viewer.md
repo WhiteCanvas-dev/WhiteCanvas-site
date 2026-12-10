@@ -67,11 +67,11 @@ The WhiteCanvas viewer plays videos a browser can play — H.264, VP8, VP9, AV1 
 
 | Option | What happens | Good when |
 |------|------|------|
-| Install the [Video Player Extension (mpv)](/en/official-extensions#player-mpv) (coming soon) | The video plays as it is inside the viewer, without converting. The seek bar, volume and other controls work as usual | You want to watch it as is, without changing the file |
+| Install the [Video Player Extension (mpv)](/en/official-extensions#player-mpv) | The video plays as it is inside the viewer, without converting. The seek bar, volume and other controls work as usual | You want to watch it as is, without changing the file |
 | Convert with [Video Converter](/en/official-extensions#video-convert) | It finds videos that can't be played and converts them to MP4 (H.264 + AAC). After you check the result, it replaces the original file (the original goes to the trash; tags, ratings and so on carry over) | You want a format that also plays on phones and other devices |
 | Open in an external app | Open it in a player installed on your PC with "Open in external app" in the notice or "Open with" in the context menu | You don't want to install anything |
 
-Neither extension is bundled with the app. Install Video Converter from **Browse** in the Extension panel ([Installing Extensions](./extensions#browse)). The Video Player Extension (mpv) is coming soon.
+Neither extension is bundled with the app. Install either one from **Browse** in the Extension panel ([Installing Extensions](./extensions#browse)).
 
 - Hover previews in the list and frame previews in the right panel only play for videos the app's own player can play.
 - [Remote Viewer](./remote-viewer), for viewing from a browser on a phone and so on, converts videos the browser can't play on the PC while it sends them.

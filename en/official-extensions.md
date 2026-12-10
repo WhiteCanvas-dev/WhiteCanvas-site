@@ -10,12 +10,12 @@ The official extensions and skins that are not bundled with WhiteCanvas. Except 
 |------|------|------|------|------|
 | [Remote Viewer](#remote-viewer) | `remote-viewer` | Hybrid | View your library from a browser on a phone, tablet or another PC | [GitHub](https://github.com/WhiteCanvas-dev/WhiteCanvas-ext-remote-viewer) |
 | [Video Converter](#video-convert) | `video-convert` | JS | Find videos that cannot be played and convert them to MP4 | [GitHub](https://github.com/WhiteCanvas-dev/WhiteCanvas-ext-video-convert) |
-| [Video Player Extension (mpv)](#player-mpv) | `player-mpv` | Native | Play videos in formats the app cannot play, and sharpen them with GPU super resolution or upscalers while playing | Coming soon |
-| [AI Video Enhance](#video-enhance) | `video-enhance` | Hybrid | Make a sharper copy of a video with AI | Coming soon |
+| [Video Player Extension (mpv)](#player-mpv) | `player-mpv` | Native | Play videos in formats the app cannot play, and sharpen them with GPU super resolution or upscalers while playing | [GitHub](https://github.com/WhiteCanvas-dev/WhiteCanvas-ext-player-mpv) |
+| [AI Video Enhance](#video-enhance) | `video-enhance` | Hybrid | Make a sharper copy of a video with AI | [GitHub](https://github.com/WhiteCanvas-dev/WhiteCanvas-ext-video-enhance) |
 | [Duplicate Finder](#dup-finder) | `dup-finder` | JS | Find files with identical contents or nearly identical names and clean them up | [GitHub](https://github.com/WhiteCanvas-dev/WhiteCanvas-ext-dup-finder) |
 | [Quick Flag](#quick-flag) | `quick-flag` | JS | Mark items with one button, separately from the stars | [GitHub](https://github.com/WhiteCanvas-dev/WhiteCanvas-ext-quick-flag) |
 | [Sidecar Thumbnail](#sidecar-thumb) | `sidecar-thumb` | JS | Use an image with the same name as a video as that video's thumbnail | Coming soon |
-| [Folder Tagger](#folder-tagger) | `folder-tagger` | JS | Pick folders and tag everything inside them at once | Coming soon |
+| [Folder Tagger](#folder-tagger) | `folder-tagger` | JS | Pick folders and tag everything inside them at once | [GitHub](https://github.com/WhiteCanvas-dev/WhiteCanvas-ext-folder-tagger) |
 | [Web Bookmark Pack](#web-bookmark-pack) | `web-bookmark-pack` | Pack | Install six video-site adapters at once | [Source](https://github.com/WhiteCanvas-dev/WhiteCanvas-extensions/tree/main/extras/web-bookmark-pack) |
 | [Niconico Adapter](#niconico-adapter) | `niconico.adapter` | JS | Add details to Niconico Douga web bookmarks | [GitHub](https://github.com/WhiteCanvas-dev/WhiteCanvas-ext-niconico.adapter) |
 | [Vimeo Adapter](#vimeo-adapter) | `vimeo.adapter` | JS | Add details to Vimeo web bookmarks | [GitHub](https://github.com/WhiteCanvas-dev/WhiteCanvas-ext-vimeo.adapter) |
@@ -95,11 +95,7 @@ Finds videos that cannot be played in the app (AVI, FLV, WMV, MP4 files that are
 
 ## Video Player Extension (mpv) {#player-mpv}
 
-`player-mpv` · Native · Coming soon
-
-::: info Not available yet
-This extension is still in development. Once it is published, it will appear under "Browse" in the Extensions panel.
-:::
+`player-mpv` · Native · [GitHub](https://github.com/WhiteCanvas-dev/WhiteCanvas-ext-player-mpv)
 
 Extends video playback in the viewer with [mpv](https://mpv.io/). It plays videos that WhiteCanvas cannot play by itself (wmv, flv, avi, MP4 files that are MPEG-TS inside, and so on) as they are, and can sharpen rough old videos with GPU super resolution or upscalers while they play. Nothing is converted either way.
 
@@ -131,11 +127,7 @@ Extends video playback in the viewer with [mpv](https://mpv.io/). It plays video
 
 ## AI Video Enhance {#video-enhance}
 
-`video-enhance` · Hybrid · Coming soon
-
-::: info Not available yet
-This extension is still in development. Once it is published, it will appear under "Browse" in the Extensions panel.
-:::
+`video-enhance` · Hybrid · [GitHub](https://github.com/WhiteCanvas-dev/WhiteCanvas-ext-video-enhance)
 
 Makes a sharper copy of a video with AI. It supports upscaling and denoising for anime and live action (Real-ESRGAN) and frame interpolation (RIFE). The original file does not change until you choose to replace it. Unlike [Video Player Extension (mpv)](#player-mpv), which sharpens while playing, it takes its time and writes a new file.
 
@@ -226,11 +218,7 @@ Uses an image that sits next to a video and has the same name (`movie.jpg` for `
 
 ## Folder Tagger {#folder-tagger}
 
-`folder-tagger` · JS · Coming soon
-
-::: info Not available yet
-This extension is still in development. Once it is published, it will appear under "Browse" in the Extensions panel.
-:::
+`folder-tagger` · JS · [GitHub](https://github.com/WhiteCanvas-dev/WhiteCanvas-ext-folder-tagger)
 
 Pick folders and tag everything inside them at once. Save the folders and tags as a named "condition" and apply it again whenever you like.
 
