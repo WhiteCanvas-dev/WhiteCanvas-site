@@ -1,7 +1,5 @@
 # Download
 
-> WhiteCanvas is currently in MVP development. Check GitHub Releases for the latest build.
-
 ## Latest version
 
 Download it from [GitHub Releases](https://github.com/WhiteCanvas-dev/WhiteCanvas-site/releases/latest).
