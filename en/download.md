@@ -29,8 +29,6 @@ WhiteCanvas is free software distributed by an individual and is not code-signed
 2. Click the "**Run anyway**" button that appears.
 
 - It appears the first time you run the file. Once you've started it with "Run anyway", WhiteCanvas in the same folder starts without asking from then on.
-- Versions you get by [updating](#update) from inside the app usually don't show it (Windows decides based on a mark that only files downloaded in a browser carry). If you download a new version's ZIP in a browser and set it up again, it may appear again.
-- To check that the ZIP you downloaded isn't damaged or altered, compare it with the `.sha256` value attached to the Release (in PowerShell: `Get-FileHash WhiteCanvas-<version>-portable.zip`).
 - On Windows 11 PCs with **Smart App Control** turned on, unsigned apps may not start even with "Run anyway". In that case, check Windows Security → App & browser control → Smart App Control (whether to turn it off is up to you).
 
 ### SSD recommended {#where-to-put}
