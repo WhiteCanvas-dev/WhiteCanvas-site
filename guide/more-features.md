@@ -28,9 +28,10 @@ YouTube などの動画や Web ページの URL を、ローカルのファイ�
   | アダプターが無いサイト | ページが公開しているタイトルとサムネイルだけ（詳しい情報は登録されません） |
   | タイトルも公開していないページ | URL だけ |
 
-  YouTube のアダプターは同梱しています。ニコニコ動画・Vimeo のアダプターは[一覧から入れます](/official-extensions)。あとからアダプターを入れたときは、「メタデータを再取得」で詳しい情報を取り直せます。
+  YouTube のアダプターは同梱しています。ほかのサイトのアダプターは[一覧から入れます](/official-extensions)。[Web ブックマークパック](/official-extensions#web-bookmark-pack)を入れると、YouTube・ニコニコ動画・Nアニメ・Vimeo・Netflix・Prime Video のアダプターをまとめて入れられます。あとからアダプターを入れたときは、「メタデータを再取得」で詳しい情報を取り直せます。
 - 情報を取り直したいときは、右クリックの「メタデータを再取得」か、右パネルのその Extension の欄のボタンを押します（再生数・タイトル・サムネイルが新しくなります）。
 - 再生数は、短い形（4.5億 回）とすべての桁を、各アダプターの設定で切り替えられます。
+- サムネイルの大きさは、ファイルと同じく 設定 → サムネイル・プレビュー の「通常サムネイルサイズ」に従います。
 - 登録したブックマークはタグ付け・評価・検索ができ、ダブルクリックでブラウザが開きます。
 - 画像の直リンク URL 用のアダプターもあり、登録した画像はビューアーで表示できます。
 
@@ -75,6 +76,13 @@ Skin を適用すると、タブごとに見た目やレイアウトを変えら
 | `PageUp` / `PageDown` | 1 画面ぶん上 / 下へ |
 
 一覧での選び方（`Ctrl` + クリック・`Shift` + クリック）は [複数選択と一括操作](./browsing#bulk-operations) を見てください。
+
+対応している Skin（Cinema・Archive Shelf）では、Skin の中で移った画面を、ブラウザのように戻る・進むができます（[Skin を使う](./extensions#skins)）。
+
+| キー | 動作 |
+|------|------|
+| `Alt` + `←` / マウスの戻るボタン | Skin の中で 1 つ前の画面に戻る |
+| `Alt` + `→` / マウスの進むボタン | Skin の中で 1 つ先の画面に進む |
 
 ビューアーでは次のキーが使えます。
 
@@ -170,8 +178,8 @@ Saved Views Extension を使うと、今のタブの状態を名前を付けて�
 |------|------|
 | [Remote Viewer](./remote-viewer) | ライブラリを、スマホ・タブレット・別の PC のブラウザから見る |
 | [Video Converter](/official-extensions#video-convert) | 再生できない動画を見つけて、MP4 に変換する |
-| [mpv プレーヤー](/official-extensions#player-mpv) | 再生できない形式の動画（wmv・flv・avi など）を、変換せずにそのまま再生する |
-| [Duplicate Finder](/official-extensions#dup-finder) | 中身が同じファイルを探して、まとめて片付ける |
+| [動画プレーヤー拡張（mpv）](/official-extensions#player-mpv) | 再生できない形式の動画（wmv・flv・avi など）を、変換せずにそのまま再生する。GPU で高画質にして再生もできる（公開の準備中） |
+| [Duplicate Finder](/official-extensions#dup-finder) | 中身が同じファイル・名前がほぼ同じファイルを探して、まとめて片付ける |
 | [Quick Flag](/official-extensions#quick-flag) | 星とは別に、ワンボタンで印を付ける |
-| ニコニコ Adapter / Vimeo Adapter | ニコニコ動画・Vimeo の Web ブックマークに、サイト名や再生数を足す |
+| [Web ブックマークパック](/official-extensions#web-bookmark-pack) | YouTube・ニコニコ動画・Nアニメ・Vimeo・Netflix・Prime Video の Web ブックマークに、サイト名や再生数などの情報を足すアダプターをまとめて入れる |
 | Skin（CoverFlow / Cinema / Archive Shelf） | 見た目とレイアウトを変える（[Skin を使う](./extensions#skins)） |

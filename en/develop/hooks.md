@@ -56,7 +56,7 @@ A context menu item's `actionHook` and `batchActionHook` are names you pick. Whe
 | **Collecting** | Called one at a time; return values are collected (only `metadata-panel` is sent to all extensions at once) | Used by the core | `media-import-tag` (`{ tags }`), `web-bookmark:thumbnail-fallback` (`{ candidates }`), `web-bookmark:title` (`{ title }`), `metadata-panel` (`{ html }` / `{ fields }`) |
 | **Interceptor** | Called one at a time; stops as soon as one returns `false` | `false` stops the operation | `tag-assign-pre` (reject a tag), `viewer-open` (keep the built-in viewer closed) |
 | **Pipeline** | Called one at a time; each return value becomes the next handler's input | Becomes the next input | `tag-list-filter` (filter tag suggestions) |
-| **Targeted** | Delivered only to the extension concerned | Ignored | `settings-changed`, `ffmpeg-job-progress` / `ffmpeg-job-done` (to the extension that called `app.ffmpeg.start`), a notification button's hook (`action.hook` of `app.notify.post`) |
+| **Targeted** | Delivered only to the extension concerned | Ignored | `settings-changed`, `ffmpeg-job-progress` / `ffmpeg-job-done` (to the extension that called `app.ffmpeg.start`), `timer` (to the extension that called `app.timer.after`), a notification button's hook (`action.hook` of `app.notify.post`) |
 
 The [Hooks reference](/en/reference/hooks) lists which kind each hook is and what it can return.
 
@@ -80,7 +80,7 @@ The core waits a fixed amount of time, set per hook, for each handler to finish.
 | `metadata-panel` | 3 seconds in total (one wait for everyone's answers, not per extension) |
 | `app-started`, `app-quit`, `settings-changed`, `locale-changed`, `tag-assign-pre`, `tag-list-filter`, `viewer-open` | 5 seconds |
 | Hooks fired by UI actions (`selection-changed`, `media-focused`, `panel-action`, `preview-action`, `modal-action`, ...) | 10 seconds |
-| `ffmpeg-job-progress`, `ffmpeg-job-done` | 10 seconds |
+| `ffmpeg-job-progress`, `ffmpeg-job-done`, `timer` | 10 seconds |
 | Media hooks such as `media-indexed`, `media-import-tag`, and `contact-sheet:generated` | 30–60 seconds |
 | Context menu `actionHook`s | 60 seconds |
 | `contact-sheet:generate` | 120 seconds |
@@ -245,6 +245,24 @@ Progress and completion of ffmpeg runs started in the background with `app.ffmpe
 | `ffmpeg-job-done` | `{ jobId, ok, canceled, exitCode, error, meta }`. `error` is the tail of standard error (`"canceled"` when stopped). Arrives after any progress |
 
 For how to use them, see [Processing Video and Images](/en/develop/media-processing#ffmpeg-start).
+
+### `timer` {#timer}
+
+JS extensions have no `setTimeout`. When you want to look again a little later (waiting for a download, re-checking progress, and so on), ask for a timer with `app.timer.after(ms, meta?)`. After `ms` milliseconds, `timer` (`{ id, meta }`) arrives **only for the extension that asked** (list it in the manifest's `hooks`).
+
+```js
+// manifest: "hooks": ["timer"]
+app.hooks.register('timer', function (p) {
+  if (p.meta && p.meta.kind === 'poll' && !checkDownload()) {
+    app.timer.after(2000, { kind: 'poll' });   // not yet: look again in 2 seconds
+  }
+});
+app.timer.after(2000, { kind: 'poll' });
+```
+
+- `ms` is an integer from 100 to 3,600,000. `meta` is any JSON value and arrives as is.
+- An extension can have up to 64 timers waiting at once. Stop timers you no longer need with `app.timer.cancel(id)`.
+- When the extension is disabled or removed, its JS is reloaded, or the app quits, waiting timers are discarded and never arrive. Write any state you need to continue to `app.storage`.
 
 ### Generation queue hooks {#queue-hooks}
 

@@ -229,7 +229,7 @@ const ja: Copy = {
           id: 'hover',
           title: 'シーンプレビュー',
           body: '動画のサムネイルにマウスを乗せると、その場で数秒を無音で再生。開かなくても、どんな場面か分かります。コンタクトシートを順に見せる・マウスの位置でコマを替える、に切り替えることもできます。',
-          link: { text: '一覧表示とタブ', href: '/guide/browsing#一覧表示とタブ' },
+          link: { text: '一覧表示とタブ', href: '/guide/browsing#list-and-tabs' },
         },
         {
           id: 'contact-sheet',
@@ -269,7 +269,7 @@ const ja: Copy = {
           id: 'tabs',
           title: 'タブを並べていつでも表示',
           body: 'よく見る検索やフォルダは、タブで開いたまま。検索の条件はタブごとに残るので、行き来しても探し直さずに済みます。',
-          link: { text: '一覧表示とタブ', href: '/guide/browsing#一覧表示とタブ' },
+          link: { text: '一覧表示とタブ', href: '/guide/browsing#list-and-tabs' },
         },
         {
           id: 'archives',
@@ -353,7 +353,7 @@ const ja: Copy = {
     items: [
       { title: 'Web ブックマーク', body: 'YouTube などの動画も、ライブラリに並べて管理。', href: '/guide/more-features#web-ブックマーク' },
       { title: 'AI でタグを提案', body: 'パソコンの中の AI が画像を見て、付けるタグを提案。', href: '/guide/more-features#ai-タグ付け' },
-      { title: '生成ツールもタブで', body: 'Stable Diffusion WebUI などを、アプリのタブの中で開ける。', href: '/guide/browsing#一覧表示とタブ' },
+      { title: '生成ツールもタブで', body: 'Stable Diffusion WebUI などを、アプリのタブの中で開ける。', href: '/guide/browsing#list-and-tabs' },
       { title: 'タグの整理', body: '名前の変更やまとめ直し、書き出して別のプロファイルへ。', href: '/guide/browsing#tags' },
       { title: '評価と閲覧履歴', body: '★ の評価と、見た回数・最後に見た日で並べ替え。', href: '/guide/browsing#評価と閲覧履歴' },
       { title: 'ゴミ箱', body: '消したファイルも、あとから元の場所へ戻せる。', href: '/guide/files#trash' },
@@ -454,7 +454,7 @@ const en: Copy = {
           id: 'hover',
           title: 'Hover previews',
           body: 'Hover over a video thumbnail and a few seconds play right there, muted. See what a scene looks like without opening it. You can also switch to cycling the contact sheet, or to scrubbing frames with the mouse.',
-          link: { text: 'Browsing and tabs', href: '/en/guide/browsing#browsing-and-tabs' },
+          link: { text: 'Browsing and tabs', href: '/en/guide/browsing#list-and-tabs' },
         },
         {
           id: 'contact-sheet',
@@ -494,7 +494,7 @@ const en: Copy = {
           id: 'tabs',
           title: 'Keep tabs open, always at hand',
           body: 'Keep the searches and folders you use often open in tabs. Each tab remembers its search, so you can switch back and forth without searching again.',
-          link: { text: 'Browsing and tabs', href: '/en/guide/browsing#browsing-and-tabs' },
+          link: { text: 'Browsing and tabs', href: '/en/guide/browsing#list-and-tabs' },
         },
         {
           id: 'archives',
@@ -578,7 +578,7 @@ const en: Copy = {
     items: [
       { title: 'Web bookmarks', body: 'Keep YouTube and other online videos in your library too.', href: '/en/guide/more-features#web-bookmarks' },
       { title: 'AI tag suggestions', body: 'An AI on your PC looks at images and suggests tags.', href: '/en/guide/more-features#ai-tagging' },
-      { title: 'Generators in tabs', body: 'Open Stable Diffusion WebUI and similar tools in an app tab.', href: '/en/guide/browsing#browsing-and-tabs' },
+      { title: 'Generators in tabs', body: 'Open Stable Diffusion WebUI and similar tools in an app tab.', href: '/en/guide/browsing#list-and-tabs' },
       { title: 'Tag cleanup', body: 'Rename and merge tags, or export them to another profile.', href: '/en/guide/browsing#tags' },
       { title: 'Ratings and history', body: 'Sort by star rating, view count or last viewed.', href: '/en/guide/browsing#ratings-and-viewing-history' },
       { title: 'Trash', body: 'Deleted files can go back where they were, any time.', href: '/en/guide/files#trash' },

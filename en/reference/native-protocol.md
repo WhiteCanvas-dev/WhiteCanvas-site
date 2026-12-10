@@ -119,7 +119,7 @@ When the first request arrives, the core launches the process and sends `initial
 |--------|------|-------------|
 | `appVersion` | string | WhiteCanvas version |
 | `dataDir` | string | Persistent data directory for this extension (`ext-data/<id>/` inside the profile). Created by the core in advance. It survives extension updates and uninstalls, so put large files such as models and caches here |
-| `extensionDir` | string | Directory that contains the executable. Use it to locate bundled helper files. Its contents are replaced when the extension is updated, so do not write to it |
+| `extensionDir` | string | Directory that contains the executable (for example `bin/windows`), not the extension's top folder. Use it to locate bundled helper files (for files at the extension's top level, go up from here to the folder that has `manifest.json`). Its contents are replaced when the extension is updated, so do not write to it |
 
 - The shape of the return value is up to you (the core only logs it). The bundled implementations return something like `{ "ok": true }`
 - If `initialize` does not return within 60 seconds, or returns an error, the launch is treated as failed and that call fails
@@ -337,7 +337,7 @@ The API names arrive as the JSON-RPC `method` as is.
 | `player:<id>.info` | — | `{ id, label, ready: boolean, reason?: string, mode: 'fallback' \| 'all' }`. If `ready` is `false`, the core does not hand over and adds `reason` to its message |
 | `player:<id>.open` | See the table below | `{ ok: true }`. Return an error if it cannot be opened (the core says playback failed and shows the reason) |
 | `player:<id>.command` | `{ window, name, value? }` (see the table below) | `{ ok: true }` |
-| `player:<id>.state` | `{ window }` | `{ loaded, failed, timeSec, durationSec, paused, ended, volume, muted, speed, width, height }` |
+| `player:<id>.state` | `{ window }` | `{ loaded, failed, timeSec, durationSec, paused, ended, volume, muted, speed, width, height, toggles? }`. `toggles` are toggle buttons for the video bar (`[{ id, label, labelKey?, icon?, active }]`; see [Toggle buttons](/en/develop/providers#player-toggles)) |
 | `player:<id>.close` | `{ window }` | `{ ok: true }`. Stop playback in that window and remove the video. Do not fail when nothing is playing |
 
 - `state` is called every 0.1 seconds while playing and every 0.3 seconds while stopped
@@ -367,6 +367,7 @@ The `name` values of `command`:
 | `setVolume` | 0–1 | Volume |
 | `setMuted` / `setLoop` | boolean | Mute / loop |
 | `setSpeed` | rate | Playback speed |
+| `setToggle` | `{ id, active }` | A button from `toggles` in `state` was pressed. Return an error to refuse (the button goes back to `active` from the next `state`) |
 | `setMargins` | `{ left, top, right, bottom }` | The area to show the video in, given as margins from the window edges, as ratios (0–1) of the window width and height. The video is drawn behind the whole window, so the core passes the space outside the video area as margins to keep it from going under the controls and panels (called every time the size of the area changes) |
 
 Rules for the implementation:

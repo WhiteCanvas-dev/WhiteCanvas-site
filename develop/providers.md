@@ -139,7 +139,7 @@ AI タグ付け（`ai-tagger`）の推論エンジンです。しきい値での
 | `player:<id>.info` | — | `{ id, label, ready, reason?, mode }`。`mode` は `'fallback'` か `'all'`。`ready` が `false` ならコアは任せず、`reason` を案内に添える |
 | `player:<id>.open` | 下記 | `{ ok: true }`。開けなければエラーを返す（コアが理由を出す） |
 | `player:<id>.command` | `{ window, name, value? }` | `{ ok: true }` |
-| `player:<id>.state` | `{ window }` | `{ loaded, failed, timeSec, durationSec, paused, ended, volume, muted, speed, width, height }` |
+| `player:<id>.state` | `{ window }` | `{ loaded, failed, timeSec, durationSec, paused, ended, volume, muted, speed, width, height, toggles? }` |
 | `player:<id>.close` | `{ window }` | `{ ok: true }`。その窓の再生を止めて映像を消す。再生していなくても失敗しない |
 
 `open` の引数はコアが組み立てます。
@@ -169,6 +169,7 @@ AI タグ付け（`ai-tagger`）の推論エンジンです。しきい値での
 | `setMuted` / `setLoop` | 真偽値 | 消音 / 繰り返し |
 | `setSpeed` | 倍率 | 再生の速さ |
 | `setMargins` | `{ left, top, right, bottom }` | 映像を出す範囲。窓の端からの余白を、窓の幅・高さに対する割合（0〜1）で受け取る。欄の大きさが変わるたびに届く |
+| `setToggle` | `{ id, active }` | 動画バーの切り替えのボタン（下記）が押された。断るなら例外を返す |
 
 作るときの要点:
 
@@ -178,6 +179,18 @@ AI タグ付け（`ai-tagger`）の推論エンジンです。しきい値での
 - Native の処理は、画面の拡大率（125%・150%）を自分で扱う設定にします（Windows の `SetProcessDpiAwarenessContext`）。しないと、映像の窓がコアの窓より小さくなります。
 - コアは、窓を閉じたとき・動画を切り替えたときに `close` を呼びます。Extension の停止（`shutdown`）でも止めてください。
 - `window:embed` は申告の権限です（[申告だけの権限](/develop/runtimes#declared-permissions)）。
+
+### 切り替えのボタン {#player-toggles}
+
+`state` が `toggles` を返すと、ビューアーは再生を任せている間、動画バーの右側にアイコンのボタンとして並べます（超解像のオン / オフなど、再生中に切り替えたい機能に使います）。
+
+```ts
+toggles: [{ id: 'vsr', label: 'Super resolution', labelKey: 'toggle.vsr', icon: '<svg>…</svg>', active: true }]
+```
+
+- `label` はツールチップに出る名前です。`labelKey`（Extension の `locales` のキー）があれば表示言語の訳を使います。`icon` は SVG で、コアが無害化します。無ければ名前の頭文字を出します。
+- 押されると、コアはすぐ見た目を変えて `command` の `setToggle`（`{ id, active }`）を送り、そのあとは `state` の `active` に従います。断るときは例外を返せば、次の `state` で見た目が戻ります。
+- コアはボタンの中身（何の機能か）を知りません。設定に保存するか・再生中の動画にすぐ当てるかは Extension が決めます。
 
 ## 動画の「選んだ位置のコマ」（`video-frames:<id>.*`） {#video-frames}
 

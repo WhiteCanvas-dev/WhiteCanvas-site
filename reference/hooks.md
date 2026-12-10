@@ -222,6 +222,12 @@ OGP 画像が取れないとき、サムネイル候補 URL を返す。
 
 `app.ffmpeg.start` の ffmpeg が終わった・止められた・失敗したとき（起動した Extension にだけ届く）。`error` は標準エラーの末尾（止めたときは `"canceled"`）。進み具合より後に届く。
 
+### `timer`（Extension）
+
+- payload: { id, meta }
+
+`app.timer.after(ms, meta?)` で頼んだ時刻が来たとき（頼んだ Extension にだけ届く）。`meta` は頼んだときの値のまま。Extension を無効にした・消した・JS を読み込み直した・アプリを終えたときに待っていた時計は捨てられ、届かない。
+
 ### `locale-changed`（Extension）
 
 - payload: { locale }

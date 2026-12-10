@@ -325,9 +325,9 @@ app.hooks.register('app-started', () => {
 #### `app.tags.list(opts?)`
 
 - 権限: 不要
-- 戻り値: { name, mediaCount }[]
+- 戻り値: { name, path, mediaCount }[]
 
-タグ一覧を返す。`query` で名前の部分一致検索。
+タグ一覧を返す。`opts` は `{ query?, limit? }`（`query` は名前の部分一致、`limit` は既定 15）。付いているメディアの多い順 → 名前順。`path` は `親/子` のパスで、`app.tags.add` などにそのまま渡せる（子のタグを名前だけで渡すと、最上位に同じ名前のタグが作られる）。
 
 ```js
 const tags = app.tags.list({ query: 'cat', limit: 20 })
@@ -362,6 +362,21 @@ app.tags.add(mediaId, 'character/miku')
 
 ```js
 app.tags.remove(mediaId, 'wip')
+```
+
+#### `app.tags.assignBulk({ tags, query, includeAbsent? })`
+
+- 権限: `tags:write`
+- 戻り値: { total, done, failed, cancelled, virtualCount, error }（done はすでに付いていたものも含む）
+
+検索の文字に合うものすべてに、まとめてタグを付ける。`tags` は名前か `親/子` のパスの配列（無ければ作り、祖先も付く）。`query` は検索欄と同じ構文（`folder:` / `dirx:` / 括弧と `OR` など）。`includeAbsent` は不在のファイルも含めるか（既定 `false`。件数を `app.media.query` で出すなら同じ値にする）。対象は本体が引き、一覧で選んで付けるのと同じ処理で進む（1,000 件ずつ・ステータスバーに進み具合・利用者が途中で止められる・`tag-assign-pre` は回ごとに 1 回）。付けた出どころは利用者の操作として `user`（`app.tags.add` とは違う）。タグ名がひとつでも正しくなければ何も作らずに例外（`tag_name:<code>`）。対象が 0 件ならタグも作らない。終わるまで戻らない（16 万件で約 23 秒）ので、作業用スレッドに回すことも考える。
+
+```js
+const r = app.tags.assignBulk({
+  tags: ['作者/山田'],
+  query: 'dirx:' + libraryId + ':' + storagePath,
+})
+if (r.cancelled) { /* 利用者が止めた */ }
 ```
 
 ### app.search
@@ -630,9 +645,9 @@ URL タブ（localhost のツールを iframe で開く）・Extension のペー
 #### `app.tabs.getActive()`
 
 - 権限: `tabs:read`
-- 戻り値: { title, query, filters: [{ label, value }], sort: { key, dir }, view: { mode, gridColumns, mosaicColumns, rowHeight, gap }, skinId, skinState } | null
+- 戻り値: { title, query, filters: [{ label, value }], sort: { key, dir }, view: { mode, gridColumns, mosaicColumns, rowHeight, gap, gaps: { grid, justified, masonry } }, skinId, skinState } | null
 
-今のタブの状態を読む。今のタブがメディアのタブ（一覧）でなければ `null`（設定・URL・ページのタブ。起動の直後で状態がまだ届いていないときも `null`）。`query` は検索欄の文字、`filters` はピル、`sort.key` がランダムのときは `random:<種>`、`view.mode` は `grid` / `justified` / `masonry`、`skinId` はデフォルト表示なら `null`。`skinState` は Skin がタブに預けた画面の状態（Skin の `api.tab.setViewState`）で、中身は Skin が決める（預けていない・デフォルト表示なら `null`）。Extension は中身を解釈せず、`open` にそのまま渡す。Skin が預けていない独自の状態・スクロール位置・選択は入らない。状態は画面が変わるたびに写しを送ってくるので、最大 50ms ほど遅れる（`open` の直後は、Skin の読み込みが終わるまで `skinId` が `null` のことがある）。`app-started` の中で呼んでもよい。
+今のタブの状態を読む。今のタブがメディアのタブ（一覧）でなければ `null`（設定・URL・ページのタブ。起動の直後で状態がまだ届いていないときも `null`）。`query` は検索欄の文字、`filters` はピル、`sort.key` がランダムのときは `random:<種>`、`view.mode` は `grid` / `justified` / `masonry`、`view.gap` は今の表示の間隔、`view.gaps` は表示ごとの間隔、`skinId` はデフォルト表示なら `null`。`skinState` は Skin がタブに預けた画面の状態（Skin の `api.tab.setViewState`）で、中身は Skin が決める（預けていない・デフォルト表示なら `null`）。Extension は中身を解釈せず、`open` にそのまま渡す。Skin が預けていない独自の状態・スクロール位置・選択は入らない。状態は画面が変わるたびに写しを送ってくるので、最大 50ms ほど遅れる（`open` の直後は、Skin の読み込みが終わるまで `skinId` が `null` のことがある）。`app-started` の中で呼んでもよい。
 
 ```js
 const state = app.tabs.getActive()
@@ -644,7 +659,7 @@ if (state) app.storage.set('last', JSON.stringify(state))
 - 権限: `tabs:open`
 - 戻り値: { skinMissing: boolean }
 
-状態を指定して新しいメディアのタブを開き、前に出す（いつも新しいタブ。今あるタブの書き換え・ほかのタブの一覧は無い）。`state` は `getActive()` の戻り値と同じ形で、全部省ける（省いた項目は新しいタブの既定の値。`filters` の `label` を省くと `value` をそのまま出す）。`opts` は `{ title? }` で、名前は `opts.title` → `state.title` → 既定の名前の順（空・空白だけは指定なし）。`skinId` の Skin が入っていない・無効・Skin でないときは、Skin なしで開いて `skinMissing: true` を返す（本体は通知を出さないので、伝えるかは Extension が決める）。**エラーにするもの**: 型が違う・`query` が 2,000 文字超・`filters` が 50 個超（`label` / `value` は 500 文字まで）・`title` が 100 文字超・`skinState` が JSON にして 8,192 文字超。**エラーにせず既定の値にするもの**: 知らない並びの `key`（向きも既定になる）・知らない `sort.dir` / `view.mode`・範囲の外の列数など（版が違う本体で保存した状態でも開けるように）。`skinState` は `skinId` と組で、`skinId` が無い・Skin なしで開いたとき（`skinMissing`）は捨てる。
+状態を指定して新しいメディアのタブを開き、前に出す（いつも新しいタブ。今あるタブの書き換え・ほかのタブの一覧は無い）。`state` は `getActive()` の戻り値と同じ形で、全部省ける（省いた項目は、利用者が 設定 → 表示設定 → 新しいタブ で決めた初期値。`skinId` を省くと初期値のスキン、`null` ならデフォルト表示。初期値のスキンを使うときは、表示・並び・列数・間隔は本体の既定。`filters` の `label` を省くと `value` をそのまま出す）。間隔は `view.gaps` を優先し、無ければ `view.gap` を 3 つの表示に同じ値で使う。`opts` は `{ title? }` で、名前は `opts.title` → `state.title` → 既定の名前の順（空・空白だけは指定なし）。`skinId` の Skin が入っていない・無効・Skin でないときは、Skin なしで開いて `skinMissing: true` を返す（本体は通知を出さないので、伝えるかは Extension が決める）。**エラーにするもの**: 型が違う・`query` が 2,000 文字超・`filters` が 50 個超（`label` / `value` は 500 文字まで）・`title` が 100 文字超・`skinState` が JSON にして 8,192 文字超。**エラーにせず既定の値にするもの**: 知らない並びの `key`（向きも既定になる）・知らない `sort.dir` / `view.mode`・範囲の外の列数など（版が違う本体で保存した状態でも開けるように）。`skinState` は `skinId` と組で、`skinId` が無い・Skin なしで開いたとき（`skinMissing`）は捨てる。
 
 ```js
 const res = app.tabs.open(
@@ -1238,7 +1253,7 @@ app.contactSheetQueue.isPaused()
 - 権限: `ffmpeg:exec`
 - 戻り値: { stdout, stderr, exit_code }
 
-ffmpeg または ffprobe を実行する。出力先はライブラリかサムネイルキャッシュ領域に限られる。`options` は `binary`（`ffmpeg` / `ffprobe`）・`timeout_ms`（既定 60 秒。超えるとプロセスを止めてエラーにする。`progressEvent` を渡したときだけは待つのをやめるだけで止めない）・`useGpu`（設定済みの GPU デコードを使い、失敗したら CPU に戻る）・`progressEvent` / `durationMs` / `progressMeta`（進捗を Tauri イベントで受け取る）。
+ffmpeg または ffprobe を実行する。出力先はライブラリかサムネイルキャッシュ領域に限られる。`options` は `binary`（`ffmpeg` / `ffprobe`）・`timeout_ms`（既定 60 秒。超えるとプロセスを止めてエラーにする。`progressEvent` を渡したときだけは待つのをやめるだけで止めない）・`useGpu`（設定済みの GPU デコードを使い、失敗したら CPU に戻る）・`progressEvent` / `durationMs` / `progressMeta`（進捗を Tauri イベントで受け取る）。呼んだ Extension 自身の名前付きパイプ `\\.\pipe\wc-<Extension の ID>~<名前>` は入出力に使える（名前は `[A-Za-z0-9_-]` で 1〜64 文字。ほかの Extension のパイプは断る）。
 
 ```js
 const r = app.ffmpeg.exec(
@@ -1253,7 +1268,7 @@ const info = JSON.parse(r.stdout)
 - 権限: `ffmpeg:exec`
 - 戻り値: { jobId }
 
-ffmpeg を裏で起動して、すぐ `{ jobId }` を返す（数分〜数十分かかる変換向け。`exec` は終わるまで戻らず、その間 Extension の JS が止まる）。出力先の制限は `exec` と同じ。`options` は `durationMs`（入力の長さ。渡すと進み具合を割合で返す）・`limitThreads`（既定 `true`。アプリの生成の負荷の設定のスレッド数を付ける）・`meta`（知らせにそのまま付く）。進み具合は `ffmpeg-job-progress`、終わりは `ffmpeg-job-done` の Hook で、起動した Extension にだけ届く。Extension を無効にした・消した・アプリを終えたときは止まる。
+ffmpeg を裏で起動して、すぐ `{ jobId }` を返す（数分〜数十分かかる変換向け。`exec` は終わるまで戻らず、その間 Extension の JS が止まる）。出力先の制限は `exec` と同じ。`options` は `durationMs`（入力の長さ。渡すと進み具合を割合で返す）・`limitThreads`（既定 `true`。アプリの生成の負荷の設定のスレッド数を付ける）・`meta`（知らせにそのまま付く）。進み具合は `ffmpeg-job-progress`、終わりは `ffmpeg-job-done` の Hook で、起動した Extension にだけ届く。Extension を無効にした・消した・アプリを終えたときは止まる。`exec` と同じく、自分の名前付きパイプ（`\\.\pipe\wc-<Extension の ID>~<名前>`）を入出力に使える（Native の部分とコマを受け渡すとき。標準出力は進み具合に使う）。
 
 ```js
 const { jobId } = app.ffmpeg.start(
@@ -1521,12 +1536,23 @@ const folders = app.source.folderList(libraryId)
 #### `app.source.childFolders({ libraryId, storagePath? })`
 
 - 権限: 不要
-- 戻り値: { libraryId, name, relPath, storagePath }[]
+- 戻り値: { libraryId, name, relPath, storagePath, hasChildren }[]
 
-フォルダの直下のフォルダだけを、名前の順で返す（`storagePath` を省くとソースの直下）。配下の量によらず、子フォルダの数だけ索引を引く。数え方は `folderList` と同じ。
+フォルダの直下のフォルダだけを、名前の順で返す（`storagePath` を省くとソースの直下）。配下の量によらず、子フォルダの数だけ索引を引く。数え方は `folderList` と同じ。`hasChildren` は中にさらにフォルダがあるか（ツリーで開けるかの印を、開く前に出せる）。
 
 ```js
 const children = app.source.childFolders({ libraryId, storagePath: folder.storagePath })
+```
+
+#### `app.source.searchFolders({ query, libraryIds?, limit? })`
+
+- 権限: 不要
+- 戻り値: { items: [{ libraryId, sourceName, name, relPath, storagePath, depth }], truncated }
+
+フォルダを名前で探す。`query` を空白で分けた語を**すべて名前に含む**フォルダを返す（英字の大文字と小文字は区別しない。語が無ければ空）。`libraryIds` を省くとすべてのソースから。`limit` は既定 50・最大 500 で、切ったら `truncated: true`。並びは「名前が最初の語で始まるもの → 浅いもの → 名前の自然順」。サブフォルダしか持たない中間のフォルダも出す。ソースそのもの（ルート）は出さない。`folderList` を元にするので、かかる時間はソースのファイルの数に比例する。
+
+```js
+const { items } = app.source.searchFolders({ query: '2024 旅行', limit: 20 })
 ```
 
 #### `app.source.scan({ libraryId, folder? })`
@@ -1611,6 +1637,36 @@ const isJa = app.i18n.locale() === 'ja'
 
 ```js
 const { spread, readingDirection } = app.viewer.getSettings()
+```
+
+### app.timer
+
+少し待ってから自分に Hook を送る（`setTimeout` の代わり）
+
+#### `app.timer.after(ms, meta?)`
+
+- 権限: 不要
+- 戻り値: { id }
+
+`ms` ミリ秒後に、呼んだ Extension にだけ Hook `timer`（`{ id, meta }`）を送る。JS の Extension には `setTimeout` が無いので、ダウンロードの待ち・進み具合の見直しなど「少し待ってからもう一度見る」に使う。`ms` は 100〜3,600,000 の整数（範囲の外・小数は例外）。`meta` は知らせにそのまま付く（JSON）。1 つの Extension が同時に待たせておける時計は 64 個まで（超えると `timer_limit` で始まる例外）。manifest の `hooks` に `timer` を書く。Extension を無効にした・消した・JS を読み込み直した・アプリを終えたときは、待っている時計は捨てられ、届かない。
+
+```js
+app.hooks.register('timer', function (p) {
+  if (p.meta && p.meta.kind === 'poll') checkDownload()
+})
+app.timer.after(2000, { kind: 'poll' })
+```
+
+#### `app.timer.cancel(id)`
+
+- 権限: 不要
+- 戻り値: boolean（止めたら true）
+
+待っている時計を止める。ほかの Extension の時計・もう届いた時計は `false`。
+
+```js
+const { id } = app.timer.after(5000)
+app.timer.cancel(id)
 ```
 
 ### app.runtime

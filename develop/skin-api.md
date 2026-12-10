@@ -30,14 +30,16 @@ Skin に渡される `api` は、コアが決めた**固定の一覧**です。E
 | `api.tags.listForMedia(mediaId)` | そのメディアに付いているタグ（`[{ tagId, name, parentTagId, path, source, color }]`。`path` は `親/子` のパス） |
 | `api.tags.add(mediaId, tagName)` / `api.tags.remove(mediaId, tagName)` | タグを付ける / 外す。`tagName` は `親/子` のパスも可。`add` は無ければ作り、祖先も付ける。出どころは利用者の操作として `user` になる。名前の誤りは本体が通知で知らせ、Promise は失敗する。`remove` に名前だけを渡して同じ名前のタグが 2 つ以上あると、`tag_name:ambiguous` で断られる（パスで指定する） |
 | `api.source.list()` / `api.source.folderList(libraryId?)` | ソース・フォルダの一覧。ソースの `relative_root` は、フォルダの `storagePath` のうちソースより上の部分（パンくずなどに使う）。`folderList` はソースの全ファイルを読んで作るので、ツリー全体を作るときに 1 回だけ呼ぶ |
-| `api.source.childFolders(libraryId, storagePath?)` | フォルダの直下のフォルダだけ（`storagePath` を省くとソースの直下）。配下の量によらず速いので、フォルダを辿る画面は移動のたびにこちらを使う |
+| `api.source.childFolders(libraryId, storagePath?)` | フォルダの直下のフォルダだけ（`storagePath` を省くとソースの直下）。`hasChildren` は中にさらにフォルダがあるか。配下の量によらず速いので、フォルダを辿る画面は移動のたびにこちらを使う |
 | `api.search.availableFilters()` | Extension が追加した検索トークンの一覧（`[{ token, label, extensionName }]`）。`api.media.search` の `metaFilters` にそのまま使える |
+| `api.search.filterValues(token)` | そのトークンの値の候補（`[{ value, label }]`）。検索欄の候補と同じ出どころ（Extension が登録した候補・サイトのバッジの名前・保存してある値の先頭 20 件）。`metaFilters` は保存してある値と一致したものだけに当たる（大文字小文字も区別する）ので、値は打たせずにここから選ばせる。Extension のトークンでなければ `[]` |
 | `api.search.clear()` | このタブの検索文字列と絞り込みをすべてクリア（検索バーの × と同じ） |
 | `api.search.addFilter({ label, value })` / `api.search.removeFilter(id)` | このタブの絞り込み（検索バーの pill）を足す / 外す。`value` は検索構文の語で、同じ値があれば足さない。`id` は `skinFilters` の要素の `id`。フォルダツリーで選んだのと同じ値（`folder:…` / `library:…`）を置けば、Skin の中の移動とフォルダツリーがそろう |
 | `api.search.mergeFilters(srcId, dstId)` / `api.search.removeFilterMember(id, index)` / `api.search.splitFilter(id)` | 「どれか」（OR）のピルの操作。`mergeFilters` はピル `srcId` をピル `dstId` に重ねて 1 つにまとめる（`srcId` のピルは無くなる。1 つのピルに 20 条件まで）。`removeFilterMember` はまとめたピルから条件を 1 つ外す（`index` は 0 が先頭の `label` / `value`、1 以降が `or` の順。残りが 1 つならふつうのピルに戻る）。`splitFilter` はばらして条件ごとのピルに戻す。`id` は `skinFilters` の要素の `id`（[「どれか」のピル](#or-pills)） |
 | `api.search.setSort({ sortKey?, sortDir? })` | このタブの並び順を変える。`sortKey` は `imported_at` / `path` / `filename` / `mtime` / `size` / `random:<種>`（種は整数）、`sortDir` は `asc` / `desc`（`<sort-button>` と同じ。それ以外は失敗する）。`path` / `filename` はエクスプローラーと同じ自然順 |
 | `api.storage.get(key)` / `api.storage.set(key, value)` | この Skin 専用の保存領域（文字列） |
 | `api.tab.getViewState()` / `api.tab.setViewState(value)` | Skin が自分で出している画面の状態を、**タブごと**に本体へ預ける / 受け取る。値は JSON にできるもの（JSON にして 8,192 文字まで）。`null` で消す。預けていなければ `null` が返る（[画面の状態をタブに預ける](#tab-view-state)） |
+| `api.nav.push(state)` / `replace` / `onChange` / `back` / `forward` / `state` | Skin の中のページを、戻る / 進む（`Alt+←` / `Alt+→`・マウスのボタン）で行き来させる。履歴は本体がタブごとに持つ（[戻る / 進む](#nav)） |
 | `api.hooks.notifyMediaFocused(mediaId)` | 選択中のメディアが変わったことを Extension に知らせる（`media-focused` Hook） |
 | `api.events.*` | 本体で起きたことの購読（[イベントの購読](#イベントの購読)） |
 | `api.layout.set({ iconRail?, leftPanel?, rightPanel? })` / `api.layout.toggle(part)` | コアが Skin の外側に描くアイコンパネル・左パネル・右パネルの表示切替 |
@@ -68,6 +70,7 @@ Skin に渡される `api` は、コアが決めた**固定の一覧**です。E
 | `metaFilters` | Extension の検索トークン（`[{ token, value }]`。`token` は `api.search.availableFilters()` の `token`） |
 | `text` | 検索バーと同じ検索構文の文字列（`filename:`・`tag:`・`-語`・OR など） |
 | `filterGroups` | 上の絞り込みの項目を持つオブジェクトの配列。どれかの組に当てはまるものを 1 回でまとめて引き、まとめて並べて `limit` で切る（棚の列に複数の条件を持たせるとき）。いちばん上に書いた絞り込みとは AND |
+| `videoSites` | 文字の配列（50 個まで）。`mediaType: 'has_video'` と `hasDuration: true` は長さの取れた Web ブックマークだけを通すが、ここに書いた文字を URL に含む Web ブックマークは長さが無くても通す（`['netflix.com', 'amazon.co.jp/gp/video/']` など。大文字小文字は区別しない）。長さを返さない配信サービスの作品ページ向け。いちばん上にだけ書き、`filterGroups` のどの組にも効く。検索欄の `type:has_video` と `<media-provider>` には効かない |
 
 ```js
 // 「すべて見る」で 200 件ずつ読み足す
@@ -127,6 +130,58 @@ const saved = tabApi ? await tabApi.getViewState() : null
 ```
 
 参照実装は `skin-cinema` の `setup/05a-view-state.js` です（「すべて見る」のどの列か・並び・絞り込みの文字と、検索結果の並びを預けます）。
+
+### 戻る / 進む {#nav}
+
+利用者が戻る / 進む（**`Alt+←` / `Alt+→`・マウスの戻る / 進むボタン**）を押したときに、Skin の中の「ページ」（「すべて見る」・フォルダなど）を行き来させる口が `api.nav` です。**履歴は本体がタブごとに持ち、キーとマウスも本体が拾います**（Skin の iframe の中で押したものも）。Skin がすることは 2 つだけです。
+
+1. 別のページに移ったら `api.nav.push(state)` で積む
+2. `api.nav.onChange(fn)` を登録し、渡された値のページを描く
+
+```js
+// 例: 「すべて見る」（列の一覧）を 1 つのページにする。ホームは null
+const navApi = api.nav && typeof api.nav.push === 'function' ? api.nav : null  // この口の無い版の本体でも動かす
+let applying = false
+
+async function openShelf(def) {
+  // …画面を開く…
+  if (navApi && !applying) navApi.push({ v: 1, shelf: def.id }).catch(() => {})
+}
+
+if (navApi) {
+  navApi.onChange(async (state) => {
+    applying = true                  // 描き直しの間は push しない
+    try {
+      const def = state && state.v === 1 ? shelves.find((d) => d.id === state.shelf) : null
+      if (def) await openShelf(def)  // 見つからなければ（列を消したなど）ホームを出す
+      else closeShelf()
+    } finally {
+      applying = false
+    }
+  })
+}
+
+// 画面の「← 戻る」ボタンも同じ履歴を使う（戻れなければホームへ）
+function onBackButton() {
+  navApi.back().then((moved) => { if (!moved) closeShelf() })
+}
+```
+
+| API | 内容 |
+|-----|------|
+| `push(state)` | 今の位置のあとに積み、それより先（進む）は捨てる。戻り値は `{ state, canBack, canForward }` |
+| `replace(state)` | 今のページの値を書き換える（積まない）。最初のページ（値は `null`）を書き換えてもよい |
+| `onChange(fn)` | 戻る / 進むで移った先のページの値で `fn(state, { state, canBack, canForward })` を呼ぶ |
+| `back()` / `forward()` | Skin 自身のボタンから同じ履歴を動かす。移れたら `true`（`onChange` も呼ばれる） |
+| `state()` | 今の位置 `{ state, canBack, canForward }`（戻る / 進むのボタンを出し分けるとき） |
+
+- **`onChange` の中（描き直しの間）は `push` しません。** 積むと「進む」の履歴が消えます。
+- **値は「どのページか」だけにします**（JSON にして 8,192 文字まで）。中身は描くときに読み直します。値には版の番号（`v`）を入れ、指すもの（列・フォルダ）が消えていたら既定の画面を出します。
+- **別の画面に移ったと見えるものだけを積みます。** 並び替え・絞り込みの文字・モーダルまで積むと、戻るを何度も押すことになります。場所をピルで持つ Skin は、ピルの置き換えの途中を積まないよう、落ち着いてから 1 回だけ積みます。
+- **履歴はメモリの上だけ**で、起動し直す・Skin を替える・iframe を作り直すと消えます（1 つのタブで 100 ページまで）。起動し直したときの画面は [`api.tab`](#tab-view-state) の役目です。スクロールの位置は本体が覚えないので、戻したければ離れる前に `replace` で値に入れておきます。
+- `api.nav` を使わない Skin では、戻る / 進むを押しても何も起きません。
+
+参照実装は `skin-cinema` の `setup/05b-nav.js`（ホーム ⇄「すべて見る」）と `skin-archive` の `setup/03c-nav.js`（場所とタブの組）です。
 
 ### イベントの購読
 

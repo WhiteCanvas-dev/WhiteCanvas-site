@@ -33,7 +33,7 @@ manifest の `permissions` に権限名を文字列で並べます。
 | `media:write` | `app.media.setRating` / `setMemo` / `setDuration` / `saveVideoDetail` / `recordView`、`app.image.saveDetail`、`app.aiMeta.save`、`app.search.setPrompt`、`app.webBookmark.register` / `refetchMeta` | メディアの属性・詳細情報・AI プロンプトの書き込み、Web ブックマークの登録 |
 | `media:delete` | `app.media.delete` | メディアの削除（アプリ内のゴミ箱への移動、または実ファイルごとの完全な削除） |
 | `media:replace` | `app.media.replaceFile` / `saveCopyAs` | メディアのファイルを、記録を保ったまま別のファイルに置き換える（元はアプリ内のゴミ箱へ）。変換したファイルを別名でライブラリに置く |
-| `tags:write` | `app.tags.add` / `remove` | タグの付与・解除 |
+| `tags:write` | `app.tags.add` / `remove` / `assignBulk` | タグの付与・解除。`assignBulk` は検索に合うものすべてにまとめて付ける |
 | `metadata:write` | `app.metadata.set` / `remove` / `removeAll` / `renameAll` | メタデータ（キーと値）の書き込み・削除。読み取りの `app.metadata.get` は権限不要 |
 | `thumb:write` | `app.thumb.generate` / `generatePending` / `generateCore` / `generateFromUrl` / `setFromSidecar` / `forceRegenerate` / `deleteFrames` / `getFrameDir` / `writeFile` / `fileExists` / `readFile` / `removeFile`、`app.spriteQueue.add`、`app.contactSheetQueue.add` | サムネイルの生成・再生成、フレームキャッシュの読み書き、生成キューへの追加 |
 | `ffmpeg:exec` | `app.ffmpeg.exec` / `start` / `cancel` / `running` / `h264Encoders`、`app.ffmpeg.extractFrames`（非推奨） | アプリ同梱の ffmpeg / ffprobe の実行 |
@@ -90,7 +90,7 @@ manifest の `permissions` に権限名を文字列で並べます。
 | 検索 UI | `app.search.setFilter` / `clearFilter` / `registerSuggestions` |
 | Extension 間 | `app.ext.provide`、`app.ext.list` |
 | Native | `app.native.call`（自分の Native バイナリの呼び出し） |
-| その他 | `app.config.*`、`app.spriteQueue.isPaused`、`app.contactSheetQueue.isPaused`、`app.source.list` / `folderList` / `childFolders`、`app.viewer.getSettings`、`app.runtime.isWorker`、`app.webBookmark.registerSite`、`app.thumb.registerThumbnailer`、`app.tabs.registerUrlSuggestion` / `openPage` / `postToPage`、`app.mcp.listTools` |
+| その他 | `app.config.*`、`app.spriteQueue.isPaused`、`app.contactSheetQueue.isPaused`、`app.source.list` / `folderList` / `childFolders` / `searchFolders`、`app.viewer.getSettings`、`app.timer.after` / `cancel`、`app.runtime.isWorker`、`app.webBookmark.registerSite`、`app.thumb.registerThumbnailer`、`app.tabs.registerUrlSuggestion` / `openPage` / `postToPage`、`app.mcp.listTools` |
 
 ## 予約済みの権限名
 

@@ -56,7 +56,7 @@ app.settings.onChange(function () {
 | **収集型** | 1 つずつ順に呼び、戻り値を集める（`metadata-panel` だけは全 Extension に同時に送る） | コアが集めて使う | `media-import-tag`（`{ tags }`）・`web-bookmark:thumbnail-fallback`（`{ candidates }`）・`web-bookmark:title`（`{ title }`）・`metadata-panel`（`{ html }` / `{ fields }`） |
 | **割り込み型** | 1 つずつ順に呼ぶ。どれかが `false` を返すとそこで中断 | `false` で処理を止める | `tag-assign-pre`（タグの付与を拒否）・`viewer-open`（内蔵ビューアーを開かせない） |
 | **パイプライン型** | 1 つずつ順に呼び、戻り値を次のハンドラに渡す | 次の入力になる | `tag-list-filter`（タグ候補の絞り込み） |
-| **自分宛て** | 対象の Extension にだけ届く | 無視される | `settings-changed`・`ffmpeg-job-progress` / `ffmpeg-job-done`（`app.ffmpeg.start` を呼んだ Extension）・通知のボタンの Hook（`app.notify.post` の `action.hook`） |
+| **自分宛て** | 対象の Extension にだけ届く | 無視される | `settings-changed`・`ffmpeg-job-progress` / `ffmpeg-job-done`（`app.ffmpeg.start` を呼んだ Extension）・`timer`（`app.timer.after` を呼んだ Extension）・通知のボタンの Hook（`app.notify.post` の `action.hook`） |
 
 どの Hook がどの種類か、戻り値に何を返せるかは [Hook 一覧](/reference/hooks) に書いてあります。
 
@@ -80,7 +80,7 @@ manifest の `dependsOn` は、依存先が無効・未インストールのと�
 | `metadata-panel` | 全体で 3 秒（Extension ごとではなく、全員の応答をまとめて待つ時間） |
 | `app-started`・`app-quit`・`settings-changed`・`locale-changed`・`tag-assign-pre`・`tag-list-filter`・`viewer-open` | 5 秒 |
 | 画面の操作から発火するもの（`selection-changed`・`media-focused`・`panel-action`・`preview-action`・`modal-action` など） | 10 秒 |
-| `ffmpeg-job-progress`・`ffmpeg-job-done` | 10 秒 |
+| `ffmpeg-job-progress`・`ffmpeg-job-done`・`timer` | 10 秒 |
 | `media-indexed`・`media-import-tag`・`contact-sheet:generated` などメディア系 | 30〜60 秒 |
 | 右クリックメニューの `actionHook` | 60 秒 |
 | `contact-sheet:generate` | 120 秒 |
@@ -245,6 +245,24 @@ HTML の書き方は [サイドパネル・モーダルの HTML の決まり](/d
 | `ffmpeg-job-done` | `{ jobId, ok, canceled, exitCode, error, meta }`。`error` は標準エラーの末尾（止めたときは `"canceled"`）。進み具合より後に届く |
 
 使い方は [動画・画像を処理する](/develop/media-processing#ffmpeg-start) を参照してください。
+
+### `timer` {#timer}
+
+JS の Extension には `setTimeout` がありません。少し待ってからもう一度見たいとき（ダウンロードの待ち・進み具合の見直しなど）は、`app.timer.after(ms, meta?)` で時計を頼みます。`ms` ミリ秒後に、**頼んだ Extension にだけ** `timer`（`{ id, meta }`）が届きます（manifest の `hooks` に書きます）。
+
+```js
+// manifest: "hooks": ["timer"]
+app.hooks.register('timer', function (p) {
+  if (p.meta && p.meta.kind === 'poll' && !checkDownload()) {
+    app.timer.after(2000, { kind: 'poll' });   // まだなら、また 2 秒後に見る
+  }
+});
+app.timer.after(2000, { kind: 'poll' });
+```
+
+- `ms` は 100〜3,600,000 の整数です。`meta` は JSON にできる値で、そのまま届きます。
+- 1 つの Extension が同時に待たせておける時計は 64 個までです。要らなくなった時計は `app.timer.cancel(id)` で止めます。
+- Extension を無効にした・消した・JS を読み込み直した・アプリを終えたときは、待っている時計は捨てられ、届きません。続きが要る状態は `app.storage` に書いておきます。
 
 ### 生成キューの Hook {#queue-hooks}
 

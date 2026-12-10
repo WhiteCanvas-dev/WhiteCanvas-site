@@ -33,7 +33,7 @@ JavaScript で書いた Extension を、アプリ本体の中の QuickJS で実�
 - Extension ごとに専用のスレッドがあり、その上で JS が動きます。
 - `app.*` はすべて**同期呼び出し**です。DB 検索や HTTP 通信も、結果が返るまでその場で待ちます。
 - 同じ Extension のハンドラは **1 つずつ順に**実行されます。あるハンドラが長い処理（`app.net.stream` でのストリーミング受信など）をしている間、その Extension への次の Hook は待たされます。別の Extension には影響しません。
-- `setTimeout` や `import` はありません。ファイル分割もできないので、エントリは 1 ファイルにまとめます。
+- `setTimeout` や `import` はありません。少し待ってから処理するときは `app.timer.after(ms, meta?)` を使います（時間が来ると、自分にだけ Hook `timer` が届きます）。ファイル分割もできないので、エントリは 1 ファイルにまとめます。
 
 ### 作業用スレッド（`workerHooks`） {#worker-hooks}
 

@@ -124,6 +124,20 @@ app.hooks.register('ffmpeg-job-done', function (p) {
 - When the extension is disabled or removed, or the app quits, running jobs are stopped. JS variables (`running` above) are lost, so **write any state you need to continue to `app.storage`** and read it back in `app-started`.
 - The restrictions on output are the same as for `exec`. Unlike `exec`, GPU decoding isn't added automatically (a long conversion can't be redone on the CPU if it fails partway). Choose the method in the arguments.
 
+### Passing frames to your native part (named pipes) {#ffmpeg-pipe}
+
+`exec` and `start` can use **the calling extension's own named pipes**, `\\.\pipe\wc-<extension ID>~<name>`, for input and output. When ffmpeg decodes frames, your native part (in a hybrid extension) processes them, and ffmpeg encodes them again, the frames can be passed along without writing them to disk (standard output is used for progress, so it can't be used for this).
+
+```js
+// The native part creates the pipe and waits first; the JS passes it to ffmpeg
+var raw = '\\\\.\\pipe\\wc-my-ext~frames-in';   // when your ID is my-ext
+app.ffmpeg.start(['-i', src, '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-y', raw], { meta: { mediaId: mediaId } });
+```
+
+- The name is 1–64 characters of `[A-Za-z0-9_-]`. The ID and the name are separated by `~`.
+- Another extension's pipes are refused. Extensions whose ID contains anything other than letters, digits, `.`, `_` and `-` can't use pipes.
+- The native part creates the pipe. Create it so that only the current user can connect.
+
 ### Choosing an H.264 encoder {#h264-encoders}
 
 The bundled ffmpeg doesn't include a software H.264 encoder (x264). When re-encoding, check which encoders work on that PC with `app.ffmpeg.h264Encoders(options?)`.

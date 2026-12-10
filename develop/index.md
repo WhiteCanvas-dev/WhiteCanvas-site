@@ -121,7 +121,7 @@ JS の Extension は、アプリの画面とは切り離された QuickJS（軽�
 | 使えないもの | 代わりに使うもの |
 |------------|----------------|
 | `fetch` / `XMLHttpRequest` | `app.net.fetch` / `app.net.stream`（権限 `net:fetch`）、GET だけなら `app.http.get`（権限 `http:get`） |
-| `setTimeout` / `setInterval` | ありません。Hook を起点に処理を組み立てます。長い ffmpeg の処理は `app.ffmpeg.start` で裏に回し、終わりを Hook で受けます |
+| `setTimeout` / `setInterval` | ありません。Hook を起点に処理を組み立てます。少し待ってからもう一度見るときは `app.timer.after(ms)`（時間が来ると Hook `timer` が届く）。長い ffmpeg の処理は `app.ffmpeg.start` で裏に回し、終わりを Hook で受けます |
 | `localStorage` | `app.storage`、`app.metadata`、`app.settings` |
 | `document` / `window` / DOM 操作 | `app.ui.*`（HTML を渡して表示してもらう） |
 | ファイルの直接読み書き | 用途ごとの API（[キャッシュの置き場](/develop/data-storage#cache-dir)・`app.media.readBytes` など。[動画・画像を処理する](/develop/media-processing)）、または [Native Runtime](/develop/runtimes) |

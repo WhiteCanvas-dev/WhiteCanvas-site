@@ -29,9 +29,10 @@ Register URLs of videos and web pages, from YouTube and other sites, in your lib
   | Sites without an adapter | Only the title and thumbnail the page publishes (no detailed information) |
   | Pages that publish no title | Just the URL |
 
-  The YouTube adapter is bundled; the Niconico and Vimeo adapters are [installed from the index](/en/official-extensions). If you install an adapter later, use "Refresh Metadata" to fetch the detailed information.
+  The YouTube adapter is bundled; adapters for other sites are [installed from the index](/en/official-extensions). The [Web Bookmark Pack](/en/official-extensions#web-bookmark-pack) installs the YouTube, Niconico, N Anime, Vimeo, Netflix and Prime Video adapters at once. If you install an adapter later, use "Refresh Metadata" to fetch the detailed information.
 - To fetch the information again, use "Refresh Metadata" in the context menu, or the button in that extension's section of the right panel (the view count, title and thumbnail are updated).
 - View counts can be shown in short form (450M views) or with every digit, set in each adapter's settings.
+- Thumbnails use the same size as files: "Normal thumbnail size" in Settings → Thumbnails & previews.
 - Bookmarks can be tagged, rated and searched, and double-clicking one opens it in your browser.
 - There is also an adapter for direct image links, which opens the image in the viewer.
 
@@ -76,6 +77,13 @@ You can also move around the grid with the keyboard (not while typing in a text 
 | `PageUp` / `PageDown` | Move up / down by one screen |
 
 For selecting in the list (`Ctrl` + click, `Shift` + click), see [Selecting many items and bulk operations](./browsing#bulk-operations).
+
+In skins that support it (Cinema, Archive Shelf), you can go back and forward between the screens you moved through inside the skin, as in a browser ([Using skins](./extensions#skins)).
+
+| Key | Action |
+|------|------|
+| `Alt` + `←` / mouse back button | Go back to the previous screen in the skin |
+| `Alt` + `→` / mouse forward button | Go forward to the next screen in the skin |
 
 In the viewer:
 
@@ -170,8 +178,8 @@ You can add features by installing extensions and skins from the official index 
 |------|------|
 | [Remote Viewer](./remote-viewer) | View your library from a browser on a phone, tablet or another PC |
 | [Video Converter](/en/official-extensions#video-convert) | Find videos that can't be played and convert them to MP4 |
-| [mpv Player](/en/official-extensions#player-mpv) | Play videos in formats the app can't play (wmv, flv, avi and so on) as they are, without converting |
-| [Duplicate Finder](/en/official-extensions#dup-finder) | Find files with the same contents and clean them up together |
+| [Video Player Extension (mpv)](/en/official-extensions#player-mpv) | Play videos in formats the app can't play (wmv, flv, avi and so on) as they are, without converting, and sharpen them with the GPU while playing (coming soon) |
+| [Duplicate Finder](/en/official-extensions#dup-finder) | Find files with the same contents or nearly the same names, and clean them up together |
 | [Quick Flag](/en/official-extensions#quick-flag) | Add a one-click flag, separate from star ratings |
-| Niconico Adapter / Vimeo Adapter | Add the site name and view count to Niconico and Vimeo web bookmarks |
+| [Web Bookmark Pack](/en/official-extensions#web-bookmark-pack) | Install adapters that add the site name, view count and other details to YouTube, Niconico, N Anime, Vimeo, Netflix and Prime Video web bookmarks, all at once |
 | Skins (CoverFlow / Cinema / Archive Shelf) | Change the look and layout ([Using skins](./extensions#skins)) |

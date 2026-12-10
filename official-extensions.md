@@ -1,6 +1,6 @@
 # 公式の Extension
 
-WhiteCanvas に同梱していない、公式の Extension と Skin の一覧です。どれも Extension 欄の「**探す**」から入れられます（[一覧から入れる](/guide/extensions#browse)）。アプリに最初から入っているものは [同梱 Extension](/bundled-extensions) を見てください。
+WhiteCanvas に同梱していない、公式の Extension と Skin の一覧です。「公開の準備中」のものを除き、Extension 欄の「**探す**」から入れられます（[一覧から入れる](/guide/extensions#browse)）。アプリに最初から入っているものは [同梱 Extension](/bundled-extensions) を見てください。
 
 [[toc]]
 
@@ -10,12 +10,19 @@ WhiteCanvas に同梱していない、公式の Extension と Skin の一覧で
 |------|------|------|------|------|
 | [Remote Viewer](#remote-viewer) | `remote-viewer` | Hybrid | スマホ・タブレット・別の PC のブラウザからライブラリを見る | [GitHub](https://github.com/WhiteCanvas-dev/WhiteCanvas-ext-remote-viewer) |
 | [Video Converter](#video-convert) | `video-convert` | JS | 再生できない動画を見つけて MP4 に変換する | [GitHub](https://github.com/WhiteCanvas-dev/WhiteCanvas-ext-video-convert) |
-| [mpv プレーヤー](#player-mpv) | `player-mpv` | Native | 再生できない形式の動画を、変換せずにそのまま再生する | [GitHub](https://github.com/WhiteCanvas-dev/WhiteCanvas-ext-player-mpv) |
-| [Duplicate Finder](#dup-finder) | `dup-finder` | JS | 中身が同じファイルを探して片付ける | [GitHub](https://github.com/WhiteCanvas-dev/WhiteCanvas-ext-dup-finder) |
+| [動画プレーヤー拡張（mpv）](#player-mpv) | `player-mpv` | Native | 再生できない形式の動画をそのまま再生し、GPU の超解像やアップスケーラーで高画質にして再生する | 公開の準備中 |
+| [AI 高画質化](#video-enhance) | `video-enhance` | Hybrid | 動画を AI で高画質にしたコピーを作る | 公開の準備中 |
+| [Duplicate Finder](#dup-finder) | `dup-finder` | JS | 中身が同じファイル・名前がほぼ同じファイルを探して片付ける | [GitHub](https://github.com/WhiteCanvas-dev/WhiteCanvas-ext-dup-finder) |
 | [Quick Flag](#quick-flag) | `quick-flag` | JS | 星とは別に、ワンボタンで印を付ける | [GitHub](https://github.com/WhiteCanvas-dev/WhiteCanvas-ext-quick-flag) |
 | [Sidecar Thumbnail](#sidecar-thumb) | `sidecar-thumb` | JS | 動画と同じ名前の画像を、その動画のサムネイルにする | 公開の準備中 |
+| [フォルダでタグ付け](#folder-tagger) | `folder-tagger` | JS | フォルダを選んで、中のファイルにまとめてタグを付ける | 公開の準備中 |
+| [Web ブックマークパック](#web-bookmark-pack) | `web-bookmark-pack` | Pack | 動画サイトの Adapter 6 つをまとめて入れる | [ソース](https://github.com/WhiteCanvas-dev/WhiteCanvas-extensions/tree/main/extras/web-bookmark-pack) |
 | [ニコニコ Adapter](#niconico-adapter) | `niconico.adapter` | JS | ニコニコ動画の Web ブックマークに情報を足す | [GitHub](https://github.com/WhiteCanvas-dev/WhiteCanvas-ext-niconico.adapter) |
 | [Vimeo Adapter](#vimeo-adapter) | `vimeo.adapter` | JS | Vimeo の Web ブックマークに情報を足す | [GitHub](https://github.com/WhiteCanvas-dev/WhiteCanvas-ext-vimeo.adapter) |
+| [Netflix Adapter](#netflix-adapter) | `netflix.adapter` | JS | Netflix の Web ブックマークに作品の情報を足す | [GitHub](https://github.com/WhiteCanvas-dev/WhiteCanvas-ext-netflix.adapter) |
+| [Prime Video Adapter](#primevideo-adapter) | `primevideo.adapter` | JS | Prime Video の Web ブックマークに作品の情報を足す | [GitHub](https://github.com/WhiteCanvas-dev/WhiteCanvas-ext-primevideo.adapter) |
+| [TikTok Adapter](#tiktok-adapter) | `tiktok.adapter` | JS | TikTok の Web ブックマークに投稿の情報を足す | 公開の準備中 |
+| [Twitch Adapter](#twitch-adapter) | `twitch.adapter` | JS | Twitch の Web ブックマークにチャンネル・アーカイブ・クリップの情報を足す | 公開の準備中 |
 | [WhiteCanvas DevTools](#devtools) | `devtools` | JS | Extension・Skin を作る人向けの開発ツール | [GitHub](https://github.com/WhiteCanvas-dev/WhiteCanvas-ext-devtools) |
 
 Skin は [Skin](#skins) を見てください。Runtime の違いは [同梱 Extension → Runtime について](/bundled-extensions#runtime-について) にあります。Native・Hybrid の Extension は、実行ファイルを含みます（[安全について](/guide/extensions#safety)）。
@@ -81,39 +88,69 @@ Skin は [Skin](#skins) を見てください。Runtime の違いは [同梱 Ext
 
 - キャッシュに作った MP4 は、確かめるためだけに使います。ビューアーや Skin での再生には使いません。置き換えるか別名で保存して、はじめてライブラリに入ります。
 - 長さが元と少し合わないものは、失敗にせず「要確認（長さ）」と出します。元の動画の途中が壊れていることが多いので、再生して確かめてください。
-- 変換せずにそのまま見たいときは、[mpv プレーヤー](#player-mpv)を使います（[再生できない動画](/guide/viewer#unplayable-videos)）。
+- 変換せずにそのまま見たいときは、[動画プレーヤー拡張（mpv）](#player-mpv)を使います（[再生できない動画](/guide/viewer#unplayable-videos)）。
 
 <Shots :items="[{ src: '/screenshots/features/video-convert.webp', label: 'MP4 に変換' }]" />
 <!-- shot: video-convert-check.webp — Video Converter の「確認」の画面（変換したものを再生しているところ） -->
 
-## mpv プレーヤー {#player-mpv}
+## 動画プレーヤー拡張（mpv） {#player-mpv}
 
-`player-mpv` · Native · [GitHub](https://github.com/WhiteCanvas-dev/WhiteCanvas-ext-player-mpv)
+`player-mpv` · Native · 公開の準備中
 
-WhiteCanvas だけでは再生できない動画（wmv・flv・avi、中身が MPEG-TS の mp4 など）を、[mpv](https://mpv.io/) でそのまま再生します。変換はしません。
+::: info まだ入れられません
+開発中の Extension です。公開すると、Extension 欄の「探す」に出ます。
+:::
+
+ビューアーの動画の再生を [mpv](https://mpv.io/) で広げます。WhiteCanvas だけでは再生できない動画（wmv・flv・avi、中身が MPEG-TS の mp4 など）をそのまま再生し、画質の荒い古い動画を GPU の超解像やアップスケーラーで高画質にして再生します。どちらもファイルの変換はしません。
 
 - ビューアーで動画を開き、アプリの中のプレーヤーが再生できなければ、自動で mpv に切り替わります。ほかに操作はいりません。
 - ビューアーの操作部はそのまま使えます（シークバー・再生と一時停止・音量・ループ・キー操作・[選ぶモード](/guide/viewer#frame-picker)）。
 - 再生できない形式だけでなく、すべての動画を mpv で再生するようにもできます。
+- **超解像**：画面より小さい動画を、GPU の映像処理（NVIDIA RTX Video Super Resolution / Intel Video Super Resolution）で画面の高さまで（最大 4 倍）拡大しながら高画質にします。NVIDIA は、NVIDIA App の「ビデオ」で「スーパーレゾリューション」をオンにしておきます。
+- **アップスケーラー**：mpv のシェーダーで、アニメ・絵の動画をよりはっきり高画質にします。Anime4K（HQ / Fast）と ArtCNN が入っています。実写向けなど、好きな mpv のシェーダー（`.glsl`）を「使用アップスケーラー」の横の「参照…」で足せます。
+- 超解像とアップスケーラーは、再生中にビューアーの動画バーのボタンでも切り替えられます（設定にも保存されます）。普段はどちらか一方で十分です（アニメ・絵はアップスケーラー、実写は超解像）。
 
 | 設定 | 内容 | 既定 |
 |------|------|------|
 | mpv で再生する動画 | 「アプリが再生できない形式だけ」か「すべての動画」 | アプリが再生できない形式だけ |
 | GPU で復号する | オフにすると CPU だけで復号します。映像が乱れるときに試してください | オン |
+| 超解像（高画質化） | GPU の映像処理で拡大しながら高画質にする | オフ |
+| 超解像の方式 | NVIDIA か Intel | NVIDIA |
+| アップスケーラー | GPU のシェーダーで拡大しながら高画質にする | オフ |
+| 使用アップスケーラー | Anime4K（HQ）・Anime4K（Fast）・ArtCNN と、「参照…」で足したもの | Anime4K（HQ） |
 
 **知っておくとよいこと**
 
+- 超解像とアップスケーラーは、mpv で再生する動画にだけ効きます。既定の「アプリが再生できない形式だけ」では、ふつうの mp4 にはかかりません。mp4 にもかけるときは「すべての動画」にします。
+- シェーダーは初めて使うときに GPU 向けに変換するので、映像が出るまで少し待ちます（2 回目からはすぐ出ます）。1 つの処理がとても大きいシェーダー（ArtCNN の C4F32 など）は取り込めません。
 - Windows だけで動きます。mpv の部品（約 50MB）は Extension に入っているので、ほかに入れるものはありません。
 - 字幕のファイルは UTF-8 のものだけ読めます。
 - Web の動画と、書庫の中のファイルは対象外です。
 - 働くのはビューアーです。Skin の中のプレーヤー・一覧のマウスオーバーのプレビュー・右パネルのプレビューには効きません。
 - mpv 自身の操作部・キー操作・設定ファイル・スクリプトは止めています。操作はすべてビューアーが受けます。
 
+## AI 高画質化 {#video-enhance}
+
+`video-enhance` · Hybrid · 公開の準備中
+
+::: info まだ入れられません
+開発中の Extension です。公開すると、Extension 欄の「探す」に出ます。
+:::
+
+動画を AI で高画質にしたコピーを作ります。アニメ・実写向けの拡大（Real-ESRGAN）とノイズ除去、フレーム補間（RIFE）に対応します。置き換えを選ぶまで、元のファイルは変えません。再生しながらかける[動画プレーヤー拡張（mpv）](#player-mpv)と違い、時間をかけて高画質にしたファイルを作ります。
+
+- 動画を右クリックして「AI 高画質化に送る」で待ちの列に入れ、アイコンパネルの「AI 高画質化」の画面で「開始」を押すと、裏で 1 本ずつ作ります。一時停止しても、続きから作り直せます。
+- 作り方（拡大モデル・出力の高さの上限・フレーム補間）は、画面の左の「今の設定」で決めます。「アニメ」「実写」のプリセットがあり、自分のプリセットも保存できます。
+- 「10 秒お試し」で、動画全体を処理する前に効き目と時間を確かめられます。
+- 出来上がったら「見比べる」で元と並べて再生し、「置き換える」（元はゴミ箱へ。タグ・評価・メモは残る）・「別名で保存」・「捨てる」から選びます。
+- 処理には GPU を使います（DirectML。NVIDIA の GPU なら TensorRT でさらに速くできます）。時間は GPU と動画で大きく変わり、RTX 4070 SUPER で 360p の動画 1 分に約 4〜8 分かかります。
+- モデルと ONNX Runtime は、最初に使うときに配布元から取ってきます（約 40MB〜）。TensorRT の一式（約 1.3GB）は、選んだときだけ取ってきます。
+
 ## Duplicate Finder {#dup-finder}
 
 `dup-finder` · JS · [GitHub](https://github.com/WhiteCanvas-dev/WhiteCanvas-ext-dup-finder)
 
-ライブラリの中から内容が同じファイルを探し、専用のタブに 1 組ずつ横 1 行で並べます。残すものを選んで、ほかはゴミ箱へ移せます。ファイル名ではなく中身を比べるので、名前が違っても、中身が同じなら同じ組になります。
+ライブラリの中から内容が同じファイルと、名前がほぼ同じファイルを探し、専用のタブに 1 組ずつ横 1 行で並べます。残すものを選んで、ほかはゴミ箱へ移せます。「中身が同じ」はファイル名ではなく中身を比べるので、名前が違っても、中身が同じなら同じ組になります。各ファイルの下には、大きさ・解像度・長さ・更新日時・フォルダが出ます。
 
 1. アイコンパネルの「重複ファイル」を押して、タブを開きます。
 2. 「対象のソース」で探すソースを選び（既定はすべて）、「検索開始」を押します。進み具合は通知センターにも出ます。「中止」で止められます。
@@ -130,6 +167,14 @@ WhiteCanvas だけでは再生できない動画（wmv・flv・avi、中身が M
 - 結果は残しておき、次にタブを開いたときは続きから始めます。一度探したあとは、ボタンが「再検索」になります。前回から増えたファイルと変わったファイルだけを読み直すので、早く終わります。
 - 「完全に削除する（ゴミ箱を経由しない。元に戻せません）」にチェックを入れると、ゴミ箱へ移さずに削除します。
 - 書庫の中のファイルは、1 つずつは比べません。重複は書庫のファイル単位で探します。
+
+**名前が似ているファイル**
+
+上の「名前が似ている」に切り替えて「検索開始」を押すと、中身は違っても名前がほぼ同じファイルを組にします（例: `[test]テストファイル.zip` と `[file][test]テストファイル.rar`）。「対象」で書庫・動画・画像から選べます（既定は書庫と動画）。
+
+- 名前から拡張子・括弧（`[]` `()` `【】` など）とその中身・記号を外し、全角半角と大文字小文字をそろえて、残りが同じものを組にします。
+- 数字以外の文字が 4 文字に満たない名前（`001.jpg` のような連番）は比べません。
+- 別のものだった組は、組の上の「**別物として除外**」を押すと、次から出なくなります。同じ名前のファイルが増えたときは、もう一度出ます。
 
 <Shots dir="/screenshots/features/" :items="[{ src: 'dup-finder.webp', label: '重複ファイルのタブ' }]" />
 
@@ -179,6 +224,46 @@ WhiteCanvas だけでは再生できない動画（wmv・flv・avi、中身が M
 | 名前のあとに付く形 | 動画の名前のあとに付く文字（カンマ区切り）。同じ名前の画像が無いときに、書いた順に探します。空にすると同じ名前の画像だけを使います | `-poster, -thumb` |
 | フォルダの画像の名前 | 動画ごとの画像が無いときに、そのフォルダのすべての動画に使う画像の名前（拡張子なし。例 `poster, folder`）。1 フォルダに 1 作品の置き方に向いています | （空） |
 
+## フォルダでタグ付け {#folder-tagger}
+
+`folder-tagger` · JS · 公開の準備中
+
+::: info まだ入れられません
+開発中の Extension です。公開すると、Extension 欄の「探す」に出ます。
+:::
+
+フォルダを選んで、中のファイルにまとめてタグを付けます。選んだフォルダと付けるタグを「条件」として名前を付けて保存しておけば、あとから何度でも付け直せます。
+
+- アイコンパネルの「フォルダでタグ付け」でタブを開き、左のツリーでフォルダにチェックを付けて選びます（中のフォルダのチェックを外すと除外。「直下だけ」も選べます）。
+- タグ（複数・`親/子` も可・無ければ作る）を入れて「適用」を押すと、フォルダの木と付くタグを確かめてから付けられます。何万件でもすぐ終わります。
+- 「フォルダ名」のメニューで、フォルダの名前をタグにできます（直上・n つ上・選んだフォルダから n つ下）。たとえば `作者/` と打ってから「1 つ下」を選ぶと、親のタグ「作者」の下に作者の名前のタグができます。
+- 展開済みの書庫の中の画像も対象です。付けたタグは、手で付けたタグと同じ扱いです。
+
+## Web ブックマークパック {#web-bookmark-pack}
+
+`web-bookmark-pack` · Pack · [ソース](https://github.com/WhiteCanvas-dev/WhiteCanvas-extensions/tree/main/extras/web-bookmark-pack)
+
+Web ブックマークの Adapter を、まとめて入れる [Pack](/guide/extensions#packs) です。入れると、それぞれのサイトのページをブックマークしたときに、名前・サムネイル・作品の情報が付きます。
+
+| 表示名 | ID | サイト |
+|------|------|------|
+| [YouTube Adapter](/bundled-extensions#youtube-adapter) | `youtube.adapter` | youtube.com・youtu.be |
+| [ニコニコ Adapter](#niconico-adapter) | `niconico.adapter` | nicovideo.jp・nico.ms |
+| [Nアニメ Adapter](#nanime-adapter) | `nanime.adapter` | anime.nicovideo.jp の作品ページ |
+| [Vimeo Adapter](#vimeo-adapter) | `vimeo.adapter` | vimeo.com |
+| [Netflix Adapter](#netflix-adapter) | `netflix.adapter` | netflix.com |
+| [Prime Video Adapter](#primevideo-adapter) | `primevideo.adapter` | primevideo.com・amazon.co.jp / amazon.com の動画のページ |
+
+- 中の Adapter は、それぞれ更新・無効化・削除ができます。Pack を外すときに、まとめて外すこともできます。
+- YouTube Adapter はアプリに同梱しています。すでに入っているときは、Pack の方が新しい版のときだけ更新します。
+- Nアニメ Adapter は、この Pack からだけ入れられます。
+
+### Nアニメ Adapter {#nanime-adapter}
+
+`nanime.adapter` · JS · Web ブックマークパックに入っています
+
+Nアニメ（`anime.nicovideo.jp`）の作品ページのブックマークに Nアニメのアイコンを付け、一覧の名前を作品名だけにし、放送時期・キャスト・イントロダクションを右パネルに出します。`site:Nアニメ` で探せます。各話の動画（`nicovideo.jp/watch/…`）は ニコニコ Adapter が受け持ちます。
+
 ## ニコニコ Adapter {#niconico-adapter}
 
 `niconico.adapter` · JS · [GitHub](https://github.com/WhiteCanvas-dev/WhiteCanvas-ext-niconico.adapter)
@@ -193,7 +278,43 @@ Web ブックマークとして登録したニコニコ動画のリンク（`nic
 
 `vimeo.adapter` · JS · [GitHub](https://github.com/WhiteCanvas-dev/WhiteCanvas-ext-vimeo.adapter)
 
-Web ブックマークとして登録した Vimeo のリンクを見分けて、Vimeo のアイコンを付け、動画として記録します。`site:Vimeo` で探せるようになります。情報を新しくするときは、右パネルの「情報を取り直す」か、右クリックの「メタデータを再取得」を使います（サイト名・タイトル・サムネイル）。コアの「Web ブックマーク登録」が必要です。
+Web ブックマークとして登録した Vimeo のリンク（埋め込みのリンクやチャンネル・ショーケースの中の動画も）を見分けて、Vimeo のアイコンを付け、動画として記録します。右パネルに作品名・投稿者・投稿日・説明を出し、ブックマークの名前を作品名にします。`site:Vimeo` で探せるようになります。情報を新しくするときは、右パネルの「情報を取り直す」か、右クリックの「メタデータを再取得」を使います。アカウントやキーはいりません。コアの「Web ブックマーク登録」が必要です。
+
+## Netflix Adapter {#netflix-adapter}
+
+`netflix.adapter` · JS · [GitHub](https://github.com/WhiteCanvas-dev/WhiteCanvas-ext-netflix.adapter)
+
+Web ブックマークとして登録した Netflix の作品のページ（`netflix.com/title/…`）を見分けて、Netflix のアイコンを付けます。作品名・年・区分・ジャンル・シーズン数・出演・監督・あらすじを右パネルに出し、`site:Netflix` や作品名・出演・あらすじで探せるようにします。情報はページの言語で入ります。再生の画面（`netflix.com/watch/…`）は読みません。コアの「Web ブックマーク登録」が必要です。
+
+## Prime Video Adapter {#primevideo-adapter}
+
+`primevideo.adapter` · JS · [GitHub](https://github.com/WhiteCanvas-dev/WhiteCanvas-ext-primevideo.adapter)
+
+Web ブックマークとして登録した Prime Video の作品のページ（`primevideo.com` と、`amazon.co.jp` / `amazon.com` の動画のページ）を見分けて、Prime Video のアイコンを付けます。作品名・年・区分・ジャンル・出演・あらすじなどを右パネルに出し、`site:Prime Video` で探せるようにします。Amazon がアプリからの読み取りを断ったときは、右パネルに理由といつ取り直せばよいかを出します。コアの「Web ブックマーク登録」が必要です。
+
+## TikTok Adapter {#tiktok-adapter}
+
+`tiktok.adapter` · JS · 公開の準備中
+
+::: info まだ入れられません
+開発中の Extension です。公開すると、Extension 欄の「探す」に出ます。
+:::
+
+Web ブックマークとして登録した TikTok の投稿（短縮の URL・写真の投稿・埋め込みも）に、名前（説明の最初の行）・表紙のサムネイル・長さを付け、投稿者・投稿日・再生数・いいね・説明を右パネルに出します。`site:TikTok` で探せます。アカウントやキーはいりません。投稿のページに埋まっているデータを読むので、TikTok がページの作りを変えると読めなくなることがあります。コアの「Web ブックマーク登録」が必要です。
+
+## Twitch Adapter {#twitch-adapter}
+
+`twitch.adapter` · JS · 公開の準備中
+
+::: info まだ入れられません
+開発中の Extension です。公開すると、Extension 欄の「探す」に出ます。
+:::
+
+Web ブックマークとして登録した Twitch のチャンネル・アーカイブ・クリップに、名前・サムネイル・情報を付けます。`site:Twitch` で探せます。
+
+- チャンネルは、キーなしで名前・アイコン・説明が付きます。
+- アーカイブとクリップ（タイトル・サムネイル・チャンネル・配信日・視聴数・長さ）は Twitch の API から取るので、**自分で作った Twitch のアプリの Client ID と Client Secret** が要ります。[dev.twitch.tv の Console](https://dev.twitch.tv/console/apps) でアプリを登録し、Twitch Adapter の設定に入れます。キーはこの PC にだけ保存し（Client Secret は OS の資格情報ストア）、Twitch の API 以外には送りません。
+- コアの「Web ブックマーク登録」が必要です。
 
 ## WhiteCanvas DevTools {#devtools}
 

@@ -390,7 +390,7 @@ async function openPlayer(item) {
 
 Skin の HTML / JS / CSS はアプリ本体とは別の環境（`sandbox` 属性付きの iframe）で動きます。この中からは Tauri の内部 API（`__TAURI__` 系）を呼んでも拒否され、`fetch` / `XMLHttpRequest` / `WebSocket` / `EventSource` は CSP で止まり、アプリ本体の画面（DOM）にも触れません。コアの機能は `api.*` 経由でだけ使えます。`v-html` と `eval` / `new Function` は iframe の中で完結するので使えます。layout.html の `<script>` は Vue テンプレートのコンパイルエラーになり Skin が表示されないので書けません。
 
-`localStorage` も使えません（別オリジンのため）。Skin の保存には `api.storage` を使います。Skin が自分で出している画面（今どの一覧を開いているかなど）をタブごとに覚えて、起動し直したときや保存したビューで開き直したときに戻すには、`api.tab` を使います（[画面の状態をタブに預ける](./skin-api#tab-view-state)）。
+`localStorage` も使えません（別オリジンのため）。Skin の保存には `api.storage` を使います。Skin が自分で出している画面（今どの一覧を開いているかなど）をタブごとに覚えて、起動し直したときや保存したビューで開き直したときに戻すには、`api.tab` を使います（[画面の状態をタブに預ける](./skin-api#tab-view-state)）。Skin の中のページを戻る / 進む（`Alt+←` / `Alt+→`・マウスのボタン）で行き来させるには `api.nav` を使います（[戻る / 進む](./skin-api#nav)）。
 
 これらの「動かない書き方」は、Skin をインストールしたときと `.wce` に固めるときに検出して、通知センターと標準エラーに警告を出します（コメントの中は数えません。インストールは止めません）。
 

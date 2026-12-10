@@ -33,7 +33,7 @@ Extensions written in JavaScript run in QuickJS inside the app. They are fully i
 - Each extension gets its own thread, and its JS runs on that thread.
 - Every `app.*` call is **synchronous**. Database queries and HTTP requests block until the result comes back.
 - Handlers in the same extension run **one at a time**. While one handler is busy (for example, receiving a stream via `app.net.stream`), the next hook for that extension waits. Other extensions are not affected.
-- There is no `setTimeout` and no `import`. You can't split code across files, so keep the entry point in a single file.
+- There is no `setTimeout` and no `import`. To do something after a short wait, use `app.timer.after(ms, meta?)` (when the time comes, the `timer` hook arrives for your extension only). You can't split code across files, so keep the entry point in a single file.
 
 ### Worker thread (`workerHooks`) {#worker-hooks}
 

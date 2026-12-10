@@ -313,6 +313,7 @@ manifest の [`pages`](/reference/manifest#pages) にページを宣言します
 | `wcPage.panel.setMedia(mediaId \| null, { open? })` | **タブだけ**（サイドパネル・モーダルではエラー）。コアの右パネル（デフォルト表示と同じ情報・タグ編集）をページタブの右端に出し、そのメディアを表示する。`null` で空にする。`open: false` なら自動では開かず、ユーザーが端のボタンで開いたときに出る。一度も呼ばないページには右パネルを出さない |
 | `wcPage.viewer.getSettings()` / `wcPage.viewer.saveVolume(volume)` | コアのビューアーの設定（`{ volumeMode, defaultVolume, lastVolume, initialVolume, volumeStep, seekStepSec, readingDirection, defaultSpread }`）を取る / 「前回の音量」をビューアーと共有して保存する。ページの中で動画を再生するとき、音量や刻みをビューアーにそろえるのに使う |
 | `wcPage.clipboard.writeText(text)` | クリップボードに文字を書く（10 万文字まで）。ページの中からは `navigator.clipboard` で書けないので、コアが代わりに書く |
+| `wcPage.pickFiles({ extensions?, multiple? })` | コアがファイルを選ぶダイアログを出し、選んだファイルの絶対パスの配列を Promise で返す（やめたら `[]`）。ページの中からはファイルのパスを知る手段が無いので、取り込みの「参照…」に使う。`extensions` はフィルターの拡張子（英数字 1〜10 文字・20 個まで。「すべてのファイル」も選べる）。返すのは利用者が選んだものだけ。パスは自分の provides（`wcPage.call`）に渡して使う |
 | `wcPage.revealMedia(mediaId)` | そのメディアのファイルを、エクスプローラーで選んだ状態で開く。パスではなく ID で頼む（書庫の中の画像は、書庫のファイルが開く） |
 | `wcPage.t(key, params?)` / `wcPage.locale` | Extension の翻訳（manifest `locales` の表示言語のファイル。`{name}` を `params` で置き換える）と、表示言語 |
 | `wcPage.escapeHtml(s)` | HTML を組み立てるときのエスケープ |

@@ -57,7 +57,7 @@ While a video plays, you can pick the position used for its thumbnail and the po
 - In pick mode, the viewer does not move to the previous or next video (you set them one at a time).
 - If you go back to the normal player or close the viewer with unsaved changes, you are asked "You have unsaved changes" (Save / Don't save / Cancel).
 - A thumbnail set with "Choose an image" shows "Set from an image".
-- This also works for videos played with the [mpv Player](#unplayable-videos) (wmv and so on).
+- This also works for videos played with the [Video Player Extension (mpv)](#unplayable-videos) (wmv and so on).
 
 <Shots :items="[{ src: '/screenshots/features/frame-picker.webp', label: 'Pick mode' }]" />
 
@@ -67,14 +67,26 @@ The WhiteCanvas viewer plays videos a browser can play — H.264, VP8, VP9, AV1 
 
 | Option | What happens | Good when |
 |------|------|------|
-| Install the [mpv Player](/en/official-extensions#player-mpv) | The video plays as it is inside the viewer, without converting. The seek bar, volume and other controls work as usual | You want to watch it as is, without changing the file |
+| Install the [Video Player Extension (mpv)](/en/official-extensions#player-mpv) (coming soon) | The video plays as it is inside the viewer, without converting. The seek bar, volume and other controls work as usual | You want to watch it as is, without changing the file |
 | Convert with [Video Converter](/en/official-extensions#video-convert) | It finds videos that can't be played and converts them to MP4 (H.264 + AAC). After you check the result, it replaces the original file (the original goes to the trash; tags, ratings and so on carry over) | You want a format that also plays on phones and other devices |
 | Open in an external app | Open it in a player installed on your PC with "Open in external app" in the notice or "Open with" in the context menu | You don't want to install anything |
 
-Neither extension is bundled with the app. Install them from **Browse** in the Extension panel ([Installing Extensions](./extensions#browse)).
+Neither extension is bundled with the app. Install Video Converter from **Browse** in the Extension panel ([Installing Extensions](./extensions#browse)). The Video Player Extension (mpv) is coming soon.
 
 - Hover previews in the list and frame previews in the right panel only play for videos the app's own player can play.
 - [Remote Viewer](./remote-viewer), for viewing from a browser on a phone and so on, converts videos the browser can't play on the PC while it sends them.
+
+### Playing in higher quality {#upscale}
+
+The Video Player Extension (mpv) has two ways to improve rough-looking old videos with the GPU while they play. Turn them on in the extension's settings.
+
+| Feature | What it does |
+|------|------|
+| Super resolution | Uses the GPU's video processing (NVIDIA RTX Video Super Resolution / Intel Video Super Resolution) to enlarge videos smaller than the screen while improving quality. For NVIDIA, turn on "Super Resolution" under Video in the NVIDIA App |
+| Upscaler | Enlarges and improves the picture with GPU shaders. Best for anime and illustrations. Anime4K and ArtCNN are included, and you can add your own shaders (.glsl) with "Browse…" under "Upscaler to use" |
+
+- While a video plays, "Super resolution" and "Upscaler" buttons appear on the viewer's video bar so you can switch them on the spot (the change is saved to the settings too).
+- They only apply to videos played with mpv. By default, only formats the app can't play are played with mpv. To use them on ordinary mp4 files too, set "Videos played with mpv" to "All videos".
 
 <!-- shot: viewer-unplayable.webp — the notice shown when opening a format that can't be played ("Install the mpv Player…" and "Open in external app") -->
 <Shots :items="[{ src: '/screenshots/features/video-convert.webp', label: 'Convert to MP4' }]" />

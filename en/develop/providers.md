@@ -139,7 +139,7 @@ Videos in formats that the app's screen (WebView2) can't decode (wmv, flv, avi, 
 | `player:<id>.info` | — | `{ id, label, ready, reason?, mode }`. `mode` is `'fallback'` or `'all'`. When `ready` is `false`, the core doesn't hand over and adds `reason` to its notice |
 | `player:<id>.open` | Below | `{ ok: true }`. Return an error if it can't open (the core shows the reason) |
 | `player:<id>.command` | `{ window, name, value? }` | `{ ok: true }` |
-| `player:<id>.state` | `{ window }` | `{ loaded, failed, timeSec, durationSec, paused, ended, volume, muted, speed, width, height }` |
+| `player:<id>.state` | `{ window }` | `{ loaded, failed, timeSec, durationSec, paused, ended, volume, muted, speed, width, height, toggles? }` |
 | `player:<id>.close` | `{ window }` | `{ ok: true }`. Stops playback in that window and clears the video. Doesn't fail even if nothing is playing |
 
 The core builds the arguments to `open`.
@@ -169,6 +169,7 @@ The `name`s for `command` are as follows.
 | `setMuted` / `setLoop` | Boolean | Mute / loop |
 | `setSpeed` | Rate | Playback speed |
 | `setMargins` | `{ left, top, right, bottom }` | The area to show the video in. Receives the margins from the window's edges as fractions (0–1) of the window's width and height. Sent every time the area's size changes |
+| `setToggle` | `{ id, active }` | A toggle button on the video bar (below) was pressed. Return an error to refuse |
 
 Key points:
 
@@ -178,6 +179,18 @@ Key points:
 - Make your Native process handle display scaling (125%, 150%) itself (Windows `SetProcessDpiAwarenessContext`). Otherwise the video window ends up smaller than the core's window.
 - The core calls `close` when the window closes and when the video changes. Stop on the extension's `shutdown` too.
 - `window:embed` is a declared permission ([Declared-only permissions](/en/develop/runtimes#declared-permissions)).
+
+### Toggle buttons {#player-toggles}
+
+When `state` returns `toggles`, the viewer shows them as icon buttons on the right of the video bar while playback is handed over (use them for features you want to switch during playback, such as turning super resolution on and off).
+
+```ts
+toggles: [{ id: 'vsr', label: 'Super resolution', labelKey: 'toggle.vsr', icon: '<svg>…</svg>', active: true }]
+```
+
+- `label` is the name shown in the tooltip. If there is a `labelKey` (a key in the extension's `locales`), its translation for the display language is used. `icon` is an SVG, sanitized by the core; without one, the first letter of the name is shown.
+- When a button is pressed, the core changes its look right away and sends `setToggle` (`{ id, active }`) through `command`; after that it follows `active` in `state`. To refuse, return an error, and the button goes back at the next `state`.
+- The core doesn't know what a button does. Whether to save it to the settings and whether to apply it to the video that is playing right away is up to the extension.
 
 ## A video's "frames at chosen positions" (`video-frames:<id>.*`) {#video-frames}
 

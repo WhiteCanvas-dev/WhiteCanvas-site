@@ -4,21 +4,23 @@ How the list and tabs work, search, tags and ratings: the features for finding a
 
 [[toc]]
 
-## Browsing and tabs
+## Browsing and tabs {#list-and-tabs}
 
-- **View modes**: Switch between grid, fit and mosaic (masonry) layouts. **Right-click** a view-mode button to open a menu for the number of columns (grid and mosaic), the row height (fit) and the spacing.
+- **View modes**: Switch between grid, fit and mosaic (masonry) layouts. **Right-click** a view-mode button to open a menu for the number of columns (grid and mosaic), the row height (fit) and the spacing. Spacing is remembered per view mode.
 - **Type filter**: All / Image / Video / Archive / Virtual (archive contents) / Web Bookmark / Other.
 - **Sorting**: Sort by import date, path, filename, modified date or file size, ascending or descending. Paths and filenames are sorted in natural order, the same as Windows Explorer (`Vol 9` → `Vol 10` → `Vol 100`).
 - **Random**: Choose "Random" in the sort menu to shuffle into a new order each time. While it is random, a "**Shuffle again**" button appears in place of the ascending/descending button. Each tab remembers its order, so it stays the same when you change the search or filters, and after restarting the app.
-- **Hover previews**: Hovering over a video thumbnail plays 5 seconds from the thumbnail position, muted and looping (it starts after a short pause and stops as soon as you move away). Under "Hover preview" in Settings → Display, choose **Off / Preview (default) / Cycle contact sheet / Scrub**. "Cycle contact sheet" steps through the frames of the video's contact sheet, if one has been created. "Scrub" shows the frame at the mouse position as you move across the thumbnail (only for videos with a sprite; others show the preview). For videos that can't be played in the list, the contact sheet is shown instead of the preview when there is one. This setting applies to skins' lists too.
+- **Hover previews**: Hovering over a video thumbnail plays 5 seconds from the thumbnail position, muted and looping (it starts after a short pause and stops as soon as you move away). Under "Hover preview" in Settings → Display settings → Mouse hover, choose **Off / Preview (default) / Cycle contact sheet / Scrub**. "Cycle contact sheet" steps through the frames of the video's contact sheet, if one has been created. "Scrub" shows the frame at the mouse position as you move across the thumbnail (only for videos with a sprite; others show the preview). For videos that can't be played in the list, the contact sheet is shown instead of the preview when there is one. This setting applies to skins' lists too.
 - **Archive notes**: Password-protected archives show "Password protected" and archives with no images show "No images" (they are not treated as errors; filter them with [`thumb:`](#search-syntax)).
 - **Drag to other apps**: Drag thumbnails from the list onto Explorer, an image editor, a chat app and so on to hand them over as files. If several are selected, they go together (up to 1,000 at a time). Files are only copied; nothing in your library moves. For a file inside an archive, that one file is extracted and handed over. Web bookmarks and absent files can't be dragged out.
 - **Built for large libraries**: Virtual scrolling and incremental loading keep scrolling smooth even with hundreds of thousands of items. In grid, fit and mosaic alike, you can grab the scroll bar and jump anywhere at once.
-- **Tabs**: Open a tab per search and switch between them. Each tab can use a different skin.
+- **Tabs**: Open a tab per search and switch between them. Each tab can use a different skin. When you switch to another tab and come back, the list returns to where you had scrolled (except in tabs with a skin).
+- **New tab defaults**: Choose the skin, view mode, sort order, columns and spacing of newly opened tabs in Settings → Display settings → New tab. They are used by the New tab button and the library tab at startup; tabs that are already open don't change. When you choose a skin, the skin decides the view mode, sort order, columns and spacing.
 - **URL tabs**: Right-click the "+" button in the tab bar and enter a URL to open a tool running on your machine (for example Stable Diffusion WebUI at `http://localhost:7860`) inside a tab.
 
 <!-- shot: hover-preview.webp — the mouse over a video cell in the list, with the preview playing -->
-<Shots :items="[{ src: '/screenshots/features/settings-display.webp', label: 'Settings → Display' }]" />
+<!-- shot: settings-display.webp (retake) — Settings → Display settings → Mouse hover (the current look, with the left list split into "General settings" and "Display settings"). One more of the New tab section -->
+<Shots :items="[{ src: '/screenshots/features/settings-display.webp', label: 'Settings → Mouse hover' }]" />
 <!-- shot: archive-notes.webp — "Password protected" and "No images" archive cells in the list -->
 <Shots :items="[{ src: '/screenshots/features/sort-random.webp', label: 'Random order and “Shuffle again”' }]" />
 
@@ -76,7 +78,7 @@ Choose a theme from "Default view" at the top of Settings → Skin, or in the de
 
 The column of icon buttons on the left edge of the window (folders, tags, web bookmark registration, trash and so on). Drag the buttons to reorder them.
 
-- **Settings and profiles**: The gear at the bottom opens the Settings tab. The person icon above it (the profile button) switches profiles ([Profiles](./library#library-and-sources)).
+- **Settings and profiles**: The gear at the bottom opens the Settings tab. The person icon above it (the profile button) opens another profile in a separate window ([Profiles](./library#library-and-sources)).
 - **Items that don't fit**: Items that don't fit in the window's height are collected under "…" at the bottom. They come back when you make the window taller.
 - **Hide**: Right-click an item and choose "Hide from the icon bar" to remove it from the bar. Hidden items can still be opened from "Hidden items" under "…", and "Show" puts them back where they were.
 - **Move next to the search bar**: Items that do something right away when clicked (web bookmark registration, trash and so on) can be placed as buttons to the right of the search bar with "Move next to the search bar" in their context menu. Right-click the button and choose "Move back to the icon bar" to undo. Items that open a side panel (folders, tags and so on) can't be moved.
@@ -85,9 +87,9 @@ The column of icon buttons on the left edge of the window (folders, tags, web bo
 
 ## Tags {#tags}
 
-- **Hierarchical tags**: Tags form a tree, like folders (e.g. `characters/alice`), and can have colors.
+- **Hierarchical tags**: Tags form a tree, like folders (e.g. `characters/alice`), and can have colors. Press "**Random**" in the color picker to give a tag a random color.
 - **Automatic parent tags**: Adding a child tag automatically adds all of its ancestors too.
-- **Ways to tag**: Use the tag bar in the right panel (suggestions are shown as a tree), the "Assign tags..." dialog from the context menu (add or remove tags on many files at once), or the right panel inside the viewer. In the dialog, typing `parent/child` creates a new tag under the given parent.
+- **Ways to tag**: Use the tag bar in the right panel (suggestions are shown as a tree), the "Assign tags..." dialog from the context menu (add or remove tags on many files at once), or the right panel inside the viewer. In the dialog, typing `parent/child` creates a new tag under the given parent. The color swatch to the right of the new-tag row picks the color of the tag you create, and right-clicking a suggestion or an assigned tag changes that tag's color.
 - **Managing tags**: Create, rename, delete and merge tags (and choose where the child tags of a merged tag go). This is done in the tag section of the left panel and in Settings → Tags ([The tag section and tag settings](#tag-management)).
 - **Tagging in bulk**: Even when you add or remove tags on tens of thousands of selected items, progress is shown and you can stop partway ([Selecting many items and bulk operations](#bulk-operations)).
 - **When you rename**: Renaming or merging a tag is reflected in search right away.
@@ -102,13 +104,13 @@ The column of icon buttons on the left edge of the window (folders, tags, web bo
 - Tags are shown as a tree, with the number of items that have each tag on the right of its row. Click a tag to filter the list by it.
 - Click "**New tag**" at the top of the list to create a tag with a name, a color and its parent tag. "Add child tag..." in a tag's context menu opens the same dialog.
 - Typing in the search box keeps the matching tags, together with their parents.
-- The icon to the right of the search box sorts the tags (**Manual order / Name / Item count / Date created / Last assigned**, ascending or descending). In manual order, drag tags to reorder them or change their parent.
+- The icon to the right of the search box sorts the tags (**Manual order / Name / Item count / Date created / Last assigned**, ascending or descending). In any order other than manual, tags that have child tags come first, just as folders come first. In manual order, drag tags to reorder them or change their parent.
 - The buttons in the heading export and import the tag list and open Settings → Tags.
 
 **Settings → Tags**
 
 - The tag tree is on the left, and the details of the selected tag (Tag name, Color, Parent tag, Used on, Child tags) on the right. "Open in a list" shows the items with that tag in the list. "Add child tag", "Merge into another tag..." and "Delete..." are here too.
-- Besides searching and sorting, you can filter by **All / Unused / No color**.
+- Besides searching and sorting, you can filter by **All / Unused / No color**. In any order other than manual, tags with a parent or children come first.
 - Select several tags with `Ctrl` / `Shift` (`Ctrl` + `A` selects all) to set their color ("Random" gives each a different color), remove their color, change their parent, merge them into one, or delete them, all at once.
 - In manual order with no filter, drag tags to reorder them or change their parent. You can select several and move them together.
 - Deleting a tag removes it from items, but no files are deleted. Child tags are kept and moved up one level.
@@ -164,7 +166,7 @@ Results update as you type. Plain words run a full-text search over file names, 
 | `negative:` | Negative prompt | `negative:lowres` |
 | `model:` | Model used for generation | `model:sdxl` |
 
-To include a space in a value, write `%20` (e.g. `tag:blue%20sky`). A parenthesis without a partner, or parentheses closed inside a single word — as in the file name `(1).jpg` — are searched as plain characters.
+To include a space in a value, write `%20` (e.g. `tag:blue%20sky`). A parenthesis without a partner, or parentheses closed inside a single word — as in the file name `(1).jpg` — are searched as plain characters. Words with symbols, such as `blue \(sky\)` written the A1111 prompt way, and words of two characters or fewer also match AI prompts (you can paste a prompt as written).
 
 ### Search keys added by extensions
 
@@ -172,7 +174,7 @@ To include a space in a value, write `%20` (e.g. `tag:blue%20sky`). A parenthesi
 |------|------|------|
 | `library:` / `folder:` | Folder Tree (filter by source or folder — easiest to pick from suggestions) | — |
 | `author:` | YouTube Adapter (uploader) | `author:<name>` |
-| `site:` | The YouTube / Niconico / Vimeo / Netflix / Prime Video adapters (site name, same as the badge) | `site:YouTube` |
+| `site:` | The YouTube / Niconico / N Anime / Vimeo / Netflix / Prime Video adapters (site name, same as the badge) | `site:YouTube` |
 | `airating:` | AI Tagger (rating predicted by the AI, by its display name) | `airating:SFW` |
 | `eval:` | [Quick Flag](/en/official-extensions#quick-flag) (one-click flags: `positive` / `negative`) | `eval:positive` |
 
