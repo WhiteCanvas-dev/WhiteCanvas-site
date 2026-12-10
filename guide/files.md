@@ -17,7 +17,7 @@
 - **まとめて操作**：たくさん選んで移動・ゴミ箱へ移動するときは、進み具合が出て、途中で止められます（[複数選択と一括操作](./browsing#bulk-operations)）。
 
 <Shots :items="[{ src: '/screenshots/features/meta-basic-menu.webp', label: '「基本情報」の「…」メニュー', focus: [52, 8, 48, 70] }]" />
-<!-- shot: trash-view.webp — ゴミ箱の画面（復元・完全削除・ゴミ箱を空にする） -->
+<Shots :items="[{ src: '/screenshots/features/trash-view.webp', label: 'ゴミ箱' }]" />
 
 ### ゴミ箱 {#trash}
 

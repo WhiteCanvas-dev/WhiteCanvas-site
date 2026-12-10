@@ -48,7 +48,7 @@ title: サムネイルとプレビュー
 - 失敗したもの・無視したものは、一覧の検索でも探せます（`queue:failed` `queue:ignored`、種類だけなら `queue:sprite-failed` など。[検索構文](./browsing#search-syntax)）。
 - いちばん下の「エラーではないもの」に、パスワード付きの書庫・画像の入っていない書庫の件数が出ます。押すと、一覧をその書庫で絞り込みます。
 
-<!-- shot: queue-errors.webp — キューモニターの「エラー」タブ（理由ごとのまとめを 1 つ開いた状態・下に「エラーではないもの」） -->
+<Shots :items="[{ src: '/screenshots/features/queue-errors.webp', label: 'キューモニター（エラー）', mark: [21.9, 34.5, 56.2, 31] }]" />
 
 ## 生成の負荷 {#generation-load}
 

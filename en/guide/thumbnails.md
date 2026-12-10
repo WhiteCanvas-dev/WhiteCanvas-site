@@ -44,7 +44,7 @@ The queue monitor has two tabs: "Progress" and "Errors".
 - You can also find failed and ignored items with a search (`queue:failed`, `queue:ignored`, or one kind only such as `queue:sprite-failed`; see [Search syntax](./browsing#search-syntax)).
 - At the bottom, "Not errors:" shows the number of password-protected archives and archives with no images. Click it to filter the list to those archives.
 
-<!-- shot: queue-errors.webp — the "Errors" tab of the queue monitor (one reason group open, "Not errors" at the bottom) -->
+<Shots :items="[{ src: '/screenshots/features/queue-errors.webp', label: 'Queue monitor (errors)', mark: [21.9, 34.5, 56.2, 31] }]" />
 
 ## Generation load {#generation-load}
 

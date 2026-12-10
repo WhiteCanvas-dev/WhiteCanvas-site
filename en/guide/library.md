@@ -16,8 +16,7 @@ How to add folders (sources) to your library, importing and file watching, and s
 - **Moving the app folder**: If you move the WhiteCanvas folder to another location or drive, your library, settings and installed extensions keep working.
 - **Work at startup**: When startup involves slow work, such as updating the database after an update, a small window shows what is being done, the progress and the elapsed time. The main window opens once everything is ready (the small window appears only if the preparation takes more than 1.5 seconds).
 
-<!-- shot: source-relocate.webp — Settings → Sources, source settings open, after clicking "Change drive location…" (candidates with the "Same drive" and "Source folder found" badges) -->
-<!-- shot: source-merge-dialog.webp — the "Merge into the new source?" dialog shown when adding a folder that overlaps an existing source -->
+<Shots :items="[{ src: '/screenshots/features/source-relocate.webp', label: 'Change drive location' }, { src: '/screenshots/features/source-merge-dialog.webp', label: 'Merge into the new source' }]" />
 <!-- shot: startup-splash.webp — the small window at startup (while updating the database) -->
 <Shots :items="[{ src: '/screenshots/features/settings-sources.webp', label: 'Settings → Sources' }, { src: '/screenshots/features/profile-menu.webp', label: 'Profile button menu', mark: [4, 68.4, 16.3, 23.5], focus: [0, 44, 50, 56] }]" />
 
@@ -50,7 +49,7 @@ When a source has files you don't want imported, open the source's settings unde
 - **Images whose extension doesn't match the contents**: Images such as a `.png` that is actually a WebP get their thumbnail from the format of their contents.
 - **Absent files**: A file that can no longer be found is not deleted from the library; it is marked as "absent" and comes back automatically when it reappears. If a whole drive is disconnected, that source is marked "root missing" as a unit. The "absent" button in the status bar lists these items and lets you remove the records you no longer need from the database (the files themselves are never touched). To keep absent files out of the list, turn off "Show absent files in grid view" in Settings → File management.
 
-<!-- shot: absent-modal.webp — the list of absent files opened from the "absent" button in the status bar -->
+<Shots :items="[{ src: '/screenshots/features/absent-modal.webp', label: 'The list of absent files', mark: [21.9, 19, 56.2, 62] }]" />
 
 ### Finding where an absent file was moved {#relink}
 

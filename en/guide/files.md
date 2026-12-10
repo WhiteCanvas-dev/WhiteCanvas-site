@@ -17,7 +17,7 @@ Moving and renaming files, the trash, backups and moving settings.
 - **Acting on many files**: When you select many files and move them or move them to the trash, progress is shown and you can stop partway ([Selecting many items and bulk operations](./browsing#bulk-operations)).
 
 <Shots :items="[{ src: '/screenshots/features/meta-basic-menu.webp', label: 'The “…” menu of “Basic info”', focus: [52, 8, 48, 70] }]" />
-<!-- shot: trash-view.webp — the trash view (restore, delete permanently, empty trash) -->
+<Shots :items="[{ src: '/screenshots/features/trash-view.webp', label: 'Trash' }]" />
 
 ### Trash {#trash}
 
