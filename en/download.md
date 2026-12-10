@@ -21,6 +21,18 @@ There is no installer. The folder you get by extracting the ZIP is WhiteCanvas i
 
 If the WebView2 Runtime is not installed, a message appears when you start it (Windows 11 and an up-to-date Windows 10 already have it).
 
+### If you see "Windows protected your PC" {#smartscreen}
+
+WhiteCanvas is free software distributed by an individual and is not code-signed (signed with a paid certificate that identifies the publisher). Because of this, Windows SmartScreen may show "Windows protected your PC" the first time you start it. This doesn't mean anything is wrong with WhiteCanvas; Windows shows it for apps from an unknown publisher that few people have run yet.
+
+1. Click "**More info**".
+2. Click the "**Run anyway**" button that appears.
+
+- It appears the first time you run the file. Once you've started it with "Run anyway", WhiteCanvas in the same folder starts without asking from then on.
+- Versions you get by [updating](#update) from inside the app usually don't show it (Windows decides based on a mark that only files downloaded in a browser carry). If you download a new version's ZIP in a browser and set it up again, it may appear again.
+- To check that the ZIP you downloaded isn't damaged or altered, compare it with the `.sha256` value attached to the Release (in PowerShell: `Get-FileHash WhiteCanvas-<version>-portable.zip`).
+- On Windows 11 PCs with **Smart App Control** turned on, unsigned apps may not start even with "Run anyway". In that case, check Windows Security → App & browser control → Smart App Control (whether to turn it off is up to you).
+
 ### SSD recommended {#where-to-put}
 
 **Put the WhiteCanvas folder on an SSD.** Its `profiles` folder holds your library's database (`db.wclibrary`) and the thumbnail cache. Every time you scroll the list, search or tag, WhiteCanvas reads and writes small pieces all over these files (random access). HDDs are slow at this, so browsing and searching get slow.
