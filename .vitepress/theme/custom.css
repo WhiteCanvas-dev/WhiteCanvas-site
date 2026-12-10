@@ -48,6 +48,10 @@
 /* ナビゲーション */
 html:not(.dark) .VPNav {
   border-bottom: 1px solid #EDE8E4 !important;
+}
+/* ぼかしは .VPNav ではなくバーに掛ける。backdrop-filter を持つ要素は中の position: fixed の基準になるので、
+   .VPNav に掛けるとスマホのメニュー（.VPNavScreen）がバーの高さに閉じ込められて見えなくなる */
+html:not(.dark) .VPNavBar {
   backdrop-filter: blur(12px);
 }
 
