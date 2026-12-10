@@ -1,7 +1,5 @@
 # ダウンロード
 
-> 現在 MVP 開発中です。最新のリリースは GitHub Releases をご確認ください。
-
 ## 最新バージョン
 
 [GitHub Releases](https://github.com/WhiteCanvas-dev/WhiteCanvas-site/releases/latest) からダウンロードできます。
