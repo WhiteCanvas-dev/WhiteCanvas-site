@@ -33,9 +33,9 @@ WhiteCanvas is free software distributed by an individual and is not code-signed
 
 ### SSD recommended {#where-to-put}
 
-**Put the WhiteCanvas folder on an SSD.** Its `profiles` folder holds your library's database (`db.wclibrary`) and the thumbnail cache. Every time you scroll the list, search or tag, WhiteCanvas reads and writes small pieces all over these files (random access). HDDs are slow at this, so browsing and searching get slow.
+**Put the WhiteCanvas folder on an SSD.** Its `profiles` folder holds your library's database (`db.wclibrary`) and the thumbnail cache. On an SSD, WhiteCanvas runs fast.
 
-**Your image and video library (the source folders) is fine on an HDD or NAS.** Source files are read one at a time — when importing, making thumbnails, or opening them in the viewer — and the list itself is drawn from the cached thumbnails.
+**Your image and video library (the source folders) is fine on an HDD or NAS.**
 
 - To move it later, you can move the whole WhiteCanvas folder ([Carry it with you](#portable)).
 - You can also put just the thumbnail cache on another drive (Settings → Thumbnails & previews → "Cache directory"). An SSD is recommended there too.
