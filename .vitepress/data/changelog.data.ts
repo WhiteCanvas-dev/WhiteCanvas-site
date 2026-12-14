@@ -49,7 +49,8 @@ export default createContentLoader(['changelog/*.md', 'en/changelog/*.md'], {
         if (fm.version) entry.version = String(fm.version)
         return entry
       })
-      .sort((a, b) => b.date.localeCompare(a.date))
+      // 同じ日に 2 つ出したとき（v0.1.1 と v0.1.2 など）も新しい版が上に来るよう、ファイル名（URL）の逆順で並べる
+      .sort((a, b) => b.date.localeCompare(a.date) || b.url.localeCompare(a.url, undefined, { numeric: true }))
     return {
       ja: entries.filter((e) => !e.url.startsWith('/en/')),
       en: entries.filter((e) => e.url.startsWith('/en/')),

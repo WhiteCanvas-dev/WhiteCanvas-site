@@ -376,6 +376,11 @@ export default async () => {
           sidebarMenuLabel: 'メニュー',
           returnToTopLabel: 'トップに戻る',
           langMenuLabel: '言語を切り替える',
+          // フッターの文は HTML のまま出るので、リンクは base（/WhiteCanvas-site/）から書く
+          footer: {
+            message: 'Text and images: CC BY 4.0 / Code: MIT-0 · <a href="/WhiteCanvas-site/contact">お問い合わせ</a>',
+            copyright: 'Copyright © 2026 WhiteCanvas-dev',
+          },
         },
       },
       en: {
@@ -393,6 +398,10 @@ export default async () => {
           ],
           sidebar: sidebars.en,
           outline: { level: [2, 3] },
+          footer: {
+            message: 'Text and images: CC BY 4.0 / Code: MIT-0 · <a href="/WhiteCanvas-site/en/contact">Contact</a>',
+            copyright: 'Copyright © 2026 WhiteCanvas-dev',
+          },
         },
       },
     },
@@ -418,11 +427,6 @@ export default async () => {
             },
           },
         },
-      },
-
-      footer: {
-        message: 'Text and images: CC BY 4.0 / Code: MIT-0',
-        copyright: 'Copyright © 2026 WhiteCanvas-dev',
       },
     },
   })
