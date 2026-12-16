@@ -2,7 +2,9 @@
 
 ## Latest version
 
-Download it from [GitHub Releases](https://github.com/WhiteCanvas-dev/WhiteCanvas-site/releases/latest).
+<DownloadButton />
+
+The button starts downloading the ZIP. If Windows shows a prompt the first time you run it, see [If you see "Windows protected your PC"](#smartscreen).
 
 | Platform | File |
 |----------|------|
