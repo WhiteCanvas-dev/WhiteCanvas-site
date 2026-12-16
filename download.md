@@ -2,7 +2,9 @@
 
 ## 最新バージョン
 
-[GitHub Releases](https://github.com/WhiteCanvas-dev/WhiteCanvas-site/releases/latest) からダウンロードできます。
+<DownloadButton />
+
+ボタンを押すと、ZIP のダウンロードが始まります。初めて起動するときに Windows の確認が出たら、[「Windows によって PC が保護されました」と出たとき](#smartscreen) をご覧ください。
 
 | プラットフォーム | ファイル |
 |----------------|--------|

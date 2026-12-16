@@ -3,6 +3,7 @@ import DefaultTheme from 'vitepress/theme'
 import type { Theme } from 'vitepress'
 import ChangelogEntryHeader from './components/ChangelogEntryHeader.vue'
 import ChangelogList from './components/ChangelogList.vue'
+import DownloadButton from './components/DownloadButton.vue'
 import ExtensionApiCatalog from './components/ExtensionApiCatalog.vue'
 import HomePage from './components/HomePage.vue'
 import Shots from './components/Shots.vue'
@@ -18,6 +19,8 @@ export default {
     app.component('ExtensionApiCatalog', ExtensionApiCatalog)
     app.component('HomePage', HomePage)
     app.component('ChangelogList', ChangelogList)
+    // ダウンロードのページの先頭に置く、最新の版の ZIP を直接落とすボタン
+    app.component('DownloadButton', DownloadButton)
     // 各ページのスクリーンショット（タブ切り替え + 押すと拡大）。Markdown から使う分だけ拡大を付ける
     // （トップの HomePage は Shots を直に読み込むので、拡大しない）
     app.component('Shots', defineComponent({ inheritAttrs: false, setup: (_, { attrs }) => () => h(Shots, { ...attrs, zoom: true }) }))
