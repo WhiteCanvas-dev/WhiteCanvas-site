@@ -16,6 +16,10 @@ The official extensions and skins that are not bundled with WhiteCanvas. Except 
 | [Quick Flag](#quick-flag) | `quick-flag` | JS | Mark items with one button, separately from the stars | [GitHub](https://github.com/WhiteCanvas-dev/WhiteCanvas-ext-quick-flag) |
 | [Sidecar Thumbnail](#sidecar-thumb) | `sidecar-thumb` | JS | Use an image with the same name as a video as that video's thumbnail | Coming soon |
 | [Folder Tagger](#folder-tagger) | `folder-tagger` | JS | Pick folders and tag everything inside them at once | [GitHub](https://github.com/WhiteCanvas-dev/WhiteCanvas-ext-folder-tagger) |
+| [Scene Bookmark](#scene-bookmark) | `scene-bookmark` | JS | Bookmark your favorite scenes in a video with a name and open them from that point later | [GitHub](https://github.com/WhiteCanvas-dev/WhiteCanvas-ext-scene-bookmark) |
+| [Labels](#labels) | `labels` | JS | Make your own labels with choices, such as watch status, and give one to each item | [GitHub](https://github.com/WhiteCanvas-dev/WhiteCanvas-ext-labels) |
+| [Search by Reading (Kana / Romaji)](#reading-search) | `reading-search` | Hybrid | Search Japanese names, folder names and tags by hiragana, katakana or romaji | [GitHub](https://github.com/WhiteCanvas-dev/WhiteCanvas-ext-reading-search) |
+| [WhiteBrowser Import](#wb-import) | `wb-import` | Hybrid | Bring tags and stars over from a WhiteBrowser database (.wb) | [GitHub](https://github.com/WhiteCanvas-dev/WhiteCanvas-ext-wb-import) |
 | [Web Bookmark Pack](#web-bookmark-pack) | `web-bookmark-pack` | Pack | Install six video-site adapters at once | [Source](https://github.com/WhiteCanvas-dev/WhiteCanvas-extensions/tree/main/extras/web-bookmark-pack) |
 | [Niconico Adapter](#niconico-adapter) | `niconico.adapter` | JS | Add details to Niconico Douga web bookmarks | [GitHub](https://github.com/WhiteCanvas-dev/WhiteCanvas-ext-niconico.adapter) |
 | [Vimeo Adapter](#vimeo-adapter) | `vimeo.adapter` | JS | Add details to Vimeo web bookmarks | [GitHub](https://github.com/WhiteCanvas-dev/WhiteCanvas-ext-vimeo.adapter) |
@@ -230,6 +234,58 @@ Pick folders and tag everything inside them at once. Save the folders and tags a
 - Images inside expanded archives are included. Tags added this way are treated like tags you add by hand.
 
 <Shots :items="[{ src: '/screenshots/features/folder-tagger.webp', label: 'Folder Tagger' }]" />
+
+## Scene Bookmark {#scene-bookmark}
+
+`scene-bookmark` · JS · [GitHub](https://github.com/WhiteCanvas-dev/WhiteCanvas-ext-scene-bookmark)
+
+Bookmark your favorite scenes in a video with a name, and open them from that point later. Requires WhiteCanvas 0.1.6 or later.
+
+- While playing in the viewer, right-click and choose "Bookmark this scene", then type a name (left empty, the time becomes the name). You can also right-click a frame of the contact sheet in the right panel to bookmark that time.
+- "Scene Bookmark" in the icon column on the left opens the list page. Switch between "Thumbnails" and "List"; each entry shows the scene picture, name and time, plus the video's file name, length, resolution, folder and more. Click one to open the video from that time (if you set a default app for the extension, the time is passed to it).
+- Marks appear on the viewer's seek bar. Click a mark to jump to that scene.
+- Find videos with bookmarks with `scene:has` (and without with `scene:none`).
+- Bookmarks are kept in the library's records; nothing is written to the video files. Up to 200 per video.
+
+## Labels {#labels}
+
+`labels` · JS · [GitHub](https://github.com/WhiteCanvas-dev/WhiteCanvas-ext-labels)
+
+Make your own labels such as "Watch status" with their own choices (unwatched, in progress, watched and so on), and give each item one choice per label. Separate from star ratings and Quick Flag.
+
+- Right-click an item and choose "Edit labels…" to make labels and choices (up to 10 labels, and up to 10 choices per label). Choices can have a color and a mark (a symbol such as ○ ● or an emoji). "Add sample (Watch status)" adds a label with unwatched, in progress and watched.
+- Give each item one choice per label, from the label's name in the context menu or in the "Labels" section of the right panel. Select several items and right-click to set them all at once.
+- Labels you set show as badges in the corner of the right panel's preview and the viewer.
+- Filter with `label:Watched`. If two labels have a choice with the same name, write `label:Watch status/Watched`.
+- Nothing changes labels automatically. You set and clear them by hand.
+
+| Setting | What it does | Default |
+|------|------|------|
+| Badge position | The corner of the preview to show badges in | Top left |
+| Show badges in the viewer too | Also show badges in the viewer | On |
+
+## Search by Reading (Kana / Romaji) {#reading-search}
+
+`reading-search` · Hybrid · [GitHub](https://github.com/WhiteCanvas-dev/WhiteCanvas-ext-reading-search)
+
+Lets you search names, folder names and tags written in Japanese by their reading: hiragana, katakana or romaji. "neko" finds "猫の一日". Requires WhiteCanvas 0.1.6 or later (Windows only).
+
+- After installing, open Settings → Extensions → "Search by Reading" and press "Download dictionary". The reading dictionary (about 10 MB, about 47 MB unpacked) is downloaded and readings are made for all media. The dictionary is not bundled; it comes from the [lindera releases](https://github.com/lindera/lindera/releases/tag/v7.4.2) on GitHub and is checked with SHA-256 before use.
+- Readings are stored in four forms: hiragana, katakana, Hepburn (`shi`, `chi`, `tsu`) and Kunrei (`si`, `ti`, `tu`). The long vowel mark "ー" matches both doubled (`raamen`) and short (`ramen`) spellings.
+- Readings are updated when files are imported, renamed or tagged. Making readings for everything takes a few minutes for 280,000 items (you can keep using the app).
+- Readings come from the dictionary, so names of people and new words may get a different reading. The library database grows by the readings, and removing the extension removes them.
+
+## WhiteBrowser Import {#wb-import}
+
+`wb-import` · Hybrid · [GitHub](https://github.com/WhiteCanvas-dev/WhiteCanvas-ext-wb-import)
+
+Brings tags and stars over from a WhiteBrowser database (`.wb`) into WhiteCanvas. Nothing needs to be exported from WhiteBrowser, and the `.wb` file is only read, never changed. Requires WhiteCanvas 0.1.6 or later (Windows only).
+
+- "Import from WhiteBrowser" in the icon panel opens a tab. Choose the `.wb` file with "Browse…".
+- Before anything is written, you see how many files matched, which did not (with the reason, and you can copy the list), the tags to add and how many have stars. "View the list" shows each item's file name, path, tags to add and rating (now → after).
+- Files are matched by full path, and if none, by file name when exactly one item in the library has that name (for files whose drive letter or folder changed). Add the folders with those files as sources in WhiteCanvas first.
+- Tags are only added; existing tags are kept. Stars (the tags "★" to "★★★★★") become ratings 1 to 5, written only to items without a rating in WhiteCanvas (check the box to overwrite existing ratings too).
+- Tens of thousands of items can be imported, with progress, and you can stop it partway.
 
 ## Web Bookmark Pack {#web-bookmark-pack}
 

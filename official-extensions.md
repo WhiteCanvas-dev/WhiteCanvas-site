@@ -16,6 +16,10 @@ WhiteCanvas に同梱していない、公式の Extension と Skin の一覧で
 | [Quick Flag](#quick-flag) | `quick-flag` | JS | 星とは別に、ワンボタンで印を付ける | [GitHub](https://github.com/WhiteCanvas-dev/WhiteCanvas-ext-quick-flag) |
 | [Sidecar Thumbnail](#sidecar-thumb) | `sidecar-thumb` | JS | 動画と同じ名前の画像を、その動画のサムネイルにする | 公開の準備中 |
 | [フォルダでタグ付け](#folder-tagger) | `folder-tagger` | JS | フォルダを選んで、中のファイルにまとめてタグを付ける | [GitHub](https://github.com/WhiteCanvas-dev/WhiteCanvas-ext-folder-tagger) |
+| [シーンのブックマーク](#scene-bookmark) | `scene-bookmark` | JS | 動画の好きな場面に名前を付けて残し、あとでその時刻から開く | [GitHub](https://github.com/WhiteCanvas-dev/WhiteCanvas-ext-scene-bookmark) |
+| [ラベル](#labels) | `labels` | JS | 「視聴状態」のようなラベルと選択肢を自由に作って、1 本ごとに付ける | [GitHub](https://github.com/WhiteCanvas-dev/WhiteCanvas-ext-labels) |
+| [ふりがな・ローマ字で検索](#reading-search) | `reading-search` | Hybrid | 名前・フォルダ名・タグを、ひらがな・カタカナ・ローマ字でも検索する | [GitHub](https://github.com/WhiteCanvas-dev/WhiteCanvas-ext-reading-search) |
+| [WhiteBrowser から引き継ぎ](#wb-import) | `wb-import` | Hybrid | WhiteBrowser の管理ファイル（.wb）から、タグと★を引き継ぐ | [GitHub](https://github.com/WhiteCanvas-dev/WhiteCanvas-ext-wb-import) |
 | [Web ブックマークパック](#web-bookmark-pack) | `web-bookmark-pack` | Pack | 動画サイトの Adapter 6 つをまとめて入れる | [ソース](https://github.com/WhiteCanvas-dev/WhiteCanvas-extensions/tree/main/extras/web-bookmark-pack) |
 | [ニコニコ Adapter](#niconico-adapter) | `niconico.adapter` | JS | ニコニコ動画の Web ブックマークに情報を足す | [GitHub](https://github.com/WhiteCanvas-dev/WhiteCanvas-ext-niconico.adapter) |
 | [Vimeo Adapter](#vimeo-adapter) | `vimeo.adapter` | JS | Vimeo の Web ブックマークに情報を足す | [GitHub](https://github.com/WhiteCanvas-dev/WhiteCanvas-ext-vimeo.adapter) |
@@ -230,6 +234,58 @@ Skin は [Skin](#skins) を見てください。Runtime の違いは [同梱 Ext
 - 展開済みの書庫の中の画像も対象です。付けたタグは、手で付けたタグと同じ扱いです。
 
 <Shots :items="[{ src: '/screenshots/features/folder-tagger.webp', label: 'フォルダでタグ付け' }]" />
+
+## シーンのブックマーク {#scene-bookmark}
+
+`scene-bookmark` · JS · [GitHub](https://github.com/WhiteCanvas-dev/WhiteCanvas-ext-scene-bookmark)
+
+動画の好きな場面に名前を付けてブックマークし、あとでその時刻から開けます。WhiteCanvas 0.1.6 以降で動きます。
+
+- ビューアーで再生中に右クリックして「この場面をブックマーク」を選び、名前を入れます（空欄なら時刻が名前になります）。右パネルのコンタクトシートのコマを右クリックしても、その時刻でブックマークできます。
+- 左のアイコンの列の「シーンのブックマーク」で一覧のページが開きます。表示は「サムネイル」と「リスト」で切り替えられ、場面の絵・名前・時刻と、動画のファイル名・長さ・解像度・フォルダなどが並びます。押すとその時刻から開きます（拡張子ごとのデフォルトアプリを決めていれば、そのアプリに時刻を渡します）。
+- ビューアーのシークバーに印が出ます。印を押すと、その場面へ移ります。
+- ブックマークのある動画は `scene:has`（無いものは `scene:none`）で探せます。
+- ブックマークはライブラリの記録の中に残り、動画のファイルには何も書き込みません。1 本の動画に 200 個まで付けられます。
+
+## ラベル {#labels}
+
+`labels` · JS · [GitHub](https://github.com/WhiteCanvas-dev/WhiteCanvas-ext-labels)
+
+「視聴状態」のようなラベルと、その選択肢（未視聴・途中・視聴済み など）を自由に作って、1 本ごとに付けられます。星の評価や Quick Flag とは別のものです。
+
+- メディアを右クリックして「ラベルを編集…」を選び、ラベルと選択肢を作ります（ラベルは 10 個まで、選択肢はラベルごとに 10 個まで）。選択肢には色と印（○ ● などの記号や絵文字）を付けられます。「見本を足す（視聴状態）」で、未視聴・途中・視聴済みの 3 つを持つラベルが入ります。
+- 1 本につき、ラベルごとに選択肢を 1 つ付けます。右クリックのラベルの名前から選ぶか、右パネルの「ラベル」の欄で押して付けます。いくつか選んでから右クリックすると、まとめて付きます。
+- 右パネルのプレビューとビューアーの隅に、付けたラベルがバッジで出ます。
+- `label:視聴済み` で絞り込めます。別のラベルに同じ名前の選択肢があるときは `label:視聴状態/視聴済み` のように書きます。
+- 自動で付け替える仕組みはありません。付けるのも外すのも手で行います。
+
+| 設定 | 内容 | 既定 |
+|------|------|------|
+| バッジの位置 | バッジを出すプレビューの隅 | 左上 |
+| ビューアーにもバッジを出す | ビューアーにもバッジを出す | オン |
+
+## ふりがな・ローマ字で検索 {#reading-search}
+
+`reading-search` · Hybrid · [GitHub](https://github.com/WhiteCanvas-dev/WhiteCanvas-ext-reading-search)
+
+名前・フォルダ名・タグを、ひらがな・カタカナ・ローマ字でも検索できるようにします。「ねこ」「neko」で「猫の一日」が見つかります。WhiteCanvas 0.1.6 以降で動きます（Windows のみ）。
+
+- 入れたら、設定 → Extension →「ふりがな・ローマ字で検索」の「辞書を取ってくる」を押します。読みの辞書（約 10MB。展開して約 47MB）を取ってきて、すべてのメディアの読みを作ります。辞書は同梱していません。取ってくる先は GitHub の [lindera のリリース](https://github.com/lindera/lindera/releases/tag/v7.4.2) で、SHA-256 で照らし合わせてから使います。
+- 読みは、ひらがな・カタカナ・ヘボン式（`shi`・`chi`・`tsu`）・訓令式（`si`・`ti`・`tu`）の 4 つの形で入れます。長音の「ー」は、重ねる形（`raamen`）と伸ばさない形（`ramen`）のどちらでも当たります。
+- 取り込み・名前の変更・タグの付け外しなどのときに、読みを入れ直します。全部の読みを作るのは、28 万件で数分かかります（その間もアプリは使えます）。
+- 読みは辞書から作るので、人名や新しい言葉は違う読みになることがあります。読みの分だけライブラリの DB が大きくなり、Extension を外すと入れた読みは消えます。
+
+## WhiteBrowser から引き継ぎ {#wb-import}
+
+`wb-import` · Hybrid · [GitHub](https://github.com/WhiteCanvas-dev/WhiteCanvas-ext-wb-import)
+
+WhiteBrowser の管理ファイル（`.wb`）から、タグと★を WhiteCanvas に引き継ぎます。WhiteBrowser 側で書き出す作業は要りません。`.wb` は読むだけで、書き換えません。WhiteCanvas 0.1.6 以降で動きます（Windows のみ）。
+
+- アイコンパネルの「WhiteBrowser から引き継ぎ」でタブを開き、「参照…」で `.wb` を選びます。
+- 取り込む前に、一致した件数・一致しなかったもの（理由つき・コピーできる）・付くタグ・★の付いたものの件数が出ます。「一覧で見る」で、1 件ずつのファイル名・パス・付くタグ・評価（今 → 取り込み後）を確かめられます。
+- ファイルは、フルパスが同じもの、見つからなければファイル名が同じものがライブラリに 1 件だけあるときに、それと突き合わせます（ドライブ文字や置き場所が変わった場合）。先に、そのファイルのあるフォルダを WhiteCanvas のソースに取り込んでおいてください。
+- タグは足すだけで、今あるタグは消しません。★（「★」〜「★★★★★」のタグ）は評価の 1〜5 になり、WhiteCanvas でまだ評価の無いものにだけ書きます（チェックを付けると、付いている評価も上書きします）。
+- 何万件でも取り込めます。進み具合が出て、途中で止められます。
 
 ## Web ブックマークパック {#web-bookmark-pack}
 
