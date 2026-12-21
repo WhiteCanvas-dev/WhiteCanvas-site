@@ -157,6 +157,19 @@ try {
       summary: 'Puts a converted file next to the original under a different name (the original file and its record stay as they are). `path` must be a file inside the calling extension\'s folder for that media item, as with `replaceFile`. `name` is a file name only (if it has no extension, the one from `path` is added). The new file is registered right away (thumbnail queue and `media-indexed` included), and the tags, rating, and memo of the original are copied to it. If a file with the same name exists, the call is refused (`replace:exists`). The file you pass is gone once it is placed. A refusal is an error of the form `replace:<exists|name|offline|missing|virtual|source|copy|place|register|copyTags>: …`.',
       returns: '{ relativePath, filename, mediaId } (mediaId is the new record)',
     },
+    'app.media.open(mediaId, opts?)': {
+      summary: 'Opens the item the way the app does (the same as double-clicking it in the list): the default app set for its file extension if there is one, otherwise the built-in viewer. Archives open at their pages; web bookmarks open in the viewer if they are images and in the browser otherwise. `opts.items` is the list the viewer steps through (an array of media IDs; just this item by default). `opts.startTimeSec` opens a video at that position (passed to a default app through placeholders such as `{sec}`).',
+    },
+    'app.media.findByPaths(paths)': {
+      summary: 'Looks up media by full path. Use it to match records from other software. Up to 1,000 per call. `/` and `\\` are treated the same, and case is ignored. Trashed items, archive contents (virtual children) and web bookmarks are excluded; missing files are included. One call reads the table once, so it is much faster than calling `app.media.query` per item (0.25–0.4 s per call with 160,000 items).',
+      returns: '{ path, mediaId, rating }[] (in the order given; mediaId is null if not found)',
+    },
+    'app.media.findByNames(names)': {
+      summary: 'Looks up media by file name (with extension). Up to 1,000 per call; case is ignored. The scope is the same as `findByPaths`. Every item with that name is returned, so your extension decides how many matches count as the same item.',
+      returns: '{ name, matches: { mediaId, rating }[] }[] (in the order given)',
+      example: `const [row] = app.media.findByNames(['a.mp4'])
+if (row.matches.length === 1) { /* treat a single match as the same item */ }`,
+    },
 
     // app.metadata
     'app.metadata.set(mediaId, key, value, opts?)': {
@@ -212,6 +225,15 @@ app.hooks.register('app-started', () => {
 })
 if (r.cancelled) { /* the user stopped it */ }`,
     },
+    'app.tags.addMany(items)': {
+      summary: 'Adds tags to many media items at once. `items` is `[{ mediaId, tags: [name or parent/child path] }]` (up to 1,000 items per call and 100,000 media × tag pairs; over that it throws without doing anything). The rules are the same as `app.tags.add` (missing tags are created, ancestors are added too, and the source is the extension). Everything is written in a single transaction, and the UI is notified once at the end. Tags with an invalid name are skipped one by one, and media without a record are skipped. Calling `app.tags.add` thousands of times commits and notifies every time and gets slow, so use this for large batches.',
+      returns: '{ media, tags, failed: { tag, error }[], missing: mediaId[] } (media is the number of items received; tags is the number of distinct tags added)',
+      example: `const r = app.tags.addMany([
+  { mediaId: 101, tags: ['Artist/Yamada', 'done'] },
+  { mediaId: 102, tags: ['Artist/Yamada'] },
+])
+if (r.failed.length) { /* some tag names were invalid */ }`,
+    },
 
     // app.search
     'app.search.setFilter({ label, value })': {
@@ -237,6 +259,10 @@ if (r.cancelled) { /* the user stopped it */ }`,
     // app.extSearchText
     'app.extSearchText.add(mediaId, text)': {
       summary: 'Makes text such as OCR results or video descriptions searchable with full-text search. Queries of one or two characters also match.',
+    },
+    'app.extSearchText.remove(mediaId)': {
+      summary: 'Removes the text your extension registered for that media item. Use it to drop previously registered text when its source no longer exists. When an extension is uninstalled, the app removes all text it registered.',
+      returns: '{ removed } (the number of rows removed)',
     },
 
     // app.ui
@@ -315,6 +341,16 @@ app.ui.showModal({ page: 'picker', title: 'Pick', params: { mediaIds }, width: 7
     },
     'app.ui.highlightNode(nodeId)': {
       summary: 'Marks the `[data-node-id]` element in extension HTML as selected (for example, to show the selection in a tree).',
+    },
+    'app.ui.setSeekMarkers({ mediaId, markers })': {
+      summary: 'Shows markers on the seek bar of a video in the viewer. `markers` is `[{ timeSec, label? }]` (up to 500; `label` up to 200 characters). They are shown only while that media item is displayed; clicking one seeks to it, and hovering shows the `label` and time. Each call replaces your extension\'s markers (an empty array removes them). When the viewer switches to another item you receive `media-focused` with `source: \'viewer\'`, so call it from there (without checking `source`, a selection in the right panel would replace the viewer\'s markers).',
+      example: `app.hooks.on('media-focused', (p) => {
+  if (p.source !== 'viewer') return
+  app.ui.setSeekMarkers({ mediaId: p.mediaId, markers: [{ timeSec: 83.5, label: 'Chorus' }] })
+})`,
+    },
+    'app.ui.clearSeekMarkers()': {
+      summary: 'Removes all seek bar markers set by the calling extension.',
     },
 
     // app.tabs
@@ -471,6 +507,9 @@ app.hooks.register('my-ext:open-result', () => app.tabs.openPage('main'))`,
     },
     'app.thumb.generateFromUrl(mediaId, url)': {
       summary: 'Downloads an image from a URL and uses it as the thumbnail.',
+    },
+    'app.thumb.setFromUrl(mediaId, url, options?)': {
+      summary: 'Uses the image at a URL as the thumbnail of that media item. It is recorded as a hand-picked image, like "Choose from image" in the right-click menu, so regenerating thumbnails in bulk does not turn it back into a video frame. Works for any media type. `options` is `{ headers?, timeoutMs? }` (the same as `app.net.fetch`; you can pass Cookie, Referer and User-Agent; `timeoutMs` defaults to 30 seconds). GET only, up to 32 MB. It throws on 4xx / 5xx, on content that cannot be read as an image, and when the media does not exist. For web bookmarks where the next refresh may replace it, use `generateFromUrl`.',
     },
     'app.thumb.registerThumbnailer(cap, handler)': {
       summary: 'Replaces thumbnail generation for a specific type with your own implementation (service registration). When the handler returns without throwing, the core marks the thumbnail as generated. Returning `{ fallback: true }` makes the core go on with its own method (for taking on only the files that apply).',

@@ -261,6 +261,32 @@ try {
 const saved = app.media.saveCopyAs(mediaId, dir + '/converted.mp4', 'movie (converted).mp4')`,
         status: 'stable', since: 'T298',
       },
+      {
+        signature: 'app.media.open(mediaId, opts?)',
+        permission: 'media:read',
+        summary: 'アプリの決まりどおりに開く（一覧のダブルクリックと同じ）。拡張子にデフォルトアプリを決めていればそのアプリ、無ければ内蔵のビューアー。書庫は中のページ、Web ブックマークは画像ならビューアー・それ以外はブラウザで開く。`opts.items` はビューアーで前後に送る並び（メディア ID の配列。既定はそのメディアだけ）。`opts.startTimeSec` は動画をその位置から開く（デフォルトアプリには引数の `{sec}` などで渡る）。',
+        returns: null,
+        example: `app.media.open(mediaId, { startTimeSec: 83.5 })`,
+        status: 'stable', since: 'T381',
+      },
+      {
+        signature: 'app.media.findByPaths(paths)',
+        permission: 'media:read',
+        summary: 'フルパスからメディアを引く。ほかのソフトの記録を突き合わせるときに使う。1 回 1,000 件まで。区切りの `/` と `\\`・大文字小文字は区別しない。ゴミ箱・書庫の中身（バーチャル子）・Web ブックマークは除き、不在のファイルは含める。1 回の呼び出しで表を 1 回読むので、1 件ずつ `app.media.query` で引くより速い（16 万件で 1 回 0.25〜0.4 秒）。',
+        returns: '{ path, mediaId, rating }[]（渡した順。見つからなければ mediaId は null）',
+        example: `const rows = app.media.findByPaths(['D:/Videos/a.mp4', 'D:/Videos/b.mp4'])
+const found = rows.filter((r) => r.mediaId !== null)`,
+        status: 'stable', since: 'T384',
+      },
+      {
+        signature: 'app.media.findByNames(names)',
+        permission: 'media:read',
+        summary: 'ファイル名（拡張子込み）からメディアを引く。1 回 1,000 件まで・大文字小文字は区別しない。対象は `findByPaths` と同じ。同じ名前のものはすべて返すので、何件当たったら同じものとみなすかは Extension が決める。',
+        returns: '{ name, matches: { mediaId, rating }[] }[]（渡した順）',
+        example: `const [row] = app.media.findByNames(['a.mp4'])
+if (row.matches.length === 1) { /* 1 件だけなら同じものとみなす */ }`,
+        status: 'stable', since: 'T384',
+      },
     ],
   },
   {
@@ -370,6 +396,18 @@ app.hooks.register('app-started', () => {
 if (r.cancelled) { /* 利用者が止めた */ }`,
         status: 'stable', since: 'T352',
       },
+      {
+        signature: 'app.tags.addMany(items)',
+        permission: 'tags:write',
+        summary: 'たくさんのメディアに、まとめてタグを付ける。`items` は `[{ mediaId, tags: [名前か 親/子 のパス] }]`（1 回に 1,000 件まで・メディア × タグは 10 万まで。超えたら何もせずに例外）。決まりは `app.tags.add` と同じ（無いタグは作る・祖先も付く・出どころは Extension）。全体を 1 つのトランザクションで書き、画面への知らせは最後に 1 回だけ出す。名前の正しくないタグはそのタグだけ付けず、記録の無いメディアは飛ばす。`app.tags.add` を数千回呼ぶと、そのたびに書き込みと知らせが出て遅くなるので、たくさん付けるときはこちらを使う。',
+        returns: '{ media, tags, failed: { tag, error }[], missing: mediaId[] }（media は受け取った件数・tags は付けたタグの種類）',
+        example: `const r = app.tags.addMany([
+  { mediaId: 101, tags: ['作者/山田', '済'] },
+  { mediaId: 102, tags: ['作者/山田'] },
+])
+if (r.failed.length) { /* 名前の正しくないタグがあった */ }`,
+        status: 'stable', since: 'T384',
+      },
     ],
   },
   {
@@ -434,6 +472,14 @@ if (r.cancelled) { /* 利用者が止めた */ }`,
         returns: null,
         example: `app.extSearchText.add(mediaId, info.description)`,
         status: 'stable', since: null,
+      },
+      {
+        signature: 'app.extSearchText.remove(mediaId)',
+        permission: 'search:write',
+        summary: 'そのメディアに自分の Extension が登録したテキストを消す。元になる情報が無くなったメディアから、前に登録したテキストを外すのに使う。Extension を外したときは、その Extension が登録したテキストを本体がまとめて消す。',
+        returns: '{ removed }（消した行の数）',
+        example: `const { removed } = app.extSearchText.remove(mediaId)`,
+        status: 'stable', since: 'T383',
       },
     ],
   },
@@ -595,6 +641,25 @@ app.ui.showModal({ page: 'picker', title: '選ぶ', params: { mediaIds }, width:
         returns: null,
         example: `app.ui.highlightNode(payload.nodeId)`,
         status: 'stable', since: null,
+      },
+      {
+        signature: 'app.ui.setSeekMarkers({ mediaId, markers })',
+        permission: null,
+        summary: 'ビューアーの動画のシークバーに印を出す。`markers` は `[{ timeSec, label? }]`（500 個まで。`label` は 200 文字まで）。そのメディアを出している間だけ出て、押すとその位置へ移り、載せると `label` と時刻が出る。呼ぶたびに、その Extension の印を置き換える（空の配列で消える）。ビューアーで出すメディアが変わると `media-focused`（`source: \'viewer\'`）が届くので、それを起点に呼ぶ（`source` を見ないと、右パネルで選んだものの印で置き換えてしまう）。',
+        returns: null,
+        example: `app.hooks.on('media-focused', (p) => {
+  if (p.source !== 'viewer') return
+  app.ui.setSeekMarkers({ mediaId: p.mediaId, markers: [{ timeSec: 83.5, label: 'サビ' }] })
+})`,
+        status: 'stable', since: 'T381',
+      },
+      {
+        signature: 'app.ui.clearSeekMarkers()',
+        permission: null,
+        summary: '呼び出した Extension のシークバーの印をすべて消す。',
+        returns: null,
+        example: `app.ui.clearSeekMarkers()`,
+        status: 'stable', since: 'T381',
       },
     ],
   },
@@ -1009,6 +1074,16 @@ console.log(env.appVersion, env.os.name, env.config.thumbFit)`,
         returns: null,
         example: `app.thumb.generateFromUrl(mediaId, 'https://example.com/og.jpg')`,
         status: 'stable', since: null,
+      },
+      {
+        signature: 'app.thumb.setFromUrl(mediaId, url, options?)',
+        permission: 'thumb:write + net:fetch（または net:fetch:<host>）',
+        summary: 'URL の画像を、そのメディアのサムネイルにする。右クリックの「画像から選ぶ」と同じく、手で選んだ画像として記録するので、サムネイルをまとめて作り直しても動画のコマに戻らない。どの種類のメディアにも付けられる。`options` は `{ headers?, timeoutMs? }`（`app.net.fetch` と同じ。Cookie・Referer・User-Agent を渡せる。`timeoutMs` の既定は 30 秒）。GET だけ・32 MB まで。4xx / 5xx・画像として読めない中身・無いメディアは例外。Web ブックマークで次の取り直しに任せてよいなら `generateFromUrl`。',
+        returns: null,
+        example: `app.thumb.setFromUrl(mediaId, 'https://example.com/cover.jpg', {
+  headers: { Referer: 'https://example.com/' },
+})`,
+        status: 'stable', since: 'T198',
       },
       {
         signature: 'app.thumb.registerThumbnailer(cap, handler)',
