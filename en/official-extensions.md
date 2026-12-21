@@ -14,7 +14,7 @@ The official extensions and skins that are not bundled with WhiteCanvas. Except 
 | [AI Video Enhance](#video-enhance) | `video-enhance` | Hybrid | Make a sharper copy of a video with AI | [GitHub](https://github.com/WhiteCanvas-dev/WhiteCanvas-ext-video-enhance) |
 | [Duplicate Finder](#dup-finder) | `dup-finder` | JS | Find files with identical contents or nearly identical names and clean them up | [GitHub](https://github.com/WhiteCanvas-dev/WhiteCanvas-ext-dup-finder) |
 | [Quick Flag](#quick-flag) | `quick-flag` | JS | Mark items with one button, separately from the stars | [GitHub](https://github.com/WhiteCanvas-dev/WhiteCanvas-ext-quick-flag) |
-| [Sidecar Thumbnail](#sidecar-thumb) | `sidecar-thumb` | JS | Use an image with the same name as a video as that video's thumbnail | Coming soon |
+| [Sidecar Thumbnail](#sidecar-thumb) | `sidecar-thumb` | JS | Use an image with the same name as a video as that video's thumbnail | [GitHub](https://github.com/WhiteCanvas-dev/WhiteCanvas-ext-sidecar-thumb) |
 | [Folder Tagger](#folder-tagger) | `folder-tagger` | JS | Pick folders and tag everything inside them at once | [GitHub](https://github.com/WhiteCanvas-dev/WhiteCanvas-ext-folder-tagger) |
 | [Scene Bookmark](#scene-bookmark) | `scene-bookmark` | JS | Bookmark your favorite scenes in a video with a name and open them from that point later | [GitHub](https://github.com/WhiteCanvas-dev/WhiteCanvas-ext-scene-bookmark) |
 | [Labels](#labels) | `labels` | JS | Make your own labels with choices, such as watch status, and give one to each item | [GitHub](https://github.com/WhiteCanvas-dev/WhiteCanvas-ext-labels) |
@@ -198,11 +198,7 @@ Adds one-click buttons to mark items as positive or negative, separate from the 
 
 ## Sidecar Thumbnail {#sidecar-thumb}
 
-`sidecar-thumb` · JS · Coming soon
-
-::: info Not available yet
-This extension is still in development. Once it is published, it will appear under "Browse" in the Extensions panel.
-:::
+`sidecar-thumb` · JS · [GitHub](https://github.com/WhiteCanvas-dev/WhiteCanvas-ext-sidecar-thumb)
 
 Uses an image that sits next to a video and has the same name (`movie.jpg` for `movie.mp4`) as that video's thumbnail. For libraries where each video already has a cover image.
 
@@ -216,6 +212,14 @@ Uses an image that sits next to a video and has the same name (`movie.jpg` for `
 - Thumbnails set this way are kept when you use "Regenerate all at the current size and quality" in the settings.
 - A thumbnail you picked yourself (a scene or an image) stays until you regenerate that video.
 - An image that cannot be read is skipped and the next candidate is tried. If none can be used, the thumbnail is made from the video.
+
+**If you don't want the cover images in the list**, keep them out with the source's exclude patterns. They are still used for thumbnails.
+
+1. Open the source's settings under Settings → Sources.
+2. Write the patterns in "Exclude patterns", one per line: `*.jpg` for every jpg in that source, or something like `D:\video\**\*.jpg` for just one folder and below. The number of imported files that match is shown under the box.
+3. Save. If a pattern matches images that are already imported, WhiteCanvas asks what to do with their records. Check "**Delete the matching records**" to remove them from the list (their tags, ratings and memos are deleted too; the files are kept).
+
+Check the number of matches before saving, so that you don't exclude images you want to keep, such as photos. The rules for writing patterns are in [Exclude patterns](/en/guide/library#exclude-patterns).
 
 | Setting | What it controls | Default |
 |------|------|------|
