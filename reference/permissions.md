@@ -29,19 +29,19 @@ manifest の `permissions` に権限名を文字列で並べます。
 
 | 権限 | 許可される API | 説明 |
 |------|---------------|------|
-| `media:read` | `app.media.list` / `search` / `query` / `get` / `getFilePath` / `playbackInfo` / `readBytes` / `sidecarImages` / `groupBy` / `computeHash`、`app.thumb.getStatus` / `getPath`、`app.image.readExif` / `resized`、`app.aiMeta.readChunk` / `get`、`app.meta.extractImage` / `extractVideo`（非推奨） | メディアの一覧・検索・取得、ファイルパスや EXIF・PNG チャンクの読み取り |
+| `media:read` | `app.media.list` / `search` / `query` / `get` / `open` / `findByPaths` / `findByNames` / `getFilePath` / `playbackInfo` / `readBytes` / `sidecarImages` / `groupBy` / `computeHash`、`app.thumb.getStatus` / `getInfo` / `getPath`、`app.image.readExif` / `resized`、`app.aiMeta.readChunk` / `get`、`app.meta.extractImage` / `extractVideo`（非推奨） | メディアの一覧・検索・取得、ファイルパスや EXIF・PNG チャンクの読み取り |
 | `media:write` | `app.media.setRating` / `setMemo` / `setDuration` / `saveVideoDetail` / `recordView`、`app.image.saveDetail`、`app.aiMeta.save`、`app.search.setPrompt`、`app.webBookmark.register` / `refetchMeta` | メディアの属性・詳細情報・AI プロンプトの書き込み、Web ブックマークの登録 |
 | `media:delete` | `app.media.delete` | メディアの削除（アプリ内のゴミ箱への移動、または実ファイルごとの完全な削除） |
 | `media:replace` | `app.media.replaceFile` / `saveCopyAs` | メディアのファイルを、記録を保ったまま別のファイルに置き換える（元はアプリ内のゴミ箱へ）。変換したファイルを別名でライブラリに置く |
-| `tags:write` | `app.tags.add` / `remove` / `assignBulk` | タグの付与・解除。`assignBulk` は検索に合うものすべてにまとめて付ける |
+| `tags:write` | `app.tags.add` / `addMany` / `remove` / `assignBulk` | タグの付与・解除。`assignBulk` は検索に合うものすべてにまとめて付ける |
 | `metadata:write` | `app.metadata.set` / `remove` / `removeAll` / `renameAll` | メタデータ（キーと値）の書き込み・削除。読み取りの `app.metadata.get` は権限不要 |
-| `thumb:write` | `app.thumb.generate` / `generatePending` / `generateCore` / `generateFromUrl` / `setFromSidecar` / `forceRegenerate` / `deleteFrames` / `getFrameDir` / `writeFile` / `fileExists` / `readFile` / `removeFile`、`app.spriteQueue.add`、`app.contactSheetQueue.add` | サムネイルの生成・再生成、フレームキャッシュの読み書き、生成キューへの追加 |
+| `thumb:write` | `app.thumb.generate` / `generatePending` / `generateCore` / `generateFromUrl` / `setFromUrl` / `setFromSidecar` / `forceRegenerate` / `deleteFrames` / `getFrameDir` / `writeFile` / `fileExists` / `readFile` / `removeFile`、`app.spriteQueue.add`、`app.contactSheetQueue.add` | サムネイルの生成・再生成、フレームキャッシュの読み書き、生成キューへの追加 |
 | `ffmpeg:exec` | `app.ffmpeg.exec` / `start` / `cancel` / `running` / `h264Encoders`、`app.ffmpeg.extractFrames`（非推奨） | アプリ同梱の ffmpeg / ffprobe の実行 |
 | `http:get` | `app.http.get`、`app.thumb.generateFromUrl`（`thumb:write` も必要） | 外部への HTTP GET |
-| `net:fetch` | `app.net.fetch`、`app.net.stream` | 外部への HTTP リクエスト（任意のメソッド・ストリーミング受信）。すべてのホストが対象 |
-| `net:fetch:<host>` | `app.net.fetch`、`app.net.stream` | `net:fetch` と同じ API を、指定したホストにだけ許可する（[書式](#net-fetch-host-format)） |
+| `net:fetch` | `app.net.fetch`、`app.net.stream`、`app.thumb.setFromUrl`（`thumb:write` も必要） | 外部への HTTP リクエスト（任意のメソッド・ストリーミング受信）。すべてのホストが対象 |
+| `net:fetch:<host>` | `app.net.fetch`、`app.net.stream`、`app.thumb.setFromUrl`（`thumb:write` も必要） | `net:fetch` と同じ API を、指定したホストにだけ許可する（[書式](#net-fetch-host-format)） |
 | `archive:read` | `app.archive.listEntries` / `expandVirtual` / `syncVirtual` / `readEntry` / `extractEntry` | 書庫のエントリ一覧・バーチャル展開・再同期・エントリの読み取り |
-| `search:write` | `app.extSearchText.add` | 全文検索の対象にするテキストの登録 |
+| `search:write` | `app.extSearchText.add` / `remove` | 全文検索の対象にするテキストの登録 |
 | `search:query` | `app.search.setQuery` | アクティブなメディアタブの検索欄にクエリを入れて検索させる |
 | `tabs:open-url` | `app.tabs.openUrl` | localhost の URL をタブとして開く |
 | `tabs:read` | `app.tabs.getActive` | 今のタブの状態（検索・ピル・並び・表示・スキン・名前）の読み取り |

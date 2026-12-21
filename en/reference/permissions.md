@@ -29,19 +29,19 @@ List permission names as strings in the manifest's `permissions`.
 
 | Permission | APIs it unlocks | Description |
 |------------|-----------------|-------------|
-| `media:read` | `app.media.list` / `search` / `query` / `get` / `getFilePath` / `playbackInfo` / `readBytes` / `sidecarImages` / `groupBy` / `computeHash`, `app.thumb.getStatus` / `getPath`, `app.image.readExif` / `resized`, `app.aiMeta.readChunk` / `get`, `app.meta.extractImage` / `extractVideo` (deprecated) | Listing, searching, and fetching media; reading file paths, EXIF, and PNG chunks |
+| `media:read` | `app.media.list` / `search` / `query` / `get` / `open` / `findByPaths` / `findByNames` / `getFilePath` / `playbackInfo` / `readBytes` / `sidecarImages` / `groupBy` / `computeHash`, `app.thumb.getStatus` / `getInfo` / `getPath`, `app.image.readExif` / `resized`, `app.aiMeta.readChunk` / `get`, `app.meta.extractImage` / `extractVideo` (deprecated) | Listing, searching, and fetching media; reading file paths, EXIF, and PNG chunks |
 | `media:write` | `app.media.setRating` / `setMemo` / `setDuration` / `saveVideoDetail` / `recordView`, `app.image.saveDetail`, `app.aiMeta.save`, `app.search.setPrompt`, `app.webBookmark.register` / `refetchMeta` | Writing media attributes, details, and AI prompts; registering web bookmarks |
 | `media:delete` | `app.media.delete` | Deleting media (moving it to the in-app trash, or permanently deleting the actual files) |
 | `media:replace` | `app.media.replaceFile` / `saveCopyAs` | Replacing the file of a media item with another file while keeping its record (the original goes to the in-app trash); putting a converted file in the library under a different name |
-| `tags:write` | `app.tags.add` / `remove` / `assignBulk` | Adding and removing tags. `assignBulk` tags everything that matches a search at once |
+| `tags:write` | `app.tags.add` / `addMany` / `remove` / `assignBulk` | Adding and removing tags. `assignBulk` tags everything that matches a search at once |
 | `metadata:write` | `app.metadata.set` / `remove` / `removeAll` / `renameAll` | Writing and deleting key-value metadata. Reading with `app.metadata.get` needs no permission |
-| `thumb:write` | `app.thumb.generate` / `generatePending` / `generateCore` / `generateFromUrl` / `setFromSidecar` / `forceRegenerate` / `deleteFrames` / `getFrameDir` / `writeFile` / `fileExists` / `readFile` / `removeFile`, `app.spriteQueue.add`, `app.contactSheetQueue.add` | Generating and regenerating thumbnails, reading and writing the frame cache, adding to generation queues |
+| `thumb:write` | `app.thumb.generate` / `generatePending` / `generateCore` / `generateFromUrl` / `setFromUrl` / `setFromSidecar` / `forceRegenerate` / `deleteFrames` / `getFrameDir` / `writeFile` / `fileExists` / `readFile` / `removeFile`, `app.spriteQueue.add`, `app.contactSheetQueue.add` | Generating and regenerating thumbnails, reading and writing the frame cache, adding to generation queues |
 | `ffmpeg:exec` | `app.ffmpeg.exec` / `start` / `cancel` / `running` / `h264Encoders`, `app.ffmpeg.extractFrames` (deprecated) | Running the ffmpeg / ffprobe bundled with the app |
 | `http:get` | `app.http.get`, `app.thumb.generateFromUrl` (also needs `thumb:write`) | External HTTP GET |
-| `net:fetch` | `app.net.fetch`, `app.net.stream` | External HTTP requests (any method, streaming responses). Applies to every host |
-| `net:fetch:<host>` | `app.net.fetch`, `app.net.stream` | The same APIs as `net:fetch`, allowed only for the given host ([format](#net-fetch-host-format)) |
+| `net:fetch` | `app.net.fetch`, `app.net.stream`, `app.thumb.setFromUrl` (also needs `thumb:write`) | External HTTP requests (any method, streaming responses). Applies to every host |
+| `net:fetch:<host>` | `app.net.fetch`, `app.net.stream`, `app.thumb.setFromUrl` (also needs `thumb:write`) | The same APIs as `net:fetch`, allowed only for the given host ([format](#net-fetch-host-format)) |
 | `archive:read` | `app.archive.listEntries` / `expandVirtual` / `syncVirtual` / `readEntry` / `extractEntry` | Listing archive entries, virtual expansion, resync, and reading entries |
-| `search:write` | `app.extSearchText.add` | Registering text for full-text search |
+| `search:write` | `app.extSearchText.add` / `remove` | Registering text for full-text search |
 | `search:query` | `app.search.setQuery` | Putting a query into the search box of the active media tab and running it |
 | `tabs:open-url` | `app.tabs.openUrl` | Opening a localhost URL as a tab |
 | `tabs:read` | `app.tabs.getActive` | Reading the state of the current tab (search, pills, sort order, view, skin, name) |
