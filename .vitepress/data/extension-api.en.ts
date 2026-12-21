@@ -29,6 +29,7 @@ export const en: CatalogTranslation = {
     'openai.provider': { name: 'OpenAI Compatible Provider', summary: 'Makes OpenAI-compatible APIs available as a provider.' },
     'sd-launcher': { name: 'SD Launcher', summary: 'Opens tools running on localhost in a tab.' },
     'saved-views': { name: 'Saved Views', summary: 'Saves the current tab\'s state and reopens it later.' },
+    'debug-info': { name: 'Debug Info', summary: 'Copies a summary of a media item for bug reports.' },
     'youtube.adapter': { name: 'YouTube Adapter', summary: 'Fetches video information from YouTube.' },
     'web-image.adapter': { name: 'Web Image Adapter', summary: 'Handles bookmarks of direct image links.' },
   },
@@ -51,6 +52,7 @@ export const en: CatalogTranslation = {
     ext: { summary: 'Cross-extension API calls (the provides registry)' },
     native: { summary: 'Call your own native binary from the JS side of a hybrid extension' },
     mcp: { summary: 'Use the built-in MCP server\'s tool layer directly' },
+    env: { summary: 'Read the running environment (app version, OS, installed extensions, settings)' },
     thumb: { summary: 'Thumbnail generation queue and frame cache' },
     queue: { summary: 'Generation queues for sprites and contact sheets' },
     ffmpeg: { summary: 'Run the bundled ffmpeg / ffprobe' },
@@ -505,6 +507,15 @@ app.hooks.register('my-ext:open-result', () => app.tabs.openPage('main'))`,
     },
     'app.thumb.getPath(mediaId, size?)': {
       summary: 'Returns the path of the thumbnail file. `size` is `"s"` (default) or `"l"`. If it has not been made yet, `exists` is false. Use it when your extension serves thumbnails itself.',
+    },
+    'app.thumb.getInfo(mediaId)': {
+      summary: 'Returns the thumbnail record and the size of the actual images. `type` is `auto`, `custom_scene` or `custom_image`. `builtSize` / `builtQuality` are the settings it was made with, or `null` if not recorded. `s` / `l` are `{ exists: false }` when the file is missing. Use it to tell whether the recorded resolution and the thumbnail picture have the same aspect ratio. No paths are returned (use `getPath` for those).',
+      returns: '{ status, type, note, builtSize, builtQuality, timeMs, s: { exists, bytes, width, height }, l: { … } } | null (null if there is no such media)',
+    },
+
+    // app.env
+    'app.env.info()': {
+      summary: 'Returns the app version, OS, display language, installed extensions with their versions, and the settings for display and generation. Use it to build text that is handed to a person as is, such as a bug report. `config` holds values with defaults applied (`thumbFit`, `hoverPreview`, `thumbSizeNormal`, `thumbQuality`, `genParallel`, `genHwaccel`, and so on). Paths, profile names, sources and library contents are never returned.',
     },
 
     // app.spriteQueue / app.contactSheetQueue

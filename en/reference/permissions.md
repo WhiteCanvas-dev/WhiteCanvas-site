@@ -50,6 +50,7 @@ List permission names as strings in the manifest's `permissions`.
 | `keychain:read` | `app.keychain.get` | Reading from the OS key store (your own extension's values only) |
 | `keychain:write` | `app.keychain.set` / `remove` | Writing to and deleting from the OS key store (your own extension's values only) |
 | `mcp:call` | `app.mcp.callTool` | Running MCP tools. Listing them with `app.mcp.listTools` needs no permission |
+| `env:read` | `app.env.info` | Reading the app version, OS, installed extensions with their versions, and the settings for display and generation (no paths, profile names or library contents) |
 | `source:scan` | `app.source.scan` | Rescanning a source or a folder inside a source. Files are only read, never rewritten |
 | `net:listen` | — (declaration) | Declares that the native part listens on the network itself (an HTTP server, for example). The core does not block anything with this permission ([Declaration-only permissions](#declaration-only)) |
 | `window:embed` | — (declaration) | Declares that the native part draws inside an app window handed to it by the core ([Extensions that take over video playback](/en/reference/native-protocol#player-contract)). The core does not block anything with this permission |

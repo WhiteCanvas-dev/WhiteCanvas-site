@@ -73,6 +73,7 @@ export const bundledExtensions: BundledExtension[] = [
   { id: 'openai.provider', name: 'OpenAI Compatible Provider', kind: 'extension', runtime: 'js', summary: 'OpenAI 互換 API をプロバイダーにする' },
   { id: 'sd-launcher', name: 'SD Launcher', kind: 'extension', runtime: 'js', summary: 'localhost のツールをタブで開く' },
   { id: 'saved-views', name: 'Saved Views', kind: 'extension', runtime: 'js', summary: '今のタブの状態を保存して開き直す' },
+  { id: 'debug-info', name: 'Debug Info', kind: 'extension', runtime: 'js', summary: '不具合の報告用の情報をまとめてコピーする' },
   { id: 'youtube.adapter', name: 'YouTube Adapter', kind: 'extension', runtime: 'js', summary: 'YouTube の動画情報を取得する' },
   { id: 'web-image.adapter', name: 'Web Image Adapter', kind: 'extension', runtime: 'js', summary: '直リンク画像のブックマークを扱う' },
 ]
@@ -949,6 +950,22 @@ app.ext.provide('tagger:my.tag', (params, ctx) => {
     ],
   },
   {
+    id: 'env',
+    name: 'app.env',
+    summary: '動いている環境（本体の版・OS・入っている Extension・設定）の読み取り',
+    methods: [
+      {
+        signature: 'app.env.info()',
+        permission: 'env:read',
+        summary: '本体の版・OS・表示言語・入っている Extension と版・表示と生成に関わる設定を返す。不具合の報告のように、そのまま人に渡す文字を作るときに使う。`config` は既定を当てたあとの値（`thumbFit` / `hoverPreview` / `thumbSizeNormal` / `thumbQuality` / `genParallel` / `genHwaccel` など）。パス・プロファイル名・ソース・ライブラリの中身は返さない。',
+        returns: '{ appVersion, debugBuild, os: { name, arch }, locale, extensions: [{ id, version, enabled }], config }',
+        example: `const env = app.env.info()
+console.log(env.appVersion, env.os.name, env.config.thumbFit)`,
+        status: 'stable', since: 'T378',
+      },
+    ],
+  },
+  {
     id: 'thumb',
     name: 'app.thumb',
     summary: 'サムネイル生成キューとフレームキャッシュ',
@@ -1078,6 +1095,15 @@ app.ffmpeg.exec(['-i', src, '-vf', 'fps=1', dir + '/f_%03d.jpg'])`,
         example: `const t = app.thumb.getPath(mediaId, 'l')
 if (t.exists) serve(t.path)`,
         status: 'stable', since: 'T184',
+      },
+      {
+        signature: 'app.thumb.getInfo(mediaId)',
+        permission: 'media:read',
+        summary: 'サムネイルの記録と、実際の画像の大きさを返す。`type` は `auto` / `custom_scene` / `custom_image`。`builtSize` / `builtQuality` は作ったときの設定で、記録が無ければ `null`。`s` / `l` はファイルが無ければ `{ exists: false }`。記録した解像度とサムネイルの絵の比が合っているかを見分けるのに使う。パスは返さない（要るなら `getPath`）。',
+        returns: '{ status, type, note, builtSize, builtQuality, timeMs, s: { exists, bytes, width, height }, l: { … } } | null（メディアが無ければ null）',
+        example: `const t = app.thumb.getInfo(mediaId)
+if (t && t.s.exists) console.log(t.s.width, t.s.height)`,
+        status: 'stable', since: 'T378',
       },
     ],
   },

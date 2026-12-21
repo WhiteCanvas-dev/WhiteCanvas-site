@@ -118,6 +118,8 @@ When you report a problem, use "Review what will be exported" in Settings → Lo
 - **Nothing is sent anywhere automatically**. You decide whether to share the zip
 - **The logs contain file names and folder paths**. Check the contents before you share it
 
+For display problems with a particular item, such as a cropped thumbnail or black bars, attaching [debug info](#debug-info) as well helps narrow down the cause quickly (it does not include file names or paths).
+
 ## Bundled extension features {#bundled-extension-features}
 
 The features below come from extensions bundled with the app. They're installed automatically on first launch, and you can disable or remove them if you don't use them. For the full list, see [Bundled Extensions](/en/bundled-extensions).
@@ -169,6 +171,21 @@ The Saved Views extension saves the current tab's state under a name so you can 
 - If the saved skin is not available (uninstalled or disabled), the view opens in the default layout and a notification tells you. The saved view itself is not changed, so it opens with the skin again once the skin is back.
 
 <Shots dir="/screenshots/features/" :items="[{ src: 'saved-views.webp', label: 'Saved Views', mark: [3.5, 12.8, 21.6, 33] }]" />
+
+### Debug info {#debug-info}
+
+The Debug Info extension copies a summary of a media item to paste into a bug report, so you do not have to look up and write down the version, resolution and view one by one.
+
+- **Opening**: right-click an item in the list and choose "Copy debug info…".
+- **Attaching the text**: check the text that appears, press "Copy text", and paste it into your report. The text is always in a fixed English format, whatever the display language (so that whoever receives the report can read it).
+- **Attaching the picture**: for display problems (cropping, black bars, and so on), also attach the "How it looks in the list" picture on the right. "Save image…" writes a file; "Copy image" puts it on the clipboard.
+- **Reading the picture**: it is the thumbnail drawn in the shape of the cell you right-clicked, with the same fit. The blue frame is the cell; the dark area outside it is cropped in the list. Hatching is empty margin.
+- **Mosaic**: a coarse mosaic covers the whole picture, so what it shows cannot be made out; only the cropping and any black bars remain. Choose Strong (default), Light or None. **None shows the thumbnail as it is**, so pick it only for pictures you are fine with sharing. It goes back to Strong each time you open the dialog.
+- **What is included**: the WhiteCanvas version, OS, and installed extensions with their versions / the item's record (type, file extension, file size, resolution, duration) / for videos, what the file itself says (container, codec, stored size, pixel aspect ratio, rotation, frame rate) / for images, the format and size read from the file / the thumbnail's state, how it was made, and the size of the actual image / the current view (grid / justified / masonry, columns, skin) and related settings / a comparison of the aspect ratios of the record, the file and the thumbnail
+- **What is not included**: file names, folder paths, source names, tags, notes, ratings, search terms, AI prompts, and metadata embedded in the file (title, location, and so on)
+- **Nothing is sent anywhere**. The text or picture is only placed on the clipboard when you press "Copy text" or "Copy image", and a file is only written where you choose when you press "Save image…".
+
+<Shots dir="/screenshots/features/" :items="[{ src: 'debug-info.webp', label: 'Debug info', mark: [21.3, 19, 57.5, 62] }]" />
 
 ## Adding features with extensions {#add-extensions}
 

@@ -138,6 +138,7 @@ ZIP・CBZ 書庫をバーチャル展開し、中の画像・動画を個別の�
 | [Web Image Adapter](#web-image-adapter) | `web-image.adapter` | JS | [GitHub](https://github.com/WhiteCanvas-dev/WhiteCanvas-ext-web-image.adapter) |
 | [SD Launcher](#sd-launcher) | `sd-launcher` | JS | [GitHub](https://github.com/WhiteCanvas-dev/WhiteCanvas-ext-sd-launcher) |
 | [Saved Views](#saved-views) | `saved-views` | JS | [GitHub](https://github.com/WhiteCanvas-dev/WhiteCanvas-ext-saved-views) |
+| [Debug Info](#debug-info) | `debug-info` | JS | [GitHub](https://github.com/WhiteCanvas-dev/WhiteCanvas-ext-debug-info) |
 
 ### AI Meta — Stable Diffusion / A1111 {#ai-meta-a1111}
 
@@ -216,6 +217,12 @@ YouTube の URL を Web ブックマークとして登録したときに、投�
 `saved-views` · JS · [GitHub](https://github.com/WhiteCanvas-dev/WhiteCanvas-ext-saved-views)
 
 今のタブの状態（検索欄の文字・絞り込みのピル・並び替え・表示・スキン）を名前を付けて保存し、サイドパネルの「保存したビュー」の一覧から、クリック 1 回で新しいタブに開き直します。スキンが対応していれば、スキンが自分で出している画面（Cinema の「すべて見る」など）も一緒に保存します。一覧は、名前の変更・ドラッグでの並び替え・フォルダ分け（5 段まで）ができます。使い方は [そのほかの機能 → 保存したビュー](/guide/more-features#saved-views) を見てください。
+
+### Debug Info {#debug-info}
+
+`debug-info` · JS · [GitHub](https://github.com/WhiteCanvas-dev/WhiteCanvas-ext-debug-info)
+
+不具合の報告に貼り付ける情報を、メディアごとにまとめてコピーします。一覧でメディアを右クリックして「デバッグ情報をコピー…」を選ぶと、WhiteCanvas の版・OS・入っている Extension・メディアの記録・サムネイルの実際の大きさ・今の表示と設定が、決まった形の文字になって出ます。見た目の不具合のときは、粗いモザイクをかけた「一覧での見え方」の絵も付けられます。ファイル名・フォルダのパス・タグ・メモは入らず、どこにも送りません。使い方は [そのほかの機能 → デバッグ情報](/guide/more-features#debug-info) を見てください。
 
 ## 同梱の Pack {#packs}
 

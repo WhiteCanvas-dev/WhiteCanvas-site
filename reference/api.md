@@ -1030,6 +1030,22 @@ MCP ツールを HTTP を経由せずに実行する。公開範囲・書き込�
 const r = app.mcp.callTool('search_media', { query: 'tag:cat', limit: 10 })
 ```
 
+### app.env
+
+動いている環境（本体の版・OS・入っている Extension・設定）の読み取り
+
+#### `app.env.info()`
+
+- 権限: `env:read`
+- 戻り値: { appVersion, debugBuild, os: { name, arch }, locale, extensions: [{ id, version, enabled }], config }
+
+本体の版・OS・表示言語・入っている Extension と版・表示と生成に関わる設定を返す。不具合の報告のように、そのまま人に渡す文字を作るときに使う。`config` は既定を当てたあとの値（`thumbFit` / `hoverPreview` / `thumbSizeNormal` / `thumbQuality` / `genParallel` / `genHwaccel` など）。パス・プロファイル名・ソース・ライブラリの中身は返さない。
+
+```js
+const env = app.env.info()
+console.log(env.appVersion, env.os.name, env.config.thumbFit)
+```
+
 ### app.thumb
 
 サムネイル生成キューとフレームキャッシュ
@@ -1196,6 +1212,18 @@ app.thumb.removeFile(mediaId, 'converted.mp4')
 ```js
 const t = app.thumb.getPath(mediaId, 'l')
 if (t.exists) serve(t.path)
+```
+
+#### `app.thumb.getInfo(mediaId)`
+
+- 権限: `media:read`
+- 戻り値: { status, type, note, builtSize, builtQuality, timeMs, s: { exists, bytes, width, height }, l: { … } } | null（メディアが無ければ null）
+
+サムネイルの記録と、実際の画像の大きさを返す。`type` は `auto` / `custom_scene` / `custom_image`。`builtSize` / `builtQuality` は作ったときの設定で、記録が無ければ `null`。`s` / `l` はファイルが無ければ `{ exists: false }`。記録した解像度とサムネイルの絵の比が合っているかを見分けるのに使う。パスは返さない（要るなら `getPath`）。
+
+```js
+const t = app.thumb.getInfo(mediaId)
+if (t && t.s.exists) console.log(t.s.width, t.s.height)
 ```
 
 ### app.spriteQueue / app.contactSheetQueue

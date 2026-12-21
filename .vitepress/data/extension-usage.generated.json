@@ -33,6 +33,9 @@
     "app.contactSheetQueue.isPaused": [
       "video-contact-sheet"
     ],
+    "app.env.info": [
+      "debug-info"
+    ],
     "app.event.emit": [
       "sprite-video",
       "video-contact-sheet"
@@ -48,6 +51,7 @@
     "app.ext.provide": [
       "ai-tagger",
       "claude.provider",
+      "debug-info",
       "openai.provider",
       "saved-views",
       "video-contact-sheet",
@@ -58,6 +62,7 @@
       "youtube.adapter"
     ],
     "app.ffmpeg.exec": [
+      "debug-info",
       "meta-video",
       "sprite-video",
       "video-contact-sheet"
@@ -68,6 +73,7 @@
       "ai-meta-comfyui",
       "ai-tagger",
       "archive-zip",
+      "debug-info",
       "folder-tree",
       "meta-image",
       "meta-video",
@@ -99,6 +105,7 @@
       "ai-tagger",
       "archive-zip",
       "claude.provider",
+      "debug-info",
       "folder-tree",
       "meta-image",
       "meta-video",
@@ -113,6 +120,7 @@
     "app.image.readExif": [
       "ai-meta-a1111",
       "ai-meta-comfyui",
+      "debug-info",
       "meta-image"
     ],
     "app.image.saveDetail": [
@@ -129,12 +137,14 @@
       "ai-meta-comfyui",
       "ai-tagger",
       "archive-zip",
+      "debug-info",
       "sprite-video",
       "video-contact-sheet",
       "youtube.adapter"
     ],
     "app.media.getFilePath": [
       "ai-tagger",
+      "debug-info",
       "meta-video",
       "sprite-video",
       "video-contact-sheet"
@@ -187,6 +197,7 @@
       "wd.tagger"
     ],
     "app.runtime.isWorker": [
+      "debug-info",
       "video-contact-sheet"
     ],
     "app.search.clearFilter": [
@@ -249,6 +260,7 @@
       "youtube.adapter"
     ],
     "app.tabs.getActive": [
+      "debug-info",
       "saved-views"
     ],
     "app.tabs.open": [
@@ -288,6 +300,9 @@
       "sprite-video",
       "video-contact-sheet"
     ],
+    "app.thumb.getInfo": [
+      "debug-info"
+    ],
     "app.thumb.readFile": [
       "sprite-video",
       "video-contact-sheet"
@@ -299,6 +314,7 @@
     "app.ui.addContextMenuItem": [
       "ai-tagger",
       "archive-zip",
+      "debug-info",
       "meta-image",
       "meta-video",
       "sd-launcher",
@@ -336,7 +352,8 @@
       "folder-tree"
     ],
     "app.ui.showModal": [
-      "ai-tagger"
+      "ai-tagger",
+      "debug-info"
     ],
     "app.webBookmark.refetchMeta": [
       "web-bookmark",
@@ -359,6 +376,7 @@
       "ai-meta-comfyui",
       "ai-tagger",
       "archive-zip",
+      "debug-info",
       "folder-tree",
       "meta-image",
       "meta-video",
@@ -377,6 +395,9 @@
     ],
     "contact-sheet:generated": [
       "video-contact-sheet"
+    ],
+    "debug-info:show": [
+      "debug-info"
     ],
     "library-changed": [
       "folder-tree"

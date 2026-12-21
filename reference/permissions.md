@@ -50,6 +50,7 @@ manifest の `permissions` に権限名を文字列で並べます。
 | `keychain:read` | `app.keychain.get` | OS のキーストアからの読み取り（自分の Extension の値のみ） |
 | `keychain:write` | `app.keychain.set` / `remove` | OS のキーストアへの書き込み・削除（自分の Extension の値のみ） |
 | `mcp:call` | `app.mcp.callTool` | MCP ツールの実行。一覧の `app.mcp.listTools` は権限不要 |
+| `env:read` | `app.env.info` | 本体の版・OS・入っている Extension と版・表示と生成に関わる設定の読み取り（パス・プロファイル名・ライブラリの中身は含まない） |
 | `source:scan` | `app.source.scan` | ソース・ソースの中のフォルダの再スキャン。ファイルは読むだけで書き換えない |
 | `net:listen` | —（申告） | Native の部分が、自分でネットワークの待ち受け（HTTP サーバーなど）をすることの申告。コアはこの権限で何も止めない（[申告だけの権限](#declaration-only)） |
 | `window:embed` | —（申告） | Native の部分が、コアから渡されたアプリの窓の中に描くことの申告（[動画の再生を引き受ける Extension](/reference/native-protocol#player-contract)）。コアはこの権限で何も止めない |

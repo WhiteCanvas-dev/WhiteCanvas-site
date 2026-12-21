@@ -139,6 +139,7 @@ These are installed automatically on first launch. Disable or uninstall them if 
 | [Web Image Adapter](#web-image-adapter) | `web-image.adapter` | JS | [GitHub](https://github.com/WhiteCanvas-dev/WhiteCanvas-ext-web-image.adapter) |
 | [SD Launcher](#sd-launcher) | `sd-launcher` | JS | [GitHub](https://github.com/WhiteCanvas-dev/WhiteCanvas-ext-sd-launcher) |
 | [Saved Views](#saved-views) | `saved-views` | JS | [GitHub](https://github.com/WhiteCanvas-dev/WhiteCanvas-ext-saved-views) |
+| [Debug Info](#debug-info) | `debug-info` | JS | [GitHub](https://github.com/WhiteCanvas-dev/WhiteCanvas-ext-debug-info) |
 
 ### AI Meta — Stable Diffusion / A1111 {#ai-meta-a1111}
 
@@ -217,6 +218,12 @@ Opens a web tool running on your machine (by default Stable Diffusion WebUI at `
 `saved-views` · JS · [GitHub](https://github.com/WhiteCanvas-dev/WhiteCanvas-ext-saved-views)
 
 Saves the current tab's state (search text, filter pills, sort order, view and skin) under a name, and reopens it in a new tab with one click from the Saved Views list in the side panel. If the skin supports it, the skin's own screen (such as "View all" in Cinema) is saved as well. You can rename items, reorder them by dragging and organize them into folders (up to 5 levels). For how to use it, see [More Features → Saved Views](/en/guide/more-features#saved-views).
+
+### Debug Info {#debug-info}
+
+`debug-info` · JS · [GitHub](https://github.com/WhiteCanvas-dev/WhiteCanvas-ext-debug-info)
+
+Copies a summary of a media item to paste into a bug report. Right-click an item in the list and choose "Copy debug info…" to get the WhiteCanvas version, OS, installed extensions, the item's record, the actual size of its thumbnail, and the current view and settings as text in a fixed format. For display problems you can also attach a coarsely pixelated picture of how the item looks in the list. File names, folder paths, tags and notes are not included, and nothing is sent anywhere. See [More features → Debug info](/en/guide/more-features#debug-info) for how to use it.
 
 ## Bundled packs {#packs}
 
