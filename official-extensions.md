@@ -14,7 +14,7 @@ WhiteCanvas に同梱していない、公式の Extension と Skin の一覧で
 | [AI 高画質化](#video-enhance) | `video-enhance` | Hybrid | 動画を AI で高画質にしたコピーを作る | [GitHub](https://github.com/WhiteCanvas-dev/WhiteCanvas-ext-video-enhance) |
 | [Duplicate Finder](#dup-finder) | `dup-finder` | JS | 中身が同じファイル・名前がほぼ同じファイルを探して片付ける | [GitHub](https://github.com/WhiteCanvas-dev/WhiteCanvas-ext-dup-finder) |
 | [Quick Flag](#quick-flag) | `quick-flag` | JS | 星とは別に、ワンボタンで印を付ける | [GitHub](https://github.com/WhiteCanvas-dev/WhiteCanvas-ext-quick-flag) |
-| [Sidecar Thumbnail](#sidecar-thumb) | `sidecar-thumb` | JS | 動画と同じ名前の画像を、その動画のサムネイルにする | 公開の準備中 |
+| [Sidecar Thumbnail](#sidecar-thumb) | `sidecar-thumb` | JS | 動画と同じ名前の画像を、その動画のサムネイルにする | [GitHub](https://github.com/WhiteCanvas-dev/WhiteCanvas-ext-sidecar-thumb) |
 | [フォルダでタグ付け](#folder-tagger) | `folder-tagger` | JS | フォルダを選んで、中のファイルにまとめてタグを付ける | [GitHub](https://github.com/WhiteCanvas-dev/WhiteCanvas-ext-folder-tagger) |
 | [シーンのブックマーク](#scene-bookmark) | `scene-bookmark` | JS | 動画の好きな場面に名前を付けて残し、あとでその時刻から開く | [GitHub](https://github.com/WhiteCanvas-dev/WhiteCanvas-ext-scene-bookmark) |
 | [ラベル](#labels) | `labels` | JS | 「視聴状態」のようなラベルと選択肢を自由に作って、1 本ごとに付ける | [GitHub](https://github.com/WhiteCanvas-dev/WhiteCanvas-ext-labels) |
@@ -198,11 +198,7 @@ Skin は [Skin](#skins) を見てください。Runtime の違いは [同梱 Ext
 
 ## Sidecar Thumbnail {#sidecar-thumb}
 
-`sidecar-thumb` · JS · 公開の準備中
-
-::: info まだ入れられません
-開発中の Extension です。公開すると、Extension 欄の「探す」に出ます。
-:::
+`sidecar-thumb` · JS · [GitHub](https://github.com/WhiteCanvas-dev/WhiteCanvas-ext-sidecar-thumb)
 
 動画の隣にある同じ名前の画像（`movie.mp4` に対する `movie.jpg`）を、その動画のサムネイルに使います。動画ごとに表紙の画像を置いているライブラリ向けです。
 
@@ -216,6 +212,14 @@ Skin は [Skin](#skins) を見てください。Runtime の違いは [同梱 Ext
 - こうして付けたサムネイルは、設定の「今の大きさと品質で全部作り直す」でも残ります。
 - 自分で選んだサムネイル（シーン・画像）は、その動画を「再生成」するまで残ります。
 - 読めない画像は飛ばして次の候補を使います。使える画像が無ければ、動画から作ります。
+
+**表紙の画像を一覧に出したくないとき**は、ソースの除外パターンで外します。外しても、サムネイルには使われます。
+
+1. 設定 → ソース で、そのソースの設定を開きます。
+2. 「除外パターン」に、1 行 1 つで書きます。そのソースの jpg をすべて外すなら `*.jpg`、1 つのフォルダの下だけなら `D:\video\**\*.jpg` のように書きます。入力欄の下に、取り込み済みのファイルの何件に当たるかが出ます。
+3. 保存します。すでに取り込んである画像に当たるときは、その記録をどうするかを尋ねられます。「**当たる記録を消す**」にチェックを入れると、一覧から消えます（その画像に付けたタグ・評価・メモも消えます。ファイルは消しません）。
+
+写真などの残したい画像まで外さないよう、当たる件数を確かめてから保存してください。書き方の決まりは [除外パターン](/guide/library#exclude-patterns) にあります。
 
 | 設定 | 内容 | 既定 |
 |------|------|------|
