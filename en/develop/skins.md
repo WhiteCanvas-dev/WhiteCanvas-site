@@ -114,7 +114,7 @@ Main components:
 
 | Component | Details |
 |-----------|---------|
-| `<media-provider>` | Supplies the media matching the current tab's search (`items`, `totalCount`, `loading`, `error`, `requestItemRange(start, end)`; positions in `items` that haven't been loaded yet are `null`). The skin does the rendering. Pass a query string in `query` to fetch with it instead of the tab's search and the manifest's `mediaFilter` (for example, `query="type:has_video"`). It refetches on its own when the library changes, and its count appears in the status bar automatically (see [Item count in the status bar](#item-count-in-the-status-bar)) |
+| `<media-provider>` | Supplies the media matching the current tab's search (`items`, `totalCount`, `loading`, `error`, `requestItemRange(start, end)`, `loadAllIds()`; positions in `items` that haven't been loaded yet are `null`. `loadAllIds()` returns the `media_id` of everything that matches, in no particular order, which is handy for "select all"; app 0.1.9 or later). The skin does the rendering. Pass a query string in `query` to fetch with it instead of the tab's search and the manifest's `mediaFilter` (for example, `query="type:has_video"`). It refetches on its own when the library changes, and its count appears in the status bar automatically (see [Item count in the status bar](#item-count-in-the-status-bar)) |
 | `<media-grid>` | A virtual-scrolling thumbnail grid (includes rendering). Attributes: `items` (required; the `items` from `<media-provider>`), `mode` (`grid` / `justified` / `masonry`; default `grid`), `grid-columns` (default 5), `mosaic-columns` (default 4), `row-height` (default 160), `gap` (default 6), `total-count`, `request-item-range`, and `hover-preview` (`"off"` turns off the hover preview). Events: `select` (`item`; `null` when a second click deselects it), `open` (`item`), and `contextmenu` (`item, event`; see [Context menu](#context-menu)) |
 | `<tool-bar>` | Toolbar (`start` / `center` / `end` slots) |
 | `<icon-rail-toggle>` | Menu button that shows the icon bar (see [How the icon bar is shown](#how-the-icon-bar-is-shown)) |
@@ -235,7 +235,7 @@ There are two components that show a video moving. Both are drawn on top of thei
 
 ### Context menu
 
-`api.ui.showContextMenu({ mediaId, x, y })` shows the core's context menu, the same one as in the default view (core items plus items added by extensions). The core draws the menu outside the iframe, so the skin's frame doesn't clip it. Pass the `clientX` / `clientY` from inside the iframe as `x` / `y` (the core adds the iframe's position). The target is the single item `mediaId`. The menu closes on an outside click, Esc, or choosing an item.
+`api.ui.showContextMenu({ mediaId, x, y })` shows the core's context menu, the same one as in the default view (core items plus items added by extensions). The core draws the menu outside the iframe, so the skin's frame doesn't clip it. Pass the `clientX` / `clientY` from inside the iframe as `x` / `y` (the core adds the iframe's position). The target is normally the single item `mediaId`. The menu closes on an outside click, Esc, or choosing an item.
 
 ```js
 // Call from <media-grid @contextmenu="onItemContextMenu" /> or your own card's @contextmenu.prevent
@@ -244,6 +244,11 @@ function onItemContextMenu(item, event) {
     .catch((e) => console.error('[skin-hello] context menu failed', e))
 }
 ```
+
+With app 0.1.9 or later, you can also pass these two:
+
+- `mediaIds`: the IDs of everything selected in the skin. Move, copy, tag, trash and similar actions then apply to all of them. Include `mediaId` as well (if it is missing, only `mediaId` is targeted)
+- `timeSec`: the position of a video frame, in seconds. "Open with" then opens the video at that position
 
 A right-click in `<media-grid>` reaches the skin as a `contextmenu` event (`item, event`), so combine the two. You can also draw your own menu instead.
 

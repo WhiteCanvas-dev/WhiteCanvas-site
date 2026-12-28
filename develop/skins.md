@@ -112,7 +112,7 @@ Skin ランタイムが用意したコンポーネントを、ケバブケース
 
 | コンポーネント | 内容 |
 |-------------|------|
-| `<media-provider>` | 現在のタブの検索条件に合うメディアを渡す（`items` / `totalCount` / `loading` / `error` / `requestItemRange(start, end)`。`items` のまだ読んでいない番号は `null`）。描画は Skin が行う。`query` に検索構文の文字列を渡すと、タブの検索条件と manifest の `mediaFilter` の代わりにそれで引く（例: `query="type:has_video"`）。ライブラリが変わると自分で取り直し、件数はステータスバーに自動で出る（[ステータスバーの件数](#ステータスバーの件数)） |
+| `<media-provider>` | 現在のタブの検索条件に合うメディアを渡す（`items` / `totalCount` / `loading` / `error` / `requestItemRange(start, end)` / `loadAllIds()`。`items` のまだ読んでいない番号は `null`。`loadAllIds()` は条件に合う全部の `media_id` を返すので「全て選択」に使える。並びは決まっていない。本体 0.1.9 から）。描画は Skin が行う。`query` に検索構文の文字列を渡すと、タブの検索条件と manifest の `mediaFilter` の代わりにそれで引く（例: `query="type:has_video"`）。ライブラリが変わると自分で取り直し、件数はステータスバーに自動で出る（[ステータスバーの件数](#ステータスバーの件数)） |
 | `<media-grid>` | 仮想スクロール付きのサムネイル一覧（描画まで含む）。属性は `items`（必須。`<media-provider>` の `items`）・`mode`（`grid` / `justified` / `masonry`。既定 `grid`）・`grid-columns`（既定 5）・`mosaic-columns`（既定 4）・`row-height`（既定 160）・`gap`（既定 6）・`total-count`・`request-item-range`・`hover-preview`（`"off"` でマウスオーバーのプレビューを外す）。イベントは `select`（`item`。もう一度押して選択を外すと `null`）・`open`（`item`）・`contextmenu`（`item, event`。[右クリックメニュー](#右クリックメニュー)） |
 | `<tool-bar>` | ツールバー（`start` / `center` / `end` のスロット） |
 | `<icon-rail-toggle>` | アイコンパネルを出すバーガー（[アイコンパネルの出し方](#アイコンパネルの出し方)） |
@@ -233,7 +233,7 @@ async function showHero(item) {
 
 ### 右クリックメニュー
 
-`api.ui.showContextMenu({ mediaId, x, y })` で、デフォルト表示と同じコアの右クリックメニュー（コアの項目 + Extension が追加した項目）を出せます。メニューは iframe の外側にコアが描くので、Skin の枠に切られません。`x` / `y` は iframe の中の `clientX` / `clientY` をそのまま渡します（iframe の位置はコアが足します）。対象は `mediaId` の 1 件です。メニューは外のクリック・Esc・項目の選択で閉じます。
+`api.ui.showContextMenu({ mediaId, x, y })` で、デフォルト表示と同じコアの右クリックメニュー（コアの項目 + Extension が追加した項目）を出せます。メニューは iframe の外側にコアが描くので、Skin の枠に切られません。`x` / `y` は iframe の中の `clientX` / `clientY` をそのまま渡します（iframe の位置はコアが足します）。対象は、ふつうは `mediaId` の 1 件です。メニューは外のクリック・Esc・項目の選択で閉じます。
 
 ```js
 // <media-grid @contextmenu="onItemContextMenu" /> や、自前のカードの @contextmenu.prevent から呼ぶ
@@ -242,6 +242,11 @@ function onItemContextMenu(item, event) {
     .catch((e) => console.error('[skin-hello] context menu failed', e))
 }
 ```
+
+本体 0.1.9 からは、次の 2 つも渡せます。
+
+- `mediaIds`: Skin で複数を選んでいるときの、選んでいる全部の ID。移動・コピー・タグ・ゴミ箱などがまとめて効きます。`mediaId` も含めてください（含まれていなければ `mediaId` の 1 件だけが対象になります）
+- `timeSec`: 動画のコマの位置（秒）。「プログラムから開く」がその位置から開きます
 
 `<media-grid>` の右クリックは `contextmenu` イベント（`item, event`）として Skin に渡るので、これと組み合わせます。自前のメニューを描いてもかまいません。
 

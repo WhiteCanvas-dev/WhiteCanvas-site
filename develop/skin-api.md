@@ -14,7 +14,8 @@ Skin に渡される `api` は、コアが決めた**固定の一覧**です。E
 | `api.media.searchCount(params)` | `api.media.search` と同じ絞り込み（`filterGroups`・manifest の `mediaFilter` を含む）に当てはまる件数。`search` で全件を読み足す一覧が、先に全体の高さを決めるのに使う |
 | `api.media.searchPaged(params)` | 検索構文の文字列（`query`）と `limit` / `offset` によるページング検索（大量件数の仮想スクロール向け）。`sortKey` は `imported_at` / `path` / `filename` / `mtime` / `size` / `view_count` / `last_viewed` / `rating`（未評価は末尾）/ `random:<種>`（種で決まる並びなので、ページに分けても重複・抜けが出ない）、`sortDir` は `asc` / `desc`。フォルダの直下だけなら検索構文に `dir:<ソースの ID>:<パス>`。manifest の `mediaFilter` は合成されない（要るなら `query` に `type:…` を書く） |
 | `api.media.count({ query, includeAbsent? })` | 検索構文に当てはまる件数だけを取得。**引数はオブジェクト**で、文字列をそのまま渡すと常に 0 が返る。manifest の `mediaFilter` は合成されない（`api.media.search` と対象をそろえるなら `searchCount`） |
-| `api.media.open(mediaId)` / `api.media.openViewer(...)` | メディアを開く（`open` は「設定 → 開き方」に従う。デフォルト表示のダブルクリックと同じ） |
+| `api.media.open(mediaId, items?, startTimeSec?)` / `api.media.openViewer(...)` | メディアを開く（`open` は「設定 → 開き方」に従う。デフォルト表示のダブルクリックと同じ）。`items`（`[{ media_id }]`）はビューアーで前後に送れるもの。`startTimeSec`（秒。本体 0.1.9 から）を渡すと、動画をその位置から開く |
+| `api.media.startDrag(mediaIds)` | ファイルをほかのアプリへドラッグする（本体 0.1.9 から）。マウスの左ボタンを押している間に呼ぶ（離れていれば何も始まらない）。1 回 1000 件まで。ファイルのパスは Skin に渡らない |
 | `api.media.getMetadata(mediaId)` / `api.media.getByIds(ids)` | 詳細情報の取得 |
 | `api.media.getExtInfo(mediaId)` | アイテムごとに Extension が持っている情報（YouTube の再生数など）。`[{ extensionId, name, fields: [{ key, label, value, raw }] }]` で、`label` は表示名（表示言語）、`value` は整形した値（例: `4.5億 回`）、`raw` は保存してある値。本体の右パネルと同じ名前・同じ形の値になる。表示用の HTML と `_` で始まるキーは含めない。**呼ぶたびに本体が Extension に問い合わせる**ので、一覧の全部のカードでは呼ばず、選んだ・止まったアイテムで呼ぶ |
 | `api.media.getPreviewInfo(mediaId)` | 動画のプレビューに要るもの（読み取りだけ）。`{ durationSec, startSec, playable, frames: [{ timeSec, url }], spriteVtt? }`。`startSec` はサムネイルの位置、`playable` は Skin の中の `<video>` で再生できるか、`frames` は作ってあるコンタクトシートのコマ。スプライトを作ってある動画には `spriteVtt`（スプライトの VTT の中身。無ければ `null`）も入る。`<hover-preview>` / `<preview-clip>` を置くだけなら自分で呼ぶ必要は無い |
@@ -44,7 +45,7 @@ Skin に渡される `api` は、コアが決めた**固定の一覧**です。E
 | `api.events.*` | 本体で起きたことの購読（[イベントの購読](#イベントの購読)） |
 | `api.layout.set({ iconRail?, leftPanel?, rightPanel? })` / `api.layout.toggle(part)` | コアが Skin の外側に描くアイコンパネル・左パネル・右パネルの表示切替 |
 | `api.panel.setMedia(item \| null, { open? })` | コアの右パネルに表示するメディア（`item` は `media_id` を持つオブジェクトか ID の文字列。中身はコアが取り直す）。`null` で空にする。`open: false` なら自動では開かない（[右パネル](./skins#右パネル)） |
-| `api.ui.showContextMenu({ mediaId, x, y })` | コアの右クリックメニューを iframe の外側に出す（[右クリックメニュー](./skins#右クリックメニュー)） |
+| `api.ui.showContextMenu({ mediaId, x, y, timeSec?, mediaIds? })` | コアの右クリックメニューを iframe の外側に出す（[右クリックメニュー](./skins#右クリックメニュー)） |
 | `api.ui.setItemCount(count \| null)` | ステータスバーに出す件数を決める。`null` で出さない（[ステータスバーの件数](./skins#ステータスバーの件数)） |
 | `api.i18n.t(key, params?)` / `api.i18n.locale` | Skin 自身の翻訳と表示言語（同期。[Skin 自身の翻訳](./skins#skin-自身の翻訳)） |
 | `api.currentTabId` | この Skin が表示されているタブの ID |
