@@ -197,6 +197,7 @@ Every `api.events.*` returns `Promise<a function that unsubscribes>`.
 | `onLibraryChanged(cb)` | The library's contents changed (imports, file watching, deletions, sources added or removed, archives expanded, and so on) | Nothing. See [Refreshing lists you fetch yourself](./skins#refreshing-lists-you-fetch-yourself) |
 | `onMediaTagsChanged(cb)` | Tags were added to or removed from an item | `{ mediaId, bulk? }`. With `bulk`, `mediaId` is empty, so reload what is on screen |
 | `onTagUpdated(cb)` | A tag itself (name, color, creation, deletion) changed | Nothing |
+| `onMarkCommand(cb)` | A mark action from the app section of Key bindings was used (app 0.1.10 or later). Skins with multi-selection apply it to their own marks | `'all'` (mark everything in the current list) / `'none'` (clear all marks) / `'toggle'` (clear if everything is marked, otherwise mark everything) |
 
 ```js
 const stop = await api.events.onMediaRatingChanged(({ mediaId, rating, bulk }) => {
@@ -222,6 +223,7 @@ The core and the standard components take their colors from `--skin-*` CSS varia
 | `--skin-text-primary` / `--skin-text-secondary` | Text colors |
 | `--skin-border` | Borders |
 | `--wc-color-success` / `--wc-color-warning` / `--wc-color-danger` / `--wc-color-info` | Success, warning, error, and info |
+| `--wc-thumb-fit` | The user's thumbnail fit setting for lists (`cover` or `contain`; app 0.1.10 or later). It updates as soon as the setting changes. If you draw your own `<img>` instead of using `<media-grid>`, write `object-fit: var(--wc-thumb-fit, cover)` |
 
 You can add your own CSS variables as well.
 
