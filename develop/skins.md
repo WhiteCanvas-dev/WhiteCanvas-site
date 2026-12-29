@@ -222,7 +222,7 @@ async function showHero(item) {
 - **`<hover-preview>`**: 本体の一覧と同じ部品です。`<media-grid>` のセルには既定で入っていて、`<media-grid hover-preview="off">` で外せます
 - **`<preview-clip>`**: サムネイルの位置（`start-sec` を渡せばその位置）から `seconds` 秒（既定 5）を無音でくり返します。同じ動画で `start-sec` だけ替えると、読み込み直さずにその位置へ飛びます。`loop` を `false` にすると、1 回流したら動画が消えて下の絵に戻ります
 - **`<preview-clip>` が止まるとき**: 見えていない間（裏のタブ・最小化）と、アプリのメインの窓にフォーカスが無い間（ビューアーで見ている・ほかのアプリを触っている）は止まります。一覧の中で再生できない動画（`api.media.getPreviewInfo` の `playable` が `false`）では何も出しません
-- **収め方**: `<preview-clip>` の動画の収め方は、CSS 変数 `--preview-clip-fit`（既定 `cover`）か `.preview-clip video` で変えられます
+- **収め方**: `<preview-clip>` の動画の収め方は、CSS 変数 `--preview-clip-fit`（既定 `cover`）か `.preview-clip video` で変えられます。利用者の「サムネイルの収め方」に合わせるなら `--preview-clip-fit: var(--wc-thumb-fit, cover)` と書きます（本体 0.1.10 から）
 
 ```html
 <div class="hero" style="position: relative">

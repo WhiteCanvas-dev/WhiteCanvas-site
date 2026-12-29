@@ -197,6 +197,7 @@ function onBackButton() {
 | `onLibraryChanged(cb)` | ライブラリの中身が変わった（取り込み・監視・削除・ソースの追加と削除・書庫の展開など） | なし。[自前で取った一覧の更新](./skins#自前で取った一覧の更新) |
 | `onMediaTagsChanged(cb)` | メディアのタグが付け外しされた | `{ mediaId, bulk? }`。`bulk` のときは `mediaId` が空なので、表示中のものを読み直す |
 | `onTagUpdated(cb)` | タグそのもの（名前・色・作成・削除）が変わった | なし |
+| `onMarkCommand(cb)` | キーコンフィグの「本体」のマークの操作が押された（本体 0.1.10 から）。複数を選べる Skin が、自分の印に反映する | `'all'`（今の一覧の全部に付ける）/ `'none'`（すべて外す）/ `'toggle'`（全部に付いていれば外し、そうでなければ全部に付ける） |
 
 ```js
 const stop = await api.events.onMediaRatingChanged(({ mediaId, rating, bulk }) => {
@@ -222,6 +223,7 @@ const stop = await api.events.onMediaRatingChanged(({ mediaId, rating, bulk }) =
 | `--skin-text-primary` / `--skin-text-secondary` | 文字色 |
 | `--skin-border` | 枠線 |
 | `--wc-color-success` / `--wc-color-warning` / `--wc-color-danger` / `--wc-color-info` | 成功・警告・エラー・情報 |
+| `--wc-thumb-fit` | 設定 → 表示設定 → 一覧 の「サムネイルの収め方」（`cover` か `contain`。本体 0.1.10 から）。設定を変えるとすぐ変わります。`<media-grid>` を使わずに自分で `<img>` を描くときは `object-fit: var(--wc-thumb-fit, cover)` と書きます |
 
 独自の CSS 変数を足すこともできます。
 

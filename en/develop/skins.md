@@ -224,7 +224,7 @@ There are two components that show a video moving. Both are drawn on top of thei
 - **`<hover-preview>`**: The same component as in the app's lists. It is built into `<media-grid>` cells by default and can be turned off with `<media-grid hover-preview="off">`
 - **`<preview-clip>`**: Loops `seconds` seconds (default 5) without sound, starting from the thumbnail position (or `start-sec` if given). Changing only `start-sec` on the same video jumps there without reloading. With `loop` set to `false`, it plays once, then the video disappears and the image underneath shows again
 - **When `<preview-clip>` pauses**: While it isn't visible (a background tab, a minimized window) and while the app's main window doesn't have focus (the user is in the viewer or another app). For videos that can't play in a list (`playable` is `false` in `api.media.getPreviewInfo`), it shows nothing
-- **Fit**: Change how the video fits with the CSS variable `--preview-clip-fit` (default `cover`) or with `.preview-clip video`
+- **Fit**: Change how the video fits with the CSS variable `--preview-clip-fit` (default `cover`) or with `.preview-clip video`. To follow the user's thumbnail fit setting, write `--preview-clip-fit: var(--wc-thumb-fit, cover)` (app 0.1.10 or later)
 
 ```html
 <div class="hero" style="position: relative">
